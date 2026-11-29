@@ -11,9 +11,14 @@ export function useSmoothScroll(disabled) {
     const pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     let cleanup;
     const connect = () => {
-      cleanup?.();
-      cleanup = undefined;
-      if (!pointer.matches) return;
+      const root = document.scrollingElement;
+      // Use native wheel scrolling when the document has less than a screen to travel.
+      if (!pointer.matches || !root || root.scrollHeight - root.clientHeight < root.clientHeight) {
+        cleanup?.();
+        cleanup = undefined;
+        return;
+      }
+      if (cleanup) return;
       const lenis = new Lenis({
         autoRaf: true,
         lerp: 0.085,
@@ -40,8 +45,17 @@ export function useSmoothScroll(disabled) {
       syncLock();
       cleanup = () => { observer.disconnect(); lenis.off('scroll', syncVisuals); lenis.destroy(); };
     };
+    // CMS content, images and disclosures can change how far the page scrolls.
+    const dimensions = new ResizeObserver(connect);
+    dimensions.observe(document.body);
     connect();
+    window.addEventListener('resize', connect);
     pointer.addEventListener('change', connect);
-    return () => { pointer.removeEventListener('change', connect); cleanup?.(); };
+    return () => {
+      dimensions.disconnect();
+      window.removeEventListener('resize', connect);
+      pointer.removeEventListener('change', connect);
+      cleanup?.();
+    };
   }, [disabled]);
 }
