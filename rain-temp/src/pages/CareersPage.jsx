@@ -2,11 +2,12 @@ import SectionSubmenu from '../SectionSubmenu';
 import ManagedHero from '../ManagedHero';
 import {cmsDocument,cmsText} from '../siteContent';
 import React,{useState} from 'react';
-import SiteIcon from '../SiteIcon';
+import {ArrowUpRight, Clock3, MapPin, Plus} from 'lucide-react';
 import MotionHeading from '../TextMotion';
 import {EditorialHero} from '../EditorialPage';
 import {CTA,TextLink} from '../PageUI';
 import CareerApplication from '../CareerApplication';
+import {CastingPages,useCastingCalls} from '../CastingCalls';
 import {CmsText,useCms} from '../CmsContent';
 import preservedContent from '../../../shared/careers-content.json';
 const content=cmsDocument('careers-copy',preservedContent);
@@ -14,19 +15,77 @@ import './careers-list.css';
 import './careers-page.css';
 
 
-const normalize=value=>String(value||'').toLowerCase().replace(/[^a-z]/g,'');
-export function CareersPage() {
- const [filter,setFilter]=useState('All');
+const jobLabels=role=>[role.metadata?.category,role.metadata?.role].filter(Boolean);
+const castingStatus={open:'Open for applications',scheduled:'Opening soon',closed:'Applications closed'};
+
+function OpportunityRow({job,call}){
+ const casting=Boolean(call);
+ const entry=call||job;
+ const details=entry.metadata||{};
+ const href=casting?`/casting-call/?id=${encodeURIComponent(entry.id)}`:`/career-application/?role=${encodeURIComponent(entry.id)}`;
+ const location=casting?call.location:details.location;
+ const timing=casting?castingStatus[call.state]:details.role;
+ return <article className="career-listing" data-casting={casting||undefined} id={casting?`casting-call-${entry.id}`:entry.slug}>
+  <div className="career-role-copy">
+   <h3>{entry.title}</h3>
+   {entry.summary&&<p className="career-summary">{entry.summary}</p>}
+   <ul className="career-meta" aria-label="Opportunity information">
+    {casting&&<li>Casting call</li>}
+    {location&&<li><MapPin size={14} aria-hidden="true"/>{location}</li>}
+    {timing&&<li><Clock3 size={14} aria-hidden="true"/>{timing}</li>}
+    {!casting&&[details.category,details.work_arrangement].filter(Boolean).map((value,index)=><li key={index}>{value}</li>)}
+   </ul>
+   {job&&(job.body||details.rich_text)&&<details className="career-role-details">
+    <summary>{cmsText("CareersPage","2ea9f848e8076182","View role details")} <Plus size={15} aria-hidden="true"/></summary>
+    <div><CmsText richText={details.rich_text} text={job.body}/></div>
+   </details>}
+  </div>
+  <a className="career-row-action" href={href} aria-label={`${casting?'View details for':'Apply for'} ${entry.title}`}>
+   {casting?'View details':'Apply'} <ArrowUpRight size={18} aria-hidden="true"/>
+  </a>
+ </article>;
+}
+
+function CareerOpenings(){
+ const [filter,setFilter]=useState('all');
  const {entries}=useCms();
+ const {data,page,setPage,loading,error,retry}=useCastingCalls();
  const roles=entries.filter(entry=>entry.type==='career'&&!/^(?:sample|dummy|example|test)(?:-|$)/i.test(entry.slug||'')&&!/^(?:sample|dummy|example)\b/i.test(entry.title)&&!/sample|example/i.test(entry.metadata?.category||''));
- const filters=['All',...new Set(roles.map(role=>role.metadata?.role).filter(Boolean))];
- const selectedFilter=filters.includes(filter)?filter:'All';
- const visible=roles.filter(role=>selectedFilter==='All'||normalize(role.metadata?.role)===normalize(selectedFilter));
+ const filters=[['all','View all'],['jobs','Jobs'],['casting','Casting calls'],
+  ...Array.from(new Set(roles.flatMap(jobLabels)),label=>[`job:${label}`,label])];
+ const selected=filters.some(([key])=>key===filter)?filter:'all';
+ const visibleJobs=selected==='casting'?[]:roles.filter(job=>!selected.startsWith('job:')||jobLabels(job).includes(selected.slice(4)));
+ const showCasting=selected==='all'||selected==='casting';
+ const calls=showCasting&&!loading&&!error?data.calls:[];
+ const empty=!visibleJobs.length&&!calls.length&&(!showCasting||(!loading&&!error));
+ return <section className="careers-openings-band" id="openings" aria-labelledby="careers-openings">
+  <div className="careers-section careers-list-page">
+   <MotionHeading as="h2" id="careers-openings">Latest openings</MotionHeading>
+   <p className="careers-openings-intro">Explore studio jobs, freelance opportunities and casting calls at Kemsor.</p>
+   <div className="careers-filters" role="group" aria-label="Filter opportunities">
+    {filters.map(([key,label])=><button type="button" key={key} aria-pressed={selected===key} onClick={()=>setFilter(key)}>{label}</button>)}
+   </div>
+   <div className="career-list">
+    {visibleJobs.map(job=><OpportunityRow key={`job-${job.id}`} job={job}/>)}
+    {calls.map(call=><OpportunityRow key={`casting-${call.id}`} call={call}/>)}
+   </div>
+   <div className="careers-opening-status" aria-live="polite">
+    {showCasting&&loading&&<p>Loading casting calls…</p>}
+    {showCasting&&error&&<div role="alert"><p>{error}</p><button type="button" onClick={retry}>Try again</button></div>}
+    {empty&&<p>{selected==='casting'?'No casting calls are currently announced.':selected==='all'?'No current openings. Please check back soon.':'No jobs are currently listed.'}</p>}
+   </div>
+   {showCasting&&!loading&&!error&&<CastingPages page={page} hasMore={data.hasMore} setPage={setPage}/>}
+  </div>
+ </section>;
+}
+
+export function CareersPage() {
  return <div className="careers-page">
   <EditorialHero compact page="careers" eyebrow="Careers at KEMSOR Studios" title={content.title}
    description={content.intro} foot={<div className="careers-hero-foot">Staff roles · Freelance crew · Internships</div>}
    actions={<><CTA href="/career-application/">Apply now</CTA><TextLink href="#ways">Ways to join</TextLink></>}/>
   <SectionSubmenu section="studio" page="careers"/>
+  <CareerOpenings/>
   <section className="careers-section" aria-labelledby="careers-why">
    <MotionHeading as="h2" id="careers-why">Why people stay at KEMSOR</MotionHeading>
    <div className="careers-reasons">{content.reasons.map(([title,copy])=><article key={title}><h3>{title}</h3><p>{copy}</p></article>)}</div>
@@ -57,17 +116,6 @@ export function CareersPage() {
    </div>
    </div>
   </section>
-  <section className="careers-section careers-list-page" id="openings" aria-labelledby="careers-openings">
-   <MotionHeading as="h2" id="careers-openings">Latest openings</MotionHeading>
-   {filters.length>1&&<div className="careers-filters" role="group" aria-label="Filter opportunities by engagement type">{filters.map(value=><button type="button" key={value} aria-pressed={selectedFilter===value} onClick={()=>setFilter(value)}>{value}</button>)}</div>}
-   {roles.length>0
-    ? <p className="careers-filter-status" role="status">{visible.length} {visible.length===1?'role':'roles'} shown</p>
-    : <p className="careers-empty" role="status">No current openings. Please check back soon.</p>}
-   {roles.length>0&&!visible.length&&<div className="careers-empty"><p>{cmsText("CareersPage","0bb1b81d516ae681","No roles match this filter.")}</p><button type="button" onClick={()=>setFilter('All')}>{cmsText("CareersPage","2e05c3c505f7793c","View all roles")}</button></div>}
-   <div className="career-list">{visible.map(role=><article className="career-listing" key={role.id} id={role.slug}><div className="career-role-number" aria-hidden="true"><SiteIcon name="briefcase"/></div><div className="career-role-copy">{role.metadata?.category&&<span className="career-category">{role.metadata.category}</span>}<h3>{role.title}</h3><p className="career-meta">{[role.metadata?.role,role.metadata?.work_arrangement,role.metadata?.location].filter(Boolean).join(' · ')}</p>{role.summary&&<p className="career-summary">{role.summary}</p>}<details className="career-role-details"><summary>{cmsText("CareersPage","2ea9f848e8076182","View role details")}<span aria-hidden="true"><SiteIcon name="plus" size={16}/></span></summary><div><CmsText richText={role.metadata?.rich_text} text={role.body}/></div></details><a className="creative-cta career-apply-button" href={`/career-application/?role=${encodeURIComponent(role.id)}`}>{cmsText("CareersPage","f553f6a4a3bf59a6","View role and apply")}</a></div></article>)}</div>
-  </section>
-  <section className="careers-section" aria-labelledby="careers-casting"><h2 id="careers-casting">Casting calls</h2><TextLink href="/produce/casting/#casting-calls">Browse casting calls</TextLink></section>
-
   <section className="careers-section" id="apply-now" aria-labelledby="careers-process">
    <MotionHeading as="h2" id="careers-process">Apply to KEMSOR</MotionHeading>
    <p>It takes about five minutes. Here is what happens after you hit submit.</p>

@@ -5,7 +5,7 @@ import { siteOrigin, defaultSiteUrl } from './src/seo.js';
 import { resolve } from 'node:path';
 import { sitemapAssets } from './sitemap-plugin.js';
 
-const entries=['leadership','sitemap','privacy-policy','partner-with-us','what-we-make/documentaries','what-we-make/series-ott','what-we-make/short-films','what-we-make/feature-films','india-production-services','how-we-work','press-release','press-media','post','post-production','artist-digital-media-studio','release','release/distribution-release-support','release/festival-awards-strategy','home','about','develop','develop/story-script','develop/packaging-talent','develop/budgeting-scheduling','finance','finance/co-production','finance/finance-structuring','finance/international-co-productions','what-we-make','produce','produce/line-production','produce/casting','produce/crew-equipment','produce/locations-logistics','produce/set-production-design','produce/shooting-on-location','services','productions','projects','news','blog','careers','career-application','casting-call','latest-openings','contact','legal','find-talent','join','join/artist','join/director','login','login/artist','login/director','profile','filmdesk','script-to-production'];
+const entries=['leadership','sitemap','privacy-policy','partner-with-us','what-we-make/documentaries','what-we-make/series-ott','what-we-make/short-films','what-we-make/feature-films','india-production-services','how-we-work','press-release','press-media','post','post-production','artist-digital-media-studio','release','release/distribution-release-support','release/festival-awards-strategy','home','about','develop','develop/story-script','develop/packaging-talent','develop/budgeting-scheduling','finance','finance/co-production','finance/finance-structuring','finance/international-co-productions','what-we-make','produce','produce/line-production','produce/casting','produce/crew-equipment','produce/locations-logistics','produce/set-production-design','produce/shooting-on-location','capabilities','services','productions','projects','news','blog','careers','career-application','casting-call','latest-openings','contact','legal','find-talent','join','join/artist','join/director','login','login/artist','login/director','profile','filmdesk','script-to-production'];
 // Prefix runtime JSX/JS paths when hosting this static site in a subdirectory.
 // Vite already applies its base to HTML, CSS and generated chunk imports.
 const runtimeBase = () => {
@@ -17,22 +17,24 @@ const runtimeBase = () => {
   transform(code,id){
    if(base==='/'||!/[\\/]src[\\/].*\.[jt]sx?$/.test(id))return null;
    return {
-    code:code.replace(/(['"`])\/(?=(?:assets|leadership|partner-with-us|about|how-we-work|india-production-services|develop|finance|what-we-make|produce|release|post|post-production|artist-digital-media-studio|services|productions|projects|press-release|press-media|news|blog|careers|career-application|casting-call|latest-openings|contact|privacy-policy|sitemap|legal|find-talent|join|login|profile|filmdesk|script-to-production)\/|\$\{page\}\/|#home)/g,(_,quote)=>quote+base),
+    code:code.replace(/(['"`])\/(?=(?:assets|leadership|partner-with-us|about|how-we-work|india-production-services|develop|finance|what-we-make|produce|release|post|post-production|artist-digital-media-studio|capabilities|productions|projects|press-release|press-media|news|blog|careers|career-application|casting-call|latest-openings|contact|privacy-policy|sitemap|legal|find-talent|join|login|profile|filmdesk|script-to-production)\/|\$\{page\}\/|#home)/g,(_,quote)=>quote+base),
     map:null,
    };
   },
  };
 };
-const legacyPost=()=>({
- name:'kemsor-legacy-post',
- configureServer(server) {
+const legacyPages=()=>{
+ const redirects={post:'post-production',services:'capabilities'};
+ const configure=server=>{
   server.middlewares.use((req,res,next)=>{
-   if(!['GET','HEAD'].includes(req.method)||!/^\/post(?:\/|\/index\.html)?(?:\?|$)/.test(req.url||''))return next();
-   const query=(req.url||'').match(/\?.*$/)?.[0]||'';
-   res.writeHead(301,{Location:`${server.config.base}post-production/${query}`}).end();
+   const match=(req.url||'').match(/^\/(post|services)(?:\/|\/index\.html)?(\?.*)?$/);
+   if(!['GET','HEAD'].includes(req.method)||!match)return next();
+   const [,page,query='']=match;
+   res.writeHead(301,{Location:`${server.config.base}${redirects[page]}/${query}`}).end();
   });
- },
-});
+ };
+ return {name:'kemsor-legacy-pages',configureServer:configure,configurePreviewServer:configure};
+};
 const legacyPress=()=>({name:'kemsor-legacy-press',configureServer(server){
  server.middlewares.use((req,res,next)=>{
   if(!['GET','HEAD'].includes(req.method)||!/^\/(?:blog|press-media|press-release)(?:\/|\/index\.html)?(?:\?|$)/.test(req.url||''))return next();
@@ -55,7 +57,7 @@ export default defineConfig(({mode}) => {
  const origin=siteOrigin(process.env.SITE_URL||env.SITE_URL||env.VITE_SITE_URL||defaultSiteUrl);
  return {
  define:{'import.meta.env.VITE_SITE_URL':JSON.stringify(origin)},
- plugins:[legacyPost(),legacyPress(),notFoundPage(),legalPages(),runtimeBase(),sitemapAssets(origin),frontendSeo(origin)],
+ plugins:[legacyPages(),legacyPress(),notFoundPage(),legalPages(),runtimeBase(),sitemapAssets(origin),frontendSeo(origin)],
  appType:'mpa',
  server:{port:3007,strictPort:true,proxy:Object.fromEntries([...new Set(['/health','/admin','/api','/media','^/assets/[^/]+-[A-Za-z0-9_-]{8,}\\.(?:js|css)$','^/productions/[a-z0-9]+(?:-[a-z0-9]+)*(?:/|$)',...readdirSync(resolve(import.meta.dirname,'../backend/public')).filter(file=>!file.startsWith('.')).map(file=>'/'+file)])].map(prefix=>[prefix,{target:'http://127.0.0.1:8100'}]))},
  preview:{port:4177,strictPort:true},

@@ -1,28 +1,28 @@
 /* One FAQ treatment across inner pages; native details keep keyboard and touch support. */
-html body #top.creative-site:not(.site-page-home) #main#main.inner-page section:has(>.standard-faq-panel){display:block!important;box-sizing:border-box;min-width:0;width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;padding-left:0!important;padding-right:0!important;background:linear-gradient(135deg,#150b05 0%,#5b2b0d 55%,#b66d22 100%)!important}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-panel{--inner-heading-ink:#fffaf0;--inner-heading-accent:#fffaf0;position:relative;isolation:isolate;overflow:visible;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);align-items:start;gap:clamp(24px,3vw,44px);box-sizing:border-box;width:calc(100% - var(--inner-content-gutter,clamp(20px,5vw,80px))*2);max-width:var(--inner-content-width,1440px);padding:clamp(28px,3.5vw,52px) 0;margin-inline:auto;background:transparent!important;border:0;border-radius:0;color:#fff7e9;box-shadow:none}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-panel::before{content:'';position:absolute;z-index:0;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:linear-gradient(135deg,#150b05 0%,#5b2b0d 55%,#b66d22 100%);pointer-events:none}
+html body #top.creative-site:not(.site-page-home) #main#main.inner-page section:has(>.standard-faq-panel){display:block!important;box-sizing:border-box;min-width:0;width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;padding-left:0!important;padding-right:0!important;background:var(--closing-surface)!important}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-panel{--inner-heading-ink:var(--faq-text);--inner-heading-accent:var(--faq-text);position:relative;isolation:isolate;overflow:visible;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);align-items:start;gap:clamp(24px,3vw,44px);box-sizing:border-box;width:calc(100% - var(--inner-content-gutter,clamp(20px,5vw,80px))*2);max-width:var(--inner-content-width,1440px);padding:clamp(28px,3.5vw,52px) 0;margin-inline:auto;background:transparent!important;border:0;border-radius:0;color:var(--faq-text);box-shadow:none}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-panel::before{content:'';position:absolute;z-index:0;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--closing-surface);pointer-events:none}
 html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-panel>*{position:relative;z-index:1}
 html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-image{display:block;min-width:0;width:100%;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:transparent;align-self:start;mask-image:linear-gradient(90deg,#000 0%,#000 82%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 82%,transparent 100%)}
 html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-image img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:center;margin:0;filter:saturate(.9) sepia(.08);transform:none}
 html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-content{min-width:0;width:100%;padding:0;margin:0}
 html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-heading{margin:0 0 26px;padding:0}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-heading h2{position:relative;z-index:1;font-size:clamp(25px,2.3vw,34px)!important;line-height:1.25!important;letter-spacing:0!important;color:#fffaf0!important;-webkit-text-fill-color:#fffaf0!important;margin:0!important;max-width:none;text-shadow:0 2px 14px #140603cc}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-heading h2 :is(span,em){color:#fffaf0!important;-webkit-text-fill-color:#fffaf0!important;opacity:1!important;text-shadow:0 1px 12px #1b090780}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-heading h2{position:relative;z-index:1;font-size:clamp(25px,2.3vw,34px)!important;line-height:1.25!important;letter-spacing:0!important;color:var(--faq-text)!important;-webkit-text-fill-color:var(--faq-text)!important;margin:0!important;max-width:none;text-shadow:none}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-heading h2 :is(span,em){color:var(--faq-text)!important;-webkit-text-fill-color:var(--faq-text)!important;opacity:1!important;text-shadow:none}
 html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-heading h2 .text-flow-word{opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important}
-html body #top.creative-site:not(.site-page-home) #main#main.inner-page .standard-faq-panel .standard-faq-content .standard-faq-heading h2 :is(span,em,.heading-accent,.text-flow-word),html body #top.creative-site:not(.site-page-home) #main#main.inner-page .standard-faq-panel .standard-faq-content .standard-faq-heading h2 :is(span,em,.heading-accent,.text-flow-word) *{color:#fffaf0!important;-webkit-text-fill-color:#fffaf0!important;opacity:1!important;text-shadow:0 2px 14px #140603cc!important}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-heading :is(.produce-label,.finance-label,p){color:#f2c36d!important;-webkit-text-fill-color:#f2c36d!important;border:0;padding:0;margin:0 0 16px;font-size:10px!important;line-height:1.6;letter-spacing:.09em}
+html body #top.creative-site:not(.site-page-home) #main#main.inner-page .standard-faq-panel .standard-faq-content .standard-faq-heading h2 :is(span,em,.heading-accent,.text-flow-word),html body #top.creative-site:not(.site-page-home) #main#main.inner-page .standard-faq-panel .standard-faq-content .standard-faq-heading h2 :is(span,em,.heading-accent,.text-flow-word) *{color:var(--faq-text)!important;-webkit-text-fill-color:var(--faq-text)!important;opacity:1!important;text-shadow:none!important}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-heading :is(.produce-label,.finance-label,p){color:var(--faq-accent)!important;-webkit-text-fill-color:var(--faq-accent)!important;border:0;padding:0;margin:0 0 16px;font-size:10px!important;line-height:1.6;letter-spacing:.09em}
 html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list{display:block;min-width:0;margin:0;padding:0;border:0;background:transparent}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list details{display:block;margin:0;padding:0;border:0;border-top:1px solid #f2c36d55;background:transparent;color:#fff7e9}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list details:last-child{border-bottom:1px solid #f2c36d55}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;cursor:pointer;padding:20px 0;margin:0;font-size:15px!important;font-weight:500;line-height:1.55!important;color:#fff7e9!important;-webkit-text-fill-color:#fff7e9!important;transition:color .2s}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list details{display:block;margin:0;padding:0;border:0;border-top:1px solid var(--faq-line);background:transparent;color:var(--faq-text)}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list details:last-child{border-bottom:1px solid var(--faq-line)}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;cursor:pointer;padding:20px 0;margin:0;font-size:15px!important;font-weight:500;line-height:1.55!important;color:var(--faq-text)!important;-webkit-text-fill-color:var(--faq-text)!important;transition:color .2s}
 html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary::-webkit-details-marker{display:none}
 html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary::marker{content:''}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary>span{display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;border:1px solid #f2c36d99;border-radius:50%;font-size:20px!important;line-height:1;color:#f2c36d!important;-webkit-text-fill-color:#f2c36d!important;transition:transform .2s,background .2s}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list details[open] summary>span{transform:rotate(180deg);background:#f2c36d;color:#241207!important}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary:is(:hover,:focus-visible){color:#f2c36d!important;-webkit-text-fill-color:#f2c36d!important}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary:focus-visible{outline:2px solid #f2c36d;outline-offset:4px;border-radius:3px}
-html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list details p{display:block;margin:0;padding:0 44px 22px 0;font-size:13px!important;line-height:1.85!important;color:#f4dfbd!important;-webkit-text-fill-color:#f4dfbd!important;max-width:none}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary>span{display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;border:1px solid var(--faq-line);border-radius:50%;font-size:20px!important;line-height:1;color:var(--faq-accent)!important;-webkit-text-fill-color:var(--faq-accent)!important;transition:transform .2s,background .2s}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list details[open] summary>span{transform:rotate(180deg);background:#e5d0b5;color:var(--faq-accent)!important}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary:is(:hover,:focus-visible){color:var(--faq-accent)!important;-webkit-text-fill-color:var(--faq-accent)!important}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary:focus-visible{outline:2px solid var(--faq-accent);outline-offset:4px;border-radius:3px}
+html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list details p{display:block;margin:0;padding:0 44px 22px 0;font-size:13px!important;line-height:1.85!important;color:var(--faq-muted)!important;-webkit-text-fill-color:var(--faq-muted)!important;max-width:none}
 @media(max-width:800px){html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-panel{grid-template-columns:minmax(0,1fr);gap:26px}html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-image{max-width:520px;mask-image:linear-gradient(180deg,#000 0%,#000 82%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 82%,transparent 100%)}html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-heading{margin-bottom:22px}}
 @media(max-width:480px){html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-panel{padding:20px;border-radius:0}html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary{gap:12px;padding:18px 0;font-size:14px!important}html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list details p{padding-right:0}}
 @media(prefers-reduced-motion:reduce){html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary,html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary>span{transition:none}}
@@ -61,8 +61,8 @@ html body #top.creative-site #main#main.inner-page .produce-hub section:is(.rela
   max-width: none !important;
   margin: 0 calc(50% - 50vw) !important;
   padding: clamp(58px, 5vw, 78px) var(--produce-band-gutter, max(24px, calc((100vw - 1320px) / 2))) clamp(76px, 7vw, 112px) !important;
-  color: var(--produce-faq-text) !important;
-  background: var(--produce-closing-surface) !important;
+  color: var(--faq-text) !important;
+  background: var(--closing-surface) !important;
   border: 0 !important;
 }
 
@@ -76,7 +76,7 @@ html body #top.creative-site #main#main.inner-page .produce-hub section:is(.rela
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub section:is(.related-services-showcase,.set-related-showcase) + .produce-questions .standard-faq-panel::before {
-  background: var(--produce-closing-surface) !important;
+  background: var(--closing-surface) !important;
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub section:is(.related-services-showcase,.set-related-showcase) + .produce-questions .standard-faq-image {
@@ -104,55 +104,54 @@ html body #top.creative-site #main#main.inner-page .produce-hub section:is(.rela
 
 /* Reusable simple variant for inner pages outside the Produce layout. */
 html body #top.creative-site #main#main.inner-page section.standard-faq-simple:has(> .standard-faq-panel){
- --simple-faq-ink:#181512;--simple-faq-cream:#f7edde;--simple-faq-muted:#c9bcae;--simple-faq-gold:#e9b755;
  display:block!important;box-sizing:border-box;width:100vw!important;max-width:none!important;
  margin:0 calc(50% - 50vw)!important;
  padding:clamp(58px,5vw,78px) max(24px,calc((100vw - 1320px)/2)) clamp(76px,7vw,112px)!important;
- background:var(--simple-faq-ink)!important;border:0!important;color:var(--simple-faq-cream)!important;
+ background:var(--closing-surface)!important;border:0!important;color:var(--faq-text)!important;
 }
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-panel{
- --inner-heading-ink:var(--simple-faq-cream);--inner-heading-accent:var(--simple-faq-cream);
+ --inner-heading-ink:var(--faq-text);--inner-heading-accent:var(--faq-text);
  display:block!important;overflow:visible;width:100%!important;max-width:1320px!important;
- margin:0 auto!important;padding:0!important;background:transparent!important;border:0!important;color:var(--simple-faq-cream)!important;
+ margin:0 auto!important;padding:0!important;background:transparent!important;border:0!important;color:var(--faq-text)!important;
 }
-html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-panel::before{background:var(--simple-faq-ink)!important}
+html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-panel::before{background:var(--closing-surface)!important}
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-image{display:none!important}
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-heading{
  margin:0 0 clamp(30px,4vw,52px)!important;padding:0!important;border:0!important;
 }
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-heading :is(.produce-label,.finance-label,.release-label,.india-label,p):not(h2 *){
- margin:0 0 14px!important;padding:0!important;border:0!important;color:var(--simple-faq-gold)!important;-webkit-text-fill-color:var(--simple-faq-gold)!important;
+ margin:0 0 14px!important;padding:0!important;border:0!important;color:var(--faq-accent)!important;-webkit-text-fill-color:var(--faq-accent)!important;
 }
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-heading .produce-label>span{
- color:var(--simple-faq-gold)!important;-webkit-text-fill-color:var(--simple-faq-gold)!important;
+ color:var(--faq-accent)!important;-webkit-text-fill-color:var(--faq-accent)!important;
 }
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-heading h2,
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-heading h2 :is(span,em,.heading-accent,.text-flow-word),
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-heading h2 :is(span,em,.heading-accent,.text-flow-word) *{
  margin:0!important;max-width:none!important;font-family:var(--inner-serif,"Cormorant Garamond",Georgia,serif)!important;
  font-size:clamp(42px,5vw,72px)!important;font-weight:400!important;font-style:normal!important;line-height:1!important;letter-spacing:-.035em!important;
- color:var(--simple-faq-cream)!important;-webkit-text-fill-color:var(--simple-faq-cream)!important;text-shadow:none!important;opacity:1!important;
+ color:var(--faq-text)!important;-webkit-text-fill-color:var(--faq-text)!important;text-shadow:none!important;opacity:1!important;
 }
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-list{
- margin:0!important;padding:0!important;border:0!important;border-top:1px solid #f7edde42!important;background:transparent!important;
+ margin:0!important;padding:0!important;border:0!important;border-top:1px solid var(--faq-line)!important;background:transparent!important;
 }
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-list details{
- margin:0!important;padding:0!important;border:0!important;border-bottom:1px solid #f7edde42!important;background:transparent!important;
+ margin:0!important;padding:0!important;border:0!important;border-bottom:1px solid var(--faq-line)!important;background:transparent!important;
 }
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-list summary{
  flex-direction:row-reverse!important;justify-content:flex-end!important;gap:24px!important;min-height:0!important;padding:24px 0!important;
- font-size:clamp(16px,1.35vw,20px)!important;font-weight:400!important;color:var(--simple-faq-cream)!important;-webkit-text-fill-color:var(--simple-faq-cream)!important;
+ font-size:clamp(16px,1.35vw,20px)!important;font-weight:400!important;color:var(--faq-text)!important;-webkit-text-fill-color:var(--faq-text)!important;
 }
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-list summary>span{
  display:grid!important;place-items:center!important;width:24px!important;height:24px!important;flex-shrink:0;
- border:0!important;border-radius:0!important;background:transparent!important;color:var(--simple-faq-gold)!important;-webkit-text-fill-color:var(--simple-faq-gold)!important;
+ border:0!important;border-radius:0!important;background:transparent!important;color:var(--faq-accent)!important;-webkit-text-fill-color:var(--faq-accent)!important;
 }
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-list details[open] summary>span{
- transform:rotate(180deg)!important;background:transparent!important;color:var(--simple-faq-gold)!important;-webkit-text-fill-color:var(--simple-faq-gold)!important;
+ transform:rotate(180deg)!important;background:transparent!important;color:var(--faq-accent)!important;-webkit-text-fill-color:var(--faq-accent)!important;
 }
 html body #top.creative-site #main#main.inner-page .standard-faq-simple .standard-faq-list details p{
  max-width:880px!important;margin:0!important;padding:0 0 24px 48px!important;
- font-size:14px!important;line-height:1.85!important;color:var(--simple-faq-muted)!important;-webkit-text-fill-color:var(--simple-faq-muted)!important;
+ font-size:14px!important;line-height:1.85!important;color:var(--faq-muted)!important;-webkit-text-fill-color:var(--faq-muted)!important;
 }
 @media(max-width:600px){
  html body #top.creative-site #main#main.inner-page section.standard-faq-simple:has(> .standard-faq-panel){padding-inline:20px!important}
@@ -166,7 +165,7 @@ html body #top.creative-site #main#main.inner-page :is(.finance-layout,.ep-chapt
  max-width:var(--inner-content-width)!important;
  margin-inline:auto!important;
  padding-inline:0!important;
- box-shadow:0 0 0 100vmax var(--simple-faq-ink)!important;
+ box-shadow:0 0 0 100vmax var(--closing-surface)!important;
  clip-path:inset(0 -100vmax);
 }
 html body #top.creative-site #main#main.inner-page :is(.finance-layout .fl-body,.ep-body .ep-chapters) > section.standard-faq-simple:has(> .standard-faq-panel){

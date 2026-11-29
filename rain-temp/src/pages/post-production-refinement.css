@@ -62,7 +62,7 @@ html body #top.creative-site.site-page-post-production #main#main.inner-page .po
   max-width: var(--inner-content-width) !important;
   margin-inline: auto !important;
   padding-inline: 0 !important;
-  box-shadow: 0 0 0 100vmax var(--simple-faq-ink) !important;
+  box-shadow: 0 0 0 100vmax var(--closing-surface) !important;
   clip-path: inset(0 -100vmax);
 }
 .post-page > .standard-faq-simple > .standard-faq-panel::before { content: none !important; }

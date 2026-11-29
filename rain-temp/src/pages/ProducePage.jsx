@@ -36,7 +36,7 @@ const audiences = cmsData(()=>([
 const related = cmsData(()=>([
   ['01', cmsText("ProducePage","8da7220f53d82b00","Develop"), cmsText("ProducePage","acae1d6c4d10301c","Development & Packaging"), '/develop/'],
   ['02', cmsText("ProducePage","ddd634cf96227a1e","Finance"), cmsText("ProducePage","07b63afc5d105a0f","Financing & Investment Coordination"), '/finance/'],
-  ['04', cmsText("ProducePage","ea3af587752df832","Post"), cmsText("ProducePage","b3389d80b3340742","Production Supervision"), '/services/#capability-post'],
+  ['04', cmsText("ProducePage","ea3af587752df832","Post"), cmsText("ProducePage","b3389d80b3340742","Production Supervision"), '/capabilities/#capability-post'],
   [cmsText("ProducePage","8d6c260c33a26204","INDIA"), cmsText("ProducePage","e024d0c3c348eaae","India"), cmsText("ProducePage","4e2fa0d8505eb60f","Production Services"), '/india-production-services/'],
 ]));
 const questions = cmsData(()=>([
@@ -52,7 +52,7 @@ Label.displayName = 'EditorialLabel';
 
 export default function ProducePage() {
   return <ProduceLayout page="produce"><div className="produce-hub">
-    <nav className="produce-breadcrumb" aria-label="Breadcrumb"><a href="/">{cmsText("ProducePage","0509b16d0934fb41","Kemsor Studios")}</a><span aria-hidden="true">/</span><a href="/services/">{cmsText("ProducePage","552058acb0f694eb","Capabilities")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("ProducePage","47910c2f1eb5eb81","Produce")}</span></nav>
+    <nav className="produce-breadcrumb" aria-label="Breadcrumb"><a href="/">{cmsText("ProducePage","0509b16d0934fb41","Kemsor Studios")}</a><span aria-hidden="true">/</span><a href="/capabilities/">{cmsText("ProducePage","552058acb0f694eb","Capabilities")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("ProducePage","47910c2f1eb5eb81","Produce")}</span></nav>
 
     <section className="inner-hero produce-hero produce-hero-light" aria-labelledby="produce-title">
       <figure className="produce-hero-image" aria-hidden="true">
@@ -62,7 +62,7 @@ export default function ProducePage() {
         <p className="produce-kicker">{cmsText("ProducePage","4667cb321372293c","03 / PRODUCE")}</p>
         <MotionHeading as="h1" id="produce-title">{cmsText("ProducePage","6593e9e6b25f79af","Produce.")}<span>{cmsText("ProducePage","3516a113e781be28","Everything it takes")}{' '}<br />{cmsText("ProducePage","9474b6fa2f438f95","to get the story shot.")}</span></MotionHeading>
         <MotionCopy>{cmsText("ProducePage","bb74401f191b24ea","Kemsor manages casting, locations, crew, design and the shoot, giving the creative team the support they need to do their work.")}</MotionCopy>
-        <div className="produce-actions"><CTA href="/contact/?category=creative#project-brief">{cmsText("ProducePage","01c4079ae6a9e8df","Start a conversation")}</CTA><TextLink href="/services/">{cmsText("ProducePage","f2e170937dc34266","Explore all services")}</TextLink></div>
+        <div className="produce-actions"><CTA href="/contact/?category=creative#project-brief">{cmsText("ProducePage","01c4079ae6a9e8df","Start a conversation")}</CTA><TextLink href="/capabilities/">{cmsText("ProducePage","f2e170937dc34266","Explore all services")}</TextLink></div>
       </div>
       <div className="produce-hero-foot"><span>{cmsText("ProducePage","d3ce66bdea2d5fd2","KEMSOR STUDIOS · STORY. CRAFT. CINEMA.")}</span><a href="#produce-services">{cmsText("ProducePage","d17f400dbb4cbe0a","Explore production support ")}<span aria-hidden="true"><SiteIcon name="arrow-down" size={16} /></span></a></div>
     </section>

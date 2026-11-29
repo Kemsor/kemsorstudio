@@ -1,7 +1,8 @@
-import React from 'react';
-import {ArrowDown, ArrowRight, ArrowUpRight, Plus} from 'lucide-react';
+import React, {useEffect, useRef, useState} from 'react';
+import {ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Plus} from 'lucide-react';
 import {cmsText,cmsData,getSiteModule} from '../siteContent';
 import StudioImage from '../StudioImage';
+import ProduceProcess from '../ProduceProcess';
 import './services-page.css';
 
 const chapters = cmsData(()=>([
@@ -120,6 +121,82 @@ function ServiceCard({chapter}){
  </article>;
 }
 
+function scrollCapability(viewport,direction){
+ const [first,second] = viewport.children;
+ viewport.scrollBy({left:direction * (second.offsetLeft - first.offsetLeft)});
+}
+
+function CapabilityCards(){
+ const rail = useRef(null);
+ const [atStart,setAtStart] = useState(true);
+ const [atEnd,setAtEnd] = useState(false);
+ const [paused,setPaused] = useState(false);
+
+ useEffect(()=>{
+  const viewport = rail.current;
+  function updateEdges(){
+   setAtStart(viewport.scrollLeft <= 1);
+   setAtEnd(viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 1);
+  }
+  const resize = new ResizeObserver(updateEdges);
+  resize.observe(viewport);
+  viewport.addEventListener('scroll',updateEdges,{passive:true});
+  updateEdges();
+  return ()=>{
+   resize.disconnect();
+   viewport.removeEventListener('scroll',updateEdges);
+  };
+ },[]);
+
+ useEffect(()=>{
+  if(paused) return;
+  const viewport = rail.current;
+  const slider = viewport.parentElement;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = false;
+  let lastScroll = 0;
+  const observer = new IntersectionObserver(([entry])=>{
+   visible = entry.intersectionRatio >= .2;
+  },{threshold:.2});
+  const recordScroll = ()=>{lastScroll = performance.now();};
+  observer.observe(viewport);
+  viewport.addEventListener('scroll',recordScroll,{passive:true});
+  const timer = window.setInterval(()=>{
+   const focused = document.activeElement;
+   const navigating = slider.contains(focused) && !focused?.matches('.svc-card-playback');
+   if(!visible || document.hidden || reducedMotion.matches || viewport.matches(':hover') || navigating || performance.now()-lastScroll < 3500) return;
+   if(viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 1){
+    viewport.scrollTo({left:0,behavior:'instant'});
+   }else{
+    scrollCapability(viewport,1);
+   }
+  },4500);
+  return ()=>{
+   window.clearInterval(timer);
+   observer.disconnect();
+   viewport.removeEventListener('scroll',recordScroll);
+  };
+ },[paused]);
+
+ function move(direction){
+  if(direction < 0 ? atStart : atEnd) return;
+  scrollCapability(rail.current,direction);
+ }
+
+ return <div className="svc-card-slider">
+  <div className="svc-card-controls">
+   <button type="button" className="svc-card-playback" aria-label={paused?'Resume automatic sliding':'Pause automatic sliding'} aria-controls="capability-cards" onClick={()=>setPaused(value=>!value)}>
+    {paused?<Play size={17} aria-hidden="true"/>:<Pause size={17} aria-hidden="true"/>}
+   </button>
+   <button type="button" aria-label="Previous capability" aria-controls="capability-cards" aria-disabled={atStart} onClick={()=>move(-1)}><ChevronLeft size={20} aria-hidden="true"/></button>
+   <button type="button" aria-label="Next capability" aria-controls="capability-cards" aria-disabled={atEnd} onClick={()=>move(1)}><ChevronRight size={20} aria-hidden="true"/></button>
+  </div>
+  <div className="svc-cards" id="capability-cards" ref={rail} role="region" aria-labelledby="capabilities-title" tabIndex={0} data-lenis-prevent-horizontal>
+   {chapters.map(chapter=><ServiceCard key={chapter.id} chapter={chapter}/>)}
+  </div>
+ </div>;
+}
+
 export function ServicesPage(){
  const hero=getSiteModule('hero:services',{});
  const heroImage=hero.image||defaultHeroImage;
@@ -129,25 +206,25 @@ export function ServicesPage(){
    <StudioImage className="svc-hero-image" src={heroImage} alt={heroAlt} altOverride={hero.image?heroAlt:undefined} fetchPriority="high" sizes="100vw"/>
    <div className="svc-shell svc-hero-inner">
     <div className="svc-hero-copy">
-     <h1 id="services-title">{hero.title||'Film production services'}</h1>
+     <h1 id="services-title">{hero.title||'Capabilities'}</h1>
      <p>{hero.description||cmsText("ServicesPage","d4f6a4c09e605d72","Financing, locations, casting, crew, production and post. Practical support for the decisions and details that make a shoot work.")}</p>
      <div className="svc-actions">
-      <a className="svc-button" href="#capabilities">Explore services <ArrowDown size={17} aria-hidden="true"/></a>
+      <a className="svc-button" href="#capabilities">Explore capabilities <ArrowDown size={17} aria-hidden="true"/></a>
       <a className="svc-button svc-button-outline" href={projectBrief}>Start a project <ArrowUpRight size={17} aria-hidden="true"/></a>
      </div>
     </div>
    </div>
   </section>
 
-  <section id="capabilities" className="svc-shell svc-catalogue" aria-labelledby="capabilities-title">
-   <div className="svc-section-heading">
-    <h2 id="capabilities-title">Production capabilities</h2>
-    <p>{cmsText("ServicesPage","fd3c7794183176c6","Tell us what is ready, which collaborators are attached and the support you want to discuss. We shape our role around the stage and scope of the production.")}</p>
-   </div>
-   <div className="svc-cards">{chapters.map(chapter=><ServiceCard key={chapter.id} chapter={chapter}/>)}</div>
-  </section>
+  <div className="svc-shell svc-content">
+   <section id="capabilities" aria-labelledby="capabilities-title">
+    <div className="svc-section-heading">
+     <h2 id="capabilities-title">Production capabilities</h2>
+     <p>{cmsText("ServicesPage","fd3c7794183176c6","Tell us what is ready, which collaborators are attached and the support you want to discuss. We shape our role around the stage and scope of the production.")}</p>
+    </div>
+    <CapabilityCards/>
+   </section>
 
-  <div className="svc-shell">
    <section className="svc-india" id="india-production-services" aria-labelledby="india-support-title">
     <StudioImage mediaSlot="ServicesPage-2" src="/assets/services/planning.webp" alt="Production collaborators reviewing a location plan in a courtyard" width="960" height="640" sizes="(max-width: 760px) 90vw, 46vw"/>
     <div className="svc-india-copy">
@@ -157,11 +234,14 @@ export function ServicesPage(){
     </div>
    </section>
 
-   <section className="svc-process" id="production-process" aria-labelledby="services-process-title">
-    <div className="svc-section-heading"><h2 id="services-process-title">How we work</h2><a className="svc-link" href="/how-we-work/">Explore our process <ArrowRight size={16} aria-hidden="true"/></a></div>
-    <ol>{process.map(([title,description])=><li key={title}><h3>{title}</h3><p>{description}</p></li>)}</ol>
-   </section>
+  </div>
 
+  <section className="svc-process" id="production-process" aria-labelledby="services-process-title">
+   <ProduceProcess title="How we work" steps={process} columns={3} aria-labelledby="services-process-title"
+    actionHref="/how-we-work/" actionLabel="Explore our process"/>
+  </section>
+
+  <div className="svc-shell svc-content">
    <section className="svc-festivals" id="festival-strategy" aria-labelledby="festival-strategy-title">
     <div>
      <h2 id="festival-strategy-title">Festival & awards strategy</h2>

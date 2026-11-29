@@ -38,7 +38,7 @@ const related = cmsData(()=>([
   ['01', cmsText("ShootingProductionPage","482243b6a3ff5275","Line Production & Production Management"), '/produce/line-production/'],
   ['02', cmsText("ShootingProductionPage","2ec4d797494d3a16","Locations & Logistics"), '/produce/locations-logistics/'],
   ['03', cmsText("ShootingProductionPage","56fa6af663fc86a6","Crew & Equipment"), '/produce/crew-equipment/'],
-  ['04', cmsText("ShootingProductionPage","c44bb9615e98684c","Post-Production Supervision"), '/services/#capability-post'],
+  ['04', cmsText("ShootingProductionPage","c44bb9615e98684c","Post-Production Supervision"), '/capabilities/#capability-post'],
 ]));
 const questions = cmsData(()=>([
   [cmsText("ShootingProductionPage","3119d575dade4f02","Can you run a single shoot day or a short shoot?"), cmsText("ShootingProductionPage","9985628fcb06599f","Yes. From a single day to a long series schedule, scope is shaped to the project.")],

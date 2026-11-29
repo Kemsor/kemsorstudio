@@ -14,9 +14,6 @@ html .creative-site #main .careers-page p{font-size:13px;line-height:1.85;color:
 .careers-filters,.careers-intake-switch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
 .careers-filters button,.careers-intake-switch button,.careers-empty button{background:#fff;color:#282828;border:1px solid #ccc;padding:11px 16px;min-height:44px;font:500 12px/1.5 Manrope,sans-serif;cursor:pointer}
 .careers-filters button[aria-pressed=true],.careers-intake-switch button[aria-pressed=true]{background:#282828;color:#fff;border-color:#282828}
-.careers-empty{padding:36px;background:#f4f4f4}.careers-empty p{margin-block:12px 20px}
-.careers-filter-status{margin-bottom:22px}
-.careers-page .career-listing{border-radius:0}.careers-page .career-role-copy h3{font-size:24px!important}.careers-page .career-listing:before{display:none}.careers-page .career-summary{font-size:13px}
 .careers-split{display:grid;grid-template-columns:1fr 1.2fr;gap:9%}.careers-split>div>p+p{margin-top:18px}.careers-split .creative-cta,.careers-split .line-link{margin-top:25px}
 .careers-process{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}.careers-process li{border-top:1px solid var(--careers-rule);padding-top:22px}.careers-process p{margin-top:12px}
 .careers-notice{display:grid;grid-template-columns:1.5fr 1fr;gap:10%;background:#f4f4f4}.careers-notice a,.career-consent a{text-decoration:underline;text-underline-offset:3px}
@@ -44,8 +41,6 @@ html body #top.creative-site #main.inner-page .careers-page .ep-hero-copy{width:
 .careers-page .careers-process{counter-reset:hiring}
 .careers-page .careers-process li::before{counter-increment:hiring;content:counter(hiring,decimal-leading-zero);display:block;margin-bottom:16px;font-size:12px;color:#91652a}
 html body #top.creative-site #main.inner-page .careers-page .careers-notice{padding:28px;border-radius:16px;margin-bottom:48px}
-.careers-openings-page .career-list{gap:18px}
-.careers-openings-page .career-listing{border-radius:16px;padding:28px;background:#faf8f3}
 .careers-openings-page .careers-filters button,.careers-page .careers-intake-switch button{border-radius:999px}
 .careers-page .career-application-inline{border-radius:16px;max-width:100%}
 .careers-page :is(input,textarea,select){box-sizing:border-box;min-width:0;max-width:100%}
@@ -65,8 +60,6 @@ html .creative-site #main .career-form-page .career-application-head h1{font:500
 .careers-paths ul{padding-inline-start:20px;font-size:13px;line-height:1.85}
 .careers-paths .creative-cta{margin-top:auto}
 .careers-page .careers-process{grid-template-columns:repeat(4,minmax(0,1fr));margin-block:24px}
-.careers-list-page .career-listing{border-radius:16px}
-.careers-list-page .careers-filters button{border-radius:999px}
 @media(max-width:800px){.careers-paths{grid-template-columns:1fr}.careers-page .careers-process{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.careers-page .careers-process{grid-template-columns:1fr}}
 

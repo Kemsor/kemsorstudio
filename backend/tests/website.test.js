@@ -13,6 +13,8 @@ test('Unified hosting serves website pages while preserving API and admin routes
   await writeFile(path.join(directory,'index.html'),'<h1>Studio</h1>');
   await mkdir(path.join(directory,'news'));
   await writeFile(path.join(directory,'news/index.html'),'<h1>News</h1>');
+  await mkdir(path.join(directory,'capabilities'));
+  await writeFile(path.join(directory,'capabilities/index.html'),'<h1>Capabilities</h1>');
   await mkdir(path.join(directory,'api'));
   await writeFile(path.join(directory,'api/site'), 'must not shadow the API');
   const app=express();app.use(website(directory));
@@ -20,6 +22,11 @@ test('Unified hosting serves website pages while preserving API and admin routes
   app.get('/admin/login',(req,res)=>res.send('CMS login'));
   await request(app).get('/').expect(200).expect('Cache-Control','no-cache');
   await request(app).get('/news/').expect(200).then(r=>assert.match(r.text,/<h1>News<\/h1>/));
+  await request(app).get('/capabilities/').expect(200).then(r=>assert.match(r.text,/<h1>Capabilities<\/h1>/));
+  for(const route of ['/services','/services/','/services/index.html']){
+   await request(app).get(route+'?ref=footer').expect(301).expect('Location','/capabilities/?ref=footer');
+   await request(app).head(route).expect(301).expect('Location','/capabilities/');
+  }
   await request(app).get('/api/site').expect(200,{entries:[]});
   await request(app).get('/admin/login').expect(200,'CMS login');
   await request(app).get('/admin/login').expect('X-Robots-Tag','noindex, follow');

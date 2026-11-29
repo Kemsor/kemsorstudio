@@ -1,3 +1,26 @@
+html .creative-site #main.inner-page {
+ --closing-surface:#efe3d3;
+ --faq-text:#23180e;
+ --faq-muted:#5a4331;
+ --faq-accent:#815019;
+ --faq-line:#69422366;
+}
+
+/* Paint the CTA margins and gutters to meet the preceding FAQ surface. */
+html body #top.creative-site #main#main.inner-page section:has(> .standard-faq-panel) + :is(.inner-closing,.artist-media-contact) {
+ --closing-gap-top:36px;
+ --closing-gap-bottom:56px;
+ margin-block:var(--closing-gap-top) var(--closing-gap-bottom)!important;
+ box-shadow:0 0 0 100vmax var(--closing-surface)!important;
+ clip-path:inset(calc(-1 * var(--closing-gap-top)) -100vmax calc(-1 * var(--closing-gap-bottom)));
+}
+@media(max-width:750px) {
+ html body #top.creative-site #main#main.inner-page section:has(> .standard-faq-panel) + :is(.inner-closing,.artist-media-contact) {
+  --closing-gap-top:24px;
+  --closing-gap-bottom:36px;
+ }
+}
+
 /* One recognisable closing invitation across the public inner pages. */
 html body #top.creative-site #main.inner-page .inner-closing.inner-closing:not(.pl-section-content):not(.fl-section-content) {
  --inner-heading-ink:#fffaf0;--inner-heading-accent:#f1cf80;

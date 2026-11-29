@@ -76,7 +76,7 @@ Label.displayName = 'EditorialLabel';
 
 export default function FinancePage() {
   return <FinanceLayout page="finance"><div className="produce-hub finance-page">
-    <nav className="produce-breadcrumb" aria-label="Breadcrumb"><a href="/">{cmsText("FinancePage","8cc26e523fd76560","Kemsor Studios")}</a><span aria-hidden="true">/</span><a href="/services/">{cmsText("FinancePage","c9e2773f6cffc58b","Capabilities")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("FinancePage","c3671a312e88b6b4","Finance")}</span></nav>
+    <nav className="produce-breadcrumb" aria-label="Breadcrumb"><a href="/">{cmsText("FinancePage","8cc26e523fd76560","Kemsor Studios")}</a><span aria-hidden="true">/</span><a href="/capabilities/">{cmsText("FinancePage","c9e2773f6cffc58b","Capabilities")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("FinancePage","c3671a312e88b6b4","Finance")}</span></nav>
 
     <section className="inner-hero produce-hero finance-hero" aria-labelledby="finance-title">
       <figure className="produce-hero-image" aria-hidden="true"><StudioImage mediaSlot="FinancePage-1" src="/assets/stills/financing-co-production-1600.webp" srcSet={[640, 960, 1600].map(width => `/assets/stills/financing-co-production-${width}.webp ${width}w`).join(', ')} sizes="100vw" alt="" fetchPriority="high" decoding="async"/></figure>

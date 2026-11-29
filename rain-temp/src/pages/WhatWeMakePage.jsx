@@ -45,10 +45,10 @@ const formats = cmsData(()=>([
   },
 ]));
 const ways = cmsData(()=>([
-  [cmsText("WhatWeMakePage","e06c56b1e8468bce","An early idea"), cmsText("WhatWeMakePage","ff2107798bdc193a","Shape it into a project that’s ready to pitch."), '/services/#development', cmsText("WhatWeMakePage","a6c9a35f4257bb8a","Development")],
+  [cmsText("WhatWeMakePage","e06c56b1e8468bce","An early idea"), cmsText("WhatWeMakePage","ff2107798bdc193a","Shape it into a project that’s ready to pitch."), '/capabilities/#development', cmsText("WhatWeMakePage","a6c9a35f4257bb8a","Development")],
   [cmsText("WhatWeMakePage","c1c93fe9b15179f3","A finished script"), cmsText("WhatWeMakePage","91a1afa108dbc1b3","Build the budget, the plan and the team around it."), '/filmdesk/', cmsText("WhatWeMakePage","cb8018682a4f9109","FilmDesk")],
   [cmsText("WhatWeMakePage","d60c0fb0bd0784d1","A greenlit project"), cmsText("WhatWeMakePage","f02aa4bfa0450625","Get it shot on set, on location and on schedule."), '/produce/line-production/', cmsText("WhatWeMakePage","f994ab7dad5d19c2","Line production")],
-  [cmsText("WhatWeMakePage","454db9d2a49571a1","Footage in the can"), cmsText("WhatWeMakePage","8022dc45ee2b697f","Carry it through post and out to audiences."), '/services/#capability-post', cmsText("WhatWeMakePage","4a1f2db3c3946e62","Post & release")],
+  [cmsText("WhatWeMakePage","454db9d2a49571a1","Footage in the can"), cmsText("WhatWeMakePage","8022dc45ee2b697f","Carry it through post and out to audiences."), '/capabilities/#capability-post', cmsText("WhatWeMakePage","4a1f2db3c3946e62","Post & release")],
 ]));
 function Label({ children, end }) {
   return <div className="produce-label"><span>{children}</span>{end && <span>{end}</span>}</div>;

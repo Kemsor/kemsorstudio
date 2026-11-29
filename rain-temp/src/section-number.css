@@ -14,7 +14,10 @@
   --related-gold: #965715;
 }
 
-:is(.production-layout, .finance-layout) .standard-faq-heading,
+.standard-faq-heading {
+  --related-gold: var(--faq-accent);
+}
+
 .production-layout .set-related-showcase {
   --related-gold: #e9b755;
 }

@@ -20,12 +20,13 @@ export function cmsDocument(group,value,prefix=''){
  if(value===null||typeof value!=='object'){const overrides=modules[group];return overrides&&Object.hasOwn(overrides,prefix)?overrides[prefix]:value;}
  return new Proxy(value,{get(target,key){if(typeof key==='symbol')return Reflect.get(target,key);const path=prefix?`${prefix}.${key}`:String(key);const current=target[key];return typeof current==='function'?current:cmsDocument(group,current,path);}});
 }
+const currentNavigationHref=href=>typeof href==='string'?href.replace(/^\/services(?:\/index\.html|\/)?(?=[?#]|$)/,'/capabilities/'):href;
 function insertCustomLinks(entries,prefix,overrides){
  const side=prefix.split('.')[0];
  const custom=overrides[`${side}.customLinks`];
  if(!Array.isArray(custom))return entries;
  const links=custom.flatMap((link,index)=>(link.placement||defaultMenuPlacement(side))===prefix
-  ?[{id:`custom-${index}`,label:link.label,href:link.href,position:link.position}]:[]);
+  ?[{id:`custom-${index}`,label:link.label,href:currentNavigationHref(link.href),position:link.position}]:[]);
  const legacy=links.filter(link=>typeof link.position==='number')
   .map(link=>({...link,_position:link.position}));
  const sorted=[...entries,...legacy].sort((a,b)=>a._position-b._position);
@@ -44,6 +45,7 @@ export function applyNavigation(items,prefix='header',overrides=getSiteModule('n
   for(const name of ['label','title','href']){
    if(Object.hasOwn(overrides,`${key}.${name}`))value[name]=overrides[`${key}.${name}`];
   }
+  if(value.href)value.href=currentNavigationHref(value.href);
   for(const name of ['groups','links']){
    if(item[name])value[name]=applyNavigation(item[name],`${key}.${name}`,overrides);
   }

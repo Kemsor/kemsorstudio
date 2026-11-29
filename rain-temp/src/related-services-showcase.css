@@ -210,17 +210,14 @@ html body #top.creative-site #main#main.inner-page :is(.produce-hub,.line-produc
 
 /* Produce questions share the closing invitation’s background. */
 html body #top.creative-site #main#main.inner-page .produce-hub section.produce-questions:has(> .standard-faq-panel) {
-  --produce-faq-text: #23180e;
-  --produce-faq-muted: #5a4331;
-  --related-gold: #815019;
-  --produce-faq-line: #69422366;
+  --related-gold: var(--faq-accent);
   display: block !important;
   width: 100vw !important;
   max-width: none !important;
   margin: 0 calc(50% - 50vw) !important;
   padding: clamp(58px, 5vw, 78px) var(--produce-band-gutter, max(24px, calc((100vw - 1320px) / 2))) clamp(76px, 7vw, 112px) !important;
-  color: var(--produce-faq-text) !important;
-  background: var(--produce-closing-surface) !important;
+  color: var(--faq-text) !important;
+  background: var(--closing-surface) !important;
   border: 0 !important;
 }
 
@@ -230,12 +227,12 @@ html body #top.creative-site #main#main.inner-page .produce-hub .produce-questio
   max-width: 1320px !important;
   margin: 0 auto !important;
   padding: 0 !important;
-  color: var(--produce-faq-text) !important;
+  color: var(--faq-text) !important;
   background: transparent !important;
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub .produce-questions .standard-faq-panel::before {
-  background: var(--produce-closing-surface) !important;
+  background: var(--closing-surface) !important;
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub .produce-questions .standard-faq-image {
@@ -250,14 +247,14 @@ html body #top.creative-site #main#main.inner-page .produce-hub .produce-questio
 
 html body #top.creative-site #main#main.inner-page .production-layout.produce-hub .produce-questions .standard-faq-panel .standard-faq-content .standard-faq-heading h2,
 html body #top.creative-site #main#main.inner-page .production-layout.produce-hub .produce-questions .standard-faq-panel .standard-faq-content .standard-faq-heading h2 * {
-  color: var(--produce-faq-text) !important;
+  color: var(--faq-text) !important;
   font-family: var(--font-display, Georgia, serif) !important;
   font-size: clamp(42px, 4.8vw, 72px) !important;
   font-weight: 400 !important;
   line-height: 1 !important;
   letter-spacing: -.035em !important;
   text-shadow: none !important;
-  -webkit-text-fill-color: var(--produce-faq-text) !important;
+  -webkit-text-fill-color: var(--faq-text) !important;
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub .produce-questions .standard-faq-heading .produce-label,
@@ -267,12 +264,12 @@ html body #top.creative-site #main#main.inner-page .produce-hub .produce-questio
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub .produce-questions .standard-faq-list {
-  border-top: 1px solid var(--produce-faq-line) !important;
+  border-top: 1px solid var(--faq-line) !important;
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub .produce-questions .standard-faq-list details {
   border: 0 !important;
-  border-bottom: 1px solid var(--produce-faq-line) !important;
+  border-bottom: 1px solid var(--faq-line) !important;
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub .produce-questions .standard-faq-list summary {
@@ -280,9 +277,9 @@ html body #top.creative-site #main#main.inner-page .produce-hub .produce-questio
   justify-content: flex-end !important;
   gap: clamp(18px, 2vw, 30px) !important;
   padding: clamp(22px, 2.2vw, 30px) 0 !important;
-  color: var(--produce-faq-text) !important;
+  color: var(--faq-text) !important;
   font-size: clamp(16px, 1.35vw, 20px) !important;
-  -webkit-text-fill-color: var(--produce-faq-text) !important;
+  -webkit-text-fill-color: var(--faq-text) !important;
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub .produce-questions .standard-faq-list summary:focus-visible {
@@ -302,10 +299,10 @@ html body #top.creative-site #main#main.inner-page .produce-hub .produce-questio
 html body #top.creative-site #main#main.inner-page .produce-hub .produce-questions .standard-faq-list details p {
   max-width: 850px !important;
   padding: 0 0 28px 54px !important;
-  color: var(--produce-faq-muted) !important;
+  color: var(--faq-muted) !important;
   font-size: 15px !important;
   line-height: 1.7 !important;
-  -webkit-text-fill-color: var(--produce-faq-muted) !important;
+  -webkit-text-fill-color: var(--faq-muted) !important;
 }
 
 @media (max-width: 700px) {

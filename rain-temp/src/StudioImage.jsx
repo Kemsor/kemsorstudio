@@ -11,16 +11,18 @@ export function imageIdentity(src=''){
  return String(src).split('?')[0].replace(/-(640|960|1600)(?=\.)/,'').replace(/\.(webp|avif|png|jpe?g)$/i,'');
 }
 export function placementKey(page,slot,src){return `${page}|${slot}|${imageIdentity(src)}`;}
-export function getImagePlacement(mediaSlot,src){
+function currentImagePage(){
+ // Retain the existing CMS image placement keys after the public URL rename.
  const pathname=typeof location==='undefined'?'/':location.pathname;
- const page=pathname==='/'?'/':`${pathname.replace(/\/$/,'')}/`;
- const key=placementKey(page,mediaSlot,src);
- return placements[key];
+ const page=`${pathname.replace(/\/(?:index\.html)?$/,'')}/`;
+ return page===`${import.meta.env.BASE_URL}capabilities/`?'/services/':page;
+}
+export function getImagePlacement(mediaSlot,src){
+ return placements[placementKey(currentImagePage(),mediaSlot,src)];
 }
 export default function StudioImage({mediaSlot,src,srcSet,alt,altOverride,...props}){
  let replacement=getImagePlacement(mediaSlot,src);
- const pathname=typeof location==='undefined'?'/':location.pathname;
- const page=pathname==='/'?'/':`${pathname.replace(/\/$/,'')}/`;
+ const page=currentImagePage();
  const registered=slots[placementKey(page,mediaSlot,src)];
  if(registered){const values=getSiteModule(`images:${encodeURIComponent(page)}`,{});if(Object.hasOwn(values,`${registered.id}.src`)){const next=values[`${registered.id}.src`];replacement=next?{src:next,alt:values[`${registered.id}.alt`]??replacement?.alt??alt}:null;}else if(replacement!==null&&Object.hasOwn(values,`${registered.id}.alt`))replacement={...(replacement||{src}),alt:values[`${registered.id}.alt`]};}
 
