@@ -37,10 +37,10 @@ const audiences = cmsData(()=>([
   [cmsText("CastingPage","550f6a8408963f7d","Actors & performers"), cmsText("CastingPage","ef6541d10c906cae","Actors and performers looking to join the Kemsor Talent Network")],
 ]));
 const related = cmsData(()=>([
-  ['01', cmsText("CastingPage","e4a6c48edb51b7f6","Line Production & Production Management"), '/produce/line-production/', cmsText("CastingPage","70e85f5fa1c1ea83","Explore service")],
-  ['02', cmsText("CastingPage","ef190839fc77b9ff","Crew & Equipment"), '/produce/crew-equipment/', cmsText("CastingPage","ab3efc7e39b0dd35","Explore service")],
-  ['03', cmsText("CastingPage","29e728740e1c0e31","Talent Network: Find Talent"), '/find-talent/', cmsText("CastingPage","b179c93d4ec09414","Find talent")],
-  ['04', cmsText("CastingPage","da69d2347a969531","Talent Network: Join KEMSOR"), '/join/', cmsText("CastingPage","1791610155e5c6df","Join KEMSOR")],
+  ['01', cmsText("CastingPage","e4a6c48edb51b7f6","Line Production & Production Management"), '/produce/line-production/', '/assets/supplied/editorial/two-people-by-a-pickup.webp', cmsText("CastingPage","70e85f5fa1c1ea83","Explore service")],
+  ['02', cmsText("CastingPage","ef190839fc77b9ff","Crew & Equipment"), '/produce/crew-equipment/', '/assets/supplied/editorial/wood-stove-in-a-dark-room.webp', cmsText("CastingPage","ab3efc7e39b0dd35","Explore service")],
+  ['03', cmsText("CastingPage","29e728740e1c0e31","Talent Network: Find Talent"), '/find-talent/', '/assets/supplied/editorial/portrait-against-neutral-wall.webp', cmsText("CastingPage","b179c93d4ec09414","Find talent")],
+  ['04', cmsText("CastingPage","da69d2347a969531","Talent Network: Join KEMSOR"), '/join/', '/assets/supplied/editorial/performer-against-blue-backdrop.webp', cmsText("CastingPage","1791610155e5c6df","Join KEMSOR")],
 ]));
 const questions = cmsData(()=>([
   [cmsText("CastingPage","081fe0a7f737e4b9","Can actors apply to work with Kemsor?"), cmsText("CastingPage","b3ab218915d7969e","Yes. Performers can join the Kemsor Talent Network.")],
@@ -66,7 +66,7 @@ export default function CastingPage() {
 
     <ProduceProcess id="produce-process" aria-labelledby="casting-process-title" title={cmsText("CastingPage","d2fee24c1e37aeca","How we work.")} steps={steps}/>
 
-    <AudienceCollage id="casting-audiences-title" label={cmsText("CastingPage","4cfbd2dfac695c39","WHO IT’S FOR")} heading={cmsText("CastingPage","e2e842f52dda6984","Who it’s for.")} audiences={audiences} images={["/assets/stills/daylight-interior-production-960.webp","/assets/stills/courtyard-dance-production-960.webp"]} eyebrow="CHARACTER · TALENT · CARE"/>
+    <AudienceCollage id="casting-audiences-title" label={cmsText("CastingPage","4cfbd2dfac695c39","WHO IT’S FOR")} heading={cmsText("CastingPage","e2e842f52dda6984","Who it’s for.")} audiences={audiences} images={["/assets/stills/daylight-interior-production-960.webp","/assets/supplied/collection/character-makeup-960.webp"]} eyebrow="CHARACTER · TALENT · CARE"/>
 
     {/* No cleared project title, format, year or casting credit was supplied. */}
     <section className="produce-section produce-work" id="casting-work" aria-labelledby="casting-work-title"><Label>{cmsText("CastingPage","a18d5e8568660bf0","RELATED WORK")}</Label><div><MotionHeading as="h2" id="casting-work-title">{cmsText("CastingPage","6c3320916722e2da","Related work.")}</MotionHeading><TextLink href="/productions/">{cmsText("CastingPage","9fc1e7805c220253","Explore productions")}</TextLink></div></section>

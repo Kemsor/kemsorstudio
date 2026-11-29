@@ -35,10 +35,10 @@ const audiences = cmsData(()=>([
   [cmsText("CrewEquipmentPage","19f6f85ddde98be2","International productions"), cmsText("CrewEquipmentPage","d17249971d5d8557","International productions filming in India")],
 ]));
 const related = cmsData(()=>([
-  ['01', cmsText("CrewEquipmentPage","38e1fff40257eb91","Line Production & Production Management"), '/produce/line-production/'],
-  ['02', cmsText("CrewEquipmentPage","6a50ee0eee4bdebc","Shooting & On-Location Production"), '/produce/shooting-on-location/'],
-  ['03', cmsText("CrewEquipmentPage","4362ac2eef9f07b6","Casting & Talent Coordination"), '/produce/casting/'],
-  ['04', cmsText("CrewEquipmentPage","28fd260a08a522dd","India Production Services"), '/india-production-services/'],
+  ['01', cmsText("CrewEquipmentPage","38e1fff40257eb91","Line Production & Production Management"), '/produce/line-production/', '/assets/supplied/editorial/hands-adjusting-jacket.webp'],
+  ['02', cmsText("CrewEquipmentPage","6a50ee0eee4bdebc","Shooting & On-Location Production"), '/produce/shooting-on-location/', '/assets/supplied/editorial/cyclist-on-a-dirt-trail.webp'],
+  ['03', cmsText("CrewEquipmentPage","4362ac2eef9f07b6","Casting & Talent Coordination"), '/produce/casting/', '/assets/supplied/editorial/seated-performer-in-white.webp'],
+  ['04', cmsText("CrewEquipmentPage","28fd260a08a522dd","India Production Services"), '/india-production-services/', '/assets/supplied/editorial/illuminated-spire-at-night.webp'],
 ]));
 const questions = cmsData(()=>([
   [cmsText("CrewEquipmentPage","f39acc8c95799e98","Can you crew just one department?"), cmsText("CrewEquipmentPage","c880debf03564c56","Yes. We can provide a full crew or specific roles to suit the project.")],
@@ -63,7 +63,7 @@ export default function CrewEquipmentPage() {
 
     <ProduceProcess id="produce-process" aria-labelledby="crew-equipment-process-title" title={cmsText("CrewEquipmentPage","961b570a374ba235","How we work.")} steps={steps}/>
 
-    <AudienceCollage id="crew-equipment-audiences-title" label={cmsText("CrewEquipmentPage","7c816bcfcd0456e8","WHO IT’S FOR")} heading={cmsText("CrewEquipmentPage","578955b29d3b034b","Who it’s for.")} audiences={audiences} images={["/assets/stills/daylight-park-production-960.webp","/assets/stills/work-camera-crew-960.webp"]} eyebrow="FORMAT · SCALE · SCHEDULE"/>
+    <AudienceCollage id="crew-equipment-audiences-title" label={cmsText("CrewEquipmentPage","7c816bcfcd0456e8","WHO IT’S FOR")} heading={cmsText("CrewEquipmentPage","578955b29d3b034b","Who it’s for.")} audiences={audiences} images={["/assets/supplied/editorial/vehicle-on-a-desert-track.webp","/assets/supplied/collection/location-lighting-rig-960.webp"]} eyebrow="FORMAT · SCALE · SCHEDULE"/>
 
     {/* No confirmed project title, format, year or crew/equipment credit supplied. */}
     <section className="produce-section produce-work" id="crew-equipment-work" aria-labelledby="crew-equipment-work-title"><Label>{cmsText("CrewEquipmentPage","d5b8ac5425328a86","RELATED WORK")}</Label><div><MotionHeading as="h2" id="crew-equipment-work-title">{cmsText("CrewEquipmentPage","c99b9bc275a0c686","Related work.")}</MotionHeading><TextLink href="/productions/">{cmsText("CrewEquipmentPage","05bfa2fb2559ae77","Explore productions")}</TextLink></div></section>

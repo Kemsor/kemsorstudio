@@ -35,10 +35,10 @@ const audiences = cmsData(()=>([
   [cmsText("SetProductionDesignPage","e68e3980690433b0","Series"), cmsText("SetProductionDesignPage","75e731bfae2bb26a","Series that need consistent sets across many episodes")],
 ]));
 const related = cmsData(()=>([
-  ['01', cmsText("SetProductionDesignPage","e9c63afe96ba24df","Locations & Logistics"), '/produce/locations-logistics/', '/assets/stills/daylight-valley-production-960.webp'],
-  ['02', cmsText("SetProductionDesignPage","99db828495ba0c5b","Shooting & On-Location Production"), '/produce/shooting-on-location/', '/assets/stills/fort-action-production-960.webp'],
-  ['03', cmsText("SetProductionDesignPage","e06b80fcc3a2c86f","Line Production & Production Management"), '/produce/line-production/', '/assets/stills/work-camera-crew-960.webp'],
-  ['04', cmsText("SetProductionDesignPage","98185305c7e21ae0","Post-Production Supervision"), '/capabilities/#capability-post', '/assets/stills/work-period-camera-960.webp'],
+  ['01', cmsText("SetProductionDesignPage","e9c63afe96ba24df","Locations & Logistics"), '/produce/locations-logistics/', '/assets/supplied/editorial/sunlit-stone-alley.webp'],
+  ['02', cmsText("SetProductionDesignPage","99db828495ba0c5b","Shooting & On-Location Production"), '/produce/shooting-on-location/', '/assets/supplied/editorial/subway-entrance-and-bags.webp'],
+  ['03', cmsText("SetProductionDesignPage","e06b80fcc3a2c86f","Line Production & Production Management"), '/produce/line-production/', '/assets/supplied/editorial/brick-and-concrete-interior.webp'],
+  ['04', cmsText("SetProductionDesignPage","98185305c7e21ae0","Post-Production Supervision"), '/capabilities/#capability-post', '/assets/supplied/editorial/ornate-cafe-interior.webp'],
 ]));
 const questions = cmsData(()=>([
   [cmsText("SetProductionDesignPage","6a3632bec2624464","Do you work with our own production designer?"), cmsText("SetProductionDesignPage","57f85f04a3d5186f","Yes. We can support your designer with planning, builds and art department coordination.")],
@@ -63,7 +63,7 @@ export default function SetProductionDesignPage() {
 
     <ProduceProcess id="produce-process" aria-labelledby="set-production-design-process-title" title={cmsText("SetProductionDesignPage","c1f29ba3a9729fa4","How we work.")} steps={steps}/>
 
-    <AudienceCollage id="set-production-design-audiences-title" label={cmsText("SetProductionDesignPage","d9bfcbec3aa8fa07","WHO IT’S FOR")} heading={cmsText("SetProductionDesignPage","14c0a75dfd2fafbd","Who it’s for.")} audiences={audiences} images={["/assets/stills/work-period-camera-960.webp","/assets/stills/courtyard-dance-production-960.webp"]} eyebrow="VISION · WORLD · BUILD"/>
+    <AudienceCollage id="set-production-design-audiences-title" label={cmsText("SetProductionDesignPage","d9bfcbec3aa8fa07","WHO IT’S FOR")} heading={cmsText("SetProductionDesignPage","14c0a75dfd2fafbd","Who it’s for.")} audiences={audiences} images={["/assets/supplied/editorial/stone-alley-above-the-sea.webp","/assets/stills/courtyard-dance-production-960.webp"]} eyebrow="VISION · WORLD · BUILD"/>
 
     {/* No confirmed project title, format, year or set/production-design credit supplied. */}
     <section className="produce-section produce-work" id="set-production-design-work" aria-labelledby="set-production-design-work-title"><Label>{cmsText("SetProductionDesignPage","042d6a93ec602465","RELATED WORK")}</Label><div><MotionHeading as="h2" id="set-production-design-work-title">{cmsText("SetProductionDesignPage","8f258f56bd0b26cd","Related work.")}</MotionHeading><TextLink href="/productions/">{cmsText("SetProductionDesignPage","0b3d0346edbea52a","Explore productions")}</TextLink></div></section>

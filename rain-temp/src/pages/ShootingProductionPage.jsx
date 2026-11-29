@@ -35,10 +35,10 @@ const audiences = cmsData(()=>([
   [cmsText("ShootingProductionPage","50742c717d79be16","International productions"), cmsText("ShootingProductionPage","c576f57fedee3d2d","International productions filming on location in India")],
 ]));
 const related = cmsData(()=>([
-  ['01', cmsText("ShootingProductionPage","482243b6a3ff5275","Line Production & Production Management"), '/produce/line-production/'],
-  ['02', cmsText("ShootingProductionPage","2ec4d797494d3a16","Locations & Logistics"), '/produce/locations-logistics/'],
-  ['03', cmsText("ShootingProductionPage","56fa6af663fc86a6","Crew & Equipment"), '/produce/crew-equipment/'],
-  ['04', cmsText("ShootingProductionPage","c44bb9615e98684c","Post-Production Supervision"), '/capabilities/#capability-post'],
+  ['01', cmsText("ShootingProductionPage","482243b6a3ff5275","Line Production & Production Management"), '/produce/line-production/', '/assets/supplied/editorial/subway-entrance-and-sign.webp'],
+  ['02', cmsText("ShootingProductionPage","2ec4d797494d3a16","Locations & Logistics"), '/produce/locations-logistics/', '/assets/supplied/editorial/city-skyline-at-dusk.webp'],
+  ['03', cmsText("ShootingProductionPage","56fa6af663fc86a6","Crew & Equipment"), '/produce/crew-equipment/', '/assets/supplied/editorial/performer-on-a-blue-court.webp'],
+  ['04', cmsText("ShootingProductionPage","c44bb9615e98684c","Post-Production Supervision"), '/capabilities/#capability-post', '/assets/supplied/editorial/hands-holding-a-shell.webp'],
 ]));
 const questions = cmsData(()=>([
   [cmsText("ShootingProductionPage","3119d575dade4f02","Can you run a single shoot day or a short shoot?"), cmsText("ShootingProductionPage","9985628fcb06599f","Yes. From a single day to a long series schedule, scope is shaped to the project.")],
@@ -63,7 +63,7 @@ export default function ShootingProductionPage() {
 
     <ProduceProcess id="produce-process" aria-labelledby="shooting-on-location-process-title" title={cmsText("ShootingProductionPage","042eb5ee9a696993","How we work.")} steps={steps}/>
 
-    <AudienceCollage id="shooting-on-location-audiences-title" label={cmsText("ShootingProductionPage","6a8c2b565a8ed27c","WHO IT’S FOR")} heading={cmsText("ShootingProductionPage","2a53a2b39d745844","Who it’s for.")} audiences={audiences} images={["/assets/stills/daylight-snow-production-960.webp","/assets/stills/fort-action-production-960.webp"]} eyebrow="UNIT · SCHEDULE · STORY"/>
+    <AudienceCollage id="shooting-on-location-audiences-title" label={cmsText("ShootingProductionPage","6a8c2b565a8ed27c","WHO IT’S FOR")} heading={cmsText("ShootingProductionPage","2a53a2b39d745844","Who it’s for.")} audiences={audiences} images={["/assets/supplied/editorial/van-on-a-city-street.webp","/assets/hero-films/studio-intro.jpg"]} eyebrow="UNIT · SCHEDULE · STORY"/>
 
     {/* No confirmed project title, format, location or shooting/on-location credit supplied. */}
     <section className="produce-section produce-work" id="shooting-on-location-work" aria-labelledby="shooting-on-location-work-title"><Label>{cmsText("ShootingProductionPage","81636b176ac3129b","RELATED WORK")}</Label><div><MotionHeading as="h2" id="shooting-on-location-work-title">{cmsText("ShootingProductionPage","c87aac7f9dc66929","Related work.")}</MotionHeading><TextLink href="/productions/">{cmsText("ShootingProductionPage","284ccbbe932ec5bb","Explore productions")}</TextLink></div></section>

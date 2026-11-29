@@ -103,7 +103,7 @@ const process = cmsData(()=>([
   [cmsText("ServicesPage","94e943371e9fdc8d","Distribution & release"), cmsText("ServicesPage","111a2c2d4a03f144","Support the strategy and materials needed to bring the work to audiences.")],
 ]));
 
-const defaultHeroImage='/assets/services/filming.webp';
+const defaultHeroImage='/assets/supplied/editorial/sunlit-colonnade.webp';
 const projectBrief='/contact/?category=creative#project-brief';
 
 function ServiceCard({chapter}){
@@ -200,7 +200,7 @@ function CapabilityCards(){
 export function ServicesPage(){
  const hero=getSiteModule('hero:services',{});
  const heroImage=hero.image||defaultHeroImage;
- const heroAlt=hero.imageAlt??(hero.image?'':'A cinematographer operating a cinema camera on set');
+ const heroAlt=hero.imageAlt??(hero.image?'':'Sunlit stone colonnade on a city street');
  return <div className="services-overview">
   <section className="svc-hero" aria-labelledby="services-title">
    <StudioImage className="svc-hero-image" src={heroImage} alt={heroAlt} altOverride={hero.image?heroAlt:undefined} fetchPriority="high" sizes="100vw"/>

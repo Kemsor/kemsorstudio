@@ -238,9 +238,9 @@
     "alt": "People on a western street production location"
   },
   "/produce/line-production/|LineProductionPage-2|/assets/services/planning": {
-    "src": "/assets/supplied/collection/monitoring-the-shot-1600.webp",
-    "srcSet": "/assets/supplied/collection/monitoring-the-shot-640.webp 640w, /assets/supplied/collection/monitoring-the-shot-960.webp 960w, /assets/supplied/collection/monitoring-the-shot-1600.webp 987w",
-    "alt": "Camera operator monitoring a shot on a studio rig"
+    "src": "/assets/stills/daylight-train-action-1600.webp",
+    "srcSet": "/assets/stills/daylight-train-action-640.webp 640w, /assets/stills/daylight-train-action-960.webp 960w, /assets/stills/daylight-train-action-1600.webp 1600w",
+    "alt": "Performers staging an action scene on a train"
   },
   "/produce/line-production/|VisualChapters-line-production-1|/assets/stills/work-camera-crew": {
     "src": "/assets/supplied/collection/monochrome-set-operator-1600.webp",
@@ -819,9 +819,8 @@
     "alt": "Audio engineer working at a studio mixing console"
   },
   "/finance/finance-structuring/|FinanceStructuringPage-plan|/assets/services/planning": {
-    "src": "/assets/supplied/page-refresh/creative-project-planning-1600.webp",
-    "srcSet": "/assets/supplied/page-refresh/creative-project-planning-640.webp 640w, /assets/supplied/page-refresh/creative-project-planning-960.webp 960w, /assets/supplied/page-refresh/creative-project-planning-1600.webp 1600w",
-    "alt": "Creative professional working on a laptop beside camera equipment"
+    "src": "/assets/supplied/editorial/people-working-by-a-window.webp",
+    "alt": "Two people working at a table by a sunlit window"
   },
   "/finance/co-production/|CoProductionPage-brief|/assets/stills/development-packaging": {
     "src": "/assets/supplied/page-refresh/director-studio-team-1600.webp",
@@ -864,28 +863,52 @@
     "alt": "Crew member adjusting a studio light for filming"
   },
   "/finance/|FinancePage-service-2|/assets/stills/financing-co-production": {
-    "src": "/assets/supplied/page-refresh/director-studio-team-1600.webp",
-    "srcSet": "/assets/supplied/page-refresh/director-studio-team-640.webp 640w, /assets/supplied/page-refresh/director-studio-team-960.webp 960w, /assets/supplied/page-refresh/director-studio-team-1600.webp 1600w",
-    "alt": "Director and crew preparing performers on a red-lit studio set"
+    "src": "/assets/stills/work-motorcycle-set-1600.webp",
+    "srcSet": "/assets/stills/work-motorcycle-set-640.webp 640w, /assets/stills/work-motorcycle-set-960.webp 960w, /assets/stills/work-motorcycle-set-1600.webp 1600w",
+    "alt": "Film crew preparing a motorcycle scene on location"
   },
   "/finance/|FinancePage-service-3|/assets/stills/india-production-services": {
-    "src": "/assets/supplied/format-refresh/series-location-filming-1600.webp",
-    "srcSet": "/assets/supplied/format-refresh/series-location-filming-640.webp 640w, /assets/supplied/format-refresh/series-location-filming-960.webp 960w, /assets/supplied/format-refresh/series-location-filming-1600.webp 1600w",
-    "alt": "Camera crew filming a performer on a bright exterior set"
+    "src": "/assets/stills/daylight-lake-romance-1600.webp",
+    "srcSet": "/assets/stills/daylight-lake-romance-640.webp 640w, /assets/stills/daylight-lake-romance-960.webp 960w, /assets/stills/daylight-lake-romance-1600.webp 1600w",
+    "alt": "A couple on a decorated boat against a mountain backdrop"
   },
   "/finance/finance-structuring/|FinanceStructuringPage-format-3|/assets/stills/family-drama-scene": {
-    "src": "/assets/supplied/format-refresh/short-film-lighting-1600.webp",
-    "srcSet": "/assets/supplied/format-refresh/short-film-lighting-640.webp 640w, /assets/supplied/format-refresh/short-film-lighting-960.webp 960w, /assets/supplied/format-refresh/short-film-lighting-1600.webp 1600w",
-    "alt": "Crew member adjusting a studio light for filming"
+    "src": "/assets/supplied/collection/audition-camera-1600.webp",
+    "srcSet": "/assets/supplied/collection/audition-camera-640.webp 640w, /assets/supplied/collection/audition-camera-960.webp 960w, /assets/supplied/collection/audition-camera-1600.webp 1600w",
+    "alt": "Camera operator filming a performer outdoors"
   },
   "/finance/co-production/|CoProductionPage-role-0|/assets/stills/financing-co-production": {
-    "src": "/assets/supplied/format-refresh/feature-camera-team-1600.webp",
-    "srcSet": "/assets/supplied/format-refresh/feature-camera-team-640.webp 640w, /assets/supplied/format-refresh/feature-camera-team-960.webp 960w, /assets/supplied/format-refresh/feature-camera-team-1600.webp 1600w",
-    "alt": "Film crew preparing a cinema camera in an interior location"
+    "src": "/assets/stills/work-celebration-set-1600.webp",
+    "srcSet": "/assets/stills/work-celebration-set-640.webp 640w, /assets/stills/work-celebration-set-960.webp 960w, /assets/stills/work-celebration-set-1600.webp 1600w",
+    "alt": "Film crew staging a celebration inside a hall"
   },
   "/finance/international-co-productions/|InternationalCoProductionsPage-direction-1|/assets/stills/financing-co-production": {
-    "src": "/assets/supplied/page-refresh/creative-project-planning-1600.webp",
-    "srcSet": "/assets/supplied/page-refresh/creative-project-planning-640.webp 640w, /assets/supplied/page-refresh/creative-project-planning-960.webp 960w, /assets/supplied/page-refresh/creative-project-planning-1600.webp 1600w",
-    "alt": "Creative professional working on a laptop beside camera equipment"
+    "src": "/assets/hero-films/kemsor-production-1600.webp",
+    "srcSet": "/assets/hero-films/kemsor-production-640.webp 640w, /assets/hero-films/kemsor-production-960.webp 960w, /assets/hero-films/kemsor-production-1600.webp 1600w",
+    "alt": "A shot from a film set on a city street"
+  },
+  "/what-we-make/feature-films/|FaqPanel-1|/assets/stills/faq-film-studio": {
+    "src": "/assets/supplied/collection/film-reel-1600.webp",
+    "srcSet": "/assets/supplied/collection/film-reel-640.webp 640w, /assets/supplied/collection/film-reel-960.webp 960w, /assets/supplied/collection/film-reel-1600.webp 1035w",
+    "alt": "Close-up of a film reel"
+  },
+  "/what-we-make/documentaries/|FaqPanel-1|/assets/stills/faq-film-studio": {
+    "src": "/assets/supplied/collection/classic-camera-1600.webp",
+    "srcSet": "/assets/supplied/collection/classic-camera-640.webp 640w, /assets/supplied/collection/classic-camera-960.webp 960w, /assets/supplied/collection/classic-camera-1600.webp 1065w",
+    "alt": "Close-up of a vintage motion picture camera"
+  },
+  "/what-we-make/short-films/|FaqPanel-1|/assets/stills/faq-film-studio": {
+    "src": "/assets/supplied/collection/cinema-neon-1600.webp",
+    "srcSet": "/assets/supplied/collection/cinema-neon-640.webp 640w, /assets/supplied/collection/cinema-neon-960.webp 960w, /assets/supplied/collection/cinema-neon-1600.webp 987w",
+    "alt": "Neon cinema marquee at night"
+  },
+  "/finance/finance-structuring/|FinanceStructuringPage-format-1|/assets/stills/courtyard-dance-production": {
+    "src": "/assets/supplied/editorial/film-on-television.webp",
+    "alt": "Viewer watching a film on a television"
+  },
+  "/finance/|FinancePage-gap|/assets/stills/work-location-lighting": {
+    "src": "/assets/supplied/collection/camera-collaboration-1600.webp",
+    "srcSet": "/assets/supplied/collection/camera-collaboration-640.webp 640w, /assets/supplied/collection/camera-collaboration-960.webp 960w, /assets/supplied/collection/camera-collaboration-1600.webp 1600w",
+    "alt": "Two crew members reviewing a shot on a cinema camera"
   }
 }

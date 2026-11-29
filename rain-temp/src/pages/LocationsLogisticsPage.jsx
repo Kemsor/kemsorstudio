@@ -35,10 +35,10 @@ const audiences = cmsData(()=>([
   [cmsText("LocationsLogisticsPage","915ebb0dc4279be9","International productions"), cmsText("LocationsLogisticsPage","4675d89263b6c09e","International productions filming in India")],
 ]));
 const related = cmsData(()=>([
-  ['01', cmsText("LocationsLogisticsPage","6a6d8f2a98804bb9","Shooting & On-Location Production"), '/produce/shooting-on-location/'],
-  ['02', cmsText("LocationsLogisticsPage","473ea134a63e8d81","Line Production & Production Management"), '/produce/line-production/'],
-  ['03', cmsText("LocationsLogisticsPage","9657efe42372005e","Set & Production Design"), '/produce/set-production-design/'],
-  ['04', cmsText("LocationsLogisticsPage","6f87d6eac13b14b4","India Production Services"), '/india-production-services/'],
+  ['01', cmsText("LocationsLogisticsPage","6a6d8f2a98804bb9","Shooting & On-Location Production"), '/produce/shooting-on-location/', '/assets/supplied/editorial/hens-outside-a-barn.webp'],
+  ['02', cmsText("LocationsLogisticsPage","473ea134a63e8d81","Line Production & Production Management"), '/produce/line-production/', '/assets/supplied/editorial/people-in-a-shop-doorway.webp'],
+  ['03', cmsText("LocationsLogisticsPage","9657efe42372005e","Set & Production Design"), '/produce/set-production-design/', '/assets/supplied/editorial/red-staircase-with-white-rail.webp'],
+  ['04', cmsText("LocationsLogisticsPage","6f87d6eac13b14b4","India Production Services"), '/india-production-services/', '/assets/supplied/editorial/ferris-wheel-through-branches.webp'],
 ]));
 const questions = cmsData(()=>([
   [cmsText("LocationsLogisticsPage","2d714eb498ea85f0","Can you scout before we finalise the budget?"), cmsText("LocationsLogisticsPage","54caf2ee96e4607d","Yes. Early scouting helps shape a budget and schedule grounded in production realities.")],
@@ -63,7 +63,7 @@ export default function LocationsLogisticsPage() {
 
     <ProduceProcess id="produce-process" aria-labelledby="locations-logistics-process-title" title={cmsText("LocationsLogisticsPage","49a819770d03609c","How we work.")} steps={steps}/>
 
-    <AudienceCollage id="locations-logistics-audiences-title" label={cmsText("LocationsLogisticsPage","16a913e31dc9f62a","WHO IT’S FOR")} heading={cmsText("LocationsLogisticsPage","774d2b2a7b1d68be","Who it’s for.")} audiences={audiences} images={["/assets/stills/daylight-snow-production-960.webp","/assets/stills/daylight-valley-production-960.webp"]} eyebrow="STORY · PLACE · SCHEDULE"/>
+    <AudienceCollage id="locations-logistics-audiences-title" label={cmsText("LocationsLogisticsPage","16a913e31dc9f62a","WHO IT’S FOR")} heading={cmsText("LocationsLogisticsPage","774d2b2a7b1d68be","Who it’s for.")} audiences={audiences} images={["/assets/supplied/editorial/timber-interior-location.webp","/assets/stills/daylight-helicopter-action-960.webp"]} eyebrow="STORY · PLACE · SCHEDULE"/>
 
     {/* No confirmed project title, format, location or locations/logistics credit supplied. */}
     <section className="produce-section produce-work" id="locations-logistics-work" aria-labelledby="locations-logistics-work-title"><Label>{cmsText("LocationsLogisticsPage","7371969d32d68cdf","RELATED WORK")}</Label><div><MotionHeading as="h2" id="locations-logistics-work-title">{cmsText("LocationsLogisticsPage","d21d2930383329aa","Related work.")}</MotionHeading><TextLink href="/productions/">{cmsText("LocationsLogisticsPage","66e7ac1be7c57bed","Explore productions")}</TextLink></div></section>

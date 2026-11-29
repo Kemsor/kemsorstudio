@@ -38,7 +38,9 @@ function AuthShell({joining,type,children}){
  const account=accountTypes[type];
  const action=joining?'registration':'login';
  const title=account?`${account.label} ${action}`:joining?'Join the talent network':'Member login';
- return <><ManagedHero title={title} description={account?.description} image={defaultHeroImages[joining?'join':'login']} usePageSettings={false}/>
+ const heroKey=joining?'join':'login';
+ const heroImage=defaultHeroImages[`${heroKey}-${type}`]||defaultHeroImages[heroKey];
+ return <><ManagedHero title={title} description={account?.description} image={heroImage} usePageSettings={false}/>
  <section className={`auth-page auth-page-single ${joining?'auth-register':'auth-login'}`}>
   <div className="auth-panel">
    <a className="auth-back" href={link('find-talent')}>Back to talent network</a>

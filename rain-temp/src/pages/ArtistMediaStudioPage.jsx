@@ -11,7 +11,7 @@ import './artist-media-studio.css';
 
 const services = [
   {
-    title: 'Artist Portfolios', goal: 'Get Cast', purpose: 'Getting cast', image: '/assets/supplied/faq-refresh/studio-portrait-session-960.webp',
+    title: 'Artist Portfolios', goal: 'Get Cast', purpose: 'Getting cast', image: '/assets/home-gallery/photo-1593010932917-92bd21088dee-960.webp',
     description: 'Shot from the other side of the casting table. Casting teams shortlist from a few frames, so your portfolio is planned to be honest, well lit, and easy to say yes to.',
     includes: ['Close-up headshot, profile and full-length frames', 'Two to three looks: everyday, formal, and one character look', 'Intro video with your name, height, languages, and skills', 'A directed self-tape scene', 'Files sized for casting portals, agency decks and Instagram'],
     audience: 'Actors, models, dancers and new faces building their first book.',
@@ -29,7 +29,7 @@ const services = [
     audience: 'Creators, influencers, artists with a release coming up, and founders.',
   },
   {
-    title: 'Podcasting', goal: 'Launch a Show', purpose: 'Launching a podcast', image: '/assets/supplied/faq-refresh/microphone-headphones-960.webp',
+    title: 'Podcasting', goal: 'Launch a Show', purpose: 'Launching a podcast', image: '/assets/supplied/editorial/headphones-and-clapperboard.webp',
     description: 'Your own podcast set, designed around your show by our production designers. Every episode is recorded on multiple cameras with broadcast sound, then cut into a full episode and short clips.',
     includes: ['Set design built around your show’s identity', 'Multi-camera recording and professional sound', 'Full episode edit, mix and colour', 'Clips for Reels and Shorts from every episode, plus thumbnails', 'Remote guests recorded and edited in alongside the studio cameras'],
     audience: 'Hosts launching a show, audio podcasts moving to video, and brands starting a series.',

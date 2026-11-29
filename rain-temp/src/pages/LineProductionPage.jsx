@@ -35,10 +35,10 @@ const audiences = cmsData(()=>([
   [cmsText("LineProductionPage","9d4bd799385fa8cf","International productions"), cmsText("LineProductionPage","0eb0ea8ebb74e590","International productions filming in India")],
 ]));
 const related = cmsData(()=>([
-  ['01', cmsText("LineProductionPage","e0bea83ae68e79a6","Shooting & On-Location Production"), '/produce/shooting-on-location/'],
-  ['02', cmsText("LineProductionPage","55f42f3b395a745f","Crew & Equipment"), '/produce/crew-equipment/'],
-  ['03', cmsText("LineProductionPage","cd9221e7c026a4ae","Locations & Logistics"), '/produce/locations-logistics/'],
-  ['04', cmsText("LineProductionPage","b2d53ec273cb829d","India Production Services"), '/india-production-services/'],
+  ['01', cmsText("LineProductionPage","e0bea83ae68e79a6","Shooting & On-Location Production"), '/produce/shooting-on-location/', '/assets/supplied/editorial/city-rooftop-at-sunset.webp'],
+  ['02', cmsText("LineProductionPage","55f42f3b395a745f","Crew & Equipment"), '/produce/crew-equipment/', '/assets/supplied/editorial/concrete-steps-and-rails.webp'],
+  ['03', cmsText("LineProductionPage","cd9221e7c026a4ae","Locations & Logistics"), '/produce/locations-logistics/', '/assets/supplied/editorial/waterfront-skyline-and-bridge.webp'],
+  ['04', cmsText("LineProductionPage","b2d53ec273cb829d","India Production Services"), '/india-production-services/', '/assets/supplied/editorial/warm-interior-with-ceramics.webp'],
 ]));
 const questions = cmsData(()=>([
   [cmsText("LineProductionPage","fcfde817f8176874","Can you come on board for just the shoot?"), cmsText("LineProductionPage","20538e5d63b1378e","Yes. We provide focused line production on a single shoot, or partnership across the full production lifecycle.")],
@@ -67,7 +67,7 @@ export default function LineProductionPage() {
 
     <ProduceProcess id="produce-process" aria-labelledby="line-production-process-title" title={cmsText("LineProductionPage","b214ce67821e74f0","From script to post.")} label={cmsText("LineProductionPage","e8af8de0ae803f44","HOW WE WORK")} steps={steps}/>
 
-    <AudienceCollage id="line-production-audiences-title" label={cmsText("LineProductionPage","d54038a34fd342d9","WHO IT’S FOR")} heading={cmsText("LineProductionPage","66cf895570ffdc90","Who it’s for.")} audiences={audiences} images={["/assets/stills/work-camera-crew-960.webp","/assets/stills/daylight-snow-production-960.webp"]} eyebrow="ON SET · IN THE OFFICE"/>
+    <AudienceCollage id="line-production-audiences-title" label={cmsText("LineProductionPage","d54038a34fd342d9","WHO IT’S FOR")} heading={cmsText("LineProductionPage","66cf895570ffdc90","Who it’s for.")} audiences={audiences} images={["/assets/supplied/editorial/tree-lined-city-street.webp","/assets/supplied/editorial/timber-barn-interior.webp"]} eyebrow="ON SET · IN THE OFFICE"/>
 
     {/* No cleared project title, format, year or line-production credit supplied. */}
     <section className="produce-section produce-work" id="line-production-work" aria-labelledby="line-production-work-title"><Label>{cmsText("LineProductionPage","f1924c57a35eff60","RELATED WORK")}</Label><div><MotionHeading as="h2" id="line-production-work-title">{cmsText("LineProductionPage","d56ece982a2c7b7f","Related work.")}</MotionHeading><TextLink href="/productions/">{cmsText("LineProductionPage","084a13445376b39a","Explore productions")}</TextLink></div></section>

@@ -34,10 +34,10 @@ const audiences = cmsData(()=>([
   [cmsText("ProducePage","a885b60406c06a49","International productions"), cmsText("ProducePage","8fcddfbee9be56d9","International productions filming in India")],
 ]));
 const related = cmsData(()=>([
-  ['01', cmsText("ProducePage","8da7220f53d82b00","Develop"), cmsText("ProducePage","acae1d6c4d10301c","Development & Packaging"), '/develop/'],
-  ['02', cmsText("ProducePage","ddd634cf96227a1e","Finance"), cmsText("ProducePage","07b63afc5d105a0f","Financing & Investment Coordination"), '/finance/'],
-  ['04', cmsText("ProducePage","ea3af587752df832","Post"), cmsText("ProducePage","b3389d80b3340742","Production Supervision"), '/capabilities/#capability-post'],
-  [cmsText("ProducePage","8d6c260c33a26204","INDIA"), cmsText("ProducePage","e024d0c3c348eaae","India"), cmsText("ProducePage","4e2fa0d8505eb60f","Production Services"), '/india-production-services/'],
+  ['01', cmsText("ProducePage","8da7220f53d82b00","Develop"), cmsText("ProducePage","acae1d6c4d10301c","Development & Packaging"), '/develop/', '/assets/supplied/editorial/silhouettes-through-a-window.webp'],
+  ['02', cmsText("ProducePage","ddd634cf96227a1e","Finance"), cmsText("ProducePage","07b63afc5d105a0f","Financing & Investment Coordination"), '/finance/', '/assets/supplied/editorial/spiral-staircase-in-gold.webp'],
+  ['04', cmsText("ProducePage","ea3af587752df832","Post"), cmsText("ProducePage","b3389d80b3340742","Production Supervision"), '/capabilities/#capability-post', '/assets/supplied/editorial/opera-house-facade.webp'],
+  [cmsText("ProducePage","8d6c260c33a26204","INDIA"), cmsText("ProducePage","e024d0c3c348eaae","India"), cmsText("ProducePage","4e2fa0d8505eb60f","Production Services"), '/india-production-services/', '/assets/supplied/editorial/red-mushroom-in-forest.webp'],
 ]));
 const questions = cmsData(()=>([
   [cmsText("ProducePage","cfa3a3f5ab5c217c","Can we use just one of these services?"), cmsText("ProducePage","759863e24015826e","Yes. Scope is shaped to the project, never imposed as a fixed package. Bring us in for a single service, a single shoot, or the full production.")],
@@ -83,7 +83,7 @@ export default function ProducePage() {
 
     <ProduceProcess id="produce-process" aria-labelledby="produce-process-title" title={cmsText("ProducePage","3cb85b423a4cd273","How we work.")} steps={steps}/>
 
-    <AudienceCollage id="produce-audiences-title" label={cmsText("ProducePage","47804cf4de4a66ea","WHO IT’S FOR")} heading={cmsText("ProducePage","05e2d55bbb495b0d","Who it’s for.")} audiences={audiences} images={["/assets/stills/work-period-camera-960.webp","/assets/stills/daylight-valley-production-960.webp"]} eyebrow="STORY · PEOPLE · PLAN"/>
+    <AudienceCollage id="produce-audiences-title" label={cmsText("ProducePage","47804cf4de4a66ea","WHO IT’S FOR")} heading={cmsText("ProducePage","05e2d55bbb495b0d","Who it’s for.")} audiences={audiences} images={["/assets/supplied/editorial/performer-in-red-jacket.webp","/assets/supplied/editorial/train-seats-in-sunlight.webp"]} eyebrow="STORY · PEOPLE · PLAN"/>
 
     {/* No project title, year or production credit was supplied. Keep unverified
         project cards out of the page; the productions archive remains accessible. */}
@@ -95,7 +95,7 @@ export default function ProducePage() {
       label={cmsText("ProducePage","b29fbe5967528721","CONNECTED CAPABILITIES")}
       heading={cmsText("ProducePage","018bcd75038dcdf7","Related services.")}
       intro="Production works best when development, finance, on-set delivery and India production support stay connected from the same plan."
-      items={related.map(([number, title, , href]) => [number, title, href])}
+      items={related.map(([number, title, , href, image]) => [number, title, href, image])}
       actionLabel={cmsText("ProducePage","790112deede67562","Explore service")}
     />
 
