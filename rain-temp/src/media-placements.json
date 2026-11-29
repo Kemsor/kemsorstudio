@@ -862,5 +862,30 @@
     "src": "/assets/supplied/format-refresh/short-film-lighting-1600.webp",
     "srcSet": "/assets/supplied/format-refresh/short-film-lighting-640.webp 640w, /assets/supplied/format-refresh/short-film-lighting-960.webp 960w, /assets/supplied/format-refresh/short-film-lighting-1600.webp 1600w",
     "alt": "Crew member adjusting a studio light for filming"
+  },
+  "/finance/|FinancePage-service-2|/assets/stills/financing-co-production": {
+    "src": "/assets/supplied/page-refresh/director-studio-team-1600.webp",
+    "srcSet": "/assets/supplied/page-refresh/director-studio-team-640.webp 640w, /assets/supplied/page-refresh/director-studio-team-960.webp 960w, /assets/supplied/page-refresh/director-studio-team-1600.webp 1600w",
+    "alt": "Director and crew preparing performers on a red-lit studio set"
+  },
+  "/finance/|FinancePage-service-3|/assets/stills/india-production-services": {
+    "src": "/assets/supplied/format-refresh/series-location-filming-1600.webp",
+    "srcSet": "/assets/supplied/format-refresh/series-location-filming-640.webp 640w, /assets/supplied/format-refresh/series-location-filming-960.webp 960w, /assets/supplied/format-refresh/series-location-filming-1600.webp 1600w",
+    "alt": "Camera crew filming a performer on a bright exterior set"
+  },
+  "/finance/finance-structuring/|FinanceStructuringPage-format-3|/assets/stills/family-drama-scene": {
+    "src": "/assets/supplied/format-refresh/short-film-lighting-1600.webp",
+    "srcSet": "/assets/supplied/format-refresh/short-film-lighting-640.webp 640w, /assets/supplied/format-refresh/short-film-lighting-960.webp 960w, /assets/supplied/format-refresh/short-film-lighting-1600.webp 1600w",
+    "alt": "Crew member adjusting a studio light for filming"
+  },
+  "/finance/co-production/|CoProductionPage-role-0|/assets/stills/financing-co-production": {
+    "src": "/assets/supplied/format-refresh/feature-camera-team-1600.webp",
+    "srcSet": "/assets/supplied/format-refresh/feature-camera-team-640.webp 640w, /assets/supplied/format-refresh/feature-camera-team-960.webp 960w, /assets/supplied/format-refresh/feature-camera-team-1600.webp 1600w",
+    "alt": "Film crew preparing a cinema camera in an interior location"
+  },
+  "/finance/international-co-productions/|InternationalCoProductionsPage-direction-1|/assets/stills/financing-co-production": {
+    "src": "/assets/supplied/page-refresh/creative-project-planning-1600.webp",
+    "srcSet": "/assets/supplied/page-refresh/creative-project-planning-640.webp 640w, /assets/supplied/page-refresh/creative-project-planning-960.webp 960w, /assets/supplied/page-refresh/creative-project-planning-1600.webp 1600w",
+    "alt": "Creative professional working on a laptop beside camera equipment"
   }
 }
