@@ -4,7 +4,6 @@ import {cmsText,cmsData,getSiteModule} from './siteContent';
 import {CmsEntries,useCms} from './CmsContent';
 import JourneyLinks from './JourneyLinks';
 import StudioImage from './StudioImage';
-import {HomeNews} from './StudioPublishing';
 import SiteIcon from './SiteIcon';
 import MotionHeading, { MotionCopy } from './TextMotion';
 import React, { useEffect, useRef, useState } from 'react';
@@ -164,4 +163,4 @@ function ActingSchool(){return <section id="acting-school" className="home-actin
  </div>
  </section>}
 
-export default function HomePage({paused,reduced}){const {entries}=useCms();const sections=entries.filter(entry=>entry.type==='home'&&entry.metadata?.home_slot!=='hero'&&entry.slug!=='home-hero');return <><HomeColourChapters reduced={reduced}/><HeroSequence reduced={reduced} motionPaused={paused}/><Formats/><About paused={paused} reduced={reduced}/><DesignerServices reduced={reduced}/><DesignerProductions reduced={reduced}/><HomeNews/><Process/><Partners reduced={reduced} paused={paused}/><ActingSchool/><JourneyLinks/><CmsEntries entries={sections}/></>}
+export default function HomePage({paused,reduced}){const {entries}=useCms();const sections=entries.filter(entry=>entry.type==='home'&&entry.metadata?.home_slot!=='hero'&&entry.slug!=='home-hero');return <><HomeColourChapters reduced={reduced}/><HeroSequence reduced={reduced} motionPaused={paused}/><Formats/><About paused={paused} reduced={reduced}/><DesignerServices reduced={reduced}/><DesignerProductions reduced={reduced}/><Process/><Partners reduced={reduced} paused={paused}/><ActingSchool/><JourneyLinks/><CmsEntries entries={sections}/></>}
