@@ -87,6 +87,13 @@ html .creative-site #main .production-layout h3{font:500 clamp(20px,1.6vw,23px)/
 .production-layout .produce-faqs summary>span{flex:none}
 .production-layout .produce-faqs details>p{padding:0 0 22px;color:var(--pl-muted)}
 .pl-closing{background:#d2d2d2}
+.production-layout{--produce-closing-surface:#efe3d3}
+.produce-closing-band{
+  display:flow-root;
+  background:var(--produce-closing-surface);
+  box-shadow:0 0 0 100vmax var(--produce-closing-surface);
+  clip-path:inset(0 -100vmax);
+}
 .production-layout .produce-closing>div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:8%}
 .production-layout .produce-closing p{color:var(--pl-ink)}
 .production-layout .produce-closing .produce-actions{margin-top:24px}

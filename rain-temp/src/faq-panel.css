@@ -27,8 +27,7 @@ html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq
 @media(max-width:480px){html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-panel{padding:20px;border-radius:0}html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary{gap:12px;padding:18px 0;font-size:14px!important}html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list details p{padding-right:0}}
 @media(prefers-reduced-motion:reduce){html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary,html body #top.creative-site:not(.site-page-home) #main.inner-page .standard-faq-list summary>span{transition:none}}
 
-/* A related-services showcase and its FAQ form one uninterrupted closing
-   chapter on every Produce page. Keep the seam free of gaps and rules. */
+/* Related services and questions meet without a divider on Produce pages. */
 html body #top.creative-site #main#main.inner-page .production-layout .pl-section:has(.produce-related-faq-group) {
   padding-block: 0 !important;
   background: #181512 !important;
@@ -57,17 +56,13 @@ html body #top.creative-site #main#main.inner-page .produce-hub section:is(.rela
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub section:is(.related-services-showcase,.set-related-showcase) + section.produce-questions:has(> .standard-faq-panel) {
-  --related-ink: #181512;
-  --related-cream: #f7edde;
-  --related-muted: #c9bcae;
-  --related-gold: #e9b755;
   display: block !important;
   width: 100vw !important;
   max-width: none !important;
   margin: 0 calc(50% - 50vw) !important;
   padding: clamp(58px, 5vw, 78px) var(--produce-band-gutter, max(24px, calc((100vw - 1320px) / 2))) clamp(76px, 7vw, 112px) !important;
-  color: var(--related-cream) !important;
-  background: var(--related-ink) !important;
+  color: var(--produce-faq-text) !important;
+  background: var(--produce-closing-surface) !important;
   border: 0 !important;
 }
 
@@ -81,7 +76,7 @@ html body #top.creative-site #main#main.inner-page .produce-hub section:is(.rela
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub section:is(.related-services-showcase,.set-related-showcase) + .produce-questions .standard-faq-panel::before {
-  background: var(--related-ink) !important;
+  background: var(--produce-closing-surface) !important;
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub section:is(.related-services-showcase,.set-related-showcase) + .produce-questions .standard-faq-image {

@@ -107,7 +107,9 @@ export default function ProduceLayout({page,children}) {
     <div className="pl-body">{sections.map((node,index)=>{
       if(!isValidElement(node))return node;
       const id=node.props.id||`${page}-chapter-${index+1}`;
-      return styleChapter(<section id={id} className={`pl-section${hasClass(node,'produce-process')?' pl-process':''}${hasClass(node,'produce-audiences')?' pl-audiences':''}${hasClass(node,'produce-closing')?' pl-closing':''}`} aria-labelledby={node.props['aria-labelledby']} key={id}><div className="pl-width">{cloneElement(numberSection(node, nextNumber),{id:undefined,className:`${node.props.className||''} pl-section-content`})}</div></section>,index);
+      const isClosing = hasClass(node, 'produce-closing');
+      const chapter = styleChapter(<section id={id} className={`pl-section${hasClass(node,'produce-process')?' pl-process':''}${hasClass(node,'produce-audiences')?' pl-audiences':''}${isClosing?' pl-closing':''}`} aria-labelledby={node.props['aria-labelledby']} key={id}><div className="pl-width">{cloneElement(numberSection(node, nextNumber),{id:undefined,className:`${node.props.className||''} pl-section-content`})}</div></section>,index);
+      return isClosing ? <div className="produce-closing-band" key={id}>{chapter}</div> : chapter;
     })}</div>
   </div>;
 }

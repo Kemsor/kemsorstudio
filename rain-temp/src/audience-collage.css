@@ -5,7 +5,7 @@ html body #top.creative-site #main#main.inner-page section.audience-collage {
   margin-left: calc(50% - 50vw) !important;
   padding: clamp(56px, 5.5vw, 84px) var(--produce-band-gutter, max(24px, calc((100vw - 1320px) / 2))) clamp(52px, 5vw, 76px) !important;
   color: #23180e !important;
-  background: #eab54f !important;
+  background: #ececec !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
