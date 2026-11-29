@@ -1,15 +1,16 @@
-html body #top.creative-site #main#main.inner-page .production-layout #produce-process{
- --produce-stage-background:#181614;
- background:var(--produce-stage-background)!important;
- width:100vw!important;
- max-width:none!important;
- margin-inline:calc(50% - 50vw)!important;
+html body #top.creative-site #main#main.inner-page :is(.production-layout #produce-process,.services-overview #production-process,.artist-media-page #artist-process){
+ background:#181614!important;
  border-bottom:1px solid #5a472c!important;
  padding-block:clamp(48px,6vw,86px)!important;
  scroll-margin-top:110px;
 }
+html body #top.creative-site #main#main.inner-page .production-layout #produce-process{
+ width:100vw!important;
+ max-width:none!important;
+ margin-inline:calc(50% - 50vw)!important;
+}
 html body #top.creative-site #main#main.inner-page #produce-process > .pl-width{max-width:var(--inner-content-width)!important;margin-inline:auto!important}
-#produce-process .produce-stage-panel.pl-section-content{
+:is(#produce-process,#production-process,#artist-process) .produce-stage-panel{
  --inner-heading-ink:#fff7eb;
  --inner-card-ink:#fff7eb;
  --stage-gold:#e6b86e;
@@ -17,9 +18,13 @@ html body #top.creative-site #main#main.inner-page #produce-process > .pl-width{
  justify-items:center;
  padding-inline:clamp(20px,4vw,66px)!important;
 }
+:is(.svc-process,.artist-media-process) .produce-stage-panel{max-width:var(--inner-content-width,1200px);margin-inline:auto}
 .produce-stage-heading{text-align:center}
-html body #top.creative-site #main#main.inner-page #produce-process .produce-stage-label{color:var(--stage-gold)!important;-webkit-text-fill-color:var(--stage-gold)!important;margin:0 0 10px;font-size:12px!important;font-weight:700;letter-spacing:.08em}
-html body #top.creative-site #main#main.inner-page #produce-process .produce-stage-heading h2{
+html body #top.creative-site #main#main.inner-page .produce-stage-panel .produce-stage-description{
+ color:#e2d6c6!important;margin:14px 0 0;
+}
+html body #top.creative-site #main#main.inner-page .produce-stage-panel .produce-stage-label{color:var(--stage-gold)!important;-webkit-text-fill-color:var(--stage-gold)!important;margin:0 0 10px;font-size:12px!important;font-weight:700;letter-spacing:.08em}
+html body #top.creative-site #main#main.inner-page .produce-stage-panel .produce-stage-heading h2{
  line-height:1.08!important;
  letter-spacing:-.05em!important;
  color:#fff7eb!important;
@@ -27,7 +32,7 @@ html body #top.creative-site #main#main.inner-page #produce-process .produce-sta
  margin:0!important;
 }
 @layer section-heading-size{
- #top.creative-site #main #produce-process .produce-stage-heading h2{font-size:clamp(36px,4.5vw,64px)!important}
+ #top.creative-site #main .produce-stage-panel .produce-stage-heading h2{font-size:clamp(36px,4.5vw,64px)!important}
 }
 .produce-stage-list{
  width:100%;
@@ -60,13 +65,13 @@ html body #top.creative-site #main#main.inner-page #produce-process .produce-sta
  pointer-events:none;
 }
 .produce-stage-copy{max-width:33ch;margin-inline:auto;text-align:center;overflow-wrap:anywhere}
-html body #top.creative-site #main#main.inner-page #produce-process .produce-stage-copy h3{
+html body #top.creative-site #main#main.inner-page .produce-stage-panel .produce-stage-copy h3{
  font-size:clamp(19px,2vw,27px)!important;
  color:#fff7eb!important;
  -webkit-text-fill-color:#fff7eb!important;
  margin:0 0 10px;
 }
-html body #top.creative-site #main#main.inner-page #produce-process .produce-stage-copy p{
+html body #top.creative-site #main#main.inner-page .produce-stage-panel .produce-stage-copy p{
  color:#e2d6c6!important;
  -webkit-text-fill-color:#e2d6c6!important;
  margin:0;

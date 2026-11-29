@@ -3,7 +3,7 @@ import { cmsApi, useCms } from './CmsContent';
 import { TaskLoader } from './Loading';
 import EnquirySuccess from './EnquirySuccess';
 import categories from '../../shared/enquiry-categories.json';
-export default function EnquiryForm({ standalone = false, title = 'Studio enquiry', initialCategory = 'business', initialSubject = '', showHeading = true, artistBrief }) {
+export default function EnquiryForm({ standalone = false, title = 'Studio enquiry', initialCategory = 'business', initialSubject = '', showHeading = true, artistBrief, sectionId = 'send-enquiry' }) {
   const { settings, connected } = useCms();
   const request = useRef(null);
   const mounted = useRef(true);
@@ -49,7 +49,7 @@ export default function EnquiryForm({ standalone = false, title = 'Studio enquir
     } catch (reason) { if (mounted.current) setError(reason.message); }
     finally { request.current = null; if (mounted.current) setBusy(false); }
   };
-  return <section className={standalone ? "partner-enquiry-page" : "page-section page-split"} id="send-enquiry">
+  return <section className={standalone ? "partner-enquiry-page" : "page-section page-split"} id={sectionId}>
     {standalone ? (showHeading && <header className="partner-enquiry-heading"><a href="/" aria-label="Kemsor Studios home">KEMSOR STUDIOS</a><h1>{title}</h1></header>) : <div className="page-copy"><p className="page-eyebrow">CONTACT / THE STUDIO INBOX</p><h2>A conversation<br />starts here.</h2><p>Choose the kind of enquiry and tell the studio what you need. Keep the downloadable project brief above for your own records.</p></div>}
     {(!connected || !settings.enquiries_enabled) && !standalone ? <div className="page-copy"><p>Studio enquiries will open here when the contact workspace is ready.</p></div> : result ? <EnquirySuccess reference={result.reference} onAnother={()=>setResult(null)}/> : <form className="project-form page-brief-form cms-enquiry-form" onSubmit={submit} aria-label="Send a studio enquiry">
       {standalone && (!connected || !settings.enquiries_enabled) && <p role="status">Enquiry submissions are currently unavailable. Please try again later.</p>}
