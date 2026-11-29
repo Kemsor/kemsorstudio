@@ -21,7 +21,15 @@ export default function AccountDropdown({mobile=false,onOpenChange}){
   <button ref={trigger} type="button" className={mobile?'account-dropdown-trigger creative-nav-mobile-login':'account-dropdown-trigger header-login'} aria-expanded={open} aria-controls={id} onPointerUp={event=>{if(event.pointerType==='touch')setOpen(value=>!value);}} onFocus={event=>{if(event.currentTarget.matches(':focus-visible'))setOpen(true);}} onKeyDown={event=>{if(event.key==='ArrowDown'){event.preventDefault();setOpen(true);requestAnimationFrame(()=>root.current?.querySelector('.account-dropdown-panel a')?.focus());}}}><SiteIcon name={user?'people':'lock'} size={16}/><span>{user?'My account':'Login'}</span><SiteIcon name="chevron" size={13}/></button>
   <div id={id} className="account-dropdown-panel" hidden={!open}>
    <div className="account-dropdown-intro"><small>{user?'YOUR STUDIO WORKSPACE':'WELCOME TO KEMSOR'}</small><strong>{user?user.name:'Your next story starts here.'}</strong></div>
-   {user?<><a href={siteLink('profile')} onClick={()=>setOpen(false)}><SiteIcon name="people" size={18}/><span>Profile<small>Your dashboard & professional details</small></span></a><LogoutButton className="account-dropdown-logout"/></>:<><a href={siteLink('login')}><SiteIcon name="lock" size={18}/><span>Login<small>Continue to your workspace</small></span></a><div className="account-dropdown-registration"><small>REGISTER</small><a href={siteLink('join')}><SiteIcon name="people" size={18}/><span>Register as an artist</span></a><a href={`${siteLink('join')}?type=professional`}><SiteIcon name="film" size={18}/><span>Register as a film professional</span></a></div></>}
+   {user?<><a href={siteLink('profile')} onClick={()=>setOpen(false)}><SiteIcon name="people" size={18}/><span>Profile<small>Your dashboard & professional details</small></span></a><LogoutButton className="account-dropdown-logout"/></>:<>
+    <a href={siteLink('login/artist')}><SiteIcon name="people" size={18}/><span>Artist login</span></a>
+    <a href={siteLink('login/director')}><SiteIcon name="film" size={18}/><span>Director login<small>For film professionals</small></span></a>
+    <div className="account-dropdown-registration">
+     <small>REGISTER</small>
+     <a href={siteLink('join/artist')}><SiteIcon name="people" size={18}/><span>Artist registration</span></a>
+     <a href={siteLink('join/director')}><SiteIcon name="film" size={18}/><span>Director registration</span></a>
+    </div>
+   </>}
   </div>
  </div>;
 }

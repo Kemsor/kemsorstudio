@@ -1,7 +1,7 @@
 import { pageInfo, pageHref } from './pageInfo.js';
 
 export const defaultSiteUrl = 'https://app.kemsorstudio.com';
-export const noIndexPages = new Set(['login', 'join', 'profile', 'casting-call']);
+export const noIndexPages = new Set(['login', 'login-artist', 'login-director', 'join', 'join-artist', 'join-director', 'profile', 'casting-call']);
 export function siteOrigin(value = defaultSiteUrl) {
  const url = new URL(value);
  if (!['https:', 'http:'].includes(url.protocol)) throw new Error('Site URL must use HTTP or HTTPS');

@@ -46,8 +46,12 @@ export function talentRouter(db,{imageKind}){
  });
  router.post('/api/talent/login',async(req,res)=>{
   const email=value(req.body.email,254).toLowerCase();fail(!(await rateLimited(db,`talent-login:${req.ip}`,25,900))&&!(await rateLimited(db,`talent-email:${email}`,10,900)),'Too many attempts. Try again in 15 minutes.',429);
-  const user=(await rows(db,'SELECT id,password_hash,status FROM talent_accounts WHERE email=?',[email]))[0];const valid=await verifyPassword(value(req.body.password,200),user?.password_hash||await hashPassword('invalid-account-dummy'));
-  fail(user&&valid&&user.status!=='suspended','Email or password is incorrect.',401);await audit(db,null,'member_login','talent',user.id);await renew(req);req.session.memberId=user.id;req.session.csrf=token();await save(req);res.json({ok:true});
+  const role=req.body.role;
+  fail(role===undefined||['artist','hirer'].includes(role),'Choose Artist or Director sign-in.');
+  const user=(await rows(db,'SELECT id,password_hash,status,role FROM talent_accounts WHERE email=?',[email]))[0];const valid=await verifyPassword(value(req.body.password,200),user?.password_hash||await hashPassword('invalid-account-dummy'));
+  const message=role?'Sign-in failed. Check your email, password and account type.':'Email or password is incorrect.';
+  fail(user&&valid&&user.status!=='suspended'&&(role===undefined||user.role===role),message,401);
+  await audit(db,null,'member_login','talent',user.id);await renew(req);req.session.memberId=user.id;req.session.csrf=token();await save(req);res.json({ok:true});
  });
  router.post('/api/talent/logout',member,async(req,res)=>{await audit(db,null,'member_logout','talent',req.member.id);delete req.session.memberId;req.session.csrf=token();await save(req);res.json({ok:true});});
  router.post('/api/talent/profile',member,async(req,res)=>{

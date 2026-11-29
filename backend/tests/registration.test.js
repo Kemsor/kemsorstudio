@@ -50,7 +50,9 @@ test('Artists can register, edit their profile, log out/in and appear only after
  await admin.post(`/admin/talent/${user.id}`).type('form').send({_csrf:adminCsrf,status:'approved',contact_checked:'on'}).expect(302);
  const listing=(await request(app).get('/api/talent?city=Dehradun&profession=Actor&language=Hindi')).body;assert.equal(listing.people[0].id,user.id);assert.equal(listing.people[0].email,undefined);
  await post(account,'/api/talent/logout',{}).then(res=>assert.equal(res.status,200));assert.equal((await account.agent.get('/api/talent/session')).body.user,null);
- await post(account,'/api/talent/login',{email:'artist-registration@example.test',password}).then(res=>assert.equal(res.status,200));assert.equal((await account.agent.get('/api/talent/session')).body.user.id,user.id);
+ await post(account,'/api/talent/login',{email:user.email,password,role:'hirer'}).then(res=>assert.equal(res.status,401));
+ assert.equal((await account.agent.get('/api/talent/session')).body.user,null);
+ await post(account,'/api/talent/login',{email:user.email,password,role:'artist'}).then(res=>assert.equal(res.status,200));assert.equal((await account.agent.get('/api/talent/session')).body.user.id,user.id);
  await post(account,'/api/talent/profile',{name:'Artist registration fixture',visible:false}).then(res=>assert.equal(res.status,200));assert.equal((await request(app).get('/api/talent')).body.people.length,0);
 });
 test('All 42 filmmaking roles across all eight departments register, retain their specialty and receive a workspace',async()=>{
@@ -82,6 +84,11 @@ test('Registration rejects invalid roles, mismatched specialties, missing consen
 test('Registrations retain the five-per-hour limit and studio approval requirements',async()=>{
  const account=client();for(let index=0;index<5;index++)await post(account,'/api/talent/register',body(`limited-${index}@example.test`,{consent:false})).then(res=>assert.equal(res.status,422));
  await post(account,'/api/talent/register',body('limited-final@example.test')).then(res=>assert.equal(res.status,429));
- const professional=client();await post(professional,'/api/talent/login',{email:'professional-1@example.test',password}).then(res=>assert.equal(res.status,200));
+ const credentials={email:'professional-1@example.test',password};
+ const professional=client();
+ await post(professional,'/api/talent/login',{...credentials,role:'admin'}).then(res=>assert.equal(res.status,422));
+ await post(professional,'/api/talent/login',{...credentials,role:'artist'}).then(res=>assert.equal(res.status,401));
+ assert.equal((await professional.agent.get('/api/talent/session')).body.user,null);
+ await post(professional,'/api/talent/login',{...credentials,role:'hirer'}).then(res=>assert.equal(res.status,200));
  await post(professional,'/api/talent/enquiries',{artistId:1,project:'Test',message:'Test'}).then(res=>assert.equal(res.status,403));
 });

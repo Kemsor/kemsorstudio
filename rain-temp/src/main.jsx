@@ -70,6 +70,10 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (!location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
 const ManagedPageFaq=lazy(()=>import('./FaqPanel').then(module=>({default:module.ManagedPageFaq})));
+const memberAccess=(name,type)=>lazy(()=>import('./pages/TalentPages').then(module=>{
+ const Page=module[name];
+ return {default:()=> <Page type={type}/>};
+}));
 
 const routes={
  'person-detail':lazy(()=>import('./pages/ProductionPersonPage')),
@@ -85,8 +89,12 @@ const routes={
  'india-production-services':lazy(()=>import('./pages/IndiaProductionServicesPage')),
  'how-we-work':lazy(()=>import('./pages/HowWeWorkPage')),
  'find-talent':lazy(()=>import('./pages/TalentPages').then(m=>({default:m.FindTalentPage}))),
- 'join':lazy(()=>import('./pages/TalentPages').then(m=>({default:m.JoinPage}))),
- 'login':lazy(()=>import('./pages/TalentPages').then(m=>({default:m.LoginPage}))),
+ 'join':memberAccess('JoinPage'),
+ 'join-artist':memberAccess('JoinPage','artist'),
+ 'join-director':memberAccess('JoinPage','director'),
+ 'login':memberAccess('LoginPage'),
+ 'login-artist':memberAccess('LoginPage','artist'),
+ 'login-director':memberAccess('LoginPage','director'),
  'profile':lazy(()=>import('./pages/TalentPages').then(m=>({default:m.ProfilePage}))),
  'script-to-production':lazy(()=>import('./pages/ProductionTool')),
 

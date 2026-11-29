@@ -8,6 +8,26 @@ html body #top.creative-site .creative-header .account-dropdown-panel .account-d
 @media(max-width:1440px){html body #top.creative-site .creative-header .account-dropdown-mobile .account-dropdown-trigger{width:100%;justify-content:flex-start;border:1px solid #e4ddcf!important;background:#fff!important;color:#302b24!important;-webkit-text-fill-color:#302b24!important;padding:13px 16px;border-radius:14px}.account-dropdown-mobile .account-dropdown-trigger>.site-icon:last-child{margin-left:auto}html body #top.creative-site .creative-header .account-dropdown-mobile .account-dropdown-panel{position:static;width:100%;max-width:none;box-shadow:none;border-radius:14px;margin-top:10px}.account-dropdown-mobile .account-dropdown-panel a{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.account-dropdown-trigger>.site-icon:last-child{transition:none}}
 
+html body #top.creative-site .creative-header .account-dropdown-panel {
+  --account-row-inset: 12px;
+  --account-icon-width: 18px;
+  --account-icon-gap: 11px;
+  --account-label-inset: calc(var(--account-row-inset) + var(--account-icon-width) + var(--account-icon-gap));
+}
+html body #top.creative-site .creative-header .account-dropdown-panel a {
+  justify-content: flex-start;
+  gap: var(--account-icon-gap);
+  padding-inline: var(--account-row-inset);
+  text-align: left;
+}
+.account-dropdown-panel a > .site-icon {
+  width: var(--account-icon-width);
+}
+html body #top.creative-site .creative-header .account-dropdown-panel :is(.account-dropdown-intro,.account-dropdown-registration > small,.account-dropdown-logout) {
+  padding-inline-start: var(--account-label-inset);
+  text-align: left;
+}
+
 /* Account text and icons must remain readable on the dark navigation surface. */
 html body #top.creative-site .creative-header .header-account-links .account-dropdown .account-dropdown-trigger,
 html body #top.creative-site .creative-header .header-account-links .account-dropdown .account-dropdown-trigger :is(span,svg){

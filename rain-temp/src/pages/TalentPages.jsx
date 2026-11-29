@@ -11,6 +11,7 @@ import {api,siteLink,publicPreview,previewMessage} from '../talent-api';
 import '../talent.css';
 import {useMember,LogoutButton} from '../MemberSession';
 import {demoTalent} from '../demo-talent';
+import {defaultHeroImages} from '../default-hero-images';
 import './talent-directory.css';
 import './talent-discovery.css';
 import './workspace-light.css';
@@ -24,13 +25,32 @@ function Notice({error,message}){return <>{error&&<p className="talent-notice" r
 function Field({label,name,type='text',...props}){return <label className="talent-field">{label}{type==='textarea'?<textarea name={name} {...props}/>:type==='password'?<PasswordInput name={name} {...props}/>:<input type={type} name={name} {...props}/>}</label>}
 const formObject=form=>Object.fromEntries(new FormData(form));
 function Portrait({person}){return person.demo?<StudioImage mediaSlot="TalentPages-1" src={person.portrait} alt={`Dummy avatar for ${person.name}`} loading="lazy"/>:person.image_id?<StudioImage mediaSlot="TalentPages-2" src={`/media/${person.image_id}`} alt={`${person.name} portfolio portrait`} loading="lazy"/>:<div className="talent-initial" aria-hidden="true">{person.name?.slice(0,1)}</div>}
-function AuthShell({joining,children}){
+const accountTypes = {
+ artist: {label:'Artist', role:'artist', description:'Manage your portfolio and casting opportunities.'},
+ director: {label:'Director', role:'hirer', description:'For directors, casting teams, producers and other film professionals.'},
+};
+const directorDepartment=departments.find(department=>department.roles.some(role=>role.name==='Director'));
+
+function AuthShell({joining,type,children}){
  const {user,loading}=useMember();
  useEffect(()=>{if(user)location.replace(link('profile'));},[user]);
  if(loading||user)return <p className="talent-section" role="status">Opening your workspace…</p>;
- return <><ManagedHero title={joining?'Join the talent network':'Member login'} description={joining?'Join the artists, crew and production professionals behind the frame.':'Sign in to manage your profile and conversations.'}/>
+ const account=accountTypes[type];
+ const action=joining?'registration':'login';
+ const title=account?`${account.label} ${action}`:joining?'Join the talent network':'Member login';
+ return <><ManagedHero title={title} description={account?.description} image={defaultHeroImages[joining?'join':'login']} usePageSettings={false}/>
  <section className={`auth-page auth-page-single ${joining?'auth-register':'auth-login'}`}>
-  <div className="auth-panel"><a className="auth-back" href={link('find-talent')}>Back to talent network</a><p className="page-eyebrow">{joining?'JOIN KEMSOR':'MEMBER LOGIN'}</p><h2>{joining?'Create your account':'Welcome back'}</h2><p className="auth-description">{joining?'Choose your role and make your introduction.':'Enter your details to continue to your workspace.'}</p>{publicPreview&&<p className="talent-notice" role="status">{previewMessage}</p>}{children}</div>
+  <div className="auth-panel">
+   <a className="auth-back" href={link('find-talent')}>Back to talent network</a>
+   <h2>{account ? (joining?'Create your account':'Sign in') : 'Choose your account type'}</h2>
+   {publicPreview&&<p className="talent-notice" role="status">{previewMessage}</p>}
+   {joining ? (!account&&<ul className="registration-links">
+    {Object.entries(accountTypes).map(([key,option])=><li key={key}><a href={link(`join/${key}`)}>{option.label} registration</a></li>)}
+   </ul>) : <nav className="login-paths" aria-label="Sign-in type">
+    {Object.entries(accountTypes).map(([key,option])=><a key={key} href={link(`login/${key}`)} aria-current={type===key?'page':undefined}>{option.label} login</a>)}
+   </nav>}
+   {children}
+  </div>
  </section></>;
 }
 function ProfessionalFields({initialDepartment='',initialRole=''}){
@@ -38,9 +58,57 @@ function ProfessionalFields({initialDepartment='',initialRole=''}){
  const options=departments.find(item=>item.name===department)?.roles||[];
  return <><label className="talent-field">Which department are you in?<select name="department" required value={department} onChange={e=>{setDepartment(e.target.value);setSpecialty('');}}><option value="">Choose your department</option>{departments.map(item=><option key={item.id}>{item.name}</option>)}</select></label><label className="talent-field">Your professional role<select name="specialty" required disabled={!department} value={specialty} onChange={e=>setSpecialty(e.target.value)}><option value="">{department?'Choose your role':'Choose a department first'}</option>{options.map(item=><option key={item.name}>{item.name}</option>)}</select></label><p className="professional-role-description" aria-live="polite">{options.find(item=>item.name===specialty)?.description}</p></>;
 }
-export function JoinPage(){const professional=new URLSearchParams(location.search).get('type')==='professional',role=professional?'hirer':'artist';const [error,setError]=useState(''),[busy,setBusy]=useState(false);async function submit(e){e.preventDefault();setBusy(true);setError('');const data=formObject(e.currentTarget);try{await api('/api/talent/register',{...data,role,consent:data.consent==='on',adult:data.adult==='on'});location.assign(link('profile'));}catch(e){setError(e.message);setBusy(false);}}
- return <AuthShell joining><nav className="registration-paths" aria-label="Registration type"><a href={link('join')} aria-current={!professional?'page':undefined}>Artist registration</a><a href={`${link('join')}?type=professional`} aria-current={professional?'page':undefined}>Film professional registration</a></nav><h3>{professional?'Register as a film professional':'Register as an artist'}</h3><p>{professional?'Find artists and build your production network.':'Introduce your craft and build your artist profile.'}</p><form className="talent-form" onSubmit={submit}>{professional&&<ProfessionalFields/>}<Field label="Full name" name="name" autoComplete="name" required maxLength={100}/><Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254}/><Field label="Password · at least 12 characters" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={200} required/><label className="talent-check"><input type="checkbox" name="adult" required/> I am 18 or older.</label><label className="talent-check"><input type="checkbox" name="consent" required/> I agree that KEMSOR may store my registration and profile details to operate this talent service. I choose separately whether to publish my portfolio.</label><a href={link('legal')}>Privacy information</a><Notice error={error}/><button className="talent-button" disabled={busy||publicPreview}>{busy?'Creating your account…':'Create account'}</button><p>Already registered? <a href={link('login')}>Log in</a></p></form></AuthShell>}
-export function LoginPage(){const [error,setError]=useState(''),[busy,setBusy]=useState(false);async function submit(e){e.preventDefault();setBusy(true);try{await api('/api/talent/login',formObject(e.currentTarget));location.assign(link('profile'));}catch(e){setError(e.message);setBusy(false);}}return <AuthShell><form className="talent-form" onSubmit={submit}><Field label="Email" name="email" type="email" autoComplete="email" required/><Field label="Password" name="password" type="password" autoComplete="current-password" required/><Notice error={error}/><button className="talent-button" disabled={busy||publicPreview}>{busy?'Signing in…':'Sign in'}</button><div className="auth-register-prompt"><p>New to KEMSOR?</p><a className="auth-register-button" href={link('join')}>Create an account</a></div><p>For account access help, <a href={link('contact')}>contact the studio</a>.</p></form></AuthShell>}
+export function JoinPage({type}){
+ const legacyProfessional=!type&&new URLSearchParams(location.search).get('type')==='professional';
+ const selectedType=legacyProfessional?'director':type;
+ const [error,setError]=useState(''),[busy,setBusy]=useState(false);
+ async function submit(event){
+  event.preventDefault();
+  setBusy(true);
+  setError('');
+  const data=formObject(event.currentTarget);
+  try{
+   await api('/api/talent/register',{...data,role:accountTypes[selectedType].role,consent:data.consent==='on',adult:data.adult==='on'});
+   location.assign(link('profile'));
+  }catch(error){setError(error.message);setBusy(false);}
+ }
+ return <AuthShell joining type={selectedType}>
+  {selectedType?<form className="talent-form" onSubmit={submit}>
+   {selectedType==='director'&&<ProfessionalFields initialDepartment={legacyProfessional?'':directorDepartment.name} initialRole={legacyProfessional?'':'Director'}/>}
+   <Field label="Full name" name="name" autoComplete="name" required maxLength={100}/>
+   <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254}/>
+   <Field label="Password · at least 12 characters" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={200} required/>
+   <label className="talent-check"><input type="checkbox" name="adult" required/> I am 18 or older.</label>
+   <label className="talent-check"><input type="checkbox" name="consent" required/> I agree that KEMSOR may store my registration and profile details to operate this talent service. I choose separately whether to publish my portfolio.</label>
+   <a href={link('legal')}>Privacy information</a>
+   <Notice error={error}/>
+   <button className="talent-button" disabled={busy||publicPreview}>{busy?'Creating your account…':'Create account'}</button>
+   <p>Already registered? <a href={link(`login/${selectedType}`)}>Log in</a></p>
+  </form>:<p>Already registered? <a href={link('login')}>Choose where to log in</a>.</p>}
+ </AuthShell>;
+}
+export function LoginPage({type}){
+ const [error,setError]=useState(''),[busy,setBusy]=useState(false);
+ async function submit(event){
+  event.preventDefault();
+  setBusy(true);
+  setError('');
+  try{
+   await api('/api/talent/login',{...formObject(event.currentTarget),role:accountTypes[type].role});
+   location.assign(link('profile'));
+  }catch(error){setError(error.message);setBusy(false);}
+ }
+ return <AuthShell type={type}>
+  {type?<form className="talent-form" onSubmit={submit}>
+   <Field label="Email" name="email" type="email" autoComplete="email" required/>
+   <Field label="Password" name="password" type="password" autoComplete="current-password" required/>
+   <Notice error={error}/>
+   <button className="talent-button" disabled={busy||publicPreview}>{busy?'Signing in…':'Sign in'}</button>
+   <div className="auth-register-prompt"><p>New to KEMSOR?</p><a className="auth-register-button" href={link(`join/${type}`)}>Create an account</a></div>
+   <p>For account access help, <a href={link('contact')}>contact the studio</a>.</p>
+  </form>:<p>New to KEMSOR? <a href={link('join')}>Choose a registration page</a>.</p>}
+ </AuthShell>;
+}
 export function FindTalentPage(){const id=new URLSearchParams(location.search).get('id');return id?<TalentProfilePage id={id}/>:<TalentDirectoryPage/>;}
 function TalentProfilePage({id}){
  const demo=id.startsWith('demo-'),[person,setPerson]=useState(()=>demo?demoTalent.find(p=>p.id===id)||null:null),[loading,setLoading]=useState(!demo),[error,setError]=useState(''),[message,setMessage]=useState(''),[saved,setSaved]=useState(false),[busy,setBusy]=useState(false),[sent,setSent]=useState(false);

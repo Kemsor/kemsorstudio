@@ -28,7 +28,7 @@ html .creative-site #main .auth-panel .auth-register-button{background-image:non
 @media(max-width:800px){html .creative-site #main .auth-page{grid-template-columns:1fr;padding:22px 18px 40px;max-width:650px}html .creative-site #main .auth-story{min-height:260px;padding:30px;border-radius:18px 18px 0 0;gap:28px}html .creative-site #main .auth-story-copy h1{max-width:none;font-size:28px}.auth-story-copy h1 br{display:none}html .creative-site #main .auth-story-copy p{max-width:none;margin-top:14px}html .creative-site #main .auth-story-foot{display:none}html .creative-site #main .auth-panel{padding:28px;border:1px solid #e1e1e1;border-top:0;border-radius:0 0 18px 18px}}
 @media(max-width:380px){html .creative-site #main .auth-panel{padding:22px}.auth-panel .talent-role{grid-template-columns:1fr!important}.auth-panel .talent-role label{min-height:0}}
 
-.registration-paths{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}.registration-paths a{padding:10px 14px;border:1px solid #d5c5b1;border-radius:24px;text-decoration:none;color:#3b3023;font-size:14px}.registration-paths a[aria-current=page]{background:#24190d;color:#fff;border-color:#24190d}.professional-role-description{font-size:14px;line-height:1.6;color:#665646;margin:0;min-height:24px}.professional-discovery{display:flex;gap:24px;justify-content:space-between;align-items:center;padding:28px;margin:24px 0;border:1px solid #dbc8ad;border-radius:24px;background:linear-gradient(130deg,#fff9ef,#f1f1fc)}.professional-discovery h2{font-size:clamp(22px,3vw,32px);margin:8px 0}.professional-discovery .talent-button{flex-shrink:0}@media(max-width:640px){.professional-discovery{align-items:flex-start;flex-direction:column}}
+.login-paths{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}.login-paths a{padding:10px 14px;border:1px solid #d5c5b1;border-radius:24px;text-decoration:none;color:#3b3023;font-size:14px}.login-paths a[aria-current=page]{background:#24190d;color:#fff;border-color:#24190d}.professional-role-description{font-size:14px;line-height:1.6;color:#665646;margin:0;min-height:24px}.professional-discovery{display:flex;gap:24px;justify-content:space-between;align-items:center;padding:28px;margin:24px 0;border:1px solid #dbc8ad;border-radius:24px;background:linear-gradient(130deg,#fff9ef,#f1f1fc)}.professional-discovery h2{font-size:clamp(22px,3vw,32px);margin:8px 0}.professional-discovery .talent-button{flex-shrink:0}@media(max-width:640px){.professional-discovery{align-items:flex-start;flex-direction:column}}
 
 html .creative-site #main .auth-page-single {
   display:block;
@@ -37,4 +37,19 @@ html .creative-site #main .auth-page-single {
 html .creative-site #main .auth-page-single .auth-panel {
   border:1px solid #e1e1e1;
   border-radius:20px;
+}
+.auth-page-single .login-paths {
+  margin-top: 16px;
+}
+.auth-page-single .registration-links {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 1.25rem;
+  margin-block: 16px;
+}
+.auth-page-single .registration-links a {
+  text-decoration: underline;
+}
+.auth-page-single.auth-register .auth-panel > .talent-form {
+  margin-top: 16px;
 }
