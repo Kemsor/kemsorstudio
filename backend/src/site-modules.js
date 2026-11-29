@@ -84,7 +84,8 @@ const workInFrameFields = [
    ['enabled','Show this slide','boolean',true],['position','Display order','number',index+1],
    ['title','Title','text',slide.title],['category','Category','text',slide.category],
    ['image','Image or poster','image',placement?.src||slide.image],['alt','Image description','text',placement?.alt||slide.alt||''],
-   ['href','Link destination','link',slide.href],['note','Note above the slide','text',slide.note||''],
+   ['href','Link destination','link',slide.href],
+   ...(slide.id==='featured'?[]:[['note','Note above the slide','text',slide.note||'']]),
   ].map(([key,label,type,value])=>({key:`slides.${slide.id}.${key}`,label:`Slide ${index+1} · ${slide.title}: ${label}`,type,default:value}));
  }),
 ];
@@ -137,11 +138,10 @@ const pageRegistry=new Map([
 const contentPageKeys=new Set(contentPages.map(page=>page.key));
 const pageExtras={
  home:[['Homepage hero slides','/admin/manage/hero',true],['Showreel',editUrl('videos','showreel')],['The work. In frame.',editUrl('home-work-in-frame'),true],['Default hero text and additional content','/admin/pages/home/sections']],
- leadership:[['Founder biography and portrait',editUrl('leadership')],['Team profiles','/admin/content?type=team']],
- careers:[['Introduction and hiring process',editUrl('careers-copy')],['Career opportunities','/admin/content?type=career']],
+ leadership:[['Founder biography and portrait',editUrl('leadership')],['Leadership and team profiles','/admin/content?type=team'],['Add board member','/admin/content/new?type=team&board=1']],
+ careers:[['Introduction and hiring process',editUrl('careers-copy')]],
  productions:[['Production listings','/admin/content?type=production']],
  'press-media':[['News posts','/admin/content?type=news'],['Press resources','/admin/content?type=press_asset'],['Media partners','/admin/content?type=media_partner']],
- blog:[['Blog posts','/admin/content?type=blog']],
  contact:[['Contact and site settings','/admin/settings',true]],
  legal:[['Legal documents','/admin/manage/legal',true]],
  'privacy-policy':[['Privacy policy document','/admin/manage/legal',true]],

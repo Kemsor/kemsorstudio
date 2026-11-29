@@ -1,14 +1,38 @@
-import React,{useState} from 'react';
-import {useMember} from './MemberSession';
+import React,{useRef,useState} from 'react';
 import {api} from './talent-api';
+
 export default function CastingApplicationForm({call,settings}){
- const {user,loading}=useMember();const [busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('');
- async function submit(event){event.preventDefault();const fields=Object.fromEntries(new FormData(event.currentTarget));setBusy(true);setError('');try{const response=await api(`/api/casting-calls/${call.id}/applications`,{...fields,consent:fields.consent==='on',terms_version:settings.version});setSuccess(response.message);}catch(error){setError(error.message);}finally{setBusy(false);}}
- if(call.state!=='open')return null;
- if(!settings?.enabled)return <p className="casting-board-note">Online applications will open soon.</p>;
- if(loading)return <p role="status">Checking your account…</p>;
- if(!user)return <p><a href="/login/">Sign in</a> with a talent account to apply. <a href="/join/">Join the talent network</a>.</p>;
- if(user.role!=='artist')return <p>Applications are available to talent accounts.</p>;
- if(success)return <div role="status"><p>{success}</p><a href="/profile/#applications">My applications</a></div>;
- return <details className="casting-apply"><summary>Apply for a role</summary><form onSubmit={submit}><p>Your current talent profile will be included with this application. <a href="/profile/#profile">Review your profile</a>.</p><label>Role<select name="role_key" required><option value="">Choose a role</option>{call.roles.map(role=><option key={role.id} value={role.id}>{role.name}</option>)}</select></label><label>Message to the casting team<textarea name="message" rows="4" required maxLength="4000"/></label><label>Audition / portfolio links (optional)<textarea name="audition_links" rows="3" maxLength="8000" placeholder="https://…"/><small>Up to five HTTPS links, one per line. Ensure the casting team can access them.</small></label><details><summary>Casting application terms · {settings.version}</summary><p className="casting-requirements">{settings.terms}</p></details><label className="casting-consent"><input type="checkbox" name="consent" required/> I accept these casting application terms and agree to share my profile and audition links with the studio for this application.</label>{error&&<p role="alert">{error}</p>}<button type="submit" disabled={busy}>{busy?'Submitting…':'Submit application'}</button></form></details>;
+ const submitting=useRef(false);
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('');
+ async function submit(event){
+  event.preventDefault();
+  if(submitting.current)return;
+  const fields=Object.fromEntries(new FormData(event.currentTarget));
+  submitting.current=true;
+  setBusy(true);
+  setError('');
+  try{
+   const response=await api(`/api/casting-calls/${call.id}/applications`,{...fields,guest:true,consent:fields.consent==='on',terms_version:settings.version});
+   setSuccess(response.message);
+  }catch(error){setError(error.message);}
+  finally{submitting.current=false;setBusy(false);}
+ }
+ if(!settings.enabled)return <p>Online applications are currently unavailable.</p>;
+ if(success)return <p role="status">{success}</p>;
+ return <form onSubmit={submit}>
+  <label>Role<select name="role_key" required defaultValue={call.roles.length===1?call.roles[0].id:''}>
+   <option value="">Choose a role</option>{call.roles.map(role=><option key={role.id} value={role.id}>{role.name}</option>)}
+  </select></label>
+  <label>Full name<input name="name" autoComplete="name" required maxLength="160"/></label>
+  <label>Phone number<input name="phone" type="tel" autoComplete="tel" required maxLength="40"/></label>
+  <label>Email address<input name="email" type="email" autoComplete="email" required maxLength="254"/></label>
+  <label>Location<input name="location" autoComplete="address-level2" required maxLength="200"/></label>
+  <label>Address<textarea name="address" autoComplete="street-address" rows="2" required maxLength="1000"/></label>
+  <label>Experience<textarea name="experience" rows="4" required maxLength="4000"/></label>
+  <label>Audition or portfolio links (optional)<textarea name="audition_links" rows="2" maxLength="8000"/><small>Paste up to five share links, one per line. You can leave this field blank.</small></label>
+  <details><summary>Casting application terms</summary><p className="casting-requirements">{settings.terms}</p></details>
+  <label className="casting-consent"><input type="checkbox" name="consent" required/> I accept the casting application terms and agree to share these details with the casting team.</label>
+  {error&&<p role="alert">{error}</p>}
+  <button type="submit" disabled={busy}>{busy?'Submitting…':'Submit application'}</button>
+ </form>;
 }

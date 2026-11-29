@@ -18,3 +18,11 @@ html body #top.creative-site #main.inner-page .leadership-page .leadership-honou
 html body #top.creative-site #main.inner-page .leadership-page .leadership-kicker{font-size:10px!important;line-height:1.7!important;letter-spacing:.13em}
 html body #top.creative-site #main.inner-page .leadership-page .leadership-tagline{font-family:Manrope,sans-serif!important;font-size:clamp(18px,2vw,23px)!important;line-height:1.55!important}
 html body #top.creative-site #main.inner-page .leadership-page .leadership-quote blockquote>p{font-family:Manrope,sans-serif!important;font-size:clamp(26px,3.2vw,38px)!important;line-height:1.45!important;letter-spacing:-.025em}
+
+.leadership-board{padding-block:clamp(40px,6vw,80px);scroll-margin-top:90px}
+.leadership-board>h2{margin:0 0 24px;font-size:clamp(28px,4vw,46px)}
+.leadership-board-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
+.leadership-board-profile{border:1px solid #29272325;border-radius:12px;overflow:hidden;background:#fff;overflow-wrap:anywhere}
+.leadership-board-profile>img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 30%}
+.leadership-board-profile>div{padding:24px}
+.leadership-board-profile h3{margin:0 0 12px}

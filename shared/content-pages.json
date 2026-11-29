@@ -1,7 +1,7 @@
 [
   {
     "key": "press-media",
-    "label": "Newsroom"
+    "label": "News"
   },
   {
     "key": "leadership",
@@ -134,10 +134,6 @@
   {
     "key": "productions",
     "label": "Productions"
-  },
-  {
-    "key": "blog",
-    "label": "Blog"
   },
   {
     "key": "careers",

@@ -28,8 +28,21 @@ export function talentRouter(db,{imageKind}){
   const selected=departments.find(item=>item.name===department);
   if(b.role==='hirer')fail(selected?.roles.some(item=>item.name===specialty),'Choose your department and a related professional role.');
   else fail(!department&&!specialty,'Use professional registration to select a film department.');
-  const result=await rows(db,'INSERT INTO talent_accounts(name,email,password_hash,role,department,specialty,profession) VALUES(?,?,?,?,?,?,?)',[name,email,await hashPassword(password),b.role,department,specialty,specialty]);
-  await audit(db,null,'register','talent',result.insertId);await renew(req);req.session.memberId=result.insertId;req.session.csrf=token();await save(req);res.status(201).json({ok:true});
+  const passwordHash=await hashPassword(password);
+  const connection=await db.getConnection();
+  let id;
+  try{
+   await connection.beginTransaction();
+   id=(await rows(connection,'INSERT INTO talent_accounts(name,email,password_hash,role,department,specialty,profession) VALUES(?,?,?,?,?,?,?)',[name,email,passwordHash,b.role,department,specialty,specialty])).insertId;
+   const greeting=name.replace(/\s+/g,' ');
+   const message=`Hello ${greeting},\n\nThanks for joining the Kemsor Talent Network. Your registration is complete and your profile is awaiting review.\n\nYou can sign in and complete or update your profile while the studio reviews it.\n\nKemsor Studios`;
+   await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,talent_account_id,available_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())',[
+    `TALENT-${id}`,email,'Welcome to the Kemsor Talent Network',message,id,
+   ]);
+   await audit(connection,null,'register','talent',id);
+   await connection.commit();
+  }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+  await renew(req);req.session.memberId=id;req.session.csrf=token();await save(req);res.status(201).json({ok:true});
  });
  router.post('/api/talent/login',async(req,res)=>{
   const email=value(req.body.email,254).toLowerCase();fail(!(await rateLimited(db,`talent-login:${req.ip}`,25,900))&&!(await rateLimited(db,`talent-email:${email}`,10,900)),'Too many attempts. Try again in 15 minutes.',429);

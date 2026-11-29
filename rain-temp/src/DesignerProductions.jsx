@@ -1,6 +1,7 @@
 import React, {useEffect,useState} from 'react';
 import defaults from '../../shared/home-work-in-frame.json';
 import {cmsText,getSiteModule} from './siteContent';
+import {useCms} from './CmsContent';
 import StudioImage from './StudioImage';
 import SiteIcon from './SiteIcon';
 import {CTA} from './PageUI';
@@ -10,12 +11,21 @@ const resolvePath = value => {
  const base=import.meta.env.BASE_URL;
  return base!=='/' && value.startsWith('/') && !value.startsWith(base) ? base+value.slice(1) : value;
 };
+const releaseDateFormat=new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const releaseNote=metadata=>{
+ if(metadata?.release_note?.trim())return metadata.release_note.trim();
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(metadata?.release_date||''))return '';
+ const date=new Date(`${metadata.release_date}T00:00:00Z`);
+ if(Number.isNaN(date.getTime())||date.toISOString().slice(0,10)!==metadata.release_date)return '';
+ return `${metadata.production_stage==='released'?'Released':'Release date'} · ${releaseDateFormat.format(date)}`;
+};
 const priorCopy = (key, fallback) => cmsText('DesignerProductions', key, fallback);
 
 export default function DesignerProductions({reduced=false}){
+ const {entries}=useCms();
  const values=getSiteModule('home-work-in-frame',{});
  const copy=(field,key)=>values[field]??priorCopy(key,defaults[field]);
- const slides=defaults.slides.map((item,index)=>{
+ const referenceSlides=defaults.slides.map((item,index)=>{
   const prefix=`slides.${item.id}.`;
   const value=key=>values[prefix+key];
   return {
@@ -26,12 +36,33 @@ export default function DesignerProductions({reduced=false}){
    hasEditedImage:Boolean(value('image')),
    alt:value('alt'),
    href:resolvePath(value('href')??item.href),
-   note:value('note')??item.note,
+   note:item.id==='featured'?'':value('note')??item.note,
    position:value('position')??index+1,
    enabled:value('enabled')??true,
    showCaption:!item.poster||value('title')!==undefined||value('category')!==undefined,
   };
  }).filter(item=>item.enabled).sort((a,b)=>a.position-b.position);
+ const featured=referenceSlides.find(item=>item.id==='featured');
+ const productionSlides=entries.filter(entry=>entry.type==='production').map(entry=>{
+  const isFeatured=entry.slug==='the-uttarakhand-story'||entry.title.trim().toLowerCase()===defaults.slides[0].title.toLowerCase();
+  const media=entry.metadata?.production_media;
+  const poster=Array.isArray(media)?media.find(item=>item?.type==='poster'&&item.url):undefined;
+  const fallback=isFeatured?featured:undefined;
+  return {
+   id:`production-${entry.id}`,
+   title:entry.title,
+   category:entry.metadata?.format||fallback?.category||'Production',
+   image:poster?.url||entry.image_url||fallback?.image,
+   alt:poster?.alt||entry.image_alt||fallback?.alt||'',
+   href:resolvePath(`/productions/${entry.slug}/`),
+   note:releaseNote(entry.metadata),
+   poster:Boolean(poster||fallback?.poster),
+   showCaption:true,
+   production:true,
+   replacesFeatured:isFeatured,
+  };
+ });
+ const slides=[...productionSlides,...referenceSlides.filter(item=>item.id!=='featured'||!productionSlides.some(slide=>slide.replacesFeatured))];
  const [position,setPosition]=useState(0);
  const [paused,setPaused]=useState(false);
  const count=slides.length;
@@ -56,14 +87,14 @@ export default function DesignerProductions({reduced=false}){
    </div>
    {selected&&<div className="mw-gallery-wrap" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocusCapture={()=>setPaused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setPaused(false)}}>
     {selected.note&&<p className="mw-release-title">{selected.note}</p>}
-    <div className="mw-gallery" role="region" aria-roledescription="carousel" aria-label="Production references" tabIndex={0} onKeyDown={event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();advance(event.key==='ArrowLeft'?-1:1)}}}>
-     <div className="mw-slide-track" style={{transform:`translateX(-${active*100}%)`}}>{slides.map((item,index)=><article key={item.id} className={`mw-card${active===index?' is-active':''}${item.poster?' mw-poster':''}`} aria-hidden={active!==index} aria-label={`${index+1} of ${count}`}>
-      <StudioImage mediaSlot={item.hasEditedImage?undefined:item.poster?'DesignerProductions-poster':'DesignerProductions-1'} src={item.image} alt={item.poster?defaults.slides[0].alt:''} altOverride={item.alt} loading="lazy" decoding="async" width="640" height="900"/>
-      {item.showCaption&&<><span className="mw-scrim" aria-hidden="true"/><div className="mw-caption"><small>{item.category}</small><strong>{item.title}</strong>{!item.poster&&<span>{copy('referenceLabel','a933db72f5fd6764')}</span>}</div></>}
+    <div className="mw-gallery" role="region" aria-roledescription="carousel" aria-label="Productions and references" tabIndex={0} onKeyDown={event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();advance(event.key==='ArrowLeft'?-1:1)}}}>
+     <div className="mw-slide-track" style={{transform:`translateX(-${active*100}%)`}}>{slides.map((item,index)=><article key={item.id} className={`mw-card${active===index?' is-active':''}${item.poster?' mw-poster':''}${item.image?'':' mw-no-art'}`} aria-hidden={active!==index} aria-label={`${index+1} of ${count}`}>
+      {item.image&&<StudioImage mediaSlot={item.production||item.hasEditedImage?undefined:item.poster?'DesignerProductions-poster':'DesignerProductions-1'} src={item.image} alt={item.production?item.alt:item.poster?defaults.slides[0].alt:''} altOverride={item.production?undefined:item.alt} loading="lazy" decoding="async" width="640" height="900"/>}
+      {item.showCaption&&<><span className="mw-scrim" aria-hidden="true"/><div className="mw-caption"><small>{item.category}</small><strong>{item.title}</strong>{!item.production&&!item.poster&&<span>{copy('referenceLabel','a933db72f5fd6764')}</span>}</div></>}
      </article>)}</div>
      {count>1&&<div className="mw-slide-controls"><button type="button" onClick={()=>advance(-1)} aria-label="Previous slide">←</button><span>{active+1} / {count}</span><button type="button" onClick={()=>advance(1)} aria-label="Next slide">→</button></div>}
     </div>
-    {selected.href&&<a className="mw-format-link" href={selected.href}>Explore {selected.category}<SiteIcon name="arrow" size={18}/></a>}
+    {selected.href&&<a className="mw-format-link" href={selected.href}>{selected.production?"View production":`Explore ${selected.category}`}<SiteIcon name="arrow" size={18}/></a>}
    </div>}
   </div>
  </section>;

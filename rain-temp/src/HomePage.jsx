@@ -4,7 +4,7 @@ import {cmsText,cmsData,getSiteModule} from './siteContent';
 import {CmsEntries,useCms} from './CmsContent';
 import JourneyLinks from './JourneyLinks';
 import StudioImage from './StudioImage';
-import {ProductionAnnouncements,HomeNews} from './StudioPublishing';
+import {HomeNews} from './StudioPublishing';
 import SiteIcon from './SiteIcon';
 import MotionHeading, { MotionCopy } from './TextMotion';
 import React, { useEffect, useRef, useState } from 'react';
@@ -139,7 +139,7 @@ function Process(){const steps=[[cmsText("HomePage","594bc39636abbd49","Understa
 function Partners({reduced,paused}){
  const panels=[
   {label:cmsText("HomePage","3593d51956c10851","WORK WITH KEMSOR"),title:<>{cmsText("HomePage","c58be57ad10cade9","Partner ")}<span className="heading-accent">{cmsText("HomePage","ecfbc63a3599ff35","with us.")}</span></>,description:cmsText("HomePage","f27978c1ebf75125","We work with writers, directors, producers, studios, OTT platforms, financiers and international collaborators."),links:[[cmsText("HomePage","9a566d1c00e830a1","Filmmakers & creators"),'/partner-with-us/?route=filmmakers'],[cmsText("HomePage","54cf85f84de91a9f","Studios & platforms"),'/partner-with-us/?route=studios'],[cmsText("HomePage","25ed16db33dce8a4","Co-producers & financiers"),'/partner-with-us/?route=co-producers'],[cmsText("HomePage","cdea8f702887827d","International productions"),'/partner-with-us/?route=international-productions']]},
-  {label:cmsText("HomePage","e165a8876e5eae6d","TALENT NETWORK"),title:<>{cmsText("HomePage","202b1ad863bad159","The people ")}<span className="heading-accent">{cmsText("HomePage","364f7cc60e46d667","behind the frame.")}</span></>,description:cmsText("HomePage","0de42145b4cf9ed8","Find cast and crew for your production, or join the network Kemsor draws on for casting and crew coordination."),links:[[cmsText("HomePage","ae47e46e8e95461c","Find talent"),'/find-talent/'],[cmsText("HomePage","5418199cdcbc644c","Join KEMSOR"),'/join/'],[cmsText("HomePage","243f48f752bae8d7","Casting calls"),'/find-talent/#casting-calls'],[cmsText("HomePage","2817a7c300b43277","Press & media"),'/press-media/']]},
+  {label:cmsText("HomePage","e165a8876e5eae6d","TALENT NETWORK"),title:<>{cmsText("HomePage","202b1ad863bad159","The people ")}<span className="heading-accent">{cmsText("HomePage","364f7cc60e46d667","behind the frame.")}</span></>,description:cmsText("HomePage","0de42145b4cf9ed8","Find cast and crew for your production, or join the network Kemsor draws on for casting and crew coordination."),links:[[cmsText("HomePage","ae47e46e8e95461c","Find talent"),'/find-talent/'],[cmsText("HomePage","5418199cdcbc644c","Join KEMSOR"),'/join/'],[cmsText("HomePage","243f48f752bae8d7","Casting calls"),'/find-talent/#casting-calls'],[cmsText("HomePage","2817a7c300b43277","Press & media"),'/news/']]},
  ];
  return <section id="work-with-kemsor" className="final-partners collaboration-editorial section-space">
   <IndexLabel right="BUILT FOR COLLABORATION">{cmsText("HomePage","b711b07c912445b6","WHO WE WORK WITH")}</IndexLabel>
@@ -164,4 +164,4 @@ function ActingSchool(){return <section id="acting-school" className="home-actin
  </div>
  </section>}
 
-export default function HomePage({paused,reduced}){const {entries}=useCms();const sections=entries.filter(entry=>entry.type==='home'&&entry.metadata?.home_slot!=='hero'&&entry.slug!=='home-hero');return <><HomeColourChapters reduced={reduced}/><HeroSequence reduced={reduced} motionPaused={paused}/><Formats/><About paused={paused} reduced={reduced}/><DesignerServices reduced={reduced}/><DesignerProductions reduced={reduced}/><ProductionAnnouncements compact/><HomeNews/><Process/><Partners reduced={reduced} paused={paused}/><ActingSchool/><JourneyLinks/><CmsEntries entries={sections}/></>}
+export default function HomePage({paused,reduced}){const {entries}=useCms();const sections=entries.filter(entry=>entry.type==='home'&&entry.metadata?.home_slot!=='hero'&&entry.slug!=='home-hero');return <><HomeColourChapters reduced={reduced}/><HeroSequence reduced={reduced} motionPaused={paused}/><Formats/><About paused={paused} reduced={reduced}/><DesignerServices reduced={reduced}/><DesignerProductions reduced={reduced}/><HomeNews/><Process/><Partners reduced={reduced} paused={paused}/><ActingSchool/><JourneyLinks/><CmsEntries entries={sections}/></>}

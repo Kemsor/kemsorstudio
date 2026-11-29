@@ -1,3 +1,4 @@
+import {isPressRelease} from '../../shared/press-releases.js';
 import {adminBreadcrumbs} from './admin-breadcrumbs.js';
 import {publicEpkRouter,epkAdminRouter} from './production-epk.js';
 import {productionExtraHtml} from './production-extra-html.js';
@@ -46,7 +47,7 @@ import { adminIcon } from './icons.js';
 import {staffAccessRouter,staffRoles,permissionGuide} from './staff-access.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const types = { news:'Newsroom', media_partner:'Media partners', blog:'Blog', career:'Careers', team:'Leadership & team', home:'Homepage & promotions', page:'Page content', legal:'Legal centre', production:'Productions', press_asset:'Press resources' };
+export const types = { news:'News', media_partner:'Media partners', career:'Careers', team:'Leadership & team', home:'Homepage & promotions', page:'Page content', legal:'Legal centre', production:'Productions', press_asset:'Press resources' };
 export {categories,statuses} from './enquiry-options.js';
 const text = (value, max, label, required = false) => {
   const result = typeof value === 'string' ? value.trim() : '';
@@ -178,6 +179,7 @@ export function createApp(db, options={}) {
   });
   app.get(['/admin/content','/admin/pages/home/sections'],editor,async(req,res)=>{
     const homepageSections=req.path==='/admin/pages/home/sections';
+    if(!homepageSections&&req.query.type==='blog')return res.redirect('/admin/content?type=news');
     if(!homepageSections&&req.query.type==='home'){
       const query=new URLSearchParams(req.originalUrl.split('?')[1]||'');
       query.delete('type');
@@ -188,7 +190,7 @@ export function createApp(db, options={}) {
     const state=['draft','published','archived'].includes(req.query.status) ? req.query.status : '';
     const search=text(req.query.q,100,'Search');
     const pageFilter=type==='page' && contentPageKeys.includes(req.query.page)?req.query.page:'';
-    const where='WHERE type<>"legal" AND ((?="all" AND type<>"home") OR type=?) AND (?="" OR status=?) AND title LIKE ? AND (?="" OR JSON_UNQUOTE(JSON_EXTRACT(metadata,"$.page"))=?)';
+    const where='WHERE type NOT IN ("legal","blog","press_coverage") AND ((?="all" AND type<>"home") OR type=?) AND (?="" OR status=?) AND title LIKE ? AND (?="" OR JSON_UNQUOTE(JSON_EXTRACT(metadata,"$.page"))=?)';
     const params=[type,type,state,state,`%${search}%`,pageFilter,pageFilter];
     const total=Number((await rows(db,`SELECT COUNT(*) AS total FROM cms_entries ${where}`,params))[0].total);
     const table=tableView(req,total,{title:'title',status:'status',updated:'updated_at'},'updated',{type,status:state,q:search,page:pageFilter});
@@ -196,6 +198,8 @@ export function createApp(db, options={}) {
     res.render('content',{entries,type,state,search,pageFilter,table,homepageSections});
   });
   app.use('/admin/content',editor,async(req,res,next)=>{
+    const contentId=req.path.match(/^\/(\d+)(?:\/|$)/)?.[1];
+    if(contentId)ensure(!(await rows(db,"SELECT id FROM cms_entries WHERE id=? AND type='press_coverage'",[contentId])).length,'Content not found.',404);
     res.locals.productionPeople=[];res.locals.productionAssets=[];
     if(req.method==='GET'&&(req.query.type==='production'||/^\/\d+(?:\/preview)?$/.test(req.path))){
       res.locals.productionPeople=await rows(db,'SELECT id,name,status FROM production_people ORDER BY name,id');
@@ -204,51 +208,64 @@ export function createApp(db, options={}) {
   });
   app.use(contentRevisionsRouter(db));
   app.use(publishingCategoriesRouter(db));
-  app.get('/admin/content/new',editor,(req,res,next)=>{if(req.query.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);return res.redirect('/admin/manage/legal');}next();},async(req,res)=>res.render(req.query.type==='blog'?'blog-edit':req.query.type==='news'?'news-edit':req.query.type==='career'?'career-edit':'edit',{blogCategories:['blog','news'].includes(req.query.type)?await categoryChoices(db,req.query.type):[],entry:{type:Object.hasOwn(types,req.query.type)?req.query.type:'news',status:'draft',metadata:{page:req.query.type==='page'&&contentPageKeys.includes(req.query.page)?req.query.page:''}},media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')}));
+  app.get('/admin/content/new',editor,(req,res,next)=>{if(req.query.type==='blog')return res.redirect('/admin/content/new?type=news');if(req.query.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);return res.redirect('/admin/manage/legal');}next();},async(req,res)=>res.render(req.query.type==='news'?'news-edit':req.query.type==='career'?'career-edit':'edit',{blogCategories:req.query.type==='news'?await categoryChoices(db,req.query.type):[],entry:{type:Object.hasOwn(types,req.query.type)?req.query.type:'news',status:req.query.type==='production'&&req.user.role==='admin'?'published':'draft',metadata:{page:req.query.type==='page'&&contentPageKeys.includes(req.query.page)?req.query.page:'',board_member:req.query.type==='team'&&req.query.board==='1'}},media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')}));
   app.get('/admin/content/:id/preview',editor,async(req,res)=>{
     const entry=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[req.params.id]))[0];ensure(entry,'Content not found.',404);entry.metadata=json(entry.metadata);
     if(entry.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);const managed=(await rows(db,"SELECT id FROM cms_managed_content WHERE kind='legal' AND slug=?",[entry.slug]))[0];return res.redirect(managed?`/admin/manage/legal/${managed.id}${req.path.endsWith('/preview')?'/preview':''}`:'/admin/manage/legal');}
     const image=entry.image_id?(await rows(db,'SELECT alt FROM cms_media WHERE id=?',[entry.image_id]))[0]:null;
-    res.set('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; media-src 'self' https:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'");
+    res.set('Content-Security-Policy',`default-src 'self'; img-src 'self' data:; media-src 'self' https:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'`);
     res.render('content-preview',{entry,image});
   });
   app.get('/admin/content/:id',editor,async(req,res)=>{
     const entry=(await rows(db,'SELECT e.*,u.name AS last_editor FROM cms_entries e LEFT JOIN cms_users u ON u.id=e.updated_by WHERE e.id=?',[req.params.id]))[0];ensure(entry,'Content not found.',404);entry.metadata=json(entry.metadata);
     if(entry.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);const managed=(await rows(db,"SELECT id FROM cms_managed_content WHERE kind='legal' AND slug=?",[entry.slug]))[0];return res.redirect(managed?`/admin/manage/legal/${managed.id}${req.path.endsWith('/preview')?'/preview':''}`:'/admin/manage/legal');}
-    res.render(entry.type==='blog'?'blog-edit':entry.type==='news'?'news-edit':entry.type==='career'?'career-edit':'edit',{entry,blogCategories:['blog','news'].includes(entry.type)?await categoryChoices(db,entry.type,entry.metadata):[],media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')});
+    res.render(entry.type==='news'?'news-edit':entry.type==='career'?'career-edit':'edit',{entry,productionSection:req.query.section,blogCategories:entry.type==='news'?await categoryChoices(db,entry.type,entry.metadata):[],media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')});
   });
-  app.post(['/admin/content/save','/admin/blog/save','/admin/career/save','/admin/news/save'],editor,async(req,res)=>{
+  app.post(['/admin/content/save','/admin/career/save','/admin/news/save'],editor,async(req,res)=>{
     const b=req.body,type=b.type;
     if(['draft','published'].includes(b.publish_action))b.status=b.publish_action;
     if(req.path==='/admin/career/save')ensure(type==='career','This form only publishes career opportunities.');
     if(req.path==='/admin/news/save')ensure(type==='news','This form only publishes news posts.');
-    if(req.path==='/admin/blog/save')ensure(type==='blog','This form only publishes blog posts.');
     ensure(Object.hasOwn(types,type),'Choose a valid content area.');
     ensure(type!=='legal','Use the managed legal editor to publish legal documents.');
-    const title=text(b.title,200,'Title',true);
-    const automatic=!b.slug;
-    const base=title.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,180).replace(/-$/,'') || 'content';
-    let slug=automatic?base:text(b.slug,190,'Slug',true);ensure(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug),'Use lowercase letters, numbers and hyphens in the slug.');
     const id=b.id ? Number(b.id) : null;
     let previousEntry=null;
     if(id!==null){
       ensure(Number.isSafeInteger(id)&&id>0,'Choose a valid content record.');
       previousEntry=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[id]))[0];
-      ensure(previousEntry,'Content not found.',404);ensure(previousEntry.type===type,'Content area cannot be changed.');requireEntryRevision(previousEntry,b.revision);slug=previousEntry.slug;
+      ensure(previousEntry,'Content not found.',404);ensure(previousEntry.type===type,'Content area cannot be changed.');requireEntryRevision(previousEntry,b.revision);
     }
+    const productionSections=['basics','details','gallery','credits','media','rights','events','press'];
+    const productionSection=type==='production'?b.production_section:undefined;
+    if(productionSection!==undefined)ensure(productionSections.includes(productionSection)&&(previousEntry||productionSection==='basics'),'Choose a valid production editor section.');
+    const previousMetadata=previousEntry?json(previousEntry.metadata):{};
+    if(type==='production'&&!previousEntry&&req.user.role==='admin'&&!Object.hasOwn(b,'status'))b.status='published';
+    if(type==='production'&&previousEntry){
+      for(const key of ['title','summary','body','image_id','status'])if(!Object.hasOwn(b,key))b[key]=previousEntry[key];
+      for(const key of ['category','role','location','page','seo_title','seo_description','format','year','language','video_url','video_caption','video_captions_url','video_language'])if(!Object.hasOwn(b,key))b[key]=previousMetadata[key];
+      if(!Object.hasOwn(b,'production_stage'))b.production_stage=previousMetadata.production_stage||'upcoming';
+      if(productionSection&&productionSection!=='details'&&previousMetadata.rich_text)b.rich_text=JSON.stringify(previousMetadata.rich_text);
+    }
+    const title=text(b.title,200,'Title',true);
+    const automatic=!b.slug;
+    const base=title.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,180).replace(/-$/,'') || 'content';
+    let slug=automatic?base:text(b.slug,190,'Slug',true);ensure(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug),'Use lowercase letters, numbers and hyphens in the slug.');
+    if(previousEntry)slug=previousEntry.slug;
     let richText=null;
     try{richText=parseRichText(b.rich_text);}catch(error){throw Object.assign(new Error(error.message),{status:422});}
     const summary=text(b.summary,2000,'Summary'),body=text(richText?richTextPlain(richText):b.body,60000,'Body');ensure(['draft','published','archived'].includes(b.status),'Choose a valid publishing status.');
-    const metadata={};for(const key of (['blog','news'].includes(type)?['seo_title','seo_description']:type==='career'?['category','role','location']:['category','role','location','page','seo_title','seo_description']))metadata[key]=text(b[key],key==='seo_description'?300:200,key);
+    const metadata={};for(const key of (type==='news'?['seo_title','seo_description']:type==='career'?['category','role','location']:['category','role','location','page','seo_title','seo_description']))metadata[key]=text(b[key],key==='seo_description'?300:200,key);
     if(richText)metadata.rich_text=richText;
+    if(type==='team')metadata.board_member=Object.hasOwn(b,'board_member_present')?b.board_member==='on':Boolean(previousMetadata.board_member);
     if(type==='career')Object.assign(metadata,careerFields(b,previousEntry?json(previousEntry.metadata):{}));
-    if(['blog','news'].includes(type))Object.assign(metadata,await categoryMetadata(db,type,b,previousEntry));
+    if(type==='news')Object.assign(metadata,await categoryMetadata(db,type,b,previousEntry));
     if(type==='home'){ensure(!b.home_slot||['hero','section'].includes(b.home_slot),'Choose a homepage placement.');metadata.home_slot=b.home_slot||'section';}
     if(type==='news'){
+      if(previousMetadata.legacy_blog_slug)metadata.legacy_blog_slug=previousMetadata.legacy_blog_slug;
       metadata.featured=b.featured==='on';
       metadata.pdf_url=text(b.pdf_url,1500,'Press release PDF');
       if(metadata.pdf_url){let url;try{url=new URL(metadata.pdf_url)}catch{}ensure((/^\/media\/\d+\/document\.pdf$/.test(metadata.pdf_url))||(url?.protocol==='https:'&&!url.username&&!url.password&&url.pathname.toLowerCase().endsWith('.pdf')),'Use a direct HTTPS PDF URL.');}
-      if(metadata.categories.some(name=>['pressrelease','pressreleases'].includes(name.toLowerCase().replace(/[^a-z]/g,'')))&&b.status==='published')ensure(metadata.pdf_url,'Add the approved PDF before publishing a press release.');
+      if(isPressRelease(metadata)&&b.status==='published')ensure(metadata.pdf_url,'Add the approved PDF before publishing a press release.');
     }
     if(type==='production'){
       Object.assign(metadata,productionMetadata(b,previousEntry?json(previousEntry.metadata):{}));
@@ -307,20 +324,22 @@ export function createApp(db, options={}) {
     let banner=req.files?.image?.[0];
     let uploaded=null,contentSaved=false;
     if(banner){
-      ensure(['blog','news'].includes(type),'Upload content images from the image library.');
+      ensure(type==='news','Upload content images from the image library.');
       banner=await optimizeImage(banner);
       const alt=text(b.banner_alt,300,'Banner description'),filename=await fileSave(banner,'webp');
       uploaded={filename,alt,file:banner};
     }
+    let contentId;
     try {
-      const connection=await db.getConnection();let contentId;
+      const connection=await db.getConnection();
       try{
         await connection.beginTransaction();
         const locked=id?(await rows(connection,'SELECT * FROM cms_entries WHERE id=? FOR UPDATE',[id]))[0]:null;
-        if(['blog','news'].includes(type))await lockCategorySelection(connection,type,metadata);
+        if(type==='news')await lockCategorySelection(connection,type,metadata);
         if(id){ensure(locked,'Content not found.',404);requireEntryRevision(locked,b.revision);await captureEntryRevision(connection,locked,'before-change',locked.updated_by,{initial:true});}
         if(uploaded){const media=await rows(connection,'INSERT INTO cms_media(filename,original_name,mime,size,alt,created_by) VALUES(?,?,?,?,?,?)',[uploaded.filename,path.basename(uploaded.file.originalname).slice(0,255),'image/webp',uploaded.file.size,uploaded.alt,req.user.id]);imageId=media.insertId;}
-        const values=[title,slug,summary,body,imageId,JSON.stringify(metadata),b.status,b.status==='published'?new Date():null,req.user.id];
+        const publishedAt=b.status==='published'?(productionSection&&previousEntry?.status==='published'?previousEntry.published_at:new Date()):null;
+        const values=[title,slug,summary,body,imageId,JSON.stringify(metadata),b.status,publishedAt,req.user.id];
         if(id){await rows(connection,'UPDATE cms_entries SET title=?,slug=?,summary=?,body=?,image_id=?,metadata=?,status=?,published_at=?,updated_by=?,revision=revision+1,updated_at=UTC_TIMESTAMP() WHERE id=?',[...values,id]);contentId=id;}
         else{
           let suffix=1;
@@ -334,18 +353,14 @@ export function createApp(db, options={}) {
         await captureEntryRevision(connection,saved,b.status==='published'?'publish':'save-draft',req.user.id);
         await audit(connection,req.user,b.status==='published'?'publish':'save','content',contentId,contentAuditDetails(locked,saved));await connection.commit();contentSaved=true;
       }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+      if(productionSection){
+        const section=productionSection==='basics'?'':`&section=${productionSection}`;
+        return res.redirect(`/admin/content/${contentId}?saved=1${section}`);
+      }
       res.redirect(`/admin/content?type=${type}&saved=1`);
     }catch(error){if(uploaded&&!contentSaved)await unlink(path.join(root,'storage/uploads',uploaded.filename)).catch(()=>{});throw error;}
   });
 
-  app.post('/admin/content/:id/delete',editor,async(req,res)=>{
-    const entry=(await rows(db,'SELECT id,type FROM cms_entries WHERE id=?',[req.params.id]))[0];
-    ensure(entry,'Content not found.',404);ensure(entry.type==='blog','Only blog posts can be deleted here.');
-    await rows(db,'DELETE FROM cms_notification_history WHERE category="draft" AND source_id=?',[entry.id]);
-    await rows(db,'DELETE FROM cms_entries WHERE id=? AND type="blog"',[entry.id]);
-    await audit(db,req.user,'delete','content',entry.id);
-    res.redirect('/admin/content?type=blog&saved=1');
-  });
   app.post('/admin/content/:id/archive',editor,async(req,res)=>{
     const connection=await db.getConnection();
     try{await connection.beginTransaction();const record=(await rows(connection,'SELECT * FROM cms_entries WHERE id=? FOR UPDATE',[req.params.id]))[0];ensure(record,'Content not found.',404);ensure(record.type!=='legal','Use the managed legal editor to unpublish a legal document.');requireEntryRevision(record,req.body.revision);
@@ -567,7 +582,7 @@ export function createApp(db, options={}) {
     let cursor=null;if(req.query.cursor){try{ensure(typeof req.query.cursor==='string'&&req.query.cursor.length<700,'Invalid content cursor.');cursor=JSON.parse(Buffer.from(req.query.cursor,'base64url').toString());}catch{ensure(false,'Invalid content cursor.');}ensure(cursor&&Number.isSafeInteger(cursor.id)&&cursor.id>0&&Number.isSafeInteger(cursor.max)&&cursor.max>=cursor.id&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(cursor.time)&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(cursor.before),'Invalid content cursor.');}
     const snapshot=cursor?{max_id:cursor.max,publication_bound:cursor.before}:(await rows(db,'SELECT COALESCE(MAX(id),0) AS max_id,UTC_TIMESTAMP() AS publication_bound FROM cms_entries'))[0];
     const params=[snapshot.max_id,snapshot.publication_bound];if(cursor)params.push(cursor.time,cursor.time,cursor.id);
-    const records=await rows(db,`SELECT e.id,e.type,e.title,e.slug,e.summary,e.body,e.metadata,e.published_at,e.updated_at,m.id AS media_id,m.alt AS image_alt FROM cms_entries e LEFT JOIN cms_media m ON m.id=e.image_id WHERE e.type<>"legal" AND e.status="published" AND e.published_at<=UTC_TIMESTAMP() AND e.id<=? AND e.published_at<=? ${cursor?'AND (e.published_at<? OR (e.published_at=? AND e.id<?))':''} ORDER BY e.published_at DESC,e.id DESC LIMIT 301`,params);
+    const records=await rows(db,`SELECT e.id,e.type,e.title,e.slug,e.summary,e.body,e.metadata,e.published_at,e.updated_at,m.id AS media_id,m.alt AS image_alt FROM cms_entries e LEFT JOIN cms_media m ON m.id=e.image_id WHERE e.type NOT IN ("legal","blog","press_coverage") AND e.status="published" AND e.published_at<=UTC_TIMESTAMP() AND e.id<=? AND e.published_at<=? ${cursor?'AND (e.published_at<? OR (e.published_at=? AND e.id<?))':''} ORDER BY e.published_at DESC,e.id DESC LIMIT 301`,params);
     const hasMore=records.length>300,entries=records.slice(0,300),last=entries.at(-1);
     const nextCursor=hasMore?Buffer.from(JSON.stringify({id:last.id,time:last.published_at,max:Number(snapshot.max_id),before:snapshot.publication_bound})).toString('base64url'):null;
     res.json({nextCursor,...await publicManagedContent(db),siteModules:await publishedSiteModules(db),entries:entries.map(e=>({...e,metadata:e.type==='production'?publicProductionMetadata(json(e.metadata)):json(e.metadata),image_url:e.media_id?`/media/${e.media_id}`:null})),settings:Object.fromEntries(['facebook','instagram','youtube','linkedin','contact_email','contact_phone','contact_landline','contact_whatsapp','contact_website','contact_address','contact_note','map_location','map_caption','footer_kicker','footer_title','footer_accent','footer_description','footer_cta_label','footer_copyright','footer_social_label','enquiries_enabled','attachments_enabled','privacy_notice','consent_version','script_submissions_enabled','script_terms','script_terms_version'].map(key=>[key,config[key]??null]))});
@@ -613,7 +628,7 @@ export function createApp(db, options={}) {
       const fields={};
       const mappings=[[/This image could not/,'image'],[/contact email/i,'contact_email'],[/contact phone/i,'contact_phone'],[/^Title|^Title is/,'title'],[/^Name /,'name'],[/^Email |email address|valid email/i,'email'],[/^Summary/,'summary'],[/^Body/,'body'],[/slug|lowercase letters/i,'slug'],[/publishing status/i,'status'],[/valid page/i,'page'],[/selected image/i,'image_id'],[/banner description/i,'banner_alt'],[/banners|banner|content images/i,'image'],[/privacy notice.*version|approved privacy/i,'privacy_notice'],[/current password/i,'current'],[/password/i,'password']];
       const match=mappings.find(([pattern])=>pattern.test(message));if(match)fields[match[1]]=message;
-      if(error instanceof multer.MulterError)fields[error.field || (['/admin/blog/save','/admin/news/save'].includes(req.path)?'image':'attachment')]=message;
+      if(error instanceof multer.MulterError)fields[error.field || (req.path==='/admin/news/save'?'image':'attachment')]=message;
       return res.status(status).json({error:message,fields,...(error.code==='CONTENT_CONFLICT'?{code:error.code,conflict:error.conflict}:{})});
     }
     res.status(status).render('error',{message,status,title:`Error ${status} — Kemsor CMS`,user:req.user||null,unreadCount:res.locals.unreadCount||0,csrf:res.locals.csrf||'',saved:false,adminBreadcrumbs:context=>adminBreadcrumbs(req.path,req.query,context),currentPath:req.path,currentType:'',notifications:[],websiteUrl:process.env.WEBSITE_URL || '/',types});

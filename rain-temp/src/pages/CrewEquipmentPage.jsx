@@ -4,7 +4,7 @@ import StudioImage from '../StudioImage';
 import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import ProduceLayout from '../ProduceLayout';
-import ProduceZigzagProcess from '../ProduceZigzagProcess';
+import ProduceProcess from '../ProduceProcess';
 import AudienceCollage from '../AudienceCollage';
 import RelatedServicesShowcase from '../RelatedServicesShowcase';
 import React from 'react';
@@ -61,7 +61,7 @@ export default function CrewEquipmentPage() {
 
     <section className="produce-section line-production-included" id="crew-equipment-included" aria-labelledby="crew-equipment-included-title"><Label end="FROM FIRST CALL TO FINAL RETURN">{cmsText("CrewEquipmentPage","a745b97b82632f37","WHAT’S INCLUDED")}</Label><MotionHeading as="h2" id="crew-equipment-included-title">{cmsText("CrewEquipmentPage","a8ee98f31b47e62f","What’s included.")}</MotionHeading><div className="line-production-scope"><dl className="line-production-deliverables studio-ledger studio-ledger-pairs">{included.map(([title, description], index) => <div key={title}><dt>{title}</dt><dd>{description}</dd></div>)}</dl><figure className="line-production-planning"><StudioImage mediaSlot="CrewEquipmentPage-2" src="/assets/services/camera-detail.webp" alt={"Illustrative close-up of professional cinema camera equipment"} width="1672" height="941" loading="lazy" decoding="async"/><figcaption><span>{cmsText("CrewEquipmentPage","8e5f1bb4cbca0942","MATCHED TO THE SHOT LIST")}</span><MotionCopy>{cmsText("CrewEquipmentPage","7a3e67ebb6589d1d","Camera, lighting, grip and sound needs planned against the shot list.")}</MotionCopy></figcaption></figure></div></section>
 
-    <section className="produce-section produce-process produce-process-zigzag" aria-labelledby="crew-equipment-process-title"><Label end="ASSEMBLE → MANAGE → WRAP">{cmsText("CrewEquipmentPage","c1b7d1d5c9dc388d","HOW WE WORK")}</Label><MotionHeading as="h2" id="crew-equipment-process-title">{cmsText("CrewEquipmentPage","961b570a374ba235","How we work.")}</MotionHeading><ProduceZigzagProcess steps={steps} icons={["script","people","guide","check"]}/></section>
+    <ProduceProcess id="produce-process" aria-labelledby="crew-equipment-process-title" title={cmsText("CrewEquipmentPage","961b570a374ba235","How we work.")} steps={steps}/>
 
     <AudienceCollage id="crew-equipment-audiences-title" label={cmsText("CrewEquipmentPage","7c816bcfcd0456e8","WHO IT’S FOR")} heading={cmsText("CrewEquipmentPage","578955b29d3b034b","Who it’s for.")} audiences={audiences} images={["/assets/stills/daylight-park-production-960.webp","/assets/stills/work-camera-crew-960.webp"]} eyebrow="FORMAT · SCALE · SCHEDULE"/>
 

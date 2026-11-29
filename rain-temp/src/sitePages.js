@@ -14,6 +14,6 @@ const groups = [
  ['Capabilities · Post & Release', ['post-production','release','distribution-release','festival-awards']],
  ['Capabilities · Artist & Digital Media', ['artist-digital-media-studio']],
  ['Talent & workspace', ['find-talent','script-to-production','join','login','profile']],
- ['News & information', ['press-media','blog','legal','privacy-policy','sitemap']],
+ ['News & information', ['press-media','legal','privacy-policy','sitemap']],
 ];
 export const sitemapGroups = groups.map(([title, keys]) => ({title, pages: keys.map(key => sitePages.find(page => page.href === pageHref(key))).filter(Boolean)}));

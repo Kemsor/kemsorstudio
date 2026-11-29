@@ -50,8 +50,8 @@ export function accountDeletionRouter(db){
    const sharedDocuments=await rows(conn,'SELECT script_filename FROM filmdesk_submissions WHERE account_id=? FOR UPDATE',[id]);
    for(const document of sharedDocuments)if(document.script_filename)await rows(conn,"INSERT IGNORE INTO cms_file_deletions(area,filename) VALUES('uploads',?)",[document.script_filename]);
    const casting=await rows(conn,'SELECT id FROM casting_applications WHERE account_id=? FOR UPDATE',[id]);
-   const mail=await rows(conn,'SELECT id,status FROM cms_email_outbox WHERE casting_application_id IN (SELECT id FROM casting_applications WHERE account_id=?) FOR UPDATE',[id]);
-   fail(!mail.some(item=>item.status==='sending'),'An application email is being delivered. Retry deletion after it finishes.',409);
+   const mail=await rows(conn,'SELECT id,status FROM cms_email_outbox WHERE talent_account_id=? OR casting_application_id IN (SELECT id FROM casting_applications WHERE account_id=?) FOR UPDATE',[id,id]);
+   fail(!mail.some(item=>item.status==='sending'),'An account-related email is being delivered. Retry deletion after it finishes.',409);
    for(const project of projects)if(project.script_filename)await rows(conn,"INSERT IGNORE INTO cms_file_deletions(area,filename) VALUES('uploads',?)",[project.script_filename]);
    if(member.image_id){
     const image=(await rows(conn,'SELECT id,filename FROM cms_media WHERE id=? FOR UPDATE',[member.image_id]))[0];

@@ -4,7 +4,7 @@ import StudioImage from '../StudioImage';
 import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import ProduceLayout from '../ProduceLayout';
-import ProduceZigzagProcess from '../ProduceZigzagProcess';
+import ProduceProcess from '../ProduceProcess';
 import AudienceCollage from '../AudienceCollage';
 import React from 'react';
 import { Arrow, CTA, TextLink } from '../PageUI';
@@ -61,7 +61,7 @@ export default function SetProductionDesignPage() {
 
     <section className="produce-section line-production-included" id="set-production-design-included" aria-labelledby="set-production-design-included-title"><Label end="FROM SCRIPT TO SCREEN">{cmsText("SetProductionDesignPage","b3cea96b1a69c95e","WHAT’S INCLUDED")}</Label><MotionHeading as="h2" id="set-production-design-included-title">{cmsText("SetProductionDesignPage","33070fac30440f31","What’s included.")}</MotionHeading><div className="line-production-scope"><dl className="line-production-deliverables studio-ledger studio-ledger-pairs">{included.map(([title, description], index) => <div key={title}><dt>{title}</dt><dd>{description}</dd></div>)}</dl><figure className="line-production-planning"><StudioImage mediaSlot="SetProductionDesignPage-2" src="/assets/stills/work-period-set-960.webp" alt={"Illustrative period film set with performers, crew and production design"} width="1672" height="941" loading="lazy" decoding="async"/><figcaption><span>{cmsText("SetProductionDesignPage","7d405bad42a0812f","THE WORLD ON SCREEN")}</span><MotionCopy>{cmsText("SetProductionDesignPage","fe8292b7b4b9b8ea","Every wall, prop and surface either supports that belief or breaks it.")}</MotionCopy></figcaption></figure></div></section>
 
-    <section className="produce-section produce-process produce-process-zigzag" aria-labelledby="set-production-design-process-title"><Label end="DESIGN → BUILD → SHOOT">{cmsText("SetProductionDesignPage","185f8c6d6f7a9fe3","HOW WE WORK")}</Label><MotionHeading as="h2" id="set-production-design-process-title">{cmsText("SetProductionDesignPage","c1f29ba3a9729fa4","How we work.")}</MotionHeading><ProduceZigzagProcess steps={steps} icons={["script","eye","guide","film"]}/></section>
+    <ProduceProcess id="produce-process" aria-labelledby="set-production-design-process-title" title={cmsText("SetProductionDesignPage","c1f29ba3a9729fa4","How we work.")} steps={steps}/>
 
     <AudienceCollage id="set-production-design-audiences-title" label={cmsText("SetProductionDesignPage","d9bfcbec3aa8fa07","WHO IT’S FOR")} heading={cmsText("SetProductionDesignPage","14c0a75dfd2fafbd","Who it’s for.")} audiences={audiences} images={["/assets/stills/work-period-camera-960.webp","/assets/stills/courtyard-dance-production-960.webp"]} eyebrow="VISION · WORLD · BUILD"/>
 

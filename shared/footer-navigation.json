@@ -4,14 +4,9 @@
     "title": "Updates & information",
     "links": [
       {
-        "label": "Blog",
-        "page": "blog",
-        "href": "/blog/"
-      },
-      {
-        "label": "Newsroom",
+        "label": "News",
         "page": "press-media",
-        "href": "/press-media/"
+        "href": "/news/"
       },
       {
         "label": "Legal",

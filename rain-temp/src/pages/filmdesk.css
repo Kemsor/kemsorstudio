@@ -139,3 +139,11 @@ html body #top.creative-site #main.inner-page .fd-member :is(.fd-workspace,.fd-s
  .fd-editor>nav{scroll-snap-type:x proximity;overscroll-behavior-x:contain}
  .fd-editor>nav button{scroll-snap-align:start}
 }
+
+.fd-demo-result{margin-bottom:20px}
+.fd-demo-sections{display:grid;gap:8px}
+.fd-demo-sections .fd-brief{margin:0}
+.fd-demo-sections .fd-preline{margin:10px 0 0;overflow-wrap:anywhere}
+
+.fd-sample-projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));overflow:visible}
+.fd-sample-projects button{width:100%;min-width:0;height:100%;text-align:left;overflow-wrap:anywhere}

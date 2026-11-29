@@ -25,3 +25,5 @@ html:has(.news-story-dialog[open]){overflow:hidden}.news-story-dialog{width:min(
 @media(max-width:440px){.newsroom-card-grid{grid-template-columns:1fr}}
 
 .newsroom-assets article>img{display:block;max-width:100%;width:180px;max-height:140px;object-fit:contain;margin:12px 0}
+
+.press-legacy-anchor{display:block;scroll-margin-top:96px}

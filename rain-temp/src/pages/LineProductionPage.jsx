@@ -4,7 +4,7 @@ import StudioImage from '../StudioImage';
 import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import ProduceLayout from '../ProduceLayout';
-import ProduceZigzagProcess from '../ProduceZigzagProcess';
+import ProduceProcess from '../ProduceProcess';
 import AudienceCollage from '../AudienceCollage';
 import RelatedServicesShowcase from '../RelatedServicesShowcase';
 import React from 'react';
@@ -65,7 +65,7 @@ export default function LineProductionPage() {
 
     <section className="produce-section line-production-included" id="line-production-included" aria-labelledby="line-production-included-title"><Label>{cmsText("LineProductionPage","7ef30b656cbff168","WHAT’S INCLUDED")}</Label><MotionHeading as="h2" id="line-production-included-title">{cmsText("LineProductionPage","5a82f02310d4b171","What’s included.")}</MotionHeading><div className="line-production-scope"><dl className="line-production-deliverables studio-ledger studio-ledger-pairs">{included.map(([title, description], index) => <div key={title}><dt>{title}</dt><dd>{description}</dd></div>)}</dl><figure className="line-production-planning"><StudioImage mediaSlot="LineProductionPage-2" src="/assets/services/planning.webp" alt={"Production collaborators reviewing plans on a filming location"} width="1672" height="941" loading="lazy" decoding="async"/><figcaption><span>{cmsText("LineProductionPage","a81c6ae396123ca0","PRODUCTION MANAGEMENT")}</span><MotionCopy>{cmsText("LineProductionPage","0653e053b35a5845","Every department working from the same plan and the same information.")}</MotionCopy></figcaption></figure></div></section>
 
-    <section className="produce-section produce-process produce-process-zigzag" aria-labelledby="line-production-process-title"><Label>{cmsText("LineProductionPage","e8af8de0ae803f44","HOW WE WORK")}</Label><MotionHeading as="h2" id="line-production-process-title">{cmsText("LineProductionPage","b214ce67821e74f0","From script to post.")}</MotionHeading><ProduceZigzagProcess steps={steps} icons={["script","guide","film","check"]}/></section>
+    <ProduceProcess id="produce-process" aria-labelledby="line-production-process-title" title={cmsText("LineProductionPage","b214ce67821e74f0","From script to post.")} label={cmsText("LineProductionPage","e8af8de0ae803f44","HOW WE WORK")} steps={steps}/>
 
     <AudienceCollage id="line-production-audiences-title" label={cmsText("LineProductionPage","d54038a34fd342d9","WHO IT’S FOR")} heading={cmsText("LineProductionPage","66cf895570ffdc90","Who it’s for.")} audiences={audiences} images={["/assets/stills/work-camera-crew-960.webp","/assets/stills/daylight-snow-production-960.webp"]} eyebrow="ON SET · IN THE OFFICE"/>
 

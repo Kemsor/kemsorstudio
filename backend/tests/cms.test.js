@@ -48,7 +48,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -135,7 +135,7 @@ test('Unauthenticated admin requests are redirected and mutations require CSRF',
  await admin.post('/admin/content/save').type('form').send(await withContentVersion({type:'news',title:'Bad mutation'})).expect(403);
 });
 test('All admin screens render, and role restrictions are enforced',async()=>{
- for(const url of ['/admin','/admin/content?type=blog','/admin/content/new?type=team','/admin/media','/admin/enquiries','/admin/settings','/admin/users','/admin/profile','/admin/password','/admin/audit','/admin/notifications','/admin/talent','/admin/talent/enquiries','/admin/talent/projects'])await admin.get(url).expect(200);
+ for(const url of ['/admin','/admin/content?type=news','/admin/content/new?type=team','/admin/media','/admin/enquiries','/admin/settings','/admin/users','/admin/profile','/admin/password','/admin/audit','/admin/notifications','/admin/talent','/admin/talent/enquiries','/admin/talent/projects'])await admin.get(url).expect(200);
  await editor.get('/admin/settings').expect(403);await editor.get('/admin/enquiries').expect(403);await manager.get('/admin/content').expect(403);
 });
 test('My profile shows only the signed-in account for every CMS role',async()=>{
@@ -181,7 +181,7 @@ test('Drafts remain private, publishing reaches the API, and archiving removes t
  assert.equal((await request(app).get('/api/site')).body.entries.length,0);
 });
 test('Invalid content slugs and duplicate slugs are rejected',async()=>{
- const item={_csrf:csrfEditor,type:'blog',title:'Example',slug:'../unsafe',status:'draft'};
+ const item={_csrf:csrfEditor,type:'news',title:'Example',slug:'../unsafe',status:'draft'};
  await editor.post('/admin/content/save').type('form').send(await withContentVersion(item)).expect(422);
  await editor.post('/admin/content/save').type('form').send(await withContentVersion({...item,slug:'unique-slug'})).expect(302);
  await editor.post('/admin/content/save').type('form').send(await withContentVersion({...item,slug:'unique-slug'})).expect(422);
@@ -327,7 +327,7 @@ test('Talent registration, review, directory privacy, enquiries and private proj
 
 
 test('Every publishing module saves and publishes through the shared editor',async()=>{
- for(const type of ['news','blog','career','team','home','page','media_partner']){
+ for(const type of ['news','career','team','home','page','media_partner']){
   if(type==='home') {
    await admin.get('/admin/content?type=home').expect(302).expect('Location','/admin/pages/home/sections');
    await admin.get('/admin/pages/home/sections').expect(200);
@@ -346,22 +346,8 @@ test('Registration pagination reaches records beyond the old 200 limit',async()=
  const past=await admin.get('/admin/talent?q=Pagination&page=999').expect(200);assert.match(past.text,/Page 9 of 9/);
 });
 
-test('Blog deletion requires publishing access and CSRF, and removes the public post',async()=>{
- const result=await rows(db,'INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,published_at) VALUES("blog","Delete test","delete-blog-test","Summary","Body",?,"published",UTC_TIMESTAMP())',[JSON.stringify({})]);
- const id=result.insertId;
- await admin.post(`/admin/content/${id}/delete`).expect(403);
- await manager.post(`/admin/content/${id}/delete`).type('form').send({_csrf:csrfManager}).expect(403);
- await admin.post(`/admin/content/${id}/delete`).type('form').send({_csrf:csrfAdmin}).expect(302);
- assert.equal((await rows(db,'SELECT id FROM cms_entries WHERE id=?',[id])).length,0);
- assert.ok(!(await request(app).get('/api/site')).body.entries.some(entry=>entry.id===id));
- await admin.post(`/admin/content/${id}/delete`).type('form').send({_csrf:csrfAdmin}).expect(404);
- const nonBlog=await rows(db,'INSERT INTO cms_entries(type,title,slug,summary,body,metadata) VALUES("news","Retain news","retain-news-test","Summary","Body",?)',[JSON.stringify({})]);
- await admin.post(`/admin/content/${nonBlog.insertId}/delete`).type('form').send({_csrf:csrfAdmin}).expect(422);
- assert.equal((await rows(db,'SELECT id FROM cms_entries WHERE id=?',[nonBlog.insertId])).length,1);
-});
-
 test('Slugs generate from titles, handle duplicates, and remain stable on edits',async()=>{
- for(const type of ['blog','career','news','team','home','page','media_partner']){
+ for(const type of ['career','news','team','home','page','media_partner']){
   const data={_csrf:csrfAdmin,type,title:'Café & Studio: New Story!',status:'draft',page:'about'};
   await admin.post('/admin/content/save').type('form').send(await withContentVersion(data)).expect(302);
   await admin.post('/admin/content/save').type('form').send(await withContentVersion(data)).expect(302);
@@ -370,20 +356,20 @@ test('Slugs generate from titles, handle duplicates, and remain stable on edits'
   await admin.post('/admin/content/save').type('form').send(await withContentVersion({...data,id:items[0].id,title:'Changed title'})).expect(302);
   assert.equal((await rows(db,'SELECT slug FROM cms_entries WHERE id=?',[items[0].id]))[0].slug,items[0].slug);
  }
- await admin.post('/admin/content/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'blog',title:'🎬',status:'draft'})).expect(302);
+ await admin.post('/admin/content/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'news',title:'🎬',status:'draft'})).expect(302);
  assert.equal((await rows(db,'SELECT slug FROM cms_entries WHERE title=?',['🎬']))[0].slug,'content');
 });
 
-test('Dedicated blog editor uploads banners and cannot publish other content types',async()=>{
- const form=await admin.get('/admin/content/new?type=blog').expect(200);
- assert.match(form.text,/Upload banner/);assert.ok(form.text.includes('action="/admin/blog/save"'));
+test('Dedicated news editor uploads banners and cannot publish other content types',async()=>{
+ const form=await admin.get('/admin/content/new?type=news').expect(200);
+ assert.match(form.text,/Upload banner/);assert.ok(form.text.includes('action="/admin/news/save"'));
  assert.match(form.text,/data-blog-category-picker/);assert.ok(!form.text.includes('input name="category"'));
  for(const name of ['role','location','page','author'])assert.ok(!form.text.includes(`name="${name}"`));
- await admin.post('/admin/blog/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'news',title:'Wrong form',status:'draft'})).expect(422);
+ await admin.post('/admin/news/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'career',title:'Wrong form',status:'draft'})).expect(422);
  const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWN4O83kPwgzwBgAYgIK2V6WzBUAAAAASUVORK5CYII=','base64');
- await admin.post('/admin/blog/save').field('_csrf',csrfAdmin).field('type','blog').field('title','Banner upload post').field('body','Blog body').field('status','published').field('banner_alt','Test banner description').attach('image',image,{filename:'blog-banner.png',contentType:'image/png'}).expect(302);
+ await admin.post('/admin/news/save').field('_csrf',csrfAdmin).field('type','news').field('title','Banner upload post').field('body','Blog body').field('status','published').field('banner_alt','Test banner description').attach('image',image,{filename:'blog-banner.png',contentType:'image/png'}).expect(302);
  const post=(await request(app).get('/api/site')).body.entries.find(entry=>entry.slug==='banner-upload-post');
- assert.ok(post.image_url);assert.equal(post.image_alt,'Test banner description');assert.equal(post.type,'blog');
+ assert.ok(post.image_url);assert.equal(post.image_alt,'Test banner description');assert.equal(post.type,'news');
  await request(app).get(post.image_url).expect(200);
  const staged=await admin.post('/admin/media/upload').field('_csrf',csrfAdmin).field('kind','image')
   .attach('image',image,{filename:'optional-banner.png',contentType:'image/png'}).expect(201);
@@ -391,7 +377,7 @@ test('Dedicated blog editor uploads banners and cannot publish other content typ
  await admin.post('/admin/news/save').type('form').send({
   _csrf:csrfAdmin,type:'news',title:'News banner without description',status:'published',image_id:staged.body.id,
  }).expect(302);
- await admin.post('/admin/blog/save').field('_csrf',csrfAdmin).field('type','blog').field('title','Optional blog banner')
+ await admin.post('/admin/news/save').field('_csrf',csrfAdmin).field('type','news').field('title','Optional blog banner')
   .field('status','published').attach('image',image,{filename:'optional-blog-banner.png',contentType:'image/png'}).expect(302);
  const entries=(await request(app).get('/api/site')).body.entries;
  assert.equal(entries.find(entry=>entry.slug==='news-banner-without-description').image_url,staged.body.url);
@@ -408,17 +394,19 @@ test('Dedicated blog editor uploads banners and cannot publish other content typ
   _csrf:csrfAdmin,type:'media_partner',title:'Media partner without logo description',status:'published',image_id:libraryImage.id,
  }).expect(302);
  assert.equal((await request(app).get('/api/site')).body.entries.find(entry=>entry.slug==='media-partner-without-logo-description').image_alt,'');
- await admin.post('/admin/blog/save').field('_csrf',csrfAdmin).field('type','blog').field('title','Invalid banner post').field('status','draft').field('banner_alt','Bad banner').attach('image',Buffer.from('<html>fake</html>'),{filename:'fake.png',contentType:'image/png'}).expect(422);
+ await admin.post('/admin/news/save').field('_csrf',csrfAdmin).field('type','news').field('title','Invalid banner post').field('status','draft').field('banner_alt','Bad banner').attach('image',Buffer.from('<html>fake</html>'),{filename:'fake.png',contentType:'image/png'}).expect(422);
 });
 
 test('Career editor is dedicated and page management respects publishing permissions',async()=>{
  const form=await admin.get('/admin/content/new?type=career').expect(200);
  assert.ok(form.text.includes('action="/admin/career/save"'));assert.ok(form.text.includes('Role details'));
  for(const name of ['page','author','image_id'])assert.ok(!form.text.includes(`name="${name}"`));
- await admin.post('/admin/career/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'blog',title:'Wrong content',status:'draft'})).expect(422);
+ await admin.post('/admin/career/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'news',title:'Wrong content',status:'draft'})).expect(422);
  await admin.post('/admin/career/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'career',title:'Dedicated role',summary:'Role summary',body:'Responsibilities',role:'Freelance',location:'Remote',category:'Production',status:'draft',publish_action:'published'})).expect(302);
  const role=(await request(app).get('/api/site')).body.entries.find(entry=>entry.slug==='dedicated-role');assert.equal(role.type,'career');assert.equal(role.metadata.location,'Remote');assert.equal(role.metadata.page,undefined);
- const hub=await admin.get('/admin/pages').expect(200);assert.match(hub.text,/Website pages/);assert.match(hub.text,/Users & members/);assert.match(hub.text,/Enquiries & applications/);
+ const hub=await admin.get('/admin/pages').expect(200);assert.match(hub.text,/Website pages/);assert.match(hub.text,/Users & members/);assert.match(hub.text,/<p class="nav-label">Careers & casting<\/p>[\s\S]*?Career opportunities[\s\S]*?Career applications[\s\S]*?Casting calls[\s\S]*?Casting applications[\s\S]*?Casting application settings[\s\S]*?<p class="nav-label">Enquiries<\/p>/);
+ const careerPage=await admin.get('/admin/pages/careers').expect(200);
+ assert.doesNotMatch(careerPage.text.match(/<main[\s\S]*?<\/main>/)?.[0]||'',/\/admin\/content\?type=career/);
  await manager.get('/admin/pages').expect(403);
  const pageForm=await admin.get('/admin/content/new?type=page&page=services').expect(200);assert.match(pageForm.text,/<option value="services" selected>/);
  await admin.get('/admin/content?type=page&page=services').expect(200);
@@ -472,23 +460,23 @@ test('Member lists filter roles and detail pages never expose password hashes',a
 });
 
 test('Enhanced admin forms return field errors without saving invalid content',async()=>{
- const form=await admin.get('/admin/content/new?type=blog').expect(200);assert.match(form.text,/admin-ui.css/);
- const badTitle=await admin.post('/admin/blog/save').set('Accept','application/json').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'blog',title:'',summary:'Keep this summary',body:'Keep my draft body',status:'draft'})).expect(422);
+ const form=await admin.get('/admin/content/new?type=news').expect(200);assert.match(form.text,/admin-ui.css/);
+ const badTitle=await admin.post('/admin/news/save').set('Accept','application/json').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'news',title:'',summary:'Keep this summary',body:'Keep my draft body',status:'draft'})).expect(422);
  assert.ok(badTitle.body.fields.title);
- const image=await admin.post('/admin/blog/save').set('Accept','application/json').field('_csrf',csrfAdmin).field('type','blog').field('title','Failed upload should not save').field('body','Preserved body').field('status','draft').field('banner_alt','Banner').attach('image',Buffer.from('<html>fake</html>'),{filename:'bad.png',contentType:'image/png'}).expect(422);
+ const image=await admin.post('/admin/news/save').set('Accept','application/json').field('_csrf',csrfAdmin).field('type','news').field('title','Failed upload should not save').field('body','Preserved body').field('status','draft').field('banner_alt','Banner').attach('image',Buffer.from('<html>fake</html>'),{filename:'bad.png',contentType:'image/png'}).expect(422);
  assert.ok(image.body.fields.image);assert.equal((await rows(db,'SELECT id FROM cms_entries WHERE title=?',['Failed upload should not save'])).length,0);
- await admin.post('/admin/blog/save').set('Accept','application/json').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'blog',title:'Enhanced save',body:'Saved draft',status:'draft'})).expect(302).expect('Location','/admin/content?type=blog&saved=1');
+ await admin.post('/admin/news/save').set('Accept','application/json').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'news',title:'Enhanced save',body:'Saved draft',status:'draft'})).expect(302).expect('Location','/admin/content?type=news&saved=1');
 });
 
 test('Publishing previews remain private and draft actions do not publish',async()=>{
- await admin.post('/admin/blog/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'blog',title:'Private preview',body:'<script>not executable</script>',status:'published',publish_action:'draft'})).expect(302);
+ await admin.post('/admin/news/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'news',title:'Private preview',body:'<script>not executable</script>',status:'published',publish_action:'draft'})).expect(302);
  const entry=(await rows(db,'SELECT id,status FROM cms_entries WHERE title=?',['Private preview']))[0];assert.equal(entry.status,'draft');
  await request(app).get(`/admin/content/${entry.id}/preview`).expect(302);
  await manager.get(`/admin/content/${entry.id}/preview`).expect(403);
  const preview=await admin.get(`/admin/content/${entry.id}/preview`).expect(200);assert.match(preview.text,/&lt;script&gt;not executable&lt;\/script&gt;/);assert.match(preview.text,/Private publishing preview/);
  assert.ok(!(await request(app).get('/api/site')).body.entries.some(item=>item.id===entry.id));
  const editor=await admin.get(`/admin/content/${entry.id}`).expect(200);assert.match(editor.text,/Preview changes/);assert.match(editor.text,/Save selected status/);
- await admin.post('/admin/blog/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'blog',id:entry.id,title:'Private preview',status:'draft',publish_action:'published'})).expect(302);
+ await admin.post('/admin/news/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'news',id:entry.id,title:'Private preview',status:'draft',publish_action:'published'})).expect(302);
  assert.equal((await rows(db,'SELECT status FROM cms_entries WHERE id=?',[entry.id]))[0].status,'published');
 });
 
@@ -583,7 +571,7 @@ test('Image library searches, filters, previews and protects referenced images',
  const absent=await admin.get('/admin/media?q=Library%20unique&format=image%2Fjpeg').expect(200);assert.ok(!absent.text.includes('library-unique.png'));
  await manager.post(`/admin/media/${media.id}/delete`).type('form').send({_csrf:csrfManager}).expect(403);
  await admin.post(`/admin/media/${media.id}/delete`).type('form').send({}).expect(403);
- const entry=await rows(db,'INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,image_id) VALUES("blog","Library reference","library-reference","","",?,"draft",?)',['{}',media.id]);
+ const entry=await rows(db,'INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,image_id) VALUES("news","Library reference","library-reference","","",?,"draft",?)',['{}',media.id]);
  await admin.post(`/admin/media/${media.id}/delete`).type('form').send({_csrf:csrfAdmin}).expect(409);
  const used=await admin.get('/admin/media?q=Library%20unique&usage=used').expect(200);assert.match(used.text,/In use/);assert.ok(!used.text.includes(`/admin/media/${media.id}/delete`));
  const editorPage=await admin.get(`/admin/content/${entry.insertId}`).expect(200);assert.match(editorPage.text,/data-library-banner/);assert.match(editorPage.text,/data-selected-preview/);
@@ -922,18 +910,18 @@ test('Publishing editor saves structured formatting, derives plain text and keep
  await rows(db,'DELETE FROM cms_rate_limits');
  const [editor,csrf]=await login('publishing-editor');
  const rich={version:1,type:'doc',children:[{type:'h2',children:[{type:'text',text:'Formatted heading'}]},{type:'p',children:[{type:'strong',children:[{type:'text',text:'Bold text'}]},{type:'text',text:' and '},{type:'a',href:'https://example.test/read',children:[{type:'text',text:'Read more'}]}]},{type:'ol',children:[{type:'li',children:[{type:'text',text:'First item'}]},{type:'li',children:[{type:'text',text:'Second item'}]}]}]};
- const fields={_csrf:csrf,type:'blog',title:'Synthetic formatted article',summary:'Rich text test',body:'This fallback should be replaced',status:'draft',rich_text:JSON.stringify(rich)};
- await editor.post('/admin/blog/save').type('form').send(await withContentVersion(fields)).expect(302);
+ const fields={_csrf:csrf,type:'news',title:'Synthetic formatted article',summary:'Rich text test',body:'This fallback should be replaced',status:'draft',rich_text:JSON.stringify(rich)};
+ await editor.post('/admin/news/save').type('form').send(await withContentVersion(fields)).expect(302);
  const saved=(await rows(db,'SELECT * FROM cms_entries WHERE title="Synthetic formatted article"'))[0];
  assert.ok(saved.body.includes('Formatted heading'));assert.ok(!saved.body.includes('fallback should be replaced'));
  assert.deepEqual(JSON.parse(saved.metadata).rich_text,rich);
  const edit=await editor.get(`/admin/content/${saved.id}`).expect(200);assert.match(edit.text,/data-rich-editor/);
  const preview=await editor.get(`/admin/content/${saved.id}/preview`).expect(200);assert.match(preview.text,/<strong>Bold text<\/strong>/);assert.match(preview.text,/<ol><li>First item/);
  assert.ok(!(await request(app).get('/api/site')).body.entries.some(entry=>entry.id===saved.id));
- await editor.post('/admin/blog/save').type('form').send(await withContentVersion({...fields,id:saved.id,status:'published'})).expect(302);
+ await editor.post('/admin/news/save').type('form').send(await withContentVersion({...fields,id:saved.id,status:'published'})).expect(302);
  const published=(await request(app).get('/api/site')).body.entries.find(entry=>entry.id===saved.id);assert.deepEqual(published.metadata.rich_text,rich);
  const unsafe={version:1,type:'doc',children:[{type:'p',children:[{type:'a',href:'javascript:alert(1)',children:[{type:'text',text:'Bad'}]}]}]};
- await editor.post('/admin/blog/save').type('form').send(await withContentVersion({...fields,id:saved.id,rich_text:JSON.stringify(unsafe)})).expect(422);
+ await editor.post('/admin/news/save').type('form').send(await withContentVersion({...fields,id:saved.id,rich_text:JSON.stringify(unsafe)})).expect(422);
  assert.deepEqual(JSON.parse((await rows(db,'SELECT metadata FROM cms_entries WHERE id=?',[saved.id]))[0].metadata).rich_text,rich);
 });
 
@@ -1065,7 +1053,7 @@ test('Format pages and productions publish optional videos with a poster and cap
  await editor.post('/admin/content/save').type('form').send(await withContentVersion({...production,title:'Image-only production fixture',video_url:'',video_caption:''})).expect(302);
 });
 
-test('CMS page controls cover the shared frontend page registry and preserve homepage and blog placements',async()=>{
+test('CMS page controls cover the shared frontend page registry and preserve homepage and news placements',async()=>{
  await rows(db,'DELETE FROM cms_rate_limits');
  const [editor,csrf]=await login('publishing-editor');
  const pages=JSON.parse(await readFile(new URL('../../shared/content-pages.json',import.meta.url),'utf8'));
@@ -1086,8 +1074,8 @@ test('CMS page controls cover the shared frontend page registry and preserve hom
   await editor.post('/admin/content/save').type('form').send(await withContentVersion({_csrf:csrf,type:'home',title:`Homepage audit ${home_slot}`,home_slot,status:'published'})).expect(302);
   assert.ok((await request(app).get('/api/site')).body.entries.some(entry=>entry.title===`Homepage audit ${home_slot}`&&entry.metadata.home_slot===home_slot));
  }
- const savedCategory=await editor.post('/admin/blog-categories').type('form').send({_csrf:csrf,name:'Post-production'}).expect(201);
- await editor.post('/admin/blog/save').type('form').send(await withContentVersion({_csrf:csrf,type:'blog',title:'Category audit blog',category_ids:String(savedCategory.body.category.id),categories_present:'1',status:'published'})).expect(302);
+ const savedCategory=await editor.post('/admin/news-categories').type('form').send({_csrf:csrf,name:'Post-production'}).expect(201);
+ await editor.post('/admin/news/save').type('form').send(await withContentVersion({_csrf:csrf,type:'news',title:'Category audit blog',category_ids:String(savedCategory.body.category.id),categories_present:'1',status:'published'})).expect(302);
  assert.equal((await request(app).get('/api/site')).body.entries.find(entry=>entry.title==='Category audit blog').metadata.category,'Post-production');
 });
 
@@ -1469,7 +1457,7 @@ test('Editorial copy migration preserves legal wording, custom copy, CMS keys an
  await rows(db,'INSERT INTO cms_site_modules(module_key,draft,published,revision) VALUES(?,?,?,1)',['copy-review-fixture',JSON.stringify(original),JSON.stringify(original)]);
  const hero=(await rows(db,"INSERT INTO cms_managed_content(kind,slug,draft,published) VALUES('hero','copy-review-hero',?,?)",[JSON.stringify({title:before}),JSON.stringify({title:before})])).insertId;
  const legal=(await rows(db,"INSERT INTO cms_managed_content(kind,slug,draft,published) VALUES('legal','copy-review-legal',?,?)",[JSON.stringify({title:'Terms',content:before}),JSON.stringify({title:'Terms',content:before})])).insertId;
- const article=(await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status) VALUES('blog',?,'copy-review-story',?,?,?,'published')",[before,before,`First paragraph.\n\n${before}`,JSON.stringify({rich_text:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:before}]}]}})])).insertId;
+ const article=(await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status) VALUES('news',?,'copy-review-story',?,?,?,'published')",[before,before,`First paragraph.\n\n${before}`,JSON.stringify({rich_text:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:before}]}]}})])).insertId;
  await rows(db,'INSERT INTO cms_settings(name,value) VALUES(?,?) ON DUPLICATE KEY UPDATE value=VALUES(value)',['footer_description',JSON.stringify('From the first idea to the finished frame.\r\nBring us your story — we’ll find the next step.')]);
  await executeMigration(db,await readFile(new URL('../migrations/025_editorial_copy_review.sql',import.meta.url),'utf8'));
  const decode=v=>typeof v==='string'?JSON.parse(v):v;
@@ -1571,7 +1559,8 @@ test('Staff email replies use stored recipients, deduplicate submissions, and ke
 
 test('Production record fields persist through editing and keep working titles private',async()=>{
  const form=await editor.get('/admin/content/new?type=production').expect(200);
- for(const name of ['working_title','genres','language','release_date','cast_credits_rows','crew_credits_rows'])assert.ok(form.text.includes(`name="${name}"`));
+ for(const name of ['title','summary','production_stage','format','image_id','status'])assert.ok(form.text.includes(`name="${name}"`));
+ for(const name of ['body','working_title','genres','language','release_date','cast_credits_rows','crew_credits_rows'])assert.ok(!form.text.includes(`name="${name}"`));
  const values={_csrf:csrfEditor,type:'production',title:'Production record fixture',summary:'A concise logline',body:'An approved production synopsis.',production_stage:'in_development',format:'Feature film',language:'Hindi, English',genres:'Drama, Thriller',working_title:'CONFIDENTIAL WORKING TITLE',cast_credits:'Actor <One> | Lead\nActor Two',crew_credits:'Crew One | Director',year:'2028',release_date:'2028-02-29',status:'draft'};
  await editor.post('/admin/content/save').type('form').send(await withContentVersion({...values,release_date:'2026-02-29'})).expect(422);
  await manager.post('/admin/content/save').type('form').send(await withContentVersion({...values,_csrf:csrfManager})).expect(403);
@@ -1588,7 +1577,15 @@ test('Production record fields persist through editing and keep working titles p
   const {working_title,genres,release_date,cast_credits,crew_credits,...legacy}=values;
   await editor.post('/admin/content/save').type('form').send(await withContentVersion({...legacy,id:record.id,production_stage:'in_production',status:'draft'})).expect(302);
   const updated=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[record.id]))[0];assert.equal(updated.slug,record.slug);assert.equal(JSON.parse(updated.metadata).working_title,values.working_title);assert.equal(JSON.parse(updated.metadata).release_date,'2028-02-29');
-  const edit=await editor.get(`/admin/content/${record.id}`).expect(200);assert.ok(edit.text.includes('Drama, Thriller'));assert.ok(edit.text.includes('CONFIDENTIAL WORKING TITLE'));
+  const edit=await editor.get(`/admin/content/${record.id}?section=details`).expect(200);assert.ok(edit.text.includes('Drama, Thriller'));assert.ok(edit.text.includes('CONFIDENTIAL WORKING TITLE'));
+  for(const [section,field] of [['basics','title'],['gallery','gallery'],['credits','cast_credits_rows'],['media','production_media'],['rights','rights_holder'],['events','awards'],['press','epk_mode']]){
+   const page=await editor.get(`/admin/content/${record.id}?section=${section}`).expect(200);
+   assert.ok(page.text.includes(`name="${field}"`),section);
+  }
+  await editor.post('/admin/content/save').type('form').send(await withContentVersion({_csrf:csrfEditor,id:record.id,type:'production',production_section:'rights',rights_holder:'Studio'})).expect(302).expect('Location',`/admin/content/${record.id}?saved=1&section=rights`);
+  const sectionSave=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[record.id]))[0];
+  assert.equal(sectionSave.status,'draft');assert.equal(sectionSave.body,values.body);assert.equal(sectionSave.summary,values.summary);
+  assert.equal(json(sectionSave.metadata).rights_holder,'Studio');assert.equal(json(sectionSave.metadata).language,values.language);
  }finally{await rows(db,'DELETE FROM cms_entries WHERE id=?',[record.id]);}
 });
 
@@ -1655,7 +1652,7 @@ test('Production press kits upload, replace and remove with published-only downl
   await editor.post('/admin/content/save').type('form').send(await withContentVersion(values)).expect(302);
   const record=(await rows(db,'SELECT * FROM cms_entries WHERE title=?',[values.title]))[0];id=record.id;const url=`/productions/${record.slug}/press-kit.pdf`;
   await request(app).get(url).expect(404);
-  await editor.get(`/admin/content/${id}`).expect(200).then(r=>assert.match(r.text,/data-document-upload/));
+  await editor.get(`/admin/content/${id}?section=press`).expect(200).then(r=>assert.match(r.text,/data-document-upload/));
   await editor.get(`/admin/content/${id}/preview`).expect(200).then(r=>assert.match(r.text,/Preview press kit PDF/));
   await editor.post(`/admin/media/${first.id}/delete`).type('form').send({_csrf:csrfEditor}).expect(409);
   await editor.post('/admin/content/save').type('form').send(await withContentVersion({...values,id,status:'published'})).expect(302);
@@ -1675,19 +1672,28 @@ test('Production press kits upload, replace and remove with published-only downl
 
 test('Casting calls link to productions, enforce staff access and keep drafts private',async()=>{
  const production=(await rows(db,'INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status) VALUES("production","Casting test production","casting-test-production","","","{}","draft")')).insertId;
- const values={_csrf:csrfEditor,production_id:production,title:'Casting fixture',summary:'Approved call',requirements:'Relevant experience.',location:'Dehradun',deadline:'2099-12-31',roles:'Lead | Hindi speaking\nSupporting | Screen experience',call_state:'open',status:'draft'};let id;
+ const values={_csrf:csrfEditor,production_id:production,title:'Casting fixture',summary:'Approved call',requirements:'Relevant experience.',location:'Dehradun',deadline:'2099-12-31',role_name:['Advocate','Student'],role_playing_age:['45–55','25'],role_character_gender:['Male',''],role_language:['Hindi','Haryanvi'],role_eligibility:['Screen experience',''],call_state:'open',status:'draft'};let id;
  try{
   await request(app).get('/admin/casting').expect(302);await manager.get('/admin/casting').expect(403);await editor.get('/admin/casting/new').expect(200);
   await editor.post('/admin/casting/save').type('form').send({...values,_csrf:'bad'}).expect(403);await manager.post('/admin/casting/save').type('form').send({...values,_csrf:csrfManager}).expect(403);
   await editor.post('/admin/casting/save').type('form').send({...values,status:'published'}).expect(422);await editor.post('/admin/casting/save').type('form').send({...values,deadline:'2026-02-29'}).expect(422);
   await editor.post('/admin/casting/save').type('form').send(values).expect(303);id=(await rows(db,'SELECT id FROM casting_calls WHERE title=?',[values.title]))[0].id;
-  let calls=(await request(app).get('/api/casting-calls').expect(200)).body.calls;assert.ok(!calls.some(call=>call.id===id));await editor.get(`/admin/casting/${id}`).expect(200);await editor.get('/admin/casting?status=draft').expect(200).then(r=>assert.match(r.text,/Casting fixture/));
+  let calls=(await request(app).get('/api/casting-calls').expect(200)).body.calls;assert.ok(!calls.some(call=>call.id===id));await editor.get(`/admin/casting/${id}`).expect(200).then(r=>assert.match(r.text,/value="45–55"/));await editor.get('/admin/casting?status=draft').expect(200).then(r=>assert.match(r.text,/Casting fixture/));
   await rows(db,'UPDATE cms_entries SET status="published",published_at=UTC_TIMESTAMP() WHERE id=?',[production]);
   await editor.post('/admin/casting/save').type('form').send({...values,id,status:'published'}).expect(303);
   calls=(await request(app).get('/api/casting-calls')).body.calls;let call=calls.find(call=>call.id===id);assert.equal(call.state,'open');assert.equal(call.roles.length,2);assert.equal(call.production_slug,'casting-test-production');
+  assert.deepEqual(call.roles.map(({id,...role})=>role),[
+   {name:'Advocate',playing_age:'45–55',character_gender:'Male',language:'Hindi',eligibility:'Screen experience'},
+   {name:'Student',playing_age:'25',language:'Haryanvi',eligibility:''},
+  ]);
   await editor.post('/admin/casting/save').type('form').send({...values,id,status:'published',call_state:'closed'}).expect(303);assert.equal((await request(app).get('/api/casting-calls')).body.calls.find(call=>call.id===id).state,'closed');
   await editor.post('/admin/casting/save').type('form').send({...values,id,status:'published',deadline:'2020-01-01'}).expect(303);assert.equal((await request(app).get('/api/casting-calls')).body.calls.find(call=>call.id===id).state,'closed');
   await rows(db,'UPDATE cms_entries SET status="archived" WHERE id=?',[production]);assert.ok(!(await request(app).get('/api/casting-calls')).body.calls.some(call=>call.id===id));
+  await editor.post('/admin/casting/save').type('form').send({...values,id,production_id:'',status:'published'}).expect(303);
+  const standalone=(await request(app).get('/api/casting-calls')).body.calls.find(call=>call.id===id);
+  assert.equal(standalone.production_slug,null);
+  assert.equal(standalone.state,'open');
+  await editor.get('/admin/casting').expect(200).then(r=>assert.match(r.text,/Standalone call/));
   await editor.post('/admin/casting/save').type('form').send({...values,id,status:'archived'}).expect(303);
   await editor.get('/admin/casting/99999999').expect(404);
  }finally{if(id)await rows(db,'DELETE FROM casting_calls WHERE id=?',[id]);await rows(db,'DELETE FROM cms_entries WHERE id=?',[production]);}
@@ -1695,15 +1701,15 @@ test('Casting calls link to productions, enforce staff access and keep drafts pr
 
 test('Talent casting applications enforce consent, role identity, duplicates, privacy and review tracking',async()=>{
  const {castingRoleKey}=await import('../src/casting-role.js');
- const production=(await rows(db,'INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,published_at) VALUES("production","Applications fixture","applications-fixture","","","{}","published",UTC_TIMESTAMP())')).insertId;
  const roles=[{name:'Lead',eligibility:'Hindi speaking'},{name:'Supporting',eligibility:'Experienced'}];
- const call=(await rows(db,'INSERT INTO casting_calls(production_id,title,summary,requirements,location,deadline,roles,status,published_at) VALUES(?,"Application fixture call","Summary","Details","Dehradun","2099-12-31",?,"published",UTC_TIMESTAMP())',[production,JSON.stringify(roles)])).insertId;
+ const call=(await rows(db,'INSERT INTO casting_calls(production_id,title,summary,requirements,location,deadline,roles,status,published_at) VALUES(?,"Application fixture call","Summary","Details","Dehradun","2099-12-31",?,"published",UTC_TIMESTAMP())',[null,JSON.stringify(roles)])).insertId;
  const accounts=[];let applicationId;
  const original=(await rows(db,'SELECT * FROM casting_application_settings WHERE id=1'))[0];
  try{
   for(const [name,role] of [['Casting artist','artist'],['Other artist','artist'],['Casting hirer','hirer']])accounts.push((await rows(db,'INSERT INTO talent_accounts(name,email,password_hash,role,bio) VALUES(?,?,?,?,"Original biography")',[name,name.replaceAll(' ','').toLowerCase()+'@test.local',await hashPassword('A-secure-test-password'),role])).insertId);
   const agents=[];for(const id of accounts){const email=(await rows(db,'SELECT email FROM talent_accounts WHERE id=?',[id]))[0].email;const agent=request.agent(app);let csrf=(await agent.get('/api/csrf')).body.token;await agent.post('/api/talent/login').set('X-CSRF-Token',csrf).send({email,password:'A-secure-test-password'}).expect(200);csrf=(await agent.get('/api/csrf')).body.token;agents.push({agent,csrf});}
   const {agent:artist,csrf}=agents[0],payload={role_key:castingRoleKey('Lead'),message:'Please consider my application.',audition_links:'https://example.test/audition',consent:true,terms_version:'casting-test-v1'},url=`/api/casting-calls/${call}/applications`;
+  await rows(db,'UPDATE casting_application_settings SET enabled=FALSE WHERE id=1');
   await artist.post(url).set('X-CSRF-Token',csrf).send(payload).expect(403);
   await editor.post('/admin/casting-application-settings').type('form').send({_csrf:csrfEditor}).expect(403);
   await admin.post('/admin/casting-application-settings').type('form').send({_csrf:csrfAdmin,enabled:'on',terms:'Synthetic test terms',terms_version:'casting-test-v1'}).expect(422);
@@ -1739,7 +1745,52 @@ test('Talent casting applications enforce consent, role identity, duplicates, pr
   await admin.get('/admin/casting-application-settings').expect(200);
  }finally{
   await rows(db,'UPDATE casting_application_settings SET enabled=?,terms=?,terms_version=?,updated_by=? WHERE id=1',[original.enabled,original.terms,original.terms_version,original.updated_by]);
-  await rows(db,'DELETE FROM casting_applications WHERE call_id=?',[call]);await rows(db,'DELETE FROM casting_calls WHERE id=?',[call]);await rows(db,'DELETE FROM cms_entries WHERE id=?',[production]);for(const id of accounts)await rows(db,'DELETE FROM talent_accounts WHERE id=?',[id]);
+  await rows(db,'DELETE FROM casting_applications WHERE call_id=?',[call]);await rows(db,'DELETE FROM casting_calls WHERE id=?',[call]);for(const id of accounts)await rows(db,'DELETE FROM talent_accounts WHERE id=?',[id]);
+ }
+});
+
+test('Guests can apply during the casting date range and staff can review their contact details',async()=>{
+ const {castingRoleKey}=await import('../src/casting-role.js');
+ const values={_csrf:csrfEditor,title:'Guest casting fixture',summary:'Summary',requirements:'Audition instructions',location:'Dehradun',opens_on:'2099-01-01',deadline:'2099-12-31',roles:'Lead | Open to all',call_state:'open',status:'published'};
+ const original=(await rows(db,'SELECT * FROM casting_application_settings WHERE id=1'))[0];
+ let call;
+ try{
+  const draft=await editor.get('/admin/casting/new').expect(200);
+  assert.match(draft.text,/name="opens_on" type="date"/);
+  await editor.post('/admin/casting/save').type('form').send({...values,deadline:'2020-01-01'}).expect(422);
+  const save=await editor.post('/admin/casting/save').type('form').send(values).expect(303);
+  call=Number(save.headers.location.match(/casting\/(\d+)/)[1]);
+  const detail=`/api/casting-calls/${call}`;
+  assert.equal((await request(app).get(detail).expect(200)).body.state,'scheduled');
+  await admin.post('/admin/casting-application-settings').type('form').send({_csrf:csrfAdmin,enabled:'on',approved:'on',terms:'Synthetic guest casting terms',terms_version:'guest-test-v1'}).expect(303);
+  const visitor=request.agent(app), csrf=(await visitor.get('/api/csrf').expect(200)).body.token;
+  const payload={guest:true,role_key:castingRoleKey('Lead'),name:'Guest Applicant',phone:'+91 99999 99999',email:'CASTING-GUEST@test.local',experience:'Community theatre',location:'Dehradun',address:'Test address',consent:true,terms_version:'guest-test-v1'};
+  const apply=fields=>visitor.post(`${detail}/applications`).set('X-CSRF-Token',csrf).send({...payload,...fields});
+  await apply().expect(409);
+  await editor.post('/admin/casting/save').type('form').send({...values,id:call,opens_on:'2020-01-01'}).expect(303);
+  assert.equal((await request(app).get(detail).expect(200)).body.state,'open');
+  await apply({phone:'invalid'}).expect(422);
+  const submitted=await apply().expect(201);
+  await apply({email:payload.email.toLowerCase()}).expect(409);
+  const applicationId=submitted.body.id;
+  const review=await editor.get(`/admin/casting-applications/${applicationId}`).expect(200);
+  assert.match(review.text,/Community theatre/);
+  assert.match(review.text,/Test address/);
+  const list=await editor.get(`/admin/casting-applications?call=${call}`).expect(200);
+  assert.match(list.text,/casting-guest@test.local/);
+  await editor.post(`/admin/casting-applications/${applicationId}`).type('form').send({_csrf:csrfEditor,expected_status:'submitted',status:'shortlisted'}).expect(303);
+  const notices=await rows(db,'SELECT recipient,body FROM cms_email_outbox WHERE casting_application_id=?',[applicationId]);
+  assert.equal(notices.length,2);
+  assert.ok(notices.every(mail=>mail.recipient==='casting-guest@test.local'&&!mail.body.includes('/profile/')));
+  await editor.post('/admin/casting/save').type('form').send({...values,id:call,opens_on:'2020-01-01',deadline:'2020-01-01'}).expect(303);
+  assert.equal((await request(app).get(detail).expect(200)).body.state,'closed');
+  await apply().expect(409);
+ }finally{
+  await rows(db,'UPDATE casting_application_settings SET enabled=?,terms=?,terms_version=?,updated_by=? WHERE id=1',[original.enabled,original.terms,original.terms_version,original.updated_by]);
+  if(call){
+   await rows(db,'DELETE FROM casting_applications WHERE call_id=?',[call]);
+   await rows(db,'DELETE FROM casting_calls WHERE id=?',[call]);
+  }
  }
 });
 
@@ -1756,7 +1807,7 @@ test('Four production extensions publish safe rights, linked biographies, typed 
   let page=await request(app).get(`/productions/${entry.slug}/`).expect(200);assert.match(page.text,/Studio rights holder/);assert.match(page.text,/Official platform/);assert.match(page.text,/Example Film Festival/);assert.match(page.text,/World premiere/);assert.match(page.text,/Theme song/);assert.ok(!page.text.includes('SECRET CONTRACT TERMS'));assert.ok(!page.text.includes('PRIVATE BIO UNTIL PUBLISHED'));assert.ok(!page.text.includes(`href="/people/${person.slug}/"`));
   const feed=(await request(app).get('/api/site')).body.entries.find(item=>item.id===productionId);assert.equal(feed.metadata.rights_notes,undefined);
   await editor.get(`/admin/content/${productionId}/preview`).expect(200).then(r=>assert.match(r.text,/SECRET CONTRACT TERMS/));
-  await editor.get(`/admin/content/${productionId}`).expect(200).then(r=>{assert.match(r.text,/data-production-collection/);assert.match(r.text,/contributor_credits_rows/);});
+  await editor.get(`/admin/content/${productionId}?section=credits`).expect(200).then(r=>{assert.match(r.text,/data-production-collection/);assert.match(r.text,/contributor_credits_rows/);});
   await editor.post('/admin/people/save').type('form').send({...personValues,id:personId,status:'published'}).expect(303);
   page=await request(app).get(`/productions/${entry.slug}/`).expect(200);assert.ok(page.text.includes(`href="/people/${person.slug}/"`));
   await request(app).get(`/people/${person.slug}`).expect(301).expect('Location',`/people/${person.slug}/`);await request(app).get(`/people/${person.slug}/`).expect(200).then(r=>{assert.match(r.text,/PRIVATE BIO UNTIL PUBLISHED/);assert.ok(r.text.includes(`/productions/${entry.slug}/`));assert.match(r.text,/data-page="person-detail"/);});
@@ -1802,7 +1853,7 @@ test('Dashboard review queues match their destination lists, exports and role pe
   for(const [name,status,source] of [['Dashboard contact new','new','/contact/'],['Dashboard partner new','new','/partner/'],['Dashboard assigned','assigned','/partner/'],['Dashboard accepted','accepted','/contact/'],['Dashboard closed','closed','/contact/']]){
    const result=await rows(db,'INSERT INTO cms_enquiries(category,name,email,subject,message,status,source,consent_at,consent_version) VALUES("general",?,"dashboard@example.test","Dashboard scope check","Synthetic test",?,?,UTC_TIMESTAMP(),"test")',[name,status,source]);enquiryIds.push(result.insertId);
   }
-  contentId=(await rows(db,'INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status) VALUES("blog","Dashboard linked <story>","dashboard-scope-story","","","{}","draft")')).insertId;
+  contentId=(await rows(db,'INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status) VALUES("news","Dashboard linked <story>","dashboard-scope-story","","","{}","draft")')).insertId;
   memberId=(await rows(db,'INSERT INTO talent_accounts(email,password_hash,name,role,status) VALUES("dashboard-member@example.test","test-only","Dashboard pending member","artist","pending")')).insertId;
   applicationId=(await rows(db,'INSERT INTO career_applications(career_title,name,email,phone,message,resume_filename,resume_name,consent_version) VALUES("Dashboard role","Dashboard applicant","dashboard-applicant@example.test","1234567890","Synthetic test","dashboard-fixture.pdf","fixture.pdf","test")')).insertId;
   await rows(db,'INSERT INTO cms_audit(user_id,action,target_type,target_id) VALUES(?,"save","content",?)',[staff.id,String(contentId)]);
@@ -1840,7 +1891,7 @@ test('Media type filters, gallery and portrait usage, and descriptions stay accu
   assert.equal((await rows(db,'SELECT alt FROM cms_media WHERE id=?',[ids[0]]))[0].alt,'');
   await editor.post(`/admin/media/${ids[0]}/description`).type('form').send({_csrf:csrfEditor,alt:'Sunlight over the production set'}).expect(302);
   assert.equal((await rows(db,'SELECT alt FROM cms_media WHERE id=?',[ids[0]]))[0].alt,'Sunlight over the production set');
-  const selector=await editor.get('/admin/content/new?type=blog').expect(200);assert.match(selector.text,/data-media-alt="Sunlight over the production set"/);
+  const selector=await editor.get('/admin/content/new?type=news').expect(200);assert.match(selector.text,/data-media-alt="Sunlight over the production set"/);
   const portraitSelector=await editor.get('/admin/people/new').expect(200);assert.match(portraitSelector.text,/data-media-alt="Sunlight over the production set"/);
   const images=await editor.get('/admin/media/images.json').expect(200);assert.equal(images.body.images.find(image=>image.id===ids[0]).alt,'Sunlight over the production set');assert.ok(images.body.images.every(image=>!['password_hash','email'].some(key=>key in image)));await manager.get('/admin/media/images.json').expect(403);
  }finally{
@@ -1883,23 +1934,23 @@ test('Content revisions prevent stale saves, preserve history and restore earlie
  let id,imageId,otherId,legalId;const csrf=csrfEditor;
  try{
   imageId=(await rows(db,'INSERT INTO cms_media(filename,original_name,mime,size,alt) VALUES("revision-fixture.webp","Revision fixture","image/webp",1,"A production scene")')).insertId;
-  const original={_csrf:csrf,type:'blog',title:'Revision safety original',summary:'Original summary',body:'Original <script> text stays escaped',image_id:imageId,status:'draft'};
-  await editor.post('/admin/blog/save').type('form').send(original).expect(302);id=(await rows(db,'SELECT id FROM cms_entries WHERE slug="revision-safety-original"'))[0].id;
+  const original={_csrf:csrf,type:'news',title:'Revision safety original',summary:'Original summary',body:'Original <script> text stays escaped',image_id:imageId,status:'draft'};
+  await editor.post('/admin/news/save').type('form').send(original).expect(302);id=(await rows(db,'SELECT id FROM cms_entries WHERE slug="revision-safety-original"'))[0].id;
   const edit=await editor.get(`/admin/content/${id}`).expect(200);assert.match(edit.text,/name="revision" value="1"/);assert.match(edit.text,/Last edited/);
-  await admin.post('/admin/blog/save').type('form').send({...original,_csrf:csrfAdmin,id,revision:1,title:'A newer saved title',body:'Newer content',status:'published'}).expect(302);
+  await admin.post('/admin/news/save').type('form').send({...original,_csrf:csrfAdmin,id,revision:1,title:'A newer saved title',body:'Newer content',status:'published'}).expect(302);
   const before=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[id]))[0];assert.equal(before.revision,2);
-  const stale=await editor.post('/admin/blog/save').set('Accept','application/json').type('form').send({...original,id,revision:1,title:'Stale title'}).expect(409);assert.equal(stale.body.code,'CONTENT_CONFLICT');assert.equal(stale.body.conflict.revision,2);
-  await editor.post('/admin/blog/save').type('form').send({...original,id,title:'Missing version'}).expect(409);
+  const stale=await editor.post('/admin/news/save').set('Accept','application/json').type('form').send({...original,id,revision:1,title:'Stale title'}).expect(409);assert.equal(stale.body.code,'CONTENT_CONFLICT');assert.equal(stale.body.conflict.revision,2);
+  await editor.post('/admin/news/save').type('form').send({...original,id,title:'Missing version'}).expect(409);
   const after=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[id]))[0];assert.deepEqual(after,before);
   const mediaBefore=(await rows(db,'SELECT COUNT(*) AS n FROM cms_media'))[0].n;
-  await editor.post('/admin/blog/save').field('_csrf',csrf).field('type','blog').field('id',String(id)).field('revision','1').field('title','Stale upload').field('status','draft').field('banner_alt','A scene').attach('image',Buffer.from('not-decoded-because-stale'),{filename:'stale.png',contentType:'image/png'}).expect(409);
+  await editor.post('/admin/news/save').field('_csrf',csrf).field('type','news').field('id',String(id)).field('revision','1').field('title','Stale upload').field('status','draft').field('banner_alt','A scene').attach('image',Buffer.from('not-decoded-because-stale'),{filename:'stale.png',contentType:'image/png'}).expect(409);
   assert.equal((await rows(db,'SELECT COUNT(*) AS n FROM cms_media'))[0].n,mediaBefore);
-  const race=await Promise.all([editor.post('/admin/blog/save').type('form').send({...original,id,revision:2,title:'Race one'}),admin.post('/admin/blog/save').type('form').send({...original,_csrf:csrfAdmin,id,revision:2,title:'Race two'})]);assert.deepEqual(race.map(response=>response.status).sort(),[302,409]);assert.equal((await rows(db,'SELECT revision FROM cms_entries WHERE id=?',[id]))[0].revision,3);
-  await editor.post('/admin/blog/save').type('form').send({...original,id,revision:3,title:'Latest published title',image_id:'',status:'published'}).expect(302);
+  const race=await Promise.all([editor.post('/admin/news/save').type('form').send({...original,id,revision:2,title:'Race one'}),admin.post('/admin/news/save').type('form').send({...original,_csrf:csrfAdmin,id,revision:2,title:'Race two'})]);assert.deepEqual(race.map(response=>response.status).sort(),[302,409]);assert.equal((await rows(db,'SELECT revision FROM cms_entries WHERE id=?',[id]))[0].revision,3);
+  await editor.post('/admin/news/save').type('form').send({...original,id,revision:3,title:'Latest published title',image_id:'',status:'published'}).expect(302);
   const first=(await rows(db,'SELECT id FROM cms_entry_revisions WHERE content_id=? AND revision=1',[id]))[0];
   const history=await editor.get(`/admin/content/${id}/revisions?version=1`).expect(200);assert.match(history.text,/Revision safety original/);assert.match(history.text,/Latest published title/);assert.match(history.text,/Original &lt;script&gt; text stays escaped/);assert.match(history.text,/hide this currently published item/);
   await editor.post(`/admin/media/${imageId}/delete`).type('form').send({_csrf:csrf}).expect(409);
-  await editor.post('/admin/blog/save').type('form').send({...original,title:'Another revision record',image_id:''}).expect(302);otherId=(await rows(db,'SELECT id FROM cms_entries WHERE slug="another-revision-record"'))[0].id;const otherSnapshot=(await rows(db,'SELECT id FROM cms_entry_revisions WHERE content_id=?',[otherId]))[0].id;
+  await editor.post('/admin/news/save').type('form').send({...original,title:'Another revision record',image_id:''}).expect(302);otherId=(await rows(db,'SELECT id FROM cms_entries WHERE slug="another-revision-record"'))[0].id;const otherSnapshot=(await rows(db,'SELECT id FROM cms_entry_revisions WHERE content_id=?',[otherId]))[0].id;
   const restore={_csrf:csrf,revision:4,snapshot_id:first.id,confirm_restore:'draft'};
   await editor.post(`/admin/content/${id}/revisions/restore`).type('form').send({...restore,snapshot_id:otherSnapshot}).expect(404);
   await editor.post(`/admin/content/${id}/revisions/restore`).type('form').send({...restore,revision:3}).expect(409);
@@ -1911,7 +1962,7 @@ test('Content revisions prevent stale saves, preserve history and restore earlie
   assert.ok(!(await request(app).get('/api/site')).body.entries.some(entry=>entry.id===id));assert.equal((await rows(db,'SELECT COUNT(*) AS n FROM cms_entry_revisions WHERE content_id=?',[id]))[0].n,5);
   await editor.post(`/admin/content/${id}/archive`).type('form').send({_csrf:csrf,revision:4}).expect(409);await editor.post(`/admin/content/${id}/archive`).type('form').send({_csrf:csrf,revision:5}).expect(302);
   await editor.post('/admin/tables/content/bulk').type('form').send({_csrf:csrf,ids:[id],status:'draft'}).expect(302);assert.equal((await rows(db,'SELECT revision FROM cms_entries WHERE id=?',[id]))[0].revision,7);
-  await editor.post('/admin/blog/save').type('form').send({...original,id,revision:6}).expect(409);
+  await editor.post('/admin/news/save').type('form').send({...original,id,revision:6}).expect(409);
   const version=await editor.get(`/admin/content/${id}/version`).expect(200);assert.equal(version.body.revision,7);assert.ok(!('email' in version.body));
   legalId=(await rows(db,'INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status) VALUES("legal","Private legal revision test","private-legal-revision-test","","","{}","draft")')).insertId;await editor.get(`/admin/content/${legalId}/revisions`).expect(403);await admin.get(`/admin/content/${legalId}/version`).expect(403);
  }finally{for(const entryId of [id,otherId,legalId].filter(Boolean))await rows(db,'DELETE FROM cms_entries WHERE id=?',[entryId]);if(imageId)await rows(db,'DELETE FROM cms_media WHERE id=?',[imageId]);}
@@ -1975,7 +2026,7 @@ test('Activity log filters staff, actions, modules and UTC dates with stable pag
   const noStaff=await admin.get(base+'&actor=system').expect(200);assert.match(noStaff.text,/15 matching events/);assert.match(noStaff.text,/System \/ member \/ unavailable/);
   const empty=await admin.get(base+'&q=missing-fixture-value').expect(200);assert.match(empty.text,/No matching activity/);
   for(const query of ['from=2026-02-30','from=2026-06-01&to=2026-05-01','actor=invalid'])await admin.get('/admin/audit?'+query).expect(422);
-  const contentResult=await admin.post('/admin/content/save').type('form').send({_csrf:csrfAdmin,type:'blog',title:'Audit tracked draft',slug:'audit-tracked-draft',summary:'Public summary',body:'Body not copied',status:'draft'}).expect(302);
+  const contentResult=await admin.post('/admin/content/save').type('form').send({_csrf:csrfAdmin,type:'news',title:'Audit tracked draft',slug:'audit-tracked-draft',summary:'Public summary',body:'Body not copied',status:'draft'}).expect(302);
   const content=(await rows(db,"SELECT * FROM cms_entries WHERE slug='audit-tracked-draft'"))[0];
   const audit=(await rows(db,"SELECT details FROM cms_audit WHERE target_type='content' AND target_id=? ORDER BY id DESC LIMIT 1",[content.id]))[0];
   const encoded=typeof audit.details==='string'?audit.details:JSON.stringify(audit.details);assert.match(encoded,/Audit tracked draft/);assert.ok(!encoded.includes('Body not copied'));assert.match(encoded,/Publishing status/);
@@ -1984,36 +2035,36 @@ test('Activity log filters staff, actions, modules and UTC dates with stable pag
 });
 
 test('Blog categories are created separately, reused safely and selected only from the saved catalog',async()=>{
- await request(app).get('/admin/blog-categories').expect(302);
- await manager.get('/admin/blog-categories').expect(403);await manager.post('/admin/blog-categories').type('form').send({_csrf:csrfManager,name:'No access'}).expect(403);
- await editor.post('/admin/blog-categories').type('form').send({name:'No CSRF'}).expect(403);
- for(const name of ['', '   ', 'x'.repeat(101)])await editor.post('/admin/blog-categories').type('form').send({_csrf:csrfEditor,name}).expect(422);
+ await request(app).get('/admin/news-categories').expect(302);
+ await manager.get('/admin/news-categories').expect(403);await manager.post('/admin/news-categories').type('form').send({_csrf:csrfManager,name:'No access'}).expect(403);
+ await editor.post('/admin/news-categories').type('form').send({name:'No CSRF'}).expect(403);
+ for(const name of ['', '   ', 'x'.repeat(101)])await editor.post('/admin/news-categories').type('form').send({_csrf:csrfEditor,name}).expect(422);
  const count=Number((await rows(db,'SELECT COUNT(*) AS total FROM cms_entries'))[0].total);
- const created=await editor.post('/admin/blog-categories').type('form').send({_csrf:csrfEditor,name:'  Behind   the scenes  '}).expect(201),id=created.body.category.id;
+ const created=await editor.post('/admin/news-categories').type('form').send({_csrf:csrfEditor,name:'  Behind   the scenes  '}).expect(201),id=created.body.category.id;
  assert.equal(created.body.category.name,'Behind the scenes');assert.equal(Number((await rows(db,'SELECT COUNT(*) AS total FROM cms_entries'))[0].total),count);
- const duplicate=await admin.post('/admin/blog-categories').type('form').send({_csrf:csrfAdmin,name:'BEHIND THE SCENES'}).expect(200);assert.equal(duplicate.body.category.id,id);assert.equal(duplicate.body.existing,true);
- const concurrent=await Promise.all([editor,admin].map((agent,index)=>agent.post('/admin/blog-categories').type('form').send({_csrf:index?csrfAdmin:csrfEditor,name:'Studio perspectives'})));assert.deepEqual(concurrent.map(result=>result.status).sort(),[200,201]);
+ const duplicate=await admin.post('/admin/news-categories').type('form').send({_csrf:csrfAdmin,name:'BEHIND THE SCENES'}).expect(200);assert.equal(duplicate.body.category.id,id);assert.equal(duplicate.body.existing,true);
+ const concurrent=await Promise.all([editor,admin].map((agent,index)=>agent.post('/admin/news-categories').type('form').send({_csrf:index?csrfAdmin:csrfEditor,name:'Studio perspectives'})));assert.deepEqual(concurrent.map(result=>result.status).sort(),[200,201]);
  const other=concurrent[0].body.category.id;assert.equal(other,concurrent[1].body.category.id);
- const special=await editor.post('/admin/blog-categories').type('form').send({_csrf:csrfEditor,name:'<script>Category</script>'}).expect(201);
- const page=await editor.get('/admin/content/new?type=blog').expect(200);assert.match(page.text,/data-blog-category-picker/);assert.ok(page.text.includes('&lt;script&gt;Category&lt;/script&gt;'));assert.ok(!page.text.includes('input name="category"'));
- const payload={_csrf:csrfEditor,type:'blog',title:'Saved category workflow',body:'Category test body',status:'draft',categories_present:'1'};
- await editor.post('/admin/blog/save').type('form').send({...payload,category:'Random category'}).expect(422);
- await editor.post('/admin/blog/save').type('form').send({...payload,category_ids:'999999999'}).expect(422);
- await editor.post('/admin/blog/save').type('form').send({...payload,category_ids:[String(id),String(other),String(id)]}).expect(302);
+ const special=await editor.post('/admin/news-categories').type('form').send({_csrf:csrfEditor,name:'<script>Category</script>'}).expect(201);
+ const page=await editor.get('/admin/content/new?type=news').expect(200);assert.match(page.text,/data-blog-category-picker/);assert.ok(page.text.includes('&lt;script&gt;Category&lt;/script&gt;'));assert.ok(!page.text.includes('input name="category"'));
+ const payload={_csrf:csrfEditor,type:'news',title:'Saved category workflow',body:'Category test body',status:'draft',categories_present:'1'};
+ await editor.post('/admin/news/save').type('form').send({...payload,category:'Random category'}).expect(422);
+ await editor.post('/admin/news/save').type('form').send({...payload,category_ids:'999999999'}).expect(422);
+ await editor.post('/admin/news/save').type('form').send({...payload,category_ids:[String(id),String(other),String(id)]}).expect(302);
  let entry=(await rows(db,"SELECT * FROM cms_entries WHERE slug='saved-category-workflow'"))[0],metadata=typeof entry.metadata==='string'?JSON.parse(entry.metadata):entry.metadata;
  assert.deepEqual(metadata.categories,['Behind the scenes','Studio perspectives']);assert.deepEqual(metadata.category_ids,[id,other]);assert.equal(metadata.category,'Behind the scenes');assert.equal(entry.status,'draft');
  const edit=await editor.get(`/admin/content/${entry.id}`).expect(200);assert.ok(edit.text.includes(`value="${id}" data-category-name="Behind the scenes" checked`));
- await editor.post('/admin/blog/save').type('form').send({...payload,id:entry.id,revision:entry.revision,status:'published',category_ids:[String(id),String(other)]}).expect(302);
+ await editor.post('/admin/news/save').type('form').send({...payload,id:entry.id,revision:entry.revision,status:'published',category_ids:[String(id),String(other)]}).expect(302);
  const published=(await request(app).get('/api/site')).body.entries.find(item=>item.id===entry.id);assert.deepEqual(published.metadata.categories,['Behind the scenes','Studio perspectives']);
  entry=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[entry.id]))[0];
- await editor.post('/admin/blog/save').type('form').send({...payload,id:entry.id,revision:entry.revision}).expect(302);
+ await editor.post('/admin/news/save').type('form').send({...payload,id:entry.id,revision:entry.revision}).expect(302);
  entry=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[entry.id]))[0];metadata=typeof entry.metadata==='string'?JSON.parse(entry.metadata):entry.metadata;assert.deepEqual(metadata.categories,[]);assert.equal(metadata.category,'');
- const catalog=await editor.get('/admin/blog-categories').expect(200);assert.ok(catalog.body.categories.some(category=>category.id===id));assert.ok(!catalog.text.includes('created_by'));
- await rows(db,'DELETE FROM cms_entries WHERE id=?',[entry.id]);await rows(db,'DELETE FROM cms_blog_categories WHERE id IN (?,?,?)',[id,other,special.body.category.id]);
+ const catalog=await editor.get('/admin/news-categories').expect(200);assert.ok(catalog.body.categories.some(category=>category.id===id));assert.ok(!catalog.text.includes('created_by'));
+ await rows(db,'DELETE FROM cms_entries WHERE id=?',[entry.id]);await rows(db,'DELETE FROM cms_news_categories WHERE id IN (?,?,?)',[id,other,special.body.category.id]);
 });
 
-test('Blog and news category management protects used categories and deletes unused categories without changing posts',async()=>{
- for(const type of ['blog','news']){
+test('News category management protects used categories and deletes unused categories without changing posts',async()=>{
+ for(const type of ['news']){
   const base=`/admin/${type}-categories`;
   await manager.get(base+'/manage').expect(403);await manager.post(base+'/123/delete').type('form').send({_csrf:csrfManager}).expect(403);
   await editor.get(base+'/manage').expect(200);
@@ -2037,10 +2088,9 @@ test('Blog and news category management protects used categories and deletes unu
  }
 });
 
-test('News checkbox categories stay separate from blogs and require a PDF when any selection is a press release',async()=>{
+test('News checkbox categories require a PDF when any selection is a press release',async()=>{
  const add=async(type,name)=>(await editor.post(`/admin/${type}-categories`).type('form').send({_csrf:csrfEditor,name})).body.category;
- const general=await add('news','Announcements'),press=await add('news','Press Releases'),blogOnly=await add('blog','Only in blog taxonomy');
- assert.ok(!(await editor.get('/admin/news-categories')).body.categories.some(item=>item.name===blogOnly.name));
+ const general=await add('news','Announcements'),press=await add('news','Press Releases');
  const form=await editor.get('/admin/content/new?type=news').expect(200);assert.match(form.text,/Create news category/);assert.match(form.text,/news-categories\/manage/);assert.ok(!form.text.includes('select name="category"'));
  const payload={_csrf:csrfEditor,type:'news',title:'Multi-category press release',status:'published',categories_present:'1',category_ids:[String(general.id),String(press.id)]};
  await editor.post('/admin/news/save').type('form').send({...payload,category:'Free text'}).expect(422);
@@ -2049,22 +2099,22 @@ test('News checkbox categories stay separate from blogs and require a PDF when a
  const entry=(await rows(db,"SELECT * FROM cms_entries WHERE title='Multi-category press release'"))[0],publicEntry=(await request(app).get('/api/site')).body.entries.find(item=>item.id===entry.id);
  assert.equal(publicEntry.metadata.category,'Announcements');assert.deepEqual(publicEntry.metadata.categories,['Announcements','Press Releases']);
  await editor.post(`/admin/news-categories/${press.id}/delete`).type('form').send({_csrf:csrfEditor}).expect(409);
- await rows(db,'DELETE FROM cms_entries WHERE id=?',[entry.id]);await editor.post(`/admin/news-categories/${general.id}/delete`).type('form').send({_csrf:csrfEditor}).expect(302);await editor.post(`/admin/blog-categories/${blogOnly.id}/delete`).type('form').send({_csrf:csrfEditor}).expect(302);
+ await rows(db,'DELETE FROM cms_entries WHERE id=?',[entry.id]);await editor.post(`/admin/news-categories/${general.id}/delete`).type('form').send({_csrf:csrfEditor}).expect(302);
 });
 
 test('Concurrent category deletion and post save cannot leave a selected category missing',async()=>{
- const category=(await editor.post('/admin/blog-categories').type('form').send({_csrf:csrfEditor,name:'Concurrent taxonomy fixture'})).body.category;
- const payload={_csrf:csrfEditor,type:'blog',title:'Concurrent taxonomy post',status:'draft',categories_present:'1'};
- await editor.post('/admin/blog/save').type('form').send(payload).expect(302);
+ const category=(await editor.post('/admin/news-categories').type('form').send({_csrf:csrfEditor,name:'Concurrent taxonomy fixture'})).body.category;
+ const payload={_csrf:csrfEditor,type:'news',title:'Concurrent taxonomy post',status:'draft',categories_present:'1'};
+ await editor.post('/admin/news/save').type('form').send(payload).expect(302);
  const entry=(await rows(db,"SELECT * FROM cms_entries WHERE title='Concurrent taxonomy post'"))[0];
  const [save,remove]=await Promise.all([
-  editor.post('/admin/blog/save').type('form').send({...payload,id:entry.id,revision:entry.revision,category_ids:String(category.id)}),
-  admin.post(`/admin/blog-categories/${category.id}/delete`).type('form').send({_csrf:csrfAdmin}),
+  editor.post('/admin/news/save').type('form').send({...payload,id:entry.id,revision:entry.revision,category_ids:String(category.id)}),
+  admin.post(`/admin/news-categories/${category.id}/delete`).type('form').send({_csrf:csrfAdmin}),
  ]);
  assert.ok((save.status===302&&remove.status===409)||(save.status===422&&remove.status===302),`Unexpected outcomes: ${save.status}/${remove.status}`);
  const current=(await rows(db,'SELECT metadata FROM cms_entries WHERE id=?',[entry.id]))[0],metadata=typeof current.metadata==='string'?JSON.parse(current.metadata):current.metadata;
- if(metadata.category_ids.includes(category.id))assert.equal((await rows(db,'SELECT id FROM cms_blog_categories WHERE id=?',[category.id])).length,1);
- await rows(db,'DELETE FROM cms_entries WHERE id=?',[entry.id]);await rows(db,'DELETE FROM cms_blog_categories WHERE id=?',[category.id]);
+ if(metadata.category_ids.includes(category.id))assert.equal((await rows(db,'SELECT id FROM cms_news_categories WHERE id=?',[category.id])).length,1);
+ await rows(db,'DELETE FROM cms_entries WHERE id=?',[entry.id]);await rows(db,'DELETE FROM cms_news_categories WHERE id=?',[category.id]);
 });
 
 test('Career opportunities select employment and work arrangement separately and preserve legacy labels safely',async()=>{
@@ -2097,7 +2147,7 @@ test('Staff deletion protects the default admin, revokes sessions, transfers ass
  const url=`/admin/users/${id}/delete`,payload={_csrf:csrfAdmin,confirm_delete:'delete',previous_role:'enquiry_manager',previous_active:'1'};
  await editor.post(url).type('form').send({...payload,_csrf:csrfEditor}).expect(403);await manager.post(url).type('form').send({...payload,_csrf:csrfManager}).expect(403);
  await admin.post(url).type('form').send({...payload,_csrf:undefined}).expect(403);await admin.post(url).type('form').send({...payload,confirm_delete:undefined}).expect(422);await admin.post(url).type('form').send({...payload,previous_role:'editor'}).expect(409);
- const content=(await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,created_by,updated_by) VALUES('blog','Retained author content','retained-author-content','','','{}','draft',?,?)",[id,id])).insertId;
+ const content=(await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,created_by,updated_by) VALUES('news','Retained author content','retained-author-content','','','{}','draft',?,?)",[id,id])).insertId;
  const enquiry=(await rows(db,"INSERT INTO cms_enquiries(category,name,email,subject,message,consent_at,consent_version,assigned_to) VALUES('general','Staff assignment','assignment@example.test','Fixture','Fixture',UTC_TIMESTAMP(),'test',?)",[id])).insertId;
  const assignedApplication=(await rows(db,"INSERT INTO career_applications(career_title,name,email,phone,message,resume_filename,resume_name,consent_version,assigned_to) VALUES('Fixture role','Assigned applicant','assigned@example.test','123','Fixture','assignment-fixture.pdf','resume.pdf','v1',?)",[id])).insertId;
  const action=(await rows(db,"INSERT INTO cms_kpi_actions(cadence,period_start,metric_key,title,owner_id,due_date,expected_outcome,evidence) VALUES('weekly','2026-11-16','enquiries','Retained action',?,'2026-12-01','Review fixture','')",[id])).insertId;
@@ -2144,7 +2194,7 @@ test('Deleting a member keeps portrait media shared with CMS content',async()=>{
  const id=(await rows(db,"INSERT INTO talent_accounts(email,password_hash,name,role,status,bio,credits) VALUES('delete-shared-portrait@example.test',?,'Shared portrait member','artist','pending','','')",[await hashPassword('A-long-member-password')])).insertId;
  const filename=`shared-member-${process.pid}.png`,file=new URL(`../storage/uploads/${filename}`,import.meta.url);await writeFile(file,'Shared media fixture');
  const media=(await rows(db,"INSERT INTO cms_media(filename,original_name,mime,size,alt) VALUES(?,?,'image/png',20,'Shared media')",[filename,filename])).insertId;await rows(db,'UPDATE talent_accounts SET image_id=? WHERE id=?',[media,id]);
- const entry=(await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,image_id) VALUES('blog','Shared portrait reference','shared-portrait-reference','','','{}',?)",[media])).insertId;
+ const entry=(await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,image_id) VALUES('news','Shared portrait reference','shared-portrait-reference','','','{}',?)",[media])).insertId;
  await admin.post(`/admin/talent/${id}/delete`).type('form').send({_csrf:csrfAdmin,confirm_delete:'delete',previous_email:'delete-shared-portrait@example.test',previous_status:'pending'}).expect(302);
  assert.equal((await rows(db,'SELECT id FROM talent_accounts WHERE id=?',[id])).length,0);assert.equal((await rows(db,'SELECT id FROM cms_media WHERE id=?',[media])).length,1);await readFile(file);
  await rows(db,'DELETE FROM cms_entries WHERE id=?',[entry]);await rows(db,'DELETE FROM cms_media WHERE id=?',[media]);await unlink(file);
@@ -2202,4 +2252,95 @@ test('FilmDesk follows role/goal/material setup, private review, exports and exp
   await rows(db,'DELETE FROM cms_settings WHERE name IN (?,?,?)',names);for(const row of old)await rows(db,'INSERT INTO cms_settings(name,value) VALUES(?,?)',[row.name,row.value]);
   await admin.post(`/admin/talent/${member.id}/delete`).type('form').send({_csrf:csrfAdmin,confirm_delete:'delete',previous_email:member.email,previous_status:member.status}).expect(302);
  }
+});
+
+test('An admin can create a press release category and publish a press note through News',async()=>{
+ const form=await admin.get('/admin/content/new?type=news').expect(200);
+ assert.match(form.text,/Create news post/);
+ assert.match(form.text,/Create category/);
+ assert.doesNotMatch(form.text,/Issue press release/);
+ const {body:{category}}=await admin.post('/admin/news-categories').type('form').send({_csrf:csrfAdmin,name:'Press Release'}).expect(201);
+ const headline='Official studio press note fixture';
+ const pressNote={_csrf:csrfAdmin,type:'news',title:headline,body:'Official announcement for the media.',categories_present:'1',category_ids:String(category.id)};
+ await admin.post('/admin/news/save').type('form').send({...pressNote,publish_action:'published'}).expect(422);
+ const draft=await admin.post('/admin/news/save').type('form').send({...pressNote,publish_action:'draft'}).expect(302);
+ const [note]=await rows(db,'SELECT id,slug FROM cms_entries WHERE title=?',[headline]);
+ const coverage=(await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,published_at) VALUES('press_coverage','Retired coverage fixture','retired-coverage-fixture','','','{}','published',UTC_TIMESTAMP())")).insertId;
+ try{
+  assert.equal(draft.headers.location,'/admin/content?type=news&saved=1');
+  const unpublished=await request(app).get('/api/site').expect(200);
+  assert.ok(!unpublished.body.entries.some(entry=>entry.id===note.id));
+  const pdf=await admin.post('/admin/media/upload').set('Accept','application/json')
+   .field('_csrf',csrfAdmin).field('kind','document').field('alt','Official press note')
+   .attach('image',Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF'),{filename:'press-note.pdf',contentType:'application/pdf'}).expect(201);
+  const saved=await admin.post('/admin/news/save').type('form').send(await withContentVersion({
+   _csrf:csrfAdmin,type:'news',id:note.id,title:headline,body:pressNote.body,pdf_url:pdf.body.url,publish_action:'published',
+  })).expect(302);
+  assert.equal(saved.headers.location,'/admin/content?type=news&saved=1');
+  const confirmation=await admin.get(`/admin/content/${note.id}`).expect(200);
+  assert.match(confirmation.text,/Edit news post/);
+  assert.ok(confirmation.text.includes(`/news/#${note.slug}`));
+  const site=await request(app).get('/api/site').expect(200);
+  const published=site.body.entries.find(entry=>entry.id===note.id);
+  assert.deepEqual(published.metadata.categories,['Press Release']);
+  assert.equal(published.body,pressNote.body);
+  assert.equal(published.metadata.pdf_url,pdf.body.url);
+  await request(app).get(pdf.body.url).expect(200).expect('Content-Type',/application\/pdf/);
+  assert.ok(!site.body.entries.some(entry=>entry.id===coverage));
+  await admin.get(`/admin/content/${coverage}/preview`).expect(404);
+  await admin.post('/admin/content/save').type('form').send({_csrf:csrfAdmin,type:'press_coverage',title:'External link',status:'published'}).expect(422);
+ }finally{
+  await rows(db,'DELETE FROM cms_entries WHERE id IN (?,?)',[note.id,coverage]);
+ }
+});
+
+
+test('Legacy blog posts move to News with their visibility, categories and old story links intact',async()=>{
+ const {executeMigration}=await import('../src/run-migration.js');
+ const category=(await rows(db,"INSERT INTO cms_blog_categories(name) VALUES('Legacy studio essays')")).insertId;
+ const existing=(await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata) VALUES('news','Existing story','old-blog-slug','','','{}')")).insertId;
+ const blog=(await rows(db,`INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,published_at)
+  VALUES('blog','Former blog post','old-blog-slug','Original summary','Original body',?,'published',UTC_TIMESTAMP())`,
+ [JSON.stringify({category:'Legacy studio essays',categories:['Legacy studio essays'],category_ids:[category]})])).insertId;
+ try{
+  const sql=await readFile(new URL('../migrations/045_consolidate_blog_into_news.sql',import.meta.url),'utf8');
+  await executeMigration(db,sql);
+  const feed=await request(app).get('/api/site').expect(200);
+  const migrated=feed.body.entries.find(entry=>entry.id===blog);
+  assert.equal(migrated.type,'news');
+  assert.equal(migrated.title,'Former blog post');
+  assert.equal(migrated.body,'Original body');
+  assert.notEqual(migrated.slug,'old-blog-slug');
+  assert.equal(migrated.metadata.legacy_blog_slug,'old-blog-slug');
+  assert.deepEqual(migrated.metadata.categories,['Legacy studio essays']);
+  await admin.get(`/admin/content/${blog}`).expect(200).then(response=>assert.ok(response.text.includes('Legacy studio essays')));
+  await admin.get('/admin/content?type=blog').expect(302).expect('Location','/admin/content?type=news');
+  await admin.get('/admin/content/new?type=blog').expect(302).expect('Location','/admin/content/new?type=news');
+  await admin.post('/admin/content/save').type('form').send({_csrf:csrfAdmin,type:'blog',title:'Retired workflow',status:'draft'}).expect(422);
+  await admin.post('/admin/blog/save').type('form').send({_csrf:csrfAdmin,type:'blog',title:'Retired workflow',status:'draft'}).expect(404);
+ }finally{
+  await rows(db,'DELETE FROM cms_entries WHERE id IN (?,?)',[existing,blog]);
+  await rows(db,'DELETE FROM cms_blog_categories WHERE id=?',[category]);
+  await rows(db,"DELETE FROM cms_news_categories WHERE name='Legacy studio essays'");
+ }
+});
+
+test('Admins can publish board member profiles through the Leadership editor',async()=>{
+ const form=await admin.get('/admin/content/new?type=team&board=1').expect(200);
+ assert.match(form.text,/name="board_member" checked/);
+ assert.match(form.text,/Profile portrait/);
+ const values={_csrf:csrfAdmin,type:'team',title:'Board member fixture',role:'Board Director',summary:'Public introduction',body:'Public biography',board_member_present:'1',board_member:'on',status:'draft'};
+ await admin.post('/admin/content/save').type('form').send(values).expect(302);
+ const [record]=await rows(db,'SELECT id FROM cms_entries WHERE title=?',[values.title]);
+ try{
+  const feed=async()=>(await request(app).get('/api/site').expect(200)).body.entries.find(entry=>entry.id===record.id);
+  assert.equal(await feed(),undefined);
+  await admin.post('/admin/content/save').type('form').send(await withContentVersion({...values,id:record.id,status:'published'})).expect(302);
+  const published=await feed();
+  assert.equal(published.metadata.board_member,true);
+  assert.equal(published.metadata.role,'Board Director');
+  assert.equal(published.body,values.body);
+  await admin.post('/admin/content/save').type('form').send(await withContentVersion({...values,id:record.id,status:'published',board_member:undefined})).expect(302);
+  assert.equal((await feed()).metadata.board_member,false);
+ }finally{await rows(db,'DELETE FROM cms_entries WHERE id=?',[record.id]);}
 });

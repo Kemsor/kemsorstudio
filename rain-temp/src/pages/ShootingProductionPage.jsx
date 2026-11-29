@@ -4,7 +4,7 @@ import StudioImage from '../StudioImage';
 import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import ProduceLayout from '../ProduceLayout';
-import ProduceZigzagProcess from '../ProduceZigzagProcess';
+import ProduceProcess from '../ProduceProcess';
 import AudienceCollage from '../AudienceCollage';
 import RelatedServicesShowcase from '../RelatedServicesShowcase';
 import React from 'react';
@@ -61,7 +61,7 @@ export default function ShootingProductionPage() {
 
     <section className="produce-section line-production-included" id="shooting-on-location-included" aria-labelledby="shooting-on-location-included-title"><Label end="FROM DAY ONE TO THE FINAL WRAP">{cmsText("ShootingProductionPage","66ca3aeeb0acda01","WHAT’S INCLUDED")}</Label><MotionHeading as="h2" id="shooting-on-location-included-title">{cmsText("ShootingProductionPage","10cd66ca3ccd24a2","What’s included.")}</MotionHeading><div className="line-production-scope"><dl className="line-production-deliverables studio-ledger studio-ledger-pairs">{included.map(([title, description], index) => <div key={title}><dt>{title}</dt><dd>{description}</dd></div>)}</dl><figure className="line-production-planning"><StudioImage mediaSlot="ShootingProductionPage-2" src="/assets/stills/daylight-snow-production-960.webp" alt={"Supplied illustration of a film crew coordinating a scene on a snowy mountain location"} width="1672" height="941" loading="lazy" decoding="async"/><figcaption><span>{cmsText("ShootingProductionPage","5bbb7783b8f41f6e","FOCUS ON THE FRAME")}</span><p>{cmsText("ShootingProductionPage","e1f297129b5820d0","On set and on location, Kemsor runs the shoot day.")}</p></figcaption></figure></div></section>
 
-    <section className="produce-section produce-process produce-process-zigzag" aria-labelledby="shooting-on-location-process-title"><Label end="PREPARE → SHOOT → HAND OVER">{cmsText("ShootingProductionPage","e35e4877af17d0ab","HOW WE WORK")}</Label><MotionHeading as="h2" id="shooting-on-location-process-title">{cmsText("ShootingProductionPage","042eb5ee9a696993","How we work.")}</MotionHeading><ProduceZigzagProcess steps={steps} icons={["script","film","guide","check"]}/></section>
+    <ProduceProcess id="produce-process" aria-labelledby="shooting-on-location-process-title" title={cmsText("ShootingProductionPage","042eb5ee9a696993","How we work.")} steps={steps}/>
 
     <AudienceCollage id="shooting-on-location-audiences-title" label={cmsText("ShootingProductionPage","6a8c2b565a8ed27c","WHO IT’S FOR")} heading={cmsText("ShootingProductionPage","2a53a2b39d745844","Who it’s for.")} audiences={audiences} images={["/assets/stills/daylight-snow-production-960.webp","/assets/stills/fort-action-production-960.webp"]} eyebrow="UNIT · SCHEDULE · STORY"/>
 

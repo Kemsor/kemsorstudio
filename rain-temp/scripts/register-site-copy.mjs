@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import path from 'node:path';
 const root=new URL('../src/',import.meta.url), backup='/tmp/kemsor-cms-preserved-sources';
 await mkdir(backup,{recursive:true});
-const excluded=new Set(['MemberDashboard.jsx','PlannerWorkflow.jsx','ProductionTool.jsx','TalentPages.jsx','PrivacyPolicyPage.jsx','LegalPage.jsx','PressMediaPage.jsx','NewsPage.jsx','BlogPage.jsx','SitemapPage.jsx']);
+const excluded=new Set(['MemberDashboard.jsx','PlannerWorkflow.jsx','ProductionTool.jsx','TalentPages.jsx','PrivacyPolicyPage.jsx','LegalPage.jsx','PressMediaPage.jsx','NewsPage.jsx','SitemapPage.jsx']);
 const files=(await readdir(new URL('pages/',root))).filter(f=>f.endsWith('.jsx')&&!excluded.has(f)).map(f=>'pages/'+f).concat(['HomePage.jsx','DesignerServices.jsx','DesignerProductions.jsx','EditorialPage.jsx']);
 const catalogue=JSON.parse(await readFile(new URL('../../shared/site-copy-catalogue.json',import.meta.url),'utf8').catch(()=> '{}'));
 const forbidden=/^(?:id|key|page|type|name|href|src|poster|image|icon|className|mediaSlot|accept|pattern|role|value|field|fields|options)$/;

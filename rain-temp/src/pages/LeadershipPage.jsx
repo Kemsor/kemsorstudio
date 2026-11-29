@@ -3,6 +3,7 @@ import ManagedHero from '../ManagedHero';
 import PageBreadcrumbs from '../PageBreadcrumbs';
 import React from 'react';
 import {ArrowRight,Award,Quote,Clapperboard,Film,Video} from 'lucide-react';
+import {CmsText,useCms} from '../CmsContent';
 import StudioImage from '../StudioImage';
 import {cmsDocument} from '../siteContent';
 import defaults from '../../../shared/leadership-content.json';
@@ -10,6 +11,8 @@ import './leadership-page.css';
 import './leadership-refinement.css';
 const content=cmsDocument('leadership',defaults);
 export default function LeadershipPage(){
+ const {entries}=useCms();
+ const board=entries.filter(entry=>entry.type==='team'&&entry.metadata?.board_member===true);
  const suppliedPortrait=content.portrait===defaults.portrait;
  return <div className="leadership-page">
   <ManagedHero title={content.pageTitle} description={content.tagline}/>
@@ -26,6 +29,20 @@ export default function LeadershipPage(){
   <section className="leadership-screen-work leadership-width" id="screen-work" aria-labelledby="screen-work-heading"><Video className="leadership-screen-camera" size={420} strokeWidth={.65} aria-hidden="true"/><p className="leadership-kicker">ON SCREEN</p><h2 id="screen-work-heading">{content.workHeading}</h2><ol className="leadership-work-list">{content.screenWork.map((title,index)=><li key={index}><span className="leadership-work-icon" aria-hidden="true">{React.createElement([Clapperboard,Film,Video][index%3],{size:25,strokeWidth:1.5})}</span><h3>{title}</h3><span className="leadership-work-rule" aria-hidden="true"/></li>)}</ol></section>
   <section className="leadership-recognition leadership-width" aria-labelledby="honours-heading"><div className="leadership-honours"><Award size={33} strokeWidth={1.2} aria-hidden="true"/><p className="leadership-kicker">RECOGNITION</p><h2 id="honours-heading">{content.honoursHeading}</h2><ul>{content.honours.map((honour,index)=><li key={index}>{honour}</li>)}</ul></div></section>
   </div>
+  {board.length>0&&<section className="leadership-width leadership-board" id="board" aria-labelledby="leadership-board-heading">
+   <h2 id="leadership-board-heading">Board of Directors</h2>
+   <div className="leadership-board-grid">
+    {board.map(member=><article className="leadership-board-profile" id={`board-${member.slug}`} key={member.id}>
+     {member.image_url&&<StudioImage src={member.image_url} alt={member.image_alt||member.title} loading="lazy" decoding="async" width="640" height="800"/>}
+     <div>
+      {member.metadata?.role&&<p className="leadership-kicker leadership-role"><span/>{member.metadata.role}</p>}
+      <h3>{member.title}</h3>
+      {member.summary&&<p>{member.summary}</p>}
+      <CmsText text={member.body} richText={member.metadata?.rich_text}/>
+     </div>
+    </article>)}
+   </div>
+  </section>}
   <div className="leadership-width leadership-next"><a href="/about/">Explore the studio <ArrowRight size={18} aria-hidden="true"/></a><a href="/contact/">Connect with KEMSOR <ArrowRight size={18} aria-hidden="true"/></a></div>
  </div>;
 }

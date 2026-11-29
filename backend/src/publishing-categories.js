@@ -7,7 +7,7 @@ export function categoryName(value){
  const name=value.normalize('NFKC').trim().replace(/\s+/g,' ');
  fail(name.length>0&&name.length<=100&&!/[\u0000-\u001f\u007f]/.test(name),'Use a category name between 1 and 100 characters.');return name;
 }
-const tables={blog:'cms_blog_categories',news:'cms_news_categories'};
+const tables={news:'cms_news_categories'};
 const tableFor=type=>{fail(Object.hasOwn(tables,type),'Unknown category type.');return tables[type];};
 export async function categoryChoices(db,type,metadata={}){
  const table=tableFor(type);
@@ -38,8 +38,12 @@ export async function lockCategorySelection(db,type,metadata){
 const usedBy="(JSON_CONTAINS(e.metadata,JSON_ARRAY(c.id),'$.category_ids') OR LOWER(JSON_UNQUOTE(JSON_EXTRACT(e.metadata,'$.category')))=LOWER(c.name) OR JSON_CONTAINS(e.metadata,JSON_ARRAY(c.name),'$.categories'))";
 export function publishingCategoriesRouter(db){
  const router=Router();
+ router.get(['/admin/blog-categories','/admin/blog-categories/manage'],(req,res,next)=>{
+  if(!canEdit(req.user))return next(Object.assign(new Error('Publishing access required.'),{status:403}));
+  res.redirect('/admin/news-categories/manage');
+ });
  for(const type of Object.keys(tables)){
-  const table=tableFor(type),base=`/admin/${type}-categories`,label=type==='blog'?'Blog':'News';
+  const table=tableFor(type),base=`/admin/${type}-categories`,label='News';
   router.use(base,(req,res,next)=>canEdit(req.user)?next():next(Object.assign(new Error('Publishing access required.'),{status:403})));
   const create=async(req,res)=>{
    const name=categoryName(req.body.name),conn=await db.getConnection();let category,existing=false;

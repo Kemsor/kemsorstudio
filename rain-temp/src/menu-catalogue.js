@@ -15,7 +15,7 @@ const extraPages = [
 const available = [...pages,...extraPages];
 const optionalLink = ({key,label}) => ({id:key,page:key,label,href:pageHref(key),enabled:false});
 const formats = new Set(['what-we-make','feature-films','short-films','series-ott','documentaries']);
-const resources = new Set(['blog','press-media','legal','privacy-policy','sitemap']);
+const resources = new Set(['press-media','legal','privacy-policy','sitemap']);
 const headerPaths = new Set(headerDefaults.flatMap(item =>
  item.href?[item.href]:item.groups.flatMap(group=>group.links.map(link=>link.href)),
 ));

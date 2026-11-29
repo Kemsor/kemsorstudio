@@ -30,6 +30,19 @@ after(async()=>{await db?.end();if(connection){assert.match(database,/^kemsor_re
 test('Artists can register, edit their profile, log out/in and appear only after consent and admin approval',async()=>{
  const account=client();await post(account,'/api/talent/register',body('ARTIST-REGISTRATION@example.test')).then(res=>assert.equal(res.status,201));
  const user=(await account.agent.get('/api/talent/session')).body.user;assert.equal(user.email,'artist-registration@example.test');assert.equal(user.role,'artist');assert.equal(user.status,'pending');assert.equal(user.visible,0);assert.equal(user.password_hash,undefined);
+ const [receipt]=await rows(db,'SELECT receipt_key,recipient,body,status FROM cms_email_outbox WHERE talent_account_id=?',[user.id]);
+ assert.equal(receipt.receipt_key,`TALENT-${user.id}`);
+ assert.equal(receipt.recipient,user.email);
+ assert.equal(receipt.status,'pending');
+ assert.match(receipt.body,/awaiting review/);
+ const delivered=[];
+ const {deliverReceipt}=await import('../src/mail.js');
+ await deliverReceipt(db,{sendMail:async mail=>{delivered.push(mail);return {accepted:[mail.to]};}},'studio@example.test');
+ assert.equal(delivered.length,1);
+ assert.equal(delivered[0].to,user.email);
+ assert.match(delivered[0].html,/REGISTRATION CONFIRMED/);
+ assert.match(delivered[0].html,/Open your profile/);
+ assert.equal((await rows(db,'SELECT status FROM cms_email_outbox WHERE talent_account_id=?',[user.id]))[0].status,'sent');
  await account.agent.get('/api/talent/workspace').expect(200);
  await post(account,'/api/talent/profile',{name:'Artist registration fixture',profession:'Actor',city:'Dehradun',languages:'Hindi, English',skills:'Acting',bio:'Isolated automated test',visible:true}).then(res=>assert.equal(res.status,200));
  assert.equal((await request(app).get('/api/talent')).body.people.length,0);

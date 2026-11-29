@@ -69,7 +69,7 @@ html body #top.creative-site #main.inner-page .sitemap-page .sitemap-start a:is(
 .sitemap-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:stretch}
 .sitemap-card{display:flex;flex-direction:column;background:var(--directory-card);border-radius:12px;padding:28px 30px 18px;overflow-wrap:anywhere}
 .sitemap-card-heading{margin-bottom:20px}
-.sitemap-number{font-size:24px}
+.sitemap-number{font-size:20px}
 .sitemap-page-count{font-size:12px;padding:5px 10px}
 html .creative-site #main .sitemap-page .sitemap-card h3{font-size:26px;line-height:1.25;margin-bottom:14px}
 .sitemap-card>p{font-size:15px;line-height:1.7;min-height:52px;max-width:48ch;margin-bottom:24px}

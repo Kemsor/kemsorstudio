@@ -51,3 +51,11 @@ test('Structured EPK content and access modes preserve omitted edits and redact 
  const input={...base,epk_mode:'link_only',epk_structured:'yes',epk_intro:'Private kit intro',epk_url:'/media/42/document.pdf',epk_people:JSON.stringify([{person_id:7}]),epk_statements:JSON.stringify([{title:'Director statement',author:'Director',body:'Approved statement'}])};const result=productionMetadata(input);assert.equal(result.epk_structured,true);assert.equal(productionMetadata(base,result).epk_mode,'link_only');const safe=publicProductionMetadata(result);for(const key of ['epk_url','epk_intro','epk_people','epk_statements','epk_structured'])assert.equal(safe[key],undefined);
  assert.equal(publicProductionMetadata(productionMetadata({...input,epk_mode:'public'})).epk_intro,'Private kit intro');assert.throws(()=>productionMetadata({...input,epk_mode:'unknown'}),{status:422});assert.throws(()=>productionMetadata({...input,epk_people:JSON.stringify([{person_id:7},{person_id:7}])}),{status:422});
 });
+
+test('Public release notes are optional, validated and preserved on unrelated production edits',()=>{
+ const saved=productionMetadata({...base,release_note:'Releasing in the first half of 2027'});
+ assert.equal(publicProductionMetadata(saved).release_note,'Releasing in the first half of 2027');
+ assert.equal(productionMetadata(base,saved).release_note,saved.release_note);
+ assert.equal(productionMetadata({...base,release_note:''},saved).release_note,'');
+ assert.throws(()=>productionMetadata({...base,release_note:'x'.repeat(161)}),{status:422});
+});

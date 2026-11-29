@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {confirmationHtml} from '../src/email-templates.js';
+import {confirmationHtml,studioMessageHtml} from '../src/email-templates.js';
 import {receipt,deliverReceipt} from '../src/mail.js';
 import {sendEmail} from '../src/godaddy-email.js';
 import {categories} from '../src/enquiry-options.js';
@@ -55,4 +55,27 @@ test('Queued receipt reaches the gateway with both designed HTML and plain text'
  })};
  assert.equal(await deliverReceipt(db,transport),true);
  assert(sent);assert(markedSent);
+});
+
+test('Studio replies, news confirmations and campaigns use the shared design and preserve their links',()=>{
+ const confirm=`https://kemsorstudio.com/api/newsletter/confirm?token=${'a'.repeat(64)}`;
+ const unsubscribe=`https://kemsorstudio.com/api/newsletter/unsubscribe?token=${'b'.repeat(64)}`;
+ const variants=[
+  {receipt_key:'KEM-000002-REPLY-sample',subject:'Project follow-up',body:'Hello <Sam>,\n\nThank you for the brief.'},
+  {receipt_key:'NEWS-sample',subject:'Confirm your KEMSOR news alerts',body:`You requested news.\n\nConfirm your email within 48 hours:\n${confirm}`},
+  {receipt_key:'NEWS-sample',subject:'Your KEMSOR news preferences are confirmed',body:`Preferences confirmed.\n\nYou can unsubscribe at any time:\n${unsubscribe}`},
+  {receipt_key:'CAM-1-2',subject:'Studio update',body:`See what is new.\n\nRead the studio story:\nhttps://kemsorstudio.com/news/#studio-update\n\nUnsubscribe:\n${unsubscribe}`},
+ ];
+ for(const variant of variants){
+  const html=studioMessageHtml(variant);
+  assert.match(html,/#090909/);
+  assert.match(html,/#D9A441/);
+  assert.match(html,/#F4EFE5/);
+  assert.match(html,/KEMSOR STUDIOS/);
+ }
+ assert.match(studioMessageHtml(variants[0]),/Hello &lt;Sam&gt;/);
+ assert.ok(studioMessageHtml(variants[1]).includes(`href="${confirm}"`));
+ assert.ok(studioMessageHtml(variants[2]).includes(`href="${unsubscribe}"`));
+ assert.ok(studioMessageHtml(variants[3]).includes('href="https://kemsorstudio.com/news/#studio-update"'));
+ assert.ok(studioMessageHtml(variants[3]).includes(`href="${unsubscribe}"`));
 });

@@ -45,6 +45,8 @@ const initializeMediaUploads=form=>{
  for(const {target,file:provided,kind}of targets){
   if(target.dataset['uploadReady'+kind])continue;target.dataset['uploadReady'+kind]='true';
   const placement=target.closest('[data-image-placement]');
+  const productionPoster=target===image&&form.elements.production_section?.value==='basics';
+  const uploadsOnSubmit=Boolean(placement||productionPoster);
   const showUploadPreview=!placement&&!form.matches('[data-media-partner-editor]');
   const box=document.createElement('div');box.className='media-upload-stage';if(target.name)box.dataset.mediaFor=target.name;
   const file=provided||document.createElement('input');
@@ -137,7 +139,7 @@ const initializeMediaUploads=form=>{
    preview.removeAttribute('src');
    preview.hidden=true;
   });
-  file.addEventListener('change',()=>{updateFilename();state.pending=Boolean(file.files.length);upload.disabled=!state.pending;cancel.hidden=!state.pending;status.textContent=state.pending?(placement?'Ready to save.':'Ready to upload. Upload this file before saving the form.'):'';progress.update('idle');});
+  file.addEventListener('change',()=>{updateFilename();state.pending=Boolean(file.files.length);upload.disabled=!state.pending;cancel.hidden=!state.pending;status.textContent=state.pending?(uploadsOnSubmit?'Ready to upload when you save.':'Ready to upload. Upload this file before saving the form.'):'';progress.update('idle');});
   cancel.addEventListener('click',()=>{clearFile();progress.update('idle');status.textContent='Selection cancelled. The previous media is kept.';});
   const uploadFile=async()=>{
    const selected=file.files[0];if(!selected||state.busy||form.dataset.mediaUploading==='true')return;
@@ -174,15 +176,17 @@ const initializeMediaUploads=form=>{
    finally{state.busy=false;if(page)page.disabled=pageWasDisabled;delete form.dataset.mediaUploading;cancel.disabled=false;file.disabled=false;if(chooseFile)chooseFile.disabled=false;upload.disabled=!state.pending;buttons.forEach(([button,disabled])=>button.disabled=disabled);xhr=null;uploadController=null;}
   };
   upload.addEventListener('click',uploadFile);
-  if(placement)state.uploadOnSave=uploadFile;
+  if(uploadsOnSubmit)state.uploadOnSave=uploadFile;
+  state.uploadOnAnySave=productionPoster;
  }
  if(form.dataset.uploadHandlers==='true')return;form.dataset.uploadHandlers='true';
  if(pageMedia&&page)page.addEventListener('change',()=>{if(pageMedia.hidden)for(const state of stages){if(state.file.closest('[data-page-video-fields]')){state.file.value='';state.pending=false;state.status.textContent='';}}});
  form.addEventListener('submit',async event=>{
   const blocked=stages.find(state=>state.file.isConnected&&(state.busy||state.pending));if(!blocked)return;
   event.preventDefault();event.stopImmediatePropagation();
-  if(blocked.uploadOnSave&&!blocked.busy&&['publish','draft'].includes(event.submitter?.value)){
-   if(await blocked.uploadOnSave())form.requestSubmit(event.submitter);
+  if(blocked.uploadOnSave&&!blocked.busy&&(blocked.uploadOnAnySave||['publish','draft'].includes(event.submitter?.value))){
+   const submitter=event.submitter;
+   if(await blocked.uploadOnSave())form.requestSubmit(submitter||undefined);
    return;
   }
   blocked.status.textContent=blocked.busy?'Wait for the upload to finish before saving.':'Upload the selected file or cancel its selection before saving.';blocked.status.focus();blocked.status.scrollIntoView({block:'center'});

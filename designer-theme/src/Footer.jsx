@@ -37,7 +37,7 @@ export default function Footer(){
     return <span key={name} role="img" aria-label={name}>{graphic}</span>;
    })}</div></div>
    <div className="footer-contact-details"><h3>Email us</h3><span className="footer-contact-text">{email}</span>{phone&&<span className="footer-contact-text">{phone}</span>}{address&&<p className="footer-address">{address}</p>}</div>
-   <div className="footer-updates"><nav aria-label="Footer navigation"><h3>Updates & information</h3>{[['Blog','/blog/'],['Press & media','/press-media/'],['Legal & privacy','/legal/']].map(([label,to])=><span className="footer-link-text" key={to}>{label}</span>)}</nav><StudioGuide/></div>
+   <div className="footer-updates"><nav aria-label="Footer navigation"><h3>Updates & information</h3>{[['News','/news/'],['Legal & privacy','/legal/']].map(([label,to])=><span className="footer-link-text" key={to}>{label}</span>)}</nav><StudioGuide/></div>
   </div>
   </div>
   <div className="footer-baseline wrap"><span>© {new Date().getFullYear()} {settings.footer_copyright||'Kemsor Studios'}</span></div>
