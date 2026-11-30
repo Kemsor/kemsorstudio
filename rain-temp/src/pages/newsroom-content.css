@@ -20,7 +20,7 @@ html .creative-site #main .newsroom-content-page p{font-size:13px;line-height:1.
 .newsroom-closing a{text-decoration:underline;text-underline-offset:4px}
 .news-story-photo{margin:24px 0 0}.news-story-photo img{display:block;width:100%;height:auto}
 :is(.newsroom-lead,.news-article)[data-story="kemsor-studios-opens-in-dehradun"]>img{filter:brightness(1.045) saturate(1.035);object-position:44% 43%}
-.newsroom-content-page :is(a,button,input):focus-visible,.news-article a:focus-visible{outline:2px solid #85511e;outline-offset:4px}
+.newsroom-content-page :is(a,button,input):focus-visible,.news-article-page a:focus-visible{outline:2px solid #85511e;outline-offset:4px}
 @media(max-width:1000px){.newsroom-card-grid{grid-template-columns:1fr 1fr}.newsroom-update{flex-wrap:wrap;gap:8px 16px}.newsroom-update p{flex-basis:65%}}
 @media(max-width:700px){.newsroom-content-page .newsroom-section{padding-block:42px}.newsroom-lead,.newsroom-press-grid,.newsroom-official,.newsroom-alerts{grid-template-columns:1fr;gap:28px}.newsroom-jump-nav{gap:20px}.newsroom-slate article{flex-direction:column;gap:12px}.newsroom-slate article>div:last-child{text-align:left}.newsroom-press-grid{margin-top:28px}.newsroom-facts dl{grid-template-columns:95px 1fr;gap:12px}}
 @media(max-width:440px){.newsroom-card-grid{grid-template-columns:1fr}}
@@ -29,13 +29,26 @@ html .creative-site #main .newsroom-content-page p{font-size:13px;line-height:1.
 
 .press-legacy-anchor{display:block;scroll-margin-top:96px}
 
-.news-article{width:min(1100px,calc(100% - 48px));margin-inline:auto;padding-block:clamp(40px,8vw,100px);color:#282828}
-.news-article header,.news-article-body{max-width:720px;margin-inline:auto}
-.news-article header>a{display:inline-block;margin-bottom:24px}
+.news-article-page{width:min(1080px,calc(100% - 48px));margin-inline:auto;padding-block:clamp(32px,5vw,64px) clamp(56px,8vw,104px);color:#282828}
+.news-article-back{display:inline-flex;align-items:center;gap:8px;margin-bottom:30px;color:#80511f;font-size:14px;font-weight:700}
+.news-article-back:hover,.news-related a:hover{text-decoration:underline;text-underline-offset:4px}
+.news-article-layout{display:grid;grid-template-columns:minmax(0,720px) minmax(220px,270px);gap:clamp(28px,5vw,70px);align-items:start}
+.news-article,.news-related{min-width:0;overflow-wrap:anywhere}
 .news-article .newsroom-story-meta{margin-bottom:12px}
-.news-article h1{font:600 clamp(32px,6vw,64px)/1.13 Manrope,sans-serif;letter-spacing:-.04em;margin-bottom:18px}
-.news-story-summary{font-size:clamp(16px,2vw,21px);line-height:1.6}
-.news-article-banner{width:100%;height:auto;display:block;margin-block:32px}
-.news-article-body{font-size:clamp(16px,1.5vw,18px);line-height:1.8}
+.news-article h1{font:650 clamp(32px,4.5vw,52px)/1.12 Manrope,sans-serif;letter-spacing:-.045em;margin-bottom:14px}
+.news-story-summary{font-size:clamp(16px,1.7vw,19px);line-height:1.55;color:#62594e}
+.news-article-banner{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:400px;object-fit:cover;border-radius:10px;margin-block:26px}
+.news-article-body{font-size:clamp(16px,1.5vw,18px);line-height:1.8;margin-top:24px}
 .news-article-body .cms-paragraph{margin-bottom:18px}
 .news-article-body>.line-link{display:inline-block;margin-top:20px}
+.news-article-body .news-story-photo img{border-radius:8px}
+.news-related{padding:22px;border:1px solid #e9dfd1;border-top:2px solid #ad792e;border-radius:10px;background:#faf7f2}
+.news-related h2{font:650 19px/1.3 Manrope,sans-serif;margin-bottom:14px}
+.news-related p{margin:0;color:#62594e;font-size:14px;line-height:1.55}
+.news-related ul{padding:0;margin:0;list-style:none}
+.news-related li{border-top:1px solid #e9dfd1}
+.news-related li>a{display:grid;gap:6px;padding-block:13px;font-size:15px;font-weight:650;line-height:1.4}
+.news-related li:last-child>a{padding-bottom:0}
+.news-related .newsroom-story-meta{color:#725f4b;font-size:11px}
+@media(max-width:800px){.news-article-layout{grid-template-columns:minmax(0,1fr);gap:32px}}
+@media(max-width:480px){.news-article-page{width:calc(100% - 32px)}.news-article-back{margin-bottom:22px}.news-article-banner{margin-block:20px}}

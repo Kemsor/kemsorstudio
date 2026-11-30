@@ -8,9 +8,33 @@ import {dashboard as buildDashboard} from '../src/dashboard.js';
 import { recoverAdmin } from '../src/admin-recovery.js';
 import { hashPassword, csrfValid } from '../src/security.js';
 import { rows, createPool, settings, json } from '../src/db.js';
+import {deliverReceipt} from '../src/mail.js';
+import {categories as enquiryCategories} from '../src/enquiry-options.js';
 let db, root, app, admin, editor, manager, csrfAdmin, csrfEditor, csrfManager;
 const database=`kemsor_cms_test_${process.pid}`;
 const options={host:process.env.DB_HOST || '127.0.0.1',socketPath:process.env.DB_SOCKET || undefined,user:process.env.DB_MIGRATION_USER || process.env.DB_USER || 'root',password:process.env.DB_MIGRATION_PASSWORD || '',timezone:'Z',dateStrings:true};
+async function checkFormEmail(reference,recipient){
+ const connection=await db.getConnection();
+ try{
+  await connection.beginTransaction();
+  const [queued]=await rows(connection,'SELECT * FROM cms_email_outbox WHERE receipt_key=?',[reference]);
+  assert.equal(queued?.status,'pending',`Expected a queued email for ${reference}`);
+  assert.equal(queued.recipient,recipient);
+  await rows(connection,"UPDATE cms_email_outbox SET available_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY) WHERE id<>? AND status IN ('pending','sending')",[queued.id]);
+  const messages=[];
+  assert.equal(await deliverReceipt(connection,{sendMail:async message=>{
+   messages.push(message);
+   return {accepted:[message.to],messageId:'form-receipt-test'};
+  }},'studio@example.test'),true);
+  assert.equal(messages.length,1);
+  assert.equal(messages[0].to,recipient);
+  assert.equal(messages[0].subject,queued.subject);
+  assert.equal(messages[0].text,queued.body);
+  const [sent]=await rows(connection,'SELECT status,provider_message_id FROM cms_email_outbox WHERE id=?',[queued.id]);
+  assert.deepEqual(sent,{status:'sent',provider_message_id:'form-receipt-test'});
+  return messages[0];
+ }finally{await connection.rollback();connection.release();}
+}
 // Sequential workflow tests load the latest save version; conflict tests below submit explicit stale/missing versions.
 async function withContentVersion(payload){
  if(!payload?.id||Object.hasOwn(payload,'revision'))return payload;
@@ -212,6 +236,20 @@ test('Uploads reject active formats and forged image files',async()=>{
  await editor.post('/admin/media').field('_csrf',csrfEditor).field('alt','Fake image').attach('image',Buffer.from('<html>not an image</html>'),{filename:'fake.png',contentType:'image/png'}).expect(422);
  assert.equal((await rows(db,'SELECT COUNT(*) AS total FROM cms_media'))[0].total,0);
 });
+test('All public enquiry categories reach the mail transport',async()=>{
+ const guest=request.agent(app),csrf=(await guest.get('/api/csrf')).body.token;
+ try{for(const [category,label] of Object.entries(enquiryCategories)){
+  await rows(db,'DELETE FROM cms_rate_limits');
+  const email=`enquiry-${category}@example.test`;
+  const result=await guest.post('/api/enquiries').set('X-CSRF-Token',csrf).send({category,name:'Email test',email,subject:'Confirmation test',message:'Private enquiry test message',consent:true,...(category==='copyright'?{evidence_url:'https://example.test/evidence'}:{})}).expect(201);
+  const delivered=await checkFormEmail(result.body.reference,email);
+  assert.ok(delivered.subject.includes(label));
+ }}finally{
+  await rows(db,"DELETE FROM cms_email_outbox WHERE recipient LIKE 'enquiry-%@example.test'");
+  await rows(db,"DELETE FROM cms_enquiries WHERE email LIKE 'enquiry-%@example.test'");
+ }
+});
+
 test('Valid images are public while enquiry attachments require staff access',async()=>{
  const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWN4O83kPwgzwBgAYgIK2V6WzBUAAAAASUVORK5CYII=','base64');
  await editor.post('/admin/media').field('_csrf',csrfEditor).field('alt','Synthetic test image').attach('image',image,{filename:'test.png',contentType:'image/png'}).expect(302);
@@ -272,6 +310,7 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  await post(artist,'/api/talent/register',{name:'Test Artist',email:'artist@example.test',password:'A-long-member-password',role:'admin',adult:true,consent:true}).then(r=>assert.equal(r.status,422));
  for(const [a,role,email]of [[artist,'artist','artist@example.test'],[hirer,'hirer','hirer@example.test'],[other,'hirer','other@example.test']])await post(a,'/api/talent/register',{name:`Test ${role}`,email,password:'A-long-member-password',role,...(role==='hirer'?{department:'Creative & Executive Leadership (Above-the-Line)',specialty:'Director'}:{}),adult:true,consent:true}).then(r=>assert.equal(r.status,201));
  const a=(await artist.get('/api/talent/session')).body.user,h=(await hirer.get('/api/talent/session')).body.user;
+ for(const account of [a,h])await checkFormEmail(`TALENT-${account.id}`,account.email);
  assert.equal(h.department,'Creative & Executive Leadership (Above-the-Line)');assert.equal(h.specialty,'Director');assert.equal(h.profession,'Director');
  await post(request.agent(app),'/api/talent/register',{name:'Invalid professional',email:'invalid-role@example.test',password:'A-long-member-password',role:'hirer',department:'Camera Department',specialty:'Producer',adult:true,consent:true}).then(r=>assert.equal(r.status,422));
  await post(hirer,'/api/talent/profile',{name:h.name,department:'Camera Department',specialty:'Producer'}).then(r=>assert.equal(r.status,422));
@@ -296,6 +335,8 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  assert.equal((await hirer.get('/api/talent/workspace')).body.saved[0].id,a.id);
  await post(hirer,'/api/talent/enquiries',{artistId:a.id,project:'Test production',message:'Synthetic enquiry'}).then(r=>assert.equal(r.status,201));
  const enquiry=(await artist.get('/api/talent/workspace')).body.enquiries[0];assert.equal(enquiry.project,'Test production');
+ const enquiryEmail=await checkFormEmail(`TE-${enquiry.id}`,h.email);
+ assert.doesNotMatch(enquiryEmail.text,/Test production|Synthetic enquiry/);
  await post(other,`/api/talent/enquiries/${enquiry.id}`,{status:'interested'}).then(r=>assert.equal(r.status,404));
  await post(artist,`/api/talent/enquiries/${enquiry.id}`,{status:'interested'}).then(r=>assert.equal(r.status,200));
  await artist.get('/api/production/projects').expect(200);
@@ -442,6 +483,7 @@ test('Career applications submit privately and are reviewed by enquiry staff',as
  const guest=request.agent(app),csrf=(await guest.get('/api/csrf')).body.token;
  const send=()=>guest.post(`/api/careers/${career.insertId}/applications`).set('X-CSRF-Token',csrf).field('name','Test applicant').field('email','applicant@example.test').field('phone','1234567890').field('city','Mumbai').field('experience','Two years').field('message','Test application').field('consent','true');
  const response=await send().attach('attachment',Buffer.from('%PDF-1.4 Test resume'),{filename:'resume.pdf',contentType:'application/pdf'}).expect(201);assert.match(response.body.reference,/APP-/);
+ await checkFormEmail(response.body.reference,'applicant@example.test');
  const application=(await rows(db,'SELECT * FROM career_applications WHERE email=?',['applicant@example.test']))[0];
  await guest.get(`/admin/applications/${application.id}/resume`).expect(302);
  await admin.get(`/admin/applications/${application.id}`).expect(200).then(r=>assert.match(r.text,/Test applicant/));
@@ -942,11 +984,14 @@ test('Studio, internship and freelance applications accept private CVs without a
  const guest=request.agent(app),csrf=(await guest.get('/api/csrf')).body.token;
  const send=(kind,{team='Production',consent='true',cv=Buffer.from('%PDF-1.4\nSynthetic application CV')}={})=>guest.post(`/api/careers/${kind}/applications`).set('X-CSRF-Token',csrf).field('name','Synthetic general applicant').field('email',`${kind}@example.test`).field('phone','1234567890').field('city','Dehradun').field('experience','2').field('role_title',kind==='internship'?'Development intern':kind==='freelance'?'Gaffer':'Production assistant').field('team',team).field('consent',consent).attach('attachment',cv,{filename:'synthetic-cv.pdf',contentType:'application/pdf'});
  const general=await send('general').expect(201);assert.match(general.body.reference,/^APP-/);
+ await checkFormEmail(general.body.reference,'general@example.test');
  const record=(await rows(db,'SELECT * FROM career_applications WHERE email="general@example.test"'))[0];
  assert.equal(record.career_id,null);assert.equal(record.application_type,'general');assert.equal(record.team,'Production');assert.equal(record.consent_version,'career-application-v2');assert.match(record.career_title,/Production assistant/);
- await send('internship',{team:'Development and Writing'}).expect(201);
+ const internshipResponse=await send('internship',{team:'Development and Writing'}).expect(201);
+ await checkFormEmail(internshipResponse.body.reference,'internship@example.test');
  const internship=(await rows(db,'SELECT * FROM career_applications WHERE email="internship@example.test"'))[0];assert.equal(internship.application_type,'internship');assert.match(internship.career_title,/Development intern/);
- await send('freelance',{team:'Camera, Art and Craft'}).expect(201);
+ const freelanceResponse=await send('freelance',{team:'Camera, Art and Craft'}).expect(201);
+ await checkFormEmail(freelanceResponse.body.reference,'freelance@example.test');
  const freelance=(await rows(db,'SELECT * FROM career_applications WHERE email="freelance@example.test"'))[0];
  assert.equal(freelance.application_type,'freelance');assert.equal(freelance.career_id,null);assert.equal(freelance.career_title,'Freelance crew — Gaffer');
  await send('general',{team:'Unknown team'}).expect(422);
@@ -981,7 +1026,8 @@ test('News alerts require email confirmation, retain verified preferences, and u
  const subscribe=topics=>guest.post('/api/newsletter/subscribe').set('X-CSRF-Token',csrf).send({email:'alerts@example.test',topics,consent:true});
  await subscribe(['Productions']).expect(202);
  let record=(await rows(db,'SELECT * FROM cms_news_subscriptions WHERE email="alerts@example.test"'))[0];assert.equal(record.status,'pending');assert.deepEqual(JSON.parse(record.topics),[]);
- const confirmation=(await rows(db,'SELECT body FROM cms_email_outbox WHERE recipient="alerts@example.test" ORDER BY id DESC LIMIT 1'))[0].body.match(/token=([a-f0-9]{64})/)[1];
+ const [receipt]=await rows(db,'SELECT receipt_key FROM cms_email_outbox WHERE recipient="alerts@example.test" ORDER BY id DESC LIMIT 1');
+ const confirmation=(await checkFormEmail(receipt.receipt_key,'alerts@example.test')).text.match(/token=([a-f0-9]{64})/)[1];
  assert.notEqual(record.confirmation_hash,confirmation);
  await guest.get(`/api/newsletter/confirm?token=${confirmation}`).expect(200);
  assert.equal((await rows(db,'SELECT status FROM cms_news_subscriptions WHERE id=?',[record.id]))[0].status,'pending');
@@ -1773,6 +1819,8 @@ test('Guests can apply during the casting date range and staff can review their 
   const submitted=await apply().expect(201);
   await apply({email:payload.email.toLowerCase()}).expect(409);
   const applicationId=submitted.body.id;
+  const guestEmail=await checkFormEmail(`CAST-${String(applicationId).padStart(6,'0')}-RECEIVED`,'casting-guest@test.local');
+  assert.doesNotMatch(guestEmail.text,/Test address|\/profile\//);
   const review=await editor.get(`/admin/casting-applications/${applicationId}`).expect(200);
   assert.match(review.text,/Community theatre/);
   assert.match(review.text,/Test address/);
@@ -2232,6 +2280,8 @@ test('FilmDesk follows role/goal/material setup, private review, exports and exp
   await post(owner,`/api/production/projects/${id}/submit`,{...payload,share_confirmed:false}).then(r=>assert.equal(r.status,422));
   await post(owner,`/api/production/projects/${id}/submit`,{...payload,terms_version:'old'}).then(r=>assert.equal(r.status,422));
   const submitted=await post(owner,`/api/production/projects/${id}/submit`,payload);assert.equal(submitted.status,201);assert.match(submitted.body.reference,/^FD-/);
+  const filmDeskEmail=await checkFormEmail(submitted.body.reference,member.email);
+  assert.doesNotMatch(filmDeskEmail.text,/FilmDesk private test|A reviewed story|Private text material/);
   const sid=submitted.body.id,record=(await rows(db,'SELECT * FROM filmdesk_submissions WHERE id=?',[sid]))[0],snapshot=json(record.snapshot);assert.deepEqual(Object.keys(snapshot.plan),['story']);assert.equal(snapshot.plan.story,'A reviewed story');
   await admin.get(`/admin/filmdesk/${sid}`).expect(200).then(r=>{assert.match(r.text,/A reviewed story/);assert.doesNotMatch(r.text,/PRIVATE NOTES NOT SHARED/);});
   await editor.get(`/admin/filmdesk/${sid}`).expect(403);

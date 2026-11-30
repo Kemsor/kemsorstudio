@@ -9,7 +9,7 @@ const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&l
 const validToken=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const acknowledgement={message:'Please check your inbox for a confirmation link. Your preferences will be activated after you confirm your email.'};
 const page=(title,body)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${escape(title)} | Kemsor Studios</title><link rel="stylesheet" href="/api/newsletter/styles.css"></head><body><main class="news-alert-confirm"><p>KEMSOR STUDIOS</p><h1>${escape(title)}</h1>${body}<p><a href="/news/">Back to News</a> · <a href="/privacy-policy/">Privacy Policy</a></p></main></body></html>`;
-async function queueMail(connection,email,subject,body){await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body) VALUES(?,?,?,?)',[`NEWS-${randomUUID()}`,email,subject,body]);}
+async function queueMail(connection,email,subject,body){await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,available_at) VALUES(?,?,?,?,UTC_TIMESTAMP())',[`NEWS-${randomUUID()}`,email,subject,body]);}
 export function newsAlertsRouter(db) {
  const router=Router();
  router.get('/api/newsletter/styles.css',(req,res)=>res.sendFile(new URL('../public/news-alerts.css',import.meta.url).pathname));

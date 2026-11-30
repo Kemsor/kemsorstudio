@@ -3,6 +3,7 @@ import departments from '../../shared/professional-roles.json' with {type:'json'
 import { Router } from 'express';
 import {tableView} from './admin-tables.js';
 import { rows, json, audit, settings } from './db.js';
+import {queueTalentReceipt} from './mail.js';
 import { hashPassword, verifyPassword, rateLimited, token } from './security.js';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -76,7 +77,24 @@ export function talentRouter(db,{imageKind}){
   const enquiries=await rows(db,'SELECT e.id,e.project,e.message,e.status,e.created_at,a.name AS other_name FROM talent_enquiries e JOIN talent_accounts a ON a.id=IF(e.sender_id=?,e.artist_id,e.sender_id) WHERE e.sender_id=? OR e.artist_id=? ORDER BY e.id DESC',[req.member.id,req.member.id,req.member.id]);res.json({saved,enquiries});
  });
  router.post('/api/talent/shortlists/:id',member,hirer,async(req,res)=>{const p=await rows(db,"SELECT id FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1",[req.params.id]);fail(p.length,'Profile not available.',404);if(req.body.remove)await rows(db,'DELETE FROM talent_shortlists WHERE account_id=? AND artist_id=?',[req.member.id,req.params.id]);else await rows(db,'INSERT IGNORE INTO talent_shortlists(account_id,artist_id) VALUES(?,?)',[req.member.id,req.params.id]);res.json({ok:true});});
- router.post('/api/talent/enquiries',member,hirer,async(req,res)=>{fail(!(await rateLimited(db,`talent-enquiry:${req.member.id}`,10,3600)),'Too many enquiries. Try later.',429);const artist=await rows(db,"SELECT id FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1",[req.body.artistId]);fail(artist.length,'Profile not available.',404);const project=value(req.body.project,200),message=value(req.body.message,4000);fail(project&&message,'Add a project title and message.');await rows(db,'INSERT INTO talent_enquiries(sender_id,artist_id,project,message) VALUES(?,?,?,?)',[req.member.id,req.body.artistId,project,message]);res.status(201).json({ok:true});});
+ router.post('/api/talent/enquiries',member,hirer,async(req,res)=>{
+  fail(!(await rateLimited(db,`talent-enquiry:${req.member.id}`,10,3600)),'Too many enquiries. Try later.',429);
+  const project=value(req.body.project,200),message=value(req.body.message,4000);
+  fail(project&&message,'Add a project title and message.');
+  const connection=await db.getConnection();
+  try{
+   await connection.beginTransaction();
+   const [sender]=await rows(connection,"SELECT id,name,email FROM talent_accounts WHERE id=? AND role='hirer' AND status='approved' AND contact_checked=1 FOR UPDATE",[req.member.id]);
+   fail(sender,'An approved hirer account with checked contact details is required.',403);
+   const [artist]=await rows(connection,"SELECT id FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1",[req.body.artistId]);
+   fail(artist,'Profile not available.',404);
+   const {insertId}=await rows(connection,'INSERT INTO talent_enquiries(sender_id,artist_id,project,message) VALUES(?,?,?,?)',[sender.id,artist.id,project,message]);
+   await queueTalentReceipt(connection,sender,{reference:`TE-${insertId}`,subject:'Your talent enquiry was submitted',message:'Your talent enquiry is available in your workspace. Sign in to check for a response.'});
+   await connection.commit();
+  }catch(error){await connection.rollback();throw error;}
+  finally{connection.release();}
+  res.status(201).json({ok:true});
+ });
  router.post('/api/talent/enquiries/:id',member,async(req,res)=>{fail(['interested','declined'].includes(req.body.status),'Choose a valid response.');const result=await rows(db,'UPDATE talent_enquiries SET status=? WHERE id=? AND artist_id=?',[req.body.status,req.params.id,req.member.id]);fail(result.affectedRows,'Enquiry not found.',404);res.json({ok:true});});
  const administrator=(req,res,next)=>req.user?.role==='admin'?next():next(Object.assign(new Error('Administrator access required.'),{status:403}));
  router.get('/admin/talent',administrator,async(req,res)=>{

@@ -126,7 +126,8 @@ This is a hosting-owner operation; no public password reset endpoint is exposed.
 
 ### Form confirmation emails
 
-Enquiry and career application submissions save a plain-text confirmation to
+Public enquiries, career and casting applications, talent registrations, direct
+talent enquiries, FilmDesk submissions, and news alert signups queue email in
 `cms_email_outbox` in the same database transaction as the submission. The server
 checks the queue every five seconds and retries failed delivery up to five times,
 five minutes apart. Private script workspace drafts do not send confirmations.

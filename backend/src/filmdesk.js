@@ -1,4 +1,5 @@
 import {rows,json,settings,audit} from './db.js';
+import {queueTalentReceipt} from './mail.js';
 import {rateLimited} from './security.js';
 import departments from '../../shared/professional-roles.json' with {type:'json'};
 import {filmDeskGoals,filmDeskMaterials,filmDeskTools} from '../../shared/filmdesk.js';
@@ -52,7 +53,9 @@ export function registerFilmDeskRoutes(router,db,{member,administrator}){
   try{const id=await transaction(req,async(conn,p)=>{checkRevision(p,req.body,true);fail(p.reviewed_revision===p.revision,'Review and approve this saved version before submitting.',409);fail(!(await rows(conn,'SELECT id FROM filmdesk_submissions WHERE project_id=? AND project_revision=?',[p.id,p.revision])).length,'This version was already submitted.',409);const plan=json(p.plan);fail(selected.every(key=>typeof plan[key]==='string'&&plan[key].trim()),'Only sections containing reviewed material can be shared.');
    let scriptName=null;if(req.body.include_script===true){fail(p.script_filename,'No document is attached.');copied=`${randomUUID()}${path.extname(p.script_filename)}`;await copyFile(new URL(p.script_filename,storage),new URL(copied,storage));scriptName=p.script_name;}
    const snapshot={title:p.title,revision:p.revision,plan:Object.fromEntries(selected.map(key=>[key,plan[key]]))};
-   const result=await rows(conn,'INSERT INTO filmdesk_submissions(project_id,account_id,project_revision,title,snapshot,script_filename,script_name,terms_version,terms_text) VALUES(?,?,?,?,?,?,?,?,?)',[p.id,req.member.id,p.revision,p.title,JSON.stringify(snapshot),copied||null,scriptName,config.script_terms_version,config.script_terms]);return result.insertId;
+   const result=await rows(conn,'INSERT INTO filmdesk_submissions(project_id,account_id,project_revision,title,snapshot,script_filename,script_name,terms_version,terms_text) VALUES(?,?,?,?,?,?,?,?,?)',[p.id,req.member.id,p.revision,p.title,JSON.stringify(snapshot),copied||null,scriptName,config.script_terms_version,config.script_terms]);
+   await queueTalentReceipt(conn,req.member,{reference:`FD-${result.insertId}`,subject:'We received your FilmDesk submission',message:'Kemsor Studios has received the material you chose to share. Sign in to FilmDesk to follow its review status.'});
+   return result.insertId;
   });res.status(201).json({id,reference:`FD-${id}`,status:'received'});}catch(e){if(copied)await unlink(new URL(copied,storage)).catch(()=>{});throw e;}
  });
  router.get(['/admin/filmdesk','/admin/talent/projects'],administrator,async(req,res)=>{const submissions=await rows(db,'SELECT s.id,s.title,s.project_revision,s.status,s.created_at,a.name FROM filmdesk_submissions s JOIN talent_accounts a ON a.id=s.account_id ORDER BY s.id DESC LIMIT 200');res.render('filmdesk-submissions',{submissions,submission:null,tools:filmDeskTools});});

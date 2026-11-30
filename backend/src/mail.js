@@ -33,6 +33,13 @@ export async function saveWithReceipt(db, kind, name, email, save, details={}) {
   finally {connection.release();}
 }
 
+export async function queueTalentReceipt(connection, account, {reference, subject, message}) {
+  const name=account.name.replace(/\s+/g,' ');
+  const body=`Hello ${name},\n\n${message}\n\nYour reference: ${reference}\n\nKemsor Studios`;
+  await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,talent_account_id,available_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())',
+    [reference,account.email,`${subject} | ${reference}`,body,account.id]);
+}
+
 export function smtpConfig(env=process.env) {
   if(env.SMTP_ENABLED!=='true')return null;
   const port=Number(env.SMTP_PORT || 465);

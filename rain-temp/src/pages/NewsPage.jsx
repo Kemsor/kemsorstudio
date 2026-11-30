@@ -3,9 +3,8 @@ import {cmsText,cmsData} from "../siteContent.js";
 import React,{useEffect,useState} from 'react';
 import {studioNewsHref} from '../../../shared/press-releases.js';
 import StudioImage from '../StudioImage';
-import {EditorialHero} from '../EditorialPage';
 import MotionHeading from '../TextMotion';
-import {CTA,TextLink} from '../PageUI';
+import {TextLink} from '../PageUI';
 import {CmsText,useCms} from '../CmsContent';
 import {getStudioContacts} from '../studioContact';
 import NewsAlertsForm from '../NewsAlertsForm';
@@ -24,32 +23,58 @@ const about='KEMSOR Studios is an independent film and content studio based in D
 const newsUrl = import.meta.env.BASE_URL + 'news/';
 const storyHref = story => studioNewsHref(story.slug, import.meta.env.BASE_URL);
 const sectionAnchors = new Set(['latest','slate-tracker','press-resources','press-room','get-alerts']);
+const publishedNews = entries => entries.filter(entry=>entry.type==='news')
+ .sort((a,b)=>String(b.published_at||'').localeCompare(String(a.published_at||''))||b.id-a.id);
+
+function RelatedNews({story, entries, connected}) {
+ const categories = new Set(categoriesOf(story).map(clean));
+ const matches = entry => categoriesOf(entry).some(category => categories.has(clean(category)));
+ const related = publishedNews(entries).filter(entry => entry.slug !== story.slug)
+  .sort((a,b)=>Number(matches(b))-Number(matches(a))).slice(0,3);
+ return <aside className="news-related" aria-labelledby="related-news-title">
+  <h2 id="related-news-title">Related news</h2>
+  {related.length ? <ul>
+   {related.map(entry=><li key={entry.id}>
+    <a href={storyHref(entry)}>
+     <span className="newsroom-story-meta">{categoryOf(entry)}{entry.published_at && <> · <time>{date(entry.published_at)}</time></>}</span>
+     <span>{entry.title}</span>
+    </a>
+   </li>)}
+  </ul> : <p>{connected ? 'No related stories yet.' : 'Loading related news…'}</p>}
+ </aside>;
+}
 
 export function NewsArticlePage() {
+ const {entries, connected} = useCms();
  const story = JSON.parse(document.getElementById('news-record')?.textContent || 'null');
  if (!story) return null;
  const {metadata} = story;
  const photo = metadata.article_photo_url;
- return <article className="news-article" data-story={story.slug}>
-  <header>
-   <a className="line-link" href={newsUrl}>Back to News</a>
-   <p className="newsroom-story-meta">{categoryOf(story)}{story.published_at && <> · <time dateTime={story.published_at}>{date(story.published_at)}</time></>}</p>
-   <h1>{story.title}</h1>
-   {story.summary && <p className="news-story-summary">{story.summary}</p>}
-  </header>
-  {story.image_url && <StudioImage className="news-article-banner" src={story.image_url} alt={story.image_alt || ''} fetchPriority="high"/>}
-  <div className="news-article-body">
-   <CmsText text={story.body} richText={metadata.rich_text}/>
-   {typeof photo==='string' && /^\/media\/\d+$/.test(photo) && <figure className="news-story-photo"><StudioImage src={photo} alt={metadata.article_photo_alt || ''} loading="lazy"/></figure>}
-   {metadata.pdf_url && <a className="line-link" href={metadata.pdf_url} target="_blank" rel="noopener noreferrer">{cmsText("NewsPage","052e6db4727e5920","Download PDF")}</a>}
+ return <div className="news-article-page">
+  <a className="news-article-back" href={newsUrl}><span aria-hidden="true">←</span> Back to News</a>
+  <div className="news-article-layout">
+   <article className="news-article" data-story={story.slug}>
+    <header>
+     <p className="newsroom-story-meta">{categoryOf(story)}{story.published_at && <> · <time dateTime={story.published_at}>{date(story.published_at)}</time></>}</p>
+     <h1>{story.title}</h1>
+     {story.summary && <p className="news-story-summary">{story.summary}</p>}
+    </header>
+    {story.image_url && <StudioImage className="news-article-banner" src={story.image_url} alt={story.image_alt || ''} fetchPriority="high"/>}
+    <div className="news-article-body">
+     <CmsText text={story.body} richText={metadata.rich_text}/>
+     {typeof photo==='string' && /^\/media\/\d+$/.test(photo) && <figure className="news-story-photo"><StudioImage src={photo} alt={metadata.article_photo_alt || ''} loading="lazy"/></figure>}
+     {metadata.pdf_url && <a className="line-link" href={metadata.pdf_url} target="_blank" rel="noopener noreferrer">{cmsText("NewsPage","052e6db4727e5920","Download PDF")}</a>}
+    </div>
+   </article>
+   <RelatedNews story={story} entries={entries} connected={connected}/>
   </div>
- </article>;
+ </div>;
 }
 export function NewsPage() {
  const {entries,settings,connected}=useCms();
  const {email:studioEmail,phone:studioPhone,phoneHref:studioPhoneHref,landline,landlineHref,whatsapp,whatsappHref}=getStudioContacts(settings);
  const [category,setCategory]=useState('All'),[search,setSearch]=useState(''),[count,setCount]=useState(6),[stage,setStage]=useState('all'),[copyState,setCopyState]=useState('');
- const news=entries.filter(entry=>entry.type==='news').sort((a,b)=>String(b.published_at||'').localeCompare(String(a.published_at||''))||b.id-a.id);
+ const news=publishedNews(entries);
  const categories=['All',...new Set(news.flatMap(categoriesOf))];
  const lead=news.find(entry=>entry.metadata?.featured)||news[0];
  const filtered=news.filter(entry=>(category==='All'||categoriesOf(entry).some(name=>clean(name)===clean(category)))&&`${entry.title} ${entry.summary} ${entry.body}`.toLowerCase().includes(search.trim().toLowerCase()));
@@ -69,8 +94,11 @@ export function NewsPage() {
  },[news]);
  async function copyAbout(){try{await navigator.clipboard.writeText(about);setCopyState('Copied to clipboard.');}catch{setCopyState('Select the text above to copy it.');}}
  return <div className="newsroom-content-page">
+  <header className="newsroom-heading">
+   <h1>News</h1>
+   <p>{cmsText("NewsPage","50124190bcda2e88","Announcements, production updates and press resources from KEMSOR Studios, as they happen.")}</p>
+  </header>
   {news[0]&&<aside className="newsroom-update"><span>{cmsText("NewsPage","49df5537ca19e6b4","Latest update")}</span><time>{date(news[0].published_at)} · {clock(news[0].published_at)}</time><p>{news[0].title}</p><a href={storyHref(news[0])}>{cmsText("NewsPage","becd9b8d64334f11","Read more")}</a></aside>}
-  <EditorialHero compact page="news" eyebrow="KEMSOR STUDIOS" title="News" description={cmsText("NewsPage","50124190bcda2e88","Announcements, production updates and press resources from KEMSOR Studios, as they happen.")} caption="PRESS AND MEDIA" actions={<><CTA href="#latest">Latest news</CTA><TextLink href="#press-resources">Press resources</TextLink></>} foot={<div className="press-hero-foot"><span>Studio announcements</span><span>Production updates</span><span>Media enquiries</span></div>}/>
   <nav className="newsroom-jump-nav" aria-label="News sections"><a href="#latest">{cmsText("NewsPage","de8ee86e8ebb07ef","News")}</a><a href="#slate-tracker">{cmsText("NewsPage","958f39ad8d0f1ae6","Slate Tracker")}</a><a href="#press-resources">{"Press resources"}</a><a href="#get-alerts">{cmsText("NewsPage","d2c2d17fbf5dca18","Get Alerts")}</a></nav>
   {lead&&<section className="newsroom-section newsroom-lead" data-story={lead.slug}><div><p className="page-eyebrow">{cmsText("NewsPage","738f95203cc05126","LEAD STORY")}</p><p className="newsroom-story-meta">{categoryOf(lead)} · {date(lead.published_at)}</p><h2>{lead.title}</h2><p>{lead.summary}</p><a className="creative-cta" href={storyHref(lead)}>{cmsText("NewsPage","69600ffb6940fdc4","Read the story")}</a></div>{lead.image_url&&<StudioImage src={lead.image_url} alt={lead.image_alt||''} loading="lazy"/>}</section>}
   <section className="newsroom-section" id="latest"><p className="page-eyebrow">{cmsText("NewsPage","bdf72dd34af397d3","NEWS FROM KEMSOR")}</p><MotionHeading as="h2">{cmsText("NewsPage","2268537b549e47a9","The latest")}</MotionHeading><p>{cmsText("NewsPage","a725d6105ec63607","Every announcement from KEMSOR Studios, newest first.")}</p><div className="newsroom-search"><label>{cmsText("NewsPage","9ca05caa0089c473","Search news, titles or people")}<input type="search" value={search} maxLength={150} onChange={event=>setSearch(event.target.value)}/></label></div><div className="newsroom-category-filters" role="group" aria-label="Filter news by category">{categories.map(value=><button type="button" key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}</div>

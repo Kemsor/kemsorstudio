@@ -1,9 +1,10 @@
 .newsroom-content-page .newsroom-section,
 .newsroom-content-page .newsroom-jump-nav,
+.newsroom-content-page .newsroom-heading,
 .newsroom-content-page .newsroom-update{box-sizing:border-box;width:calc(100% - var(--inner-content-gutter)*2);max-width:var(--inner-content-width);margin-inline:auto;min-width:0;padding-inline:0}
-.newsroom-content-page .ep-hero-heading{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,72px);align-items:center}
-.newsroom-content-page .ep-hero-copy{max-width:520px}
-.press-hero-foot{display:flex;flex-wrap:wrap;gap:16px 36px;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+.newsroom-heading{padding-block:clamp(24px,4vw,48px) 22px}
+.newsroom-heading h1{font:650 clamp(32px,5vw,46px)/1.12 Manrope,sans-serif;letter-spacing:-.04em;margin:0 0 8px}
+html .creative-site #main .newsroom-heading p{max-width:62ch;margin:0;font-size:15px;line-height:1.6}
 .newsroom-content-page .newsroom-update{padding:16px 20px;border-radius:8px}
 .newsroom-content-page .newsroom-jump-nav{padding-block:22px;gap:12px 30px;border-bottom:1px solid var(--news-rule);font-size:14px}
 .newsroom-jump-nav a{padding:8px 0}
@@ -31,5 +32,5 @@ html .creative-site #main .newsroom-content-page .newsroom-section h3{font-size:
 .newsroom-alerts>*,.newsroom-official>*{min-width:0;overflow-wrap:anywhere}
 .newsroom-content-page .newsroom-empty-state{padding:36px;border-radius:10px;background:#f7f5f1}
 .newsroom-content-page .newsroom-closing{background:transparent;text-align:left}
-@media(max-width:800px){.newsroom-content-page .ep-hero-heading{grid-template-columns:1fr}.newsroom-content-page .newsroom-press-grid,.newsroom-content-page .newsroom-official,.newsroom-content-page .newsroom-alerts{grid-template-columns:1fr;gap:28px}}
-@media(max-width:700px){.newsroom-content-page .newsroom-card-grid{grid-template-columns:1fr}.newsroom-card-copy{padding:22px}.press-hero-foot{gap:12px 20px}.newsroom-content-page .newsroom-lead{grid-template-columns:1fr;gap:24px}.newsroom-content-page .newsroom-update{padding:14px}.newsroom-facts dl{grid-template-columns:85px minmax(0,1fr)}}
+@media(max-width:800px){.newsroom-content-page .newsroom-press-grid,.newsroom-content-page .newsroom-official,.newsroom-content-page .newsroom-alerts{grid-template-columns:1fr;gap:28px}}
+@media(max-width:700px){.newsroom-content-page .newsroom-card-grid{grid-template-columns:1fr}.newsroom-card-copy{padding:22px}.newsroom-content-page .newsroom-lead{grid-template-columns:1fr;gap:24px}.newsroom-content-page .newsroom-update{padding:14px}.newsroom-facts dl{grid-template-columns:85px minmax(0,1fr)}}
