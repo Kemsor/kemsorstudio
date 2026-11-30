@@ -51,7 +51,7 @@ export function seoMetaTags(seo) {
  return [
   {name:'description',content:seo.description},
   {name:'robots',content:seo.robots},
-  {property:'og:type',content:'website'},
+  {property:'og:type',content:seo.ogType || 'website'},
   {property:'og:site_name',content:'Kemsor Studios'},
   {property:'og:locale',content:'en_IN'},
   {property:'og:title',content:seo.title},

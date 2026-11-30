@@ -47,7 +47,7 @@ const notFoundPage=()=>({name:'kemsor-not-found',configureServer(server){
  server.middlewares.use((req,res,next)=>{
   const pathname=(req.url||'/').split('?')[0];
   const route=pathname.replace(/^\/|\/$/g,'').replace(/\/index\.html$/,'');
-  if(!['GET','HEAD'].includes(req.method)||!req.headers.accept?.includes('text/html')||/^\/(?:api|admin|media|health|assets|legal)(?:\/|$)/.test(pathname)||(pathname.includes('.')&&!pathname.endsWith('.html'))||/^\/productions\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/|$)/.test(pathname)||pathname==='/404.html'||pathname==='/index.html'||!route||entries.includes(route))return next();
+  if(!['GET','HEAD'].includes(req.method)||!req.headers.accept?.includes('text/html')||/^\/(?:api|admin|media|health|assets|legal)(?:\/|$)/.test(pathname)||(pathname.includes('.')&&!pathname.endsWith('.html'))||/^\/(?:productions|news)\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/|$)/.test(pathname)||pathname==='/404.html'||pathname==='/index.html'||!route||entries.includes(route))return next();
   res.statusCode=404;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('X-Robots-Tag','noindex, follow');
   res.end(req.method==='HEAD'?'':readFileSync(resolve(import.meta.dirname,'public/404.html')));
  });
@@ -59,7 +59,7 @@ export default defineConfig(({mode}) => {
  define:{'import.meta.env.VITE_SITE_URL':JSON.stringify(origin)},
  plugins:[legacyPages(),legacyPress(),notFoundPage(),legalPages(),runtimeBase(),sitemapAssets(origin),frontendSeo(origin)],
  appType:'mpa',
- server:{port:3007,strictPort:true,proxy:Object.fromEntries([...new Set(['/health','/admin','/api','/media','^/assets/[^/]+-[A-Za-z0-9_-]{8,}\\.(?:js|css)$','^/productions/[a-z0-9]+(?:-[a-z0-9]+)*(?:/|$)',...readdirSync(resolve(import.meta.dirname,'../backend/public')).filter(file=>!file.startsWith('.')).map(file=>'/'+file)])].map(prefix=>[prefix,{target:'http://127.0.0.1:8100'}]))},
+ server:{port:3007,strictPort:true,proxy:Object.fromEntries([...new Set(['/health','/admin','/api','/media','^/assets/[^/]+-[A-Za-z0-9_-]{8,}\\.(?:js|css)$','^/(?:productions|news)/[a-z0-9]+(?:-[a-z0-9]+)*(?:/|$)',...readdirSync(resolve(import.meta.dirname,'../backend/public')).filter(file=>!file.startsWith('.')).map(file=>'/'+file)])].map(prefix=>[prefix,{target:'http://127.0.0.1:8100'}]))},
  preview:{port:4177,strictPort:true},
  build:{target:'es2022',rollupOptions:{input:Object.fromEntries(entries.map(page=>[page,resolve(process.cwd(),page==='home'?'index.html':`${page}/index.html`)]))}},
 };

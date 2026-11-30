@@ -78,6 +78,7 @@ const memberAccess=(name,type)=>lazy(()=>import('./pages/TalentPages').then(modu
 const routes={
  'person-detail':lazy(()=>import('./pages/ProductionPersonPage')),
  'production-detail':lazy(()=>import('./pages/ProductionDetailPage')),
+ 'news-article':lazy(()=>import('./pages/NewsPage').then(module=>({default:module.NewsArticlePage}))),
  'sitemap':lazy(()=>import('./pages/SitemapPage')),
  'privacy-policy':lazy(()=>import('./pages/PrivacyPolicyPage')),
  'press-media':lazy(()=>import('./pages/PressMediaPage')),

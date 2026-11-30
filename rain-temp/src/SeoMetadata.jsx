@@ -16,6 +16,7 @@ export default function SeoMetadata({ page }) {
  const title = fixedMetadata ? pageInfo[page].title : documentInfo?.title ? `${documentInfo.title} | Kemsor Studios` : sections.find(entry => entry.metadata?.seo_title)?.metadata.seo_title;
  const description = (fixedMetadata ? pageInfo[page].description : documentInfo?.description) || sections.find(entry => entry.metadata?.seo_description)?.metadata.seo_description;
  useEffect(() => {
+  if(page==='news-article')return;
   const production=page==='production-detail'?JSON.parse(document.getElementById('production-record')?.textContent||'null'):null;
   const person=page==='person-detail'?JSON.parse(document.getElementById('person-record')?.textContent||'null'):null;
   const seo = person ? personSeo(person,{origin:import.meta.env.VITE_SITE_URL||defaultSiteUrl}) : production ? productionSeo(production,{origin:import.meta.env.VITE_SITE_URL||defaultSiteUrl}) : pageSeo(['production-detail','person-detail'].includes(page)?'productions':page,{origin:import.meta.env.VITE_SITE_URL||defaultSiteUrl,base:import.meta.env.BASE_URL,title,description,...(documentInfo?{href:legalHref(documentInfo.slug),label:documentInfo.title}:{})});

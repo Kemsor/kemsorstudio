@@ -83,7 +83,7 @@ export function studioMessageHtml({receipt_key:key,subject,body}){
  };
  const subscriptionPath=path=>url=>url.pathname===`/api/newsletter/${path}`&&/^[a-f0-9]{64}$/.test(url.searchParams.get('token')||'');
  const confirmUrl=confirmation?takeLink(links[0],subscriptionPath('confirm')):null;
- const storyUrl=campaign?takeLink(links[2],url=>['/news/','/press-media/'].includes(url.pathname)&&Boolean(url.hash)):null;
+ const storyUrl=campaign?takeLink(links[2],url=>/^\/news\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(url.pathname)||(['/news/','/press-media/'].includes(url.pathname)&&Boolean(url.hash))):null;
  const unsubscribe=subscription?takeLink(links[1],subscriptionPath('unsubscribe')):campaign?takeLink(links[3],subscriptionPath('unsubscribe')):null;
  return brandedEmail({
   title:subject,section:'Studio news',

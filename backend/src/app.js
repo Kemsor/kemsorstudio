@@ -6,6 +6,7 @@ import {publicPeopleRouter,productionPeopleRouter} from './production-people.js'
 import {castingApplicationsRouter} from './casting-applications.js';
 import {castingCallsRouter} from './casting-calls.js';
 import {publicProductionsRouter} from './public-productions.js';
+import {publicNewsRouter} from './public-news.js';
 import {productionMetadata,publicProductionMetadata} from './production-records.js';
 import {enquiryRepliesRouter} from './enquiry-replies.js';
 import {newsCampaignsRouter} from './news-campaigns.js';
@@ -82,6 +83,7 @@ export function createApp(db, options={}) {
   app.use(publicEpkRouter(db));
   app.use(publicPeopleRouter(db,options.frontendDirectory));
   app.use(publicProductionsRouter(db,options.frontendDirectory));
+  app.use(publicNewsRouter(db,options.frontendDirectory));
   app.use(publicLegalRouter(db,options.frontendDirectory));
   app.use(website(options.frontendDirectory));
   if(process.env.TRUST_PROXY==='true')app.set('trust proxy',1);

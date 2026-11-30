@@ -4,5 +4,5 @@ export function isPressRelease(metadata){
 }
 
 export function studioNewsHref(slug,base='/'){
- return `${base}news/#${encodeURIComponent(slug)}`;
+ return `${base}news/${encodeURIComponent(slug)}/`;
 }

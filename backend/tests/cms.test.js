@@ -2279,7 +2279,7 @@ test('An admin can create a press release category and publish a press note thro
   assert.equal(saved.headers.location,'/admin/content?type=news&saved=1');
   const confirmation=await admin.get(`/admin/content/${note.id}`).expect(200);
   assert.match(confirmation.text,/Edit news post/);
-  assert.ok(confirmation.text.includes(`/news/#${note.slug}`));
+  assert.ok(confirmation.text.includes(`/news/${note.slug}/`));
   const site=await request(app).get('/api/site').expect(200);
   const published=site.body.entries.find(entry=>entry.id===note.id);
   assert.deepEqual(published.metadata.categories,['Press Release']);

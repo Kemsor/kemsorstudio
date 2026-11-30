@@ -1,7 +1,7 @@
 <%- include('head') %>
 <p class="eyebrow">News publishing</p><h1><%= entry.id?'Edit news post':'Create news post' %></h1>
 <% if(entry.status==='published'){ %>
-<p><a class="button quiet" href="<%= websiteUrl.replace(/\/$/, '') %>/news/#<%= encodeURIComponent(entry.slug) %>">View on News</a></p>
+<p><a class="button quiet" href="<%= websiteUrl.replace(/\/$/, '') %>/news/<%= encodeURIComponent(entry.slug) %>/">View on News</a></p>
 <% } %>
 <form action="/admin/news/save" method="post" enctype="multipart/form-data" class="panel editor news-editor">
 <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= entry.id || '' %>"><input type="hidden" name="type" value="news">
