@@ -7,7 +7,7 @@ import MotionHeading from '../TextMotion';
 import {EditorialHero} from '../EditorialPage';
 import {CTA,TextLink} from '../PageUI';
 import CareerApplication from '../CareerApplication';
-import {CastingPages,useCastingCalls} from '../CastingCalls';
+import {CastingPages,CastingPostedAt,castingApplicationStatus,castingCallHref,useCastingCalls} from '../CastingCalls';
 import {CmsText,useCms} from '../CmsContent';
 import preservedContent from '../../../shared/careers-content.json';
 const content=cmsDocument('careers-copy',preservedContent);
@@ -16,15 +16,14 @@ import './careers-page.css';
 
 
 const jobLabels=role=>[role.metadata?.category,role.metadata?.role].filter(Boolean);
-const castingStatus={open:'Open for applications',scheduled:'Opening soon',closed:'Applications closed'};
 
 function OpportunityRow({job,call}){
  const casting=Boolean(call);
  const entry=call||job;
  const details=entry.metadata||{};
- const href=casting?`/casting-call/?id=${encodeURIComponent(entry.id)}`:`/career-application/?role=${encodeURIComponent(entry.id)}`;
+ const href=casting?castingCallHref(entry.id):`/career-application/?role=${encodeURIComponent(entry.id)}`;
  const location=casting?call.location:details.location;
- const timing=casting?castingStatus[call.state]:details.role;
+ const timing=casting?castingApplicationStatus(call):details.role;
  return <article className="career-listing" data-casting={casting||undefined} id={casting?`casting-call-${entry.id}`:entry.slug}>
   <div className="career-role-copy">
    <h3>{entry.title}</h3>
@@ -32,6 +31,7 @@ function OpportunityRow({job,call}){
    <ul className="career-meta" aria-label="Opportunity information">
     {casting&&<li>Casting call</li>}
     {location&&<li><MapPin size={14} aria-hidden="true"/>{location}</li>}
+    {casting&&call.published_at&&<li>Posted <CastingPostedAt value={call.published_at}/></li>}
     {timing&&<li><Clock3 size={14} aria-hidden="true"/>{timing}</li>}
     {!casting&&[details.category,details.work_arrangement].filter(Boolean).map((value,index)=><li key={index}>{value}</li>)}
    </ul>
@@ -40,9 +40,12 @@ function OpportunityRow({job,call}){
     <div><CmsText richText={details.rich_text} text={job.body}/></div>
    </details>}
   </div>
-  <a className="career-row-action" href={href} aria-label={`${casting?'View details for':'Apply for'} ${entry.title}`}>
-   {casting?'View details':'Apply'} <ArrowUpRight size={18} aria-hidden="true"/>
-  </a>
+  <div className="career-row-actions">
+   {call?.can_apply&&<CTA href={`${href}#apply`}>Apply now</CTA>}
+   <a className="career-row-action" href={href} aria-label={`${casting?'View details for':'Apply for'} ${entry.title}`}>
+    {casting?'View details':'Apply'} <ArrowUpRight size={18} aria-hidden="true"/>
+   </a>
+  </div>
  </article>;
 }
 

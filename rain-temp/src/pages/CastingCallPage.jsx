@@ -1,15 +1,14 @@
 import React,{useEffect,useState} from 'react';
 import CastingApplicationForm from '../CastingApplicationForm';
+import {CastingPostedAt,castingApplicationStatus,formatCastingDate} from '../CastingCalls';
 import {CTA,TextLink} from '../PageUI';
 import '../casting-calls.css';
-
-const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-const displayDate=value=>dateFormat.format(new Date(`${value}T00:00:00Z`));
 
 export default function CastingCallPage(){
  const [call,setCall]=useState(null);
  const [settings,setSettings]=useState(null);
  const [error,setError]=useState('');
+ const canApply=call?.state==='open'&&settings?.enabled;
  useEffect(()=>{
   const id=new URLSearchParams(location.search).get('id');
   if(!/^[1-9]\d{0,9}$/.test(id||'')){setError('Casting call not found.');return;}
@@ -27,6 +26,11 @@ export default function CastingCallPage(){
    .catch(()=>{if(!controller.signal.aborted)setSettings({unavailable:true});});
   return ()=>controller.abort();
  },[]);
+ useEffect(()=>{
+  if(!canApply||location.hash!=='#apply')return;
+  const frame=requestAnimationFrame(()=>document.getElementById('apply')?.scrollIntoView({block:'start'}));
+  return ()=>cancelAnimationFrame(frame);
+ },[canApply]);
  return <div className="casting-detail">
   <TextLink href="/produce/casting/#casting-calls">Back to casting calls</TextLink>
   {error?<h1>{error}</h1>:!call?<p role="status">Loading casting call…</p>:<>
@@ -35,12 +39,12 @@ export default function CastingCallPage(){
     <p>{call.summary}</p>
     <dl>
      <div><dt>Location</dt><dd>{call.location}</dd></div>
-     <div><dt>Application dates (IST)</dt><dd>{call.opens_on?`${displayDate(call.opens_on)} to `:'Through '}{displayDate(call.deadline)}</dd></div>
+     {call.published_at&&<div><dt>Posted</dt><dd><CastingPostedAt value={call.published_at}/></dd></div>}
+     <div><dt>Application dates (IST)</dt><dd>{call.opens_on?`${formatCastingDate(call.opens_on)} to `:'Through '}{formatCastingDate(call.deadline)}</dd></div>
      {call.production_slug&&<div><dt>Production</dt><dd><a href={`/productions/${call.production_slug}/`}>{call.production_title}</a></dd></div>}
     </dl>
-    {call.state==='open'&&settings?.enabled&&<CTA href="#apply">Apply</CTA>}
-    {call.state==='scheduled'&&<p>Applications open on {displayDate(call.opens_on)}.</p>}
-    {call.state==='closed'&&<p>Applications are closed.</p>}
+    {canApply&&<CTA href="#apply">Apply now</CTA>}
+    {call.state!=='open'&&<p>{castingApplicationStatus(call)}.</p>}
    </header>
    <section aria-labelledby="casting-roles">
     <h2 id="casting-roles">Roles</h2>

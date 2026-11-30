@@ -12,8 +12,13 @@ export const castingState=(call,today=castingToday())=>{
 export const publicCastingCallSql=`FROM casting_calls c LEFT JOIN cms_entries p ON p.id=c.production_id
  WHERE c.status='published' AND c.published_at<=UTC_TIMESTAMP()
  AND (c.production_id IS NULL OR (p.type='production' AND p.status='published' AND p.published_at<=UTC_TIMESTAMP()))`;
-const publicCastingFields='c.id,c.title,c.summary,c.requirements,c.location,c.opens_on,c.deadline,c.roles,c.call_state,p.title AS production_title,p.slug AS production_slug';
-const publicCall=(call,today)=>({...call,roles:json(call.roles).map(role=>({...role,id:castingRoleKey(role.name)})),state:castingState(call,today)});
+const publicCastingFields=`c.id,c.title,c.summary,c.requirements,c.location,c.opens_on,c.deadline,c.roles,c.call_state,
+ DATE_FORMAT(c.published_at,'%Y-%m-%dT%H:%i:%sZ') AS published_at,p.title AS production_title,p.slug AS production_slug,
+ EXISTS(SELECT 1 FROM casting_application_settings WHERE id=1 AND enabled=1 AND terms_version<>'' AND terms<>'') AS applications_enabled`;
+const publicCall=({applications_enabled,...call},today)=>{
+ const state=castingState(call,today);
+ return {...call,roles:json(call.roles).map(role=>({...role,id:castingRoleKey(role.name)})),state,can_apply:state==='open'&&Boolean(applications_enabled)};
+};
 function castingDate(value,label){
  const day=text(value,10,label),date=new Date(`${day}T00:00:00Z`);
  ensure(/^[1-9]\d{3}-\d{2}-\d{2}$/.test(day)&&!Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===day,`Choose a valid ${label.toLowerCase()}.`);

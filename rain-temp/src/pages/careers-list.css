@@ -74,6 +74,7 @@ html .creative-site #main .careers-openings-band .career-summary {margin:8px 0 0
   font-weight:700;
 }
 .career-row-action {text-decoration:none;white-space:nowrap}
+.career-row-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .career-row-action:hover,.career-role-details summary:hover {text-decoration:underline;text-underline-offset:4px}
 .career-role-details {margin-top:8px}
 .career-role-details summary {cursor:pointer;list-style:none}
@@ -93,5 +94,5 @@ html .creative-site #main .careers-openings-band .career-summary {margin:8px 0 0
 .careers-openings-band nav button:disabled {opacity:.5}
 @media(max-width:600px){
   html body #top.creative-site #main.inner-page .careers-openings-band .career-listing {grid-template-columns:minmax(0,1fr)}
-  .career-row-action {justify-self:start}
+  .career-row-actions {justify-self:start}
 }

@@ -1807,14 +1807,19 @@ test('Guests can apply during the casting date range and staff can review their 
   const save=await editor.post('/admin/casting/save').type('form').send(values).expect(303);
   call=Number(save.headers.location.match(/casting\/(\d+)/)[1]);
   const detail=`/api/casting-calls/${call}`;
-  assert.equal((await request(app).get(detail).expect(200)).body.state,'scheduled');
+  const scheduled=(await request(app).get(detail).expect(200)).body;
+  assert.equal(scheduled.state,'scheduled');assert.equal(scheduled.can_apply,false);
+  assert.match(scheduled.published_at,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
   await admin.post('/admin/casting-application-settings').type('form').send({_csrf:csrfAdmin,enabled:'on',approved:'on',terms:'Synthetic guest casting terms',terms_version:'guest-test-v1'}).expect(303);
   const visitor=request.agent(app), csrf=(await visitor.get('/api/csrf').expect(200)).body.token;
   const payload={guest:true,role_key:castingRoleKey('Lead'),name:'Guest Applicant',phone:'+91 99999 99999',email:'CASTING-GUEST@test.local',experience:'Community theatre',location:'Dehradun',address:'Test address',consent:true,terms_version:'guest-test-v1'};
   const apply=fields=>visitor.post(`${detail}/applications`).set('X-CSRF-Token',csrf).send({...payload,...fields});
   await apply().expect(409);
   await editor.post('/admin/casting/save').type('form').send({...values,id:call,opens_on:'2020-01-01'}).expect(303);
-  assert.equal((await request(app).get(detail).expect(200)).body.state,'open');
+  const open=(await request(app).get(detail).expect(200)).body;
+  assert.equal(open.state,'open');assert.equal(open.can_apply,true);assert.equal(open.published_at,scheduled.published_at);
+  const listed=(await request(app).get('/api/casting-calls').expect(200)).body.calls.find(record=>record.id===call);
+  assert.equal(listed.can_apply,true);assert.equal(listed.published_at,scheduled.published_at);
   await apply({phone:'invalid'}).expect(422);
   const submitted=await apply().expect(201);
   await apply({email:payload.email.toLowerCase()}).expect(409);
@@ -1831,7 +1836,8 @@ test('Guests can apply during the casting date range and staff can review their 
   assert.equal(notices.length,2);
   assert.ok(notices.every(mail=>mail.recipient==='casting-guest@test.local'&&!mail.body.includes('/profile/')));
   await editor.post('/admin/casting/save').type('form').send({...values,id:call,opens_on:'2020-01-01',deadline:'2020-01-01'}).expect(303);
-  assert.equal((await request(app).get(detail).expect(200)).body.state,'closed');
+  const closed=(await request(app).get(detail).expect(200)).body;
+  assert.equal(closed.state,'closed');assert.equal(closed.can_apply,false);
   await apply().expect(409);
  }finally{
   await rows(db,'UPDATE casting_application_settings SET enabled=?,terms=?,terms_version=?,updated_by=? WHERE id=1',[original.enabled,original.terms,original.terms_version,original.updated_by]);
