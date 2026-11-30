@@ -47,6 +47,7 @@ import { adminIcon } from './icons.js';
 import {staffAccessRouter,staffRoles,permissionGuide} from './staff-access.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const bundledNewsPhotos = new Set(['kemsor-dehradun-opening-ceremony.jpg','kemsor-dehradun-opening-guests.jpg']);
 export const types = { news:'News', media_partner:'Media partners', career:'Careers', team:'Leadership & team', home:'Homepage & promotions', page:'Page content', legal:'Legal centre', production:'Productions', press_asset:'Press resources' };
 export {categories,statuses} from './enquiry-options.js';
 const text = (value, max, label, required = false) => {
@@ -262,6 +263,10 @@ export function createApp(db, options={}) {
     if(type==='home'){ensure(!b.home_slot||['hero','section'].includes(b.home_slot),'Choose a homepage placement.');metadata.home_slot=b.home_slot||'section';}
     if(type==='news'){
       if(previousMetadata.legacy_blog_slug)metadata.legacy_blog_slug=previousMetadata.legacy_blog_slug;
+      if(previousMetadata.article_photo_url){
+        metadata.article_photo_url=previousMetadata.article_photo_url;
+        metadata.article_photo_alt=previousMetadata.article_photo_alt||'';
+      }
       metadata.featured=b.featured==='on';
       metadata.pdf_url=text(b.pdf_url,1500,'Press release PDF');
       if(metadata.pdf_url){let url;try{url=new URL(metadata.pdf_url)}catch{}ensure((/^\/media\/\d+\/document\.pdf$/.test(metadata.pdf_url))||(url?.protocol==='https:'&&!url.username&&!url.password&&url.pathname.toLowerCase().endsWith('.pdf')),'Use a direct HTTPS PDF URL.');}
@@ -455,7 +460,8 @@ export function createApp(db, options={}) {
     }
     const suffix=req.path.split('/').at(-1);const expected={'video.mp4':'video/mp4','document.pdf':'application/pdf','captions.vtt':'text/vtt'}[suffix];ensure(!expected||image.mime===expected,'Media not found.',404);
     if(image.mime==='application/pdf')res.set('Content-Disposition','attachment; filename="kemsor-resource.pdf"');
-    res.set({'Content-Type':image.mime,'Cache-Control':owner?'private, no-store':'public, max-age=86400'});res.sendFile(path.join(root,'storage/uploads',image.filename));
+    const directory=bundledNewsPhotos.has(image.filename)?'public/news-assets':'storage/uploads';
+    res.set({'Content-Type':image.mime,'Cache-Control':owner?'private, no-store':'public, max-age=86400'});res.sendFile(path.join(root,directory,image.filename));
   });
   app.get('/admin/enquiries',manager,async(req,res)=>{
     const {section,state,where:scope,params:scopeParams}=enquiryListScope(req.query),workflow=workflowFilters(req.query,req.user.id,'enquiry');
