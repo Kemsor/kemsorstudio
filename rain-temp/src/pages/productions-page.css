@@ -1,4 +1,5 @@
-.productions-page{--page-gutter:clamp(20px,5.5vw,88px);--produce-accent:#686868;padding-top:0;background:#fff;color:#282828}
+.productions-page{--page-gutter:clamp(20px,5.5vw,88px);--produce-accent:#686868;background:#fff;color:#282828}
+.produce-hub.productions-page{padding-top:0}
 html body #top.creative-site #main.inner-page .productions-page .productions-strengths h3{
  font-size:var(--inner-type-card)!important;font-weight:600!important;line-height:1.45!important;margin:0 0 12px;
 }
