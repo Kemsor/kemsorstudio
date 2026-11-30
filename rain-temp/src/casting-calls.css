@@ -15,3 +15,7 @@
 .casting-detail-roles li,.casting-detail .casting-apply{padding:clamp(18px,4vw,32px);border:1px solid #e6dccd;border-radius:18px}
 .casting-detail-roles h3{margin:0 0 8px}
 .casting-detail .casting-apply{scroll-margin-top:90px}
+.casting-apply .casting-fields{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px;margin:0;padding:16px;border:1px solid #e6dccd;border-radius:10px}
+.casting-fields legend{padding-inline:6px;font-weight:700}
+.casting-wide-field{grid-column:1/-1}
+@media(max-width:560px){.casting-apply .casting-fields{grid-template-columns:minmax(0,1fr)}}

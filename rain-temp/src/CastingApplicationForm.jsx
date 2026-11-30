@@ -23,13 +23,34 @@ export default function CastingApplicationForm({call,settings}){
   <label>Role<select name="role_key" required defaultValue={call.roles.length===1?call.roles[0].id:''}>
    <option value="">Choose a role</option>{call.roles.map(role=><option key={role.id} value={role.id}>{role.name}</option>)}
   </select></label>
-  <label>Full name<input name="name" autoComplete="name" required maxLength="160"/></label>
-  <label>Phone number<input name="phone" type="tel" autoComplete="tel" required maxLength="40"/></label>
-  <label>Email address<input name="email" type="email" autoComplete="email" required maxLength="254"/></label>
-  <label>Location<input name="location" autoComplete="address-level2" required maxLength="200"/></label>
-  <label>Address<textarea name="address" autoComplete="street-address" rows="2" required maxLength="1000"/></label>
-  <label>Experience<textarea name="experience" rows="4" required maxLength="4000"/></label>
-  <label>Audition or portfolio links (optional)<textarea name="audition_links" rows="2" maxLength="8000"/><small>Paste up to five share links, one per line. You can leave this field blank.</small></label>
+  <fieldset className="casting-fields">
+   <legend>Personal information</legend>
+   <label className="casting-wide-field">Full name<input name="name" autoComplete="name" required maxLength="160"/></label>
+   <label>Date of birth<input name="date_of_birth" type="date" autoComplete="bday" required/><small>We calculate your age from this date.</small></label>
+   <label>Gender<input name="gender" autoComplete="sex" required maxLength="80"/></label>
+   <label className="casting-wide-field">Nationality<input name="nationality" required maxLength="100"/></label>
+   <label className="casting-wide-field">Current address<textarea name="address" autoComplete="street-address" rows="2" required maxLength="1000"/></label>
+   <label>City<input name="location" autoComplete="address-level2" required maxLength="200"/></label>
+   <label>State<input name="state" autoComplete="address-level1" required maxLength="200"/></label>
+   <label>Mobile number<input name="phone" type="tel" autoComplete="tel" required maxLength="40"/></label>
+   <label>WhatsApp number<input name="whatsapp" type="tel" required maxLength="40"/><small>Use your mobile number if it’s the same.</small></label>
+   <label className="casting-wide-field">Email address<input name="email" type="email" autoComplete="email" required maxLength="254"/></label>
+  </fieldset>
+  <fieldset className="casting-fields">
+   <legend>Physical details and languages</legend>
+   <label>Height (cm)<input name="height_cm" type="number" inputMode="decimal" min="0.01" step="0.01" required/></label>
+   <label>Weight (kg)<input name="weight_kg" type="number" inputMode="decimal" min="0.01" step="0.01" required/></label>
+   <label>Eye colour<input name="eye_colour" required maxLength="80"/></label>
+   <label>Hair colour<input name="hair_colour" required maxLength="80"/></label>
+   <label>Languages known<input name="languages_known" required maxLength="500"/></label>
+   <label>Native language<input name="native_language" required maxLength="120"/></label>
+  </fieldset>
+  <fieldset className="casting-fields">
+   <legend>Audition experience</legend>
+   <label className="casting-wide-field">Experience<textarea name="experience" rows="4" required maxLength="4000"/></label>
+   <label className="casting-wide-field">Audition or portfolio links (optional)<textarea name="audition_links" rows="2" maxLength="8000"/><small>Paste up to five share links, one per line.</small></label>
+  </fieldset>
+  <label>Signature<input name="signature" required maxLength="160"/><small>Type your full name to sign this application.</small></label>
   <details><summary>Casting application terms</summary><p className="casting-requirements">{settings.terms}</p></details>
   <label className="casting-consent"><input type="checkbox" name="consent" required/> I accept the casting application terms and agree to share these details with the casting team.</label>
   {error&&<p role="alert">{error}</p>}

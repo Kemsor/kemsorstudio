@@ -2,7 +2,7 @@ import {queueCastingMail} from './casting-mail.js';
 import {Router} from 'express';
 import {rows,json,audit} from './db.js';
 import {canEdit,rateLimited} from './security.js';
-import {castingState,publicCastingCallSql} from './casting-calls.js';
+import {castingState,castingToday,publicCastingCallSql} from './casting-calls.js';
 import {castingRoleKey} from './casting-role.js';
 const ensure=(ok,message,status=422)=>{if(!ok)throw Object.assign(new Error(message),{status});};
 const text=(value,max,label)=>{ensure(typeof value==='string'&&value.trim().length<=max,`${label} must be text, up to ${max} characters.`);return value.trim();};
@@ -24,16 +24,34 @@ export function auditionLinks(value){
  ensure(links.size<=5,'Use up to five audition links.');
  return [...links];
 }
-function guestContact(body){
- const limits={name:160,phone:40,email:254,experience:4000,location:200,address:1000};
- const contact=Object.fromEntries(Object.entries(limits).map(([key,max])=>{
-  const value=text(body[key],max,key[0].toUpperCase()+key.slice(1));
-  ensure(value,`Enter your ${key}.`);
+const auditionFields=[
+ ['name','Full name',160],['date_of_birth','Date of birth',10],['gender','Gender',80],['nationality','Nationality',100],
+ ['address','Current address',1000],['location','City',200],['state','State',200],
+ ['phone','Mobile number',40],['whatsapp','WhatsApp number',40],['email','Email address',254],
+ ['height_cm','Height (cm)',10],['weight_kg','Weight (kg)',10],['eye_colour','Eye colour',80],['hair_colour','Hair colour',80],
+ ['languages_known','Languages known',500],['native_language','Native language',120],['experience','Experience',4000],
+ ['signature','Typed signature',160],
+];
+const auditionLabels={...Object.fromEntries(auditionFields.map(([key,label])=>[key,label])),age:'Age at application'};
+const validPhone=value=>/^[+\d(). -]+$/.test(value)&&/^\d{7,15}$/.test(value.replace(/\D/g,''));
+function guestContact(body,today){
+ const contact=Object.fromEntries(auditionFields.map(([key,label,max])=>{
+  const value=text(body[key]??'',max,label);
+  ensure(value,`${label} is required.`);
   return [key,value];
  }));
  contact.email=contact.email.toLowerCase();
  ensure(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email),'Enter a valid email address.');
- ensure(/^[+\d(). -]+$/.test(contact.phone)&&/^\d{7,15}$/.test(contact.phone.replace(/\D/g,'')),'Enter a valid phone number.');
+ ensure(validPhone(contact.phone),'Enter a valid mobile number.');
+ ensure(validPhone(contact.whatsapp),'Enter a valid WhatsApp number.');
+ const dob=contact.date_of_birth;
+ const birth=new Date(`${dob}T00:00:00Z`);
+ ensure(/^\d{4}-\d{2}-\d{2}$/.test(dob)&&!dob.startsWith('0000')&&!Number.isNaN(birth.getTime())&&birth.toISOString().slice(0,10)===dob&&dob<=today,
+  'Enter a valid date of birth on or before today.');
+ contact.age=Number(today.slice(0,4))-birth.getUTCFullYear()-(today.slice(5)<dob.slice(5)?1:0);
+ for(const [key,label] of [['height_cm','height in centimetres'],['weight_kg','weight in kilograms']]){
+  ensure(/^\d+(?:\.\d{1,2})?$/.test(contact[key])&&Number(contact[key])>0,`Enter a positive ${label} with up to two decimal places.`);
+ }
  return contact;
 }
 const applicantEmail='COALESCE(t.email,a.guest_email)';
@@ -60,7 +78,7 @@ export function castingApplicationsRouter(db){
   const guest=req.body.guest===true;
   const rateKey=guest?`guest:${req.ip}`:req.castingApplicant.id;
   ensure(!(await rateLimited(db,`casting-application:${rateKey}`,20,3600)),'Too many applications. Please try later.',429);
-  const contact=guest?guestContact(req.body):null;
+  const contact=guest?guestContact(req.body,castingToday()):null;
   const message=text(req.body.message??'',4000,'Message');
   ensure(guest||message,'Add a message for the casting team.');
   const links=auditionLinks(req.body.audition_links);
@@ -96,7 +114,7 @@ export function castingApplicationsRouter(db){
  });
  router.get('/admin/casting-applications/:id',staff,async(req,res)=>{
   const application=(await rows(db,`SELECT a.*,${applicantName} AS name,${applicantEmail} AS email FROM casting_applications a LEFT JOIN talent_accounts t ON t.id=a.account_id WHERE a.id=?`,[req.params.id]))[0];ensure(application,'Application not found.',404);application.profile_snapshot=json(application.profile_snapshot);application.audition_links=json(application.audition_links);
-  res.render('casting-application',{application,states:applicationStates,emails:await rows(db,'SELECT id,receipt_key,recipient,subject,status,attempts,last_error,sent_at,created_at FROM cms_email_outbox WHERE casting_application_id=? ORDER BY id DESC',[application.id]),events:await rows(db,'SELECT e.status,e.note,e.created_at,u.name FROM casting_application_events e LEFT JOIN cms_users u ON u.id=e.user_id WHERE application_id=? ORDER BY e.id DESC',[application.id])});
+  res.set('Cache-Control','no-store').render('casting-application',{application,fieldLabels:application.account_id?{}:auditionLabels,states:applicationStates,emails:await rows(db,'SELECT id,receipt_key,recipient,subject,status,attempts,last_error,sent_at,created_at FROM cms_email_outbox WHERE casting_application_id=? ORDER BY id DESC',[application.id]),events:await rows(db,'SELECT e.status,e.note,e.created_at,u.name FROM casting_application_events e LEFT JOIN cms_users u ON u.id=e.user_id WHERE application_id=? ORDER BY e.id DESC',[application.id])});
  });
  router.post('/admin/casting-applications/:id',staff,async(req,res)=>{
   ensure(applicationStates.includes(req.body.status),'Choose a valid application status.');const note=text(req.body.note||'',4000,'Reviewer note');const connection=await db.getConnection();
