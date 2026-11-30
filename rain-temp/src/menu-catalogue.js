@@ -41,14 +41,14 @@ export const footerMenu = footerDefaults.map(group=>({
 const socialProfiles = [
  ['facebook','Facebook','https://www.facebook.com/kemsorstudio'],
  ['instagram','Instagram','https://www.instagram.com/kemsorstudio/'],
- ['youtube','YouTube',''],
+ ['youtube','YouTube','https://www.youtube.com/@kemsorstudio'],
  ['linkedin','LinkedIn',''],
  ['whatsapp','WhatsApp',''],
 ];
 export function footerSocialProfiles(settings={}){
  const {whatsappHref}=getStudioContacts(settings);
  return socialProfiles.map(([id,label,fallback])=>({
-  id,label,href:id==='whatsapp'?whatsappHref:typeof settings[id]==='string'?settings[id]:fallback,
+  id,label,href:id==='whatsapp'?whatsappHref:typeof settings[id]==='string'&&(id!=='youtube'||settings[id].trim())?settings[id]:fallback,
  }));
 }
 
