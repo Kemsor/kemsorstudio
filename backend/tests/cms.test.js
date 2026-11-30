@@ -1839,8 +1839,8 @@ test('Guests can apply during the casting date range and staff can review their 
   const review=await editor.get(`/admin/casting-applications/${applicationId}`).expect(200).expect('Cache-Control','no-store');
   assert.match(review.text,/Community theatre/);
   assert.match(review.text,/Test address/);
-  assert.match(review.text,/Date of birth.*1990-01-01/);
-  assert.match(review.text,/Typed signature.*Guest Applicant/);
+  assert.match(review.text,/Date of birth<\/dt>\s*<dd>1990-01-01/);
+  assert.match(review.text,/Typed signature<\/dt>\s*<dd>Guest Applicant/);
   await request(app).get(`/admin/casting-applications/${applicationId}`).expect(302);
   assert.doesNotMatch((await request(app).get(detail).expect(200)).text,/1990-01-01|88888|Garhwali/);
   const list=await editor.get(`/admin/casting-applications?call=${call}`).expect(200);

@@ -1,0 +1,106 @@
+.casting-review-page {
+  --casting-panel-line: var(--studio-line, #eaedf1);
+  --casting-label: var(--studio-muted, #5d7186);
+  --casting-panel-padding: clamp(18px, 2.3vw, 28px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.casting-review-page .casting-review-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 28px;
+  padding: 0 0 22px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--casting-panel-line);
+}
+
+.casting-review-header > div { min-width: 0; }
+.casting-review-page .casting-review-reference { margin: 0 0 5px; color: var(--casting-label); font-size: 13px; font-weight: 600; }
+.casting-review-page .casting-review-header h1 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.15; }
+.casting-review-page .casting-review-role { display: flex; flex-wrap: wrap; gap: 3px 9px; margin: 8px 0 0; color: var(--casting-label); }
+
+.casting-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 12px 24px;
+  margin: 0;
+}
+.casting-review-meta dt,
+.casting-review-fields dt { color: var(--casting-label); font-size: 13px; line-height: 1.4; }
+.casting-review-meta dd,
+.casting-review-fields dd { margin: 4px 0 0; font-weight: 600; }
+
+.casting-review-status {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--studio-raised, #f8f9fa);
+  color: var(--studio-ink, #313b5e);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.casting-review-status[data-status=submitted],
+.casting-review-status[data-status=pending] { background: #eaf2fe; color: #244e87; }
+.casting-review-status[data-status=reviewing],
+.casting-review-status[data-status=sending] { background: #fff2dc; color: #754600; }
+.casting-review-status[data-status=shortlisted],
+.casting-review-status[data-status=sent] { background: #e1f4eb; color: #15563c; }
+.casting-review-status[data-status=rejected],
+.casting-review-status[data-status=failed] { background: #fcebea; color: #8b3532; }
+
+.casting-review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.casting-review-stack { display: grid; min-width: 0; gap: 16px; }
+.casting-review-page .casting-review-card { min-width: 0; margin: 0; padding: var(--casting-panel-padding); }
+.casting-review-page .casting-review-card h2 { margin: 0 0 14px; font-size: 18px; line-height: 1.3; }
+.casting-review-page .casting-review-card h3 { margin: 16px 0 4px; font-size: 14px; }
+.casting-review-page .casting-review-card p { margin: 0; }
+.casting-review-page .casting-review-copy,
+.casting-review-fields dd { white-space: pre-wrap; }
+.casting-review-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+.casting-review-fields > div { min-width: 0; padding-block: 8px; border-top: 1px solid var(--casting-panel-line); }
+.casting-review-field-wide { grid-column: 1 / -1; }
+.casting-review-links,
+.casting-review-records { margin: 0; padding: 0; list-style: none; }
+.casting-review-links li + li { margin-top: 6px; }
+
+.casting-review-terms { margin-top: 12px; }
+.casting-review-terms summary { cursor: pointer; font-weight: 600; }
+.casting-review-terms[open] summary { margin-bottom: 8px; }
+.casting-review-form { scroll-margin-top: 88px; }
+.casting-review-page .casting-review-form label { margin: 0 0 12px; }
+.casting-review-page .casting-review-form :is(select,textarea,button) { width: 100%; }
+.casting-review-page .casting-review-form textarea { min-height: 110px; }
+.casting-review-page .casting-review-form button { margin-top: 14px; }
+.casting-review-form small,
+.casting-review-records small { display: block; color: var(--casting-label); font-size: 13px; }
+.casting-review-records li { padding-block: 11px; border-top: 1px solid var(--casting-panel-line); }
+.casting-review-records li:last-child { padding-bottom: 0; }
+.casting-review-records button,
+.casting-review-records .casting-review-copy { margin-top: 8px; }
+.casting-review-page .casting-review-mail-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-block: 7px; }
+.casting-review-jump { display: none; }
+
+@media (max-width: 1100px) {
+  .casting-review-layout { grid-template-columns: minmax(0, 1fr); }
+  .casting-review-jump { display: inline-flex; gap: 5px; }
+}
+
+@media (max-width: 570px) {
+  .casting-review-fields { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .casting-review-meta { gap: 12px 18px; }
+}
