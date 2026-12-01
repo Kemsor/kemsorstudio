@@ -21,7 +21,7 @@
   <div>
    <p class="casting-review-reference">Casting application #<%= application.id %></p>
    <h1><%= application.name %></h1>
-   <p class="casting-review-role"><strong><%= application.role_name %></strong><span aria-hidden="true">·</span><%= application.call_title %></p>
+   <p class="casting-review-role"><% if(application.call_id===null){ %>Standalone application<% }else{ %><strong><%= application.role_name %></strong><span aria-hidden="true">·</span><%= application.call_title %><% } %></p>
   </div>
   <dl class="casting-review-meta">
    <div><dt>Status</dt><dd><span class="casting-review-status" data-status="<%= application.status %>"><%= statusLabel(application.status) %></span></dd></div>

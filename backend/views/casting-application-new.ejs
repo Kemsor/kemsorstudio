@@ -4,8 +4,7 @@
  <a class="button quiet" href="/admin/casting-applications">Back to applications</a>
 </div>
 <% if(error){ %><p class="notice" role="alert"><%= error %></p><% } %>
-<% if(!selected){ %>
- <% if(calls.length){ %>
+<% if(!selected&&calls.length){ %>
   <form method="get" class="panel">
    <label>Casting call
     <select name="call" required>
@@ -15,20 +14,21 @@
      <% }) %>
     </select>
    </label>
-   <button class="admin-save" type="submit">Continue</button>
+   <button type="submit">Use this call</button>
   </form>
- <% }else{ %><p class="panel">Publish a casting call before recording an application.</p><% } %>
-<% }else if(!terms?.terms || !terms.terms_version){ %>
+<% } %>
+<% if(!terms?.terms || !terms.terms_version){ %>
  <p class="panel">Add the approved casting application terms before recording an application. <a class="text-link" href="/admin/casting-application-settings">Open application settings</a></p>
 <% }else{ %>
  <form method="post" action="/admin/casting-applications/new" class="panel">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
-  <input type="hidden" name="call_id" value="<%= selected.id %>">
+  <input type="hidden" name="call_id" value="<%= selected?.id??'' %>">
   <input type="hidden" name="terms_version" value="<%= terms.terms_version %>">
   <div class="heading-row">
-   <h2><%= selected.title %></h2>
-   <a class="text-link" href="/admin/casting-applications/new">Choose a different call</a>
+   <h2><%= selected?.title||'Standalone application' %></h2>
+   <% if(selected){ %><a class="text-link" href="/admin/casting-applications/new">Change or remove casting call</a><% } %>
   </div>
+  <% if(selected){ %>
   <label>Role
    <select name="role_key" required>
     <option value="">Choose a role</option>
@@ -37,6 +37,7 @@
     <% }) %>
    </select>
   </label>
+  <% }else{ %><p class="form-help">Save a paper or walk-in application without linking it to a casting call.</p><% } %>
   <%
    const groups=[
     ['Personal information',['name','date_of_birth','gender','nationality','address','location','state','phone','whatsapp','email']],

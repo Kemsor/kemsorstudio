@@ -72,7 +72,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -1884,6 +1884,24 @@ test('Guests can apply during the casting date range and staff can review their 
   assert.ok((await rows(db,'SELECT user_id FROM casting_application_events WHERE application_id=?',[recordedId]))[0].user_id);
   await admin.get(saved.headers.location).expect(200).then(r=>assert.match(r.text,/Recorded by staff/));
   await record().expect(409);
+  await admin.get(newApplication).expect(200).then(r=>{
+   assert.match(r.text,/Standalone application/);
+   assert.match(r.text,/name="call_id" value=""/);
+   assert.doesNotMatch(r.text,/name="role_key"/);
+  });
+  await record({call_id:'9999999999'}).expect(409);
+  const standalone=await record({call_id:'',role_key:'',email:'paper@example.test'}).expect(303);
+  const standaloneId=Number(standalone.headers.location.match(/\/(\d+)\?saved=1$/)[1]);
+  try{
+   const [paper]=await rows(db,'SELECT call_id,role_name,guest_email FROM casting_applications WHERE id=?',[standaloneId]);
+   assert.deepEqual(paper,{call_id:null,role_name:'',guest_email:'paper@example.test'});
+   await admin.get(standalone.headers.location).expect(200).then(r=>assert.match(r.text,/Standalone application/));
+   await admin.get('/admin/casting-applications').expect(200).then(r=>assert.match(r.text,/Standalone application/));
+   await admin.get(`/admin/casting-applications?call=${call}`).expect(200).then(r=>assert.doesNotMatch(r.text,/paper@example.test/));
+   await editor.post(`/admin/casting-applications/${standaloneId}`).type('form').send({_csrf:csrfEditor,expected_status:'submitted',status:'shortlisted'}).expect(303);
+   assert.equal((await rows(db,'SELECT status FROM casting_applications WHERE id=?',[standaloneId]))[0].status,'shortlisted');
+   assert.equal((await rows(db,'SELECT id FROM cms_email_outbox WHERE casting_application_id=?',[standaloneId])).length,0);
+  }finally{await rows(db,'DELETE FROM casting_applications WHERE id=?',[standaloneId]);}
  }finally{
   await rows(db,'UPDATE casting_application_settings SET enabled=?,terms=?,terms_version=?,updated_by=? WHERE id=1',[original.enabled,original.terms,original.terms_version,original.updated_by]);
   if(call){
