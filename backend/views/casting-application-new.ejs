@@ -1,0 +1,83 @@
+<%- include('head') %>
+<div class="heading-row">
+ <h1>Add casting application</h1>
+ <a class="button quiet" href="/admin/casting-applications">Back to applications</a>
+</div>
+<% if(error){ %><p class="notice" role="alert"><%= error %></p><% } %>
+<% if(!selected){ %>
+ <% if(calls.length){ %>
+  <form method="get" class="panel">
+   <label>Casting call
+    <select name="call" required>
+     <option value="">Choose a casting call</option>
+     <% calls.forEach(call=>{ %>
+      <option value="<%= call.id %>"><%= call.title %> · #<%= call.id %> · <%= call.status==='archived'?'Archived':castingState(call) %></option>
+     <% }) %>
+    </select>
+   </label>
+   <button class="admin-save" type="submit">Continue</button>
+  </form>
+ <% }else{ %><p class="panel">Publish a casting call before recording an application.</p><% } %>
+<% }else if(!terms?.terms || !terms.terms_version){ %>
+ <p class="panel">Add the approved casting application terms before recording an application. <a class="text-link" href="/admin/casting-application-settings">Open application settings</a></p>
+<% }else{ %>
+ <form method="post" action="/admin/casting-applications/new" class="panel">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input type="hidden" name="call_id" value="<%= selected.id %>">
+  <input type="hidden" name="terms_version" value="<%= terms.terms_version %>">
+  <div class="heading-row">
+   <h2><%= selected.title %></h2>
+   <a class="text-link" href="/admin/casting-applications/new">Choose a different call</a>
+  </div>
+  <label>Role
+   <select name="role_key" required>
+    <option value="">Choose a role</option>
+    <% roles.forEach(role=>{ %>
+     <option value="<%= role.key %>" <%= (values.role_key??(roles.length===1?role.key:''))===role.key?'selected':'' %>><%= role.name %></option>
+    <% }) %>
+   </select>
+  </label>
+  <%
+   const groups=[
+    ['Personal information',['name','date_of_birth','gender','nationality','address','location','state','phone','whatsapp','email']],
+    ['Physical details and languages',['height_cm','weight_kg','eye_colour','hair_colour','languages_known','native_language']],
+    ['Audition experience',['experience','audition_links']],
+   ];
+   const type={date_of_birth:'date',phone:'tel',whatsapp:'tel',email:'email',height_cm:'number',weight_kg:'number'};
+   const help={date_of_birth:'Age is calculated from this date.',audition_links:'Paste up to five share links, one per line.'};
+   const value=key=>typeof values[key]==='string'?values[key]:'';
+  %>
+  <% groups.forEach(([label,keys])=>{ %>
+   <fieldset>
+    <legend><%= label %></legend>
+    <div class="field-grid">
+     <% keys.forEach(key=>{ const field=fields[key]; %>
+      <label>
+       <%= field?.label||'Audition or portfolio links (optional)' %>
+       <% if(['address','experience','audition_links'].includes(key)){ %>
+        <textarea name="<%= key %>" rows="<%= key==='experience'?4:2 %>" maxlength="<%= field?.max||8000 %>" <%= field?'required':'' %>><%= value(key) %></textarea>
+       <% }else{ %>
+        <input name="<%= key %>" type="<%= type[key]||'text' %>" value="<%= value(key) %>" maxlength="<%= field.max %>" <%- type[key]==='number'?'min="0.01" step="0.01"':'' %> required>
+       <% } %>
+       <% if(help[key]){ %><small><%= help[key] %></small><% } %>
+      </label>
+     <% }) %>
+    </div>
+   </fieldset>
+  <% }) %>
+  <fieldset>
+   <legend>Signature and consent</legend>
+   <label>Applicant’s signature
+    <input name="signature" maxlength="<%= fields.signature.max %>" value="<%= value('signature') %>" required>
+    <small>Enter the name as signed by the applicant on their form.</small>
+   </label>
+   <details><summary>Casting application terms</summary><p class="pre-line"><%= terms.terms %></p></details>
+   <label class="check">
+    <input type="checkbox" name="consent" required <%= values.consent==='on'&&values.terms_version===terms.terms_version?'checked':'' %>>
+    The applicant signed their application and accepted these terms.
+   </label>
+  </fieldset>
+  <button class="admin-save" type="submit">Save application</button>
+ </form>
+<% } %>
+<%- include('foot') %>

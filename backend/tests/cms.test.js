@@ -1853,6 +1853,37 @@ test('Guests can apply during the casting date range and staff can review their 
   const closed=(await request(app).get(detail).expect(200)).body;
   assert.equal(closed.state,'closed');assert.equal(closed.can_apply,false);
   await apply().expect(409);
+  const newApplication='/admin/casting-applications/new';
+  await admin.get(`/admin/casting-applications?call=${call}`).expect(200).then(r=>assert.ok(r.text.includes(`${newApplication}?call=${call}`)));
+  await editor.get('/admin/casting-applications').expect(200).then(r=>assert.doesNotMatch(r.text,/Add application/));
+  await editor.get(newApplication).expect(403);
+  await admin.get(newApplication).expect(200).then(r=>assert.match(r.text,/Choose a casting call/));
+  await admin.get(`${newApplication}?call=${call}`).expect(200).then(r=>{
+   assert.match(r.text,/Guest casting fixture/);
+   assert.match(r.text,/name="date_of_birth" type="date"/);
+   assert.match(r.text,/name="signature"/);
+  });
+  const manual={...payload,_csrf:csrfAdmin,call_id:String(call),name:'Walk-in Applicant',signature:'Walk-in Applicant',email:'walk-in@example.test',consent:'on',audition_links:'https://example.test/audition'};
+  const record=fields=>admin.post(newApplication).type('form').send({...manual,...fields});
+  await record({_csrf:'bad'}).expect(403);
+  await editor.post(newApplication).type('form').send({...manual,_csrf:csrfEditor}).expect(403);
+  await record({date_of_birth:'2099-01-01'}).expect(422).then(r=>assert.match(r.text,/Walk-in Applicant/));
+  await record({role_key:castingRoleKey('Unknown role')}).expect(409);
+  await record({consent:''}).expect(422);
+  await record({terms_version:'old'}).expect(409);
+  await record({email:payload.email}).expect(409);
+  const saved=await record().expect(303);
+  const recordedId=Number(saved.headers.location.match(/\/(\d+)\?saved=1$/)[1]);
+  const [recorded]=await rows(db,'SELECT guest_email,profile_snapshot,audition_links,status FROM casting_applications WHERE id=?',[recordedId]);
+  assert.equal(recorded.guest_email,manual.email);
+  assert.equal(recorded.status,'submitted');
+  assert.equal(json(recorded.profile_snapshot).staff_recorded,true);
+  assert.equal(json(recorded.profile_snapshot).date_of_birth,manual.date_of_birth);
+  assert.deepEqual(json(recorded.audition_links),[manual.audition_links]);
+  assert.equal((await rows(db,'SELECT id FROM cms_email_outbox WHERE casting_application_id=?',[recordedId])).length,0);
+  assert.ok((await rows(db,'SELECT user_id FROM casting_application_events WHERE application_id=?',[recordedId]))[0].user_id);
+  await admin.get(saved.headers.location).expect(200).then(r=>assert.match(r.text,/Recorded by staff/));
+  await record().expect(409);
  }finally{
   await rows(db,'UPDATE casting_application_settings SET enabled=?,terms=?,terms_version=?,updated_by=? WHERE id=1',[original.enabled,original.terms,original.terms_version,original.updated_by]);
   if(call){

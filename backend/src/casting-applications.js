@@ -56,6 +56,25 @@ function guestContact(body,today){
 }
 const applicantEmail='COALESCE(t.email,a.guest_email)';
 const applicantName="COALESCE(t.name,JSON_UNQUOTE(JSON_EXTRACT(a.profile_snapshot,'$.name')))";
+const adminApplications='/admin/casting-applications';
+const recordableCalls="status IN ('published','archived') AND published_at IS NOT NULL";
+const applicationTerms='SELECT enabled,terms_version,terms FROM casting_application_settings WHERE id=1';
+
+function selectedRole(call,key){
+ const roleKey=text(key??'',64,'Role');
+ ensure(/^[a-f0-9]{64}$/.test(roleKey),'Choose a valid role.');
+ const role=json(call.roles).find(role=>castingRoleKey(role.name)===roleKey);
+ ensure(role,'This role is no longer available. Choose a current role.',409);
+ return role;
+}
+
+async function saveApplication(connection,{call,role,accountId=null,guestEmail=null,snapshot,message,links,terms,staffId=null}){
+ const result=await rows(connection,'INSERT INTO casting_applications(call_id,account_id,guest_email,role_key,call_title,role_name,role_eligibility,profile_snapshot,message,audition_links,terms_version,terms_snapshot,consent_at,reviewer_note) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),?)',
+  [call.id,accountId,guestEmail,castingRoleKey(role.name),call.title,role.name,role.eligibility||'',JSON.stringify(snapshot),message,JSON.stringify(links),terms.terms_version,terms.terms,'']);
+ const id=result.insertId;
+ await rows(connection,"INSERT INTO casting_application_events(application_id,status,note,user_id) VALUES(?,'submitted',?,?)",[id,staffId?'Recorded by staff.':'',staffId]);
+ return id;
+}
 export function castingApplicationsRouter(db){
  const router=Router();
  router.param('id',(req,res,next,id)=>{ensure(/^[1-9]\d{0,9}$/.test(id),'Record not found.',404);next();});
@@ -63,7 +82,7 @@ export function castingApplicationsRouter(db){
  const administrator=(req,res,next)=>req.user?.role==='admin'?next():next(Object.assign(new Error('Administrator access required.'),{status:403}));
  const artist=async(req,res,next)=>{const account=req.session.memberId?(await rows(db,"SELECT * FROM talent_accounts WHERE id=? AND role='artist' AND status!='suspended'",[req.session.memberId]))[0]:null;ensure(account,'Sign in with a talent account to continue.',401);req.castingApplicant=account;next();};
  router.get('/api/casting-application-settings',async(req,res)=>{
-  const setting=(await rows(db,'SELECT enabled,terms_version,terms FROM casting_application_settings WHERE id=1'))[0];const enabled=Boolean(setting?.enabled&&setting.terms_version&&setting.terms);
+  const [setting]=await rows(db,applicationTerms);const enabled=Boolean(setting?.enabled&&setting.terms_version&&setting.terms);
   res.set('Cache-Control','no-store').json(enabled?{enabled,terms:setting.terms,version:setting.terms_version}:{enabled:false});
  });
  router.get('/api/casting-applications',artist,async(req,res)=>{
@@ -82,8 +101,6 @@ export function castingApplicationsRouter(db){
   const message=text(req.body.message??'',4000,'Message');
   ensure(guest||message,'Add a message for the casting team.');
   const links=auditionLinks(req.body.audition_links);
-  const roleKey=text(req.body.role_key,64,'Role');
-  ensure(/^[a-f0-9]{64}$/.test(roleKey),'Choose a valid role.');
   const connection=await db.getConnection();let id;
   try{
    await connection.beginTransaction();
@@ -93,11 +110,11 @@ export function castingApplicationsRouter(db){
    ensure(call,'Casting call not found.',404);
    const state=castingState(call);
    ensure(state==='open',state==='scheduled'?'This casting call has not opened yet.':'This casting call is closed.',409);
-   const role=json(call.roles).find(role=>castingRoleKey(role.name)===roleKey);ensure(role,'This role is no longer available. Refresh the call and choose a current role.',409);
+   const role=selectedRole(call,req.body.role_key);
    const account=guest?contact:(await rows(connection,"SELECT * FROM talent_accounts WHERE id=? AND role='artist' AND status!='suspended' FOR UPDATE",[req.castingApplicant.id]))[0];ensure(account,'Talent account unavailable.',403);
    const snapshot=guest?contact:Object.fromEntries(['name','city','profession','languages','skills','bio','credits','availability','showreel'].map(key=>[key,account[key]||'']));
-   id=(await rows(connection,'INSERT INTO casting_applications(call_id,account_id,guest_email,role_key,call_title,role_name,role_eligibility,profile_snapshot,message,audition_links,terms_version,terms_snapshot,consent_at,reviewer_note) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),?)',[call.id,guest?null:account.id,contact?.email??null,roleKey,call.title,role.name,role.eligibility||'',JSON.stringify(snapshot),message,JSON.stringify(links),config.terms_version,config.terms,''])).insertId;
-   await rows(connection,"INSERT INTO casting_application_events(application_id,status,note) VALUES(?,'submitted','')",[id]);await queueCastingMail(connection,{id,call_title:call.title,role_name:role.name},{...account,guest_email:contact?.email},'submitted');await audit(connection,null,'submit','casting_application',id);await connection.commit();
+   id=await saveApplication(connection,{call,role,accountId:guest?null:account.id,guestEmail:contact?.email,snapshot,message,links,terms:config});
+   await queueCastingMail(connection,{id,call_title:call.title,role_name:role.name},{...account,guest_email:contact?.email},'submitted');await audit(connection,null,'submit','casting_application',id);await connection.commit();
   }catch(error){await connection.rollback();if(error.code==='ER_DUP_ENTRY')throw Object.assign(new Error('You have already applied for this role.'),{status:409});throw error;}finally{connection.release();}
   res.status(201).json({id,status:'submitted',message:guest?'Your application has been received. The casting team can contact you at the details you provided.':'Your application has been received. Track its status in My applications.'});
  });
@@ -111,6 +128,44 @@ export function castingApplicationsRouter(db){
   const status=applicationStates.includes(req.query.status)?req.query.status:'',callId=/^[1-9]\d*$/.test(req.query.call||'')?req.query.call:'',page=Math.max(1,Math.min(10000,Number.parseInt(req.query.page,10)||1));
   const applications=await rows(db,`SELECT a.id,a.call_title,a.role_name,a.status,a.created_at,${applicantName} AS name,${applicantEmail} AS email FROM casting_applications a LEFT JOIN talent_accounts t ON t.id=a.account_id WHERE (?='' OR a.status=?) AND (?='' OR a.call_id=?) ORDER BY a.id DESC LIMIT 31 OFFSET ?`,[status,status,callId,callId,(page-1)*30]);
   res.render('casting-applications',{applications:applications.slice(0,30),hasMore:applications.length>30,page,status,callId,states:applicationStates});
+ });
+ const renderNew=async(res,callId,values={},error=null)=>{
+  const calls=await rows(db,`SELECT id,title,status,roles,deadline,opens_on,call_state FROM casting_calls WHERE ${recordableCalls} ORDER BY id DESC`);
+  const selected=calls.find(call=>String(call.id)===callId);
+  const roles=selected?json(selected.roles).map(role=>({name:role.name,key:castingRoleKey(role.name)})):[];
+  const [terms]=await rows(db,applicationTerms);
+  const fields=Object.fromEntries(auditionFields.map(([key,label,max])=>[key,{label,max}]));
+  if(error)res.status(error.status);
+  res.set('Cache-Control','no-store').render('casting-application-new',{calls,selected,roles,terms,fields,values,error:error?.message,castingState});
+ };
+ router.get(`${adminApplications}/new`,administrator,(req,res)=>renderNew(res,req.query.call));
+ router.post(`${adminApplications}/new`,administrator,async(req,res)=>{
+  const {call_id:callId}=req.body;
+  try{
+   ensure(typeof callId==='string'&&/^[1-9]\d{0,9}$/.test(callId),'Choose a casting call.');
+   const contact=guestContact(req.body,castingToday());
+   const links=auditionLinks(req.body.audition_links);
+   ensure(req.body.consent==='on','Confirm that the applicant accepted the casting application terms.');
+   const connection=await db.getConnection();
+   let id;
+   try{
+    await connection.beginTransaction();
+    const [terms]=await rows(connection,`${applicationTerms} FOR UPDATE`);
+    ensure(terms?.terms_version&&terms.terms&&req.body.terms_version===terms.terms_version,'Review the current casting application terms before saving.',409);
+    const [call]=await rows(connection,`SELECT id,title,roles FROM casting_calls WHERE id=? AND ${recordableCalls} FOR UPDATE`,[callId]);
+    ensure(call,'This casting call is no longer available for recording applications.',409);
+    const role=selectedRole(call,req.body.role_key);
+    id=await saveApplication(connection,{call,role,guestEmail:contact.email,snapshot:{...contact,staff_recorded:true},message:'',links,terms,staffId:req.user.id});
+    await audit(connection,req.user,'record','casting_application',id);
+    await connection.commit();
+   }catch(error){await connection.rollback();throw error;}
+   finally{connection.release();}
+   res.redirect(303,`${adminApplications}/${id}?saved=1`);
+  }catch(error){
+   if(error.code==='ER_DUP_ENTRY')return renderNew(res,callId,req.body,{status:409,message:'An application with this email already exists for that role.'});
+   if([409,422].includes(error.status))return renderNew(res,callId,req.body,error);
+   throw error;
+  }
  });
  router.get('/admin/casting-applications/:id',staff,async(req,res)=>{
   const application=(await rows(db,`SELECT a.*,${applicantName} AS name,${applicantEmail} AS email FROM casting_applications a LEFT JOIN talent_accounts t ON t.id=a.account_id WHERE a.id=?`,[req.params.id]))[0];ensure(application,'Application not found.',404);application.profile_snapshot=json(application.profile_snapshot);application.audition_links=json(application.audition_links);

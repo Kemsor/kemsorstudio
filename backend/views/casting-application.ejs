@@ -10,7 +10,7 @@
   ['Physical details and languages', ['height_cm','weight_kg','eye_colour','hair_colour','languages_known','native_language']],
  ];
  const wide = ['address','bio','credits','skills','showreel','languages_known'];
- const grouped = new Set([...groups.flatMap(([, keys]) => keys), ...(!application.account_id ? ['name','experience','signature'] : [])]);
+ const grouped = new Set([...groups.flatMap(([, keys]) => keys), ...(!application.account_id ? ['name','experience','signature','staff_recorded'] : [])]);
  const remaining = Object.keys(snapshot).filter(key => !grouped.has(key) && present(key));
  if (remaining.length) groups.push(['Additional details', remaining]);
  const fieldLabel = key => Object.hasOwn(fieldLabels, key) ? fieldLabels[key] : key.replaceAll('_',' ').replace(/^./, char => char.toUpperCase());
@@ -25,7 +25,7 @@
   </div>
   <dl class="casting-review-meta">
    <div><dt>Status</dt><dd><span class="casting-review-status" data-status="<%= application.status %>"><%= statusLabel(application.status) %></span></dd></div>
-   <div><dt>Source</dt><dd><%= application.account_id ? 'Talent Network' : 'Guest application' %></dd></div>
+   <div><dt>Source</dt><dd><%= snapshot.staff_recorded ? 'Recorded by staff' : application.account_id ? 'Talent Network' : 'Guest application' %></dd></div>
    <div><dt>Received</dt><dd><time datetime="<%= application.created_at.replace(' ', 'T') %>Z"><%= application.created_at %> UTC</time></dd></div>
   </dl>
   <a class="text-link casting-review-jump" href="#casting-review">Go to review <span aria-hidden="true">↓</span></a>
