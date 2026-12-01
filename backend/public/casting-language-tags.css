@@ -1,0 +1,50 @@
+.casting-language-field {
+  display:grid;
+  gap:.4rem;
+  min-width:0;
+}
+.casting-language-field > label {
+  margin:0;
+}
+.casting-language-tags {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.casting-language-tags:empty {
+  display:none;
+}
+.casting-language-tags li {
+  display:inline-flex;
+  align-items:center;
+  gap:.3rem;
+  max-width:100%;
+  padding:.125rem .2rem .125rem .65rem;
+  border:1px solid #d9bb86;
+  border-radius:1rem;
+  background:#fbf2df;
+  color:#583b14;
+  font-size:.875rem;
+  overflow-wrap:anywhere;
+}
+.casting-language-field .casting-language-tags li button,
+html[data-admin-theme] body #main .casting-language-tags li button {
+  flex:none;
+  min-width:1.75rem;
+  min-height:1.75rem;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  font-size:1.25rem;
+  cursor:pointer;
+}
+.casting-language-field .casting-language-tags li button:hover,
+html[data-admin-theme] body #main .casting-language-tags li button:hover {
+  background:#ecdbba;
+}

@@ -1,4 +1,4 @@
-<%- include('head') %>
+<%- include('head',{pageStyles:'/casting-language-tags.css?v=1'}) %>
 <div class="heading-row">
  <h1>Add casting application</h1>
  <a class="button quiet" href="/admin/casting-applications">Back to applications</a>
@@ -53,15 +53,36 @@
     <legend><%= label %></legend>
     <div class="field-grid">
      <% keys.forEach(key=>{ const field=fields[key]; %>
+      <% if(key==='languages_known'||key==='native_language'){ %>
+       <div class="casting-language-field">
+        <label for="casting-<%= key %>"><%= field.label %></label>
+        <ul class="casting-language-tags" aria-label="<%= field.label %> selected"></ul>
+        <input id="casting-<%= key %>" name="<%= key %>" value="<%= value(key) %>" maxlength="<%= field.max %>" aria-describedby="casting-<%= key %>-help" data-casting-language-input required>
+        <small id="casting-<%= key %>-help">Press comma or Enter to add each language.</small>
+       </div>
+      <% }else{ %>
       <label>
        <%= field?.label||'Audition or portfolio links (optional)' %>
-       <% if(['address','experience','audition_links'].includes(key)){ %>
+       <% if(key==='gender'){ %>
+        <select name="gender" required>
+         <option value="" disabled <%= applicationOptions.genders.includes(value(key))?'':'selected' %>>Select gender</option>
+         <% applicationOptions.genders.forEach(gender=>{ %><option <%= gender===value(key)?'selected':'' %>><%= gender %></option><% }) %>
+        </select>
+       <% }else if(key==='state'){ %>
+        <select name="state" required>
+         <option value="" disabled <%= [...applicationOptions.states,...applicationOptions.unionTerritories].includes(value(key))?'':'selected' %>>Select a state or union territory</option>
+         <% [['States',applicationOptions.states],['Union territories',applicationOptions.unionTerritories]].forEach(([label,regions])=>{ %>
+          <optgroup label="<%= label %>"><% regions.forEach(region=>{ %><option <%= region===value(key)?'selected':'' %>><%= region %></option><% }) %></optgroup>
+         <% }) %>
+        </select>
+       <% }else if(['address','experience','audition_links'].includes(key)){ %>
         <textarea name="<%= key %>" rows="<%= key==='experience'?4:2 %>" maxlength="<%= field?.max||8000 %>" <%= field?'required':'' %>><%= value(key) %></textarea>
        <% }else{ %>
         <input name="<%= key %>" type="<%= type[key]||'text' %>" value="<%= value(key) %>" maxlength="<%= field.max %>" <%- type[key]==='number'?'min="0.01" step="0.01"':'' %> required>
        <% } %>
        <% if(help[key]){ %><small><%= help[key] %></small><% } %>
       </label>
+      <% } %>
      <% }) %>
     </div>
    </fieldset>
@@ -81,4 +102,5 @@
   <div class="form-actions"><button class="admin-save" type="submit">Save application</button></div>
  </form>
 <% } %>
+<script type="module" src="/casting-language-tags.js?v=1"></script>
 <%- include('foot') %>

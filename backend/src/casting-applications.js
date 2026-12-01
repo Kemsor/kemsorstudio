@@ -4,6 +4,7 @@ import {rows,json,audit} from './db.js';
 import {canEdit,rateLimited} from './security.js';
 import {castingState,castingToday,publicCastingCallSql} from './casting-calls.js';
 import {castingRoleKey} from './casting-role.js';
+import applicationOptions from '../../shared/casting-application-options.json' with {type:'json'};
 const ensure=(ok,message,status=422,field)=>{if(!ok)throw Object.assign(new Error(message),{status,...(field?{fields:{[field]:message}}:{})});};
 const text=(value,max,label,field)=>{ensure(typeof value==='string'&&value.trim().length<=max,`${label} must be text, up to ${max} characters.`,422,field);return value.trim();};
 export const applicationStates=['submitted','reviewing','shortlisted','rejected'];
@@ -29,7 +30,7 @@ const auditionFields=[
  ['address','Current address',1000],['location','City',200],['state','State',200],
  ['phone','Mobile number',40],['whatsapp','WhatsApp number',40],['email','Email address',254],
  ['height_cm','Height (cm)',10],['weight_kg','Weight (kg)',10],['eye_colour','Eye colour',80],['hair_colour','Hair colour',80],
- ['languages_known','Languages known',500],['native_language','Native language',120],['experience','Experience',4000],
+ ['languages_known','Languages known',applicationOptions.languageMaxLength],['native_language','Native language',applicationOptions.languageMaxLength],['experience','Experience',4000],
  ['signature','Typed signature',160],
 ];
 const auditionLabels={...Object.fromEntries(auditionFields.map(([key,label])=>[key,label])),age:'Age at application'};
@@ -136,7 +137,7 @@ export function castingApplicationsRouter(db){
   const [terms]=await rows(db,applicationTerms);
   const fields=Object.fromEntries(auditionFields.map(([key,label,max])=>[key,{label,max}]));
   if(error)res.status(error.status);
-  res.set('Cache-Control','no-store').render('casting-application-new',{calls,selected,roles,terms,fields,values,error:error?.message,castingState});
+  res.set('Cache-Control','no-store').render('casting-application-new',{calls,selected,roles,terms,fields,values,error:error?.message,castingState,applicationOptions});
  };
  router.get(`${adminApplications}/new`,administrator,(req,res)=>renderNew(res,req.query.call));
  router.post(`${adminApplications}/new`,administrator,async(req,res)=>{
