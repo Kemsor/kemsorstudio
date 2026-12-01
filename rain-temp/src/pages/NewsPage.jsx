@@ -71,10 +71,9 @@ export function NewsArticlePage() {
 export function NewsPage() {
  const {entries,settings,connected}=useCms();
  const {email:studioEmail,phone:studioPhone,phoneHref:studioPhoneHref,landline,landlineHref,whatsapp,whatsappHref}=getStudioContacts(settings);
- const [category,setCategory]=useState('All'),[search,setSearch]=useState(''),[count,setCount]=useState(8),[stage,setStage]=useState('all'),[copyState,setCopyState]=useState('');
+ const [category,setCategory]=useState('All'),[search,setSearch]=useState(''),[count,setCount]=useState(6),[stage,setStage]=useState('all'),[copyState,setCopyState]=useState('');
  const news=publishedNews(entries);
  const categories=['All',...new Set([...news.flatMap(categoriesOf),...(category==='All'?[]:[category])])];
- const lead=news.find(entry=>entry.metadata?.featured)||news[0];
  const filtered=news.filter(entry=>(category==='All'||categoriesOf(entry).some(name=>clean(name)===clean(category)))&&`${entry.title} ${entry.summary} ${entry.body}`.toLowerCase().includes(search.trim().toLowerCase()));
  const productions=entries.filter(entry=>entry.type==='production'&&(stage==='all'||entry.metadata?.production_stage===stage));
  const assets=entries.filter(entry=>entry.type==='press_asset');
@@ -82,7 +81,7 @@ export function NewsPage() {
  const supportingAssets=assets.filter(entry=>entry.id!==kit?.id);
  const partners=entries.filter(entry=>entry.type==='media_partner'&&!/sample|example/i.test(entry.metadata?.category||''));
  const socials=[[cmsText("NewsPage","c161afb7b9f35df6","Instagram"),settings.instagram??'https://www.instagram.com/kemsorstudio/'],[cmsText("NewsPage","51adf5e3e40c8b1a","Facebook"),settings.facebook??'https://www.facebook.com/kemsorstudio'],[cmsText("NewsPage","77c0f7610dbf469f","YouTube"),settings.youtube],[cmsText("NewsPage","564b6eb63f9daed1","LinkedIn"),settings.linkedin]].filter(([,href])=>href);
- useEffect(()=>{setCount(8);},[category,search]);
+ useEffect(()=>{setCount(6);},[category,search]);
  useEffect(()=>{
   const oldSlug = new URLSearchParams(location.search).get('post');
   const hash = location.hash.slice(1);
@@ -93,8 +92,6 @@ export function NewsPage() {
  },[news]);
  async function copyAbout(){try{await navigator.clipboard.writeText(about);setCopyState('Copied to clipboard.');}catch{setCopyState('Select the text above to copy it.');}}
  const browsing=category!=='All'||Boolean(search.trim());
- const visibleStories=browsing?filtered:filtered.filter(entry=>entry.id!==lead?.id);
- const showLatest=!lead||news.length>1||browsing;
  return <div className="newsroom-content-page">
   <div className="newsroom-editorial newsroom-shell">
    <header className="newsroom-masthead">
@@ -103,56 +100,47 @@ export function NewsPage() {
      <p>{cmsText("NewsPage","50124190bcda2e88","Announcements, production updates and press resources from KEMSOR Studios, as they happen.")}</p>
     </div>
     <nav className="newsroom-jump-nav" aria-label="News sections">
-     {showLatest&&<a href="#latest">Latest news</a>}
+     <a href="#latest">Latest news</a>
      <a href="#press-resources">Press resources</a>
      <a href="#slate-tracker">{cmsText("NewsPage","958f39ad8d0f1ae6","Slate Tracker")}</a>
      <a href="#get-alerts">{cmsText("NewsPage","d2c2d17fbf5dca18","Get Alerts")}</a>
     </nav>
    </header>
-   {lead&&<article className="newsroom-lead" data-story={lead.slug} id={showLatest?undefined:'latest'}>
-    {lead.image_url&&<StudioImage src={lead.image_url} alt={lead.image_alt||''} fetchPriority="high"/>}
-    <div className="newsroom-lead-copy">
-     <p className="newsroom-story-meta"><span>{categoryOf(lead)}</span>{lead.published_at&&<time dateTime={lead.published_at}>{date(lead.published_at)}</time>}</p>
-     <h2>{lead.title}</h2>
-     {lead.summary&&<p className="newsroom-lead-summary">{lead.summary}</p>}
-     <a className="newsroom-story-link" href={storyHref(lead)}>{cmsText("NewsPage","69600ffb6940fdc4","Read the story")} <span aria-hidden="true">→</span></a>
-    </div>
-   </article>}
-   {showLatest&&<section className="newsroom-latest" id="latest" aria-labelledby="newsroom-latest-title">
-    <div className="newsroom-latest-heading">
-     <h2 id="newsroom-latest-title">Latest news</h2>
-     {news.length>0&&<label className="newsroom-search">
+   <section className="newsroom-latest" id="latest" aria-labelledby="newsroom-latest-title">
+    <h2 className="newsroom-visually-hidden" id="newsroom-latest-title">Latest news</h2>
+    {news.length>0&&<div className="newsroom-toolbar">
+     {categories.length>1&&<div className="newsroom-category-filters" role="group" aria-label="Filter news by category">
+      {categories.map(value=><button type="button" key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}
+     </div>}
+     <label className="newsroom-search">
       <span className="newsroom-visually-hidden">Search news</span>
       <input type="search" placeholder="Search news" value={search} maxLength={150} onChange={event=>setSearch(event.target.value)}/>
-     </label>}
-    </div>
-    {categories.length>1&&<div className="newsroom-category-filters" role="group" aria-label="Filter news by category">
-     {categories.map(value=><button type="button" key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}
+     </label>
     </div>}
     <p role="status" className={browsing||!connected?'newsroom-results':'newsroom-visually-hidden'}>
-     {connected?`${visibleStories.length} ${visibleStories.length===1?'story':'stories'}`:'Loading news…'}
+     {connected?`${filtered.length} ${filtered.length===1?'story':'stories'}`:'Loading news…'}
     </p>
     {!news.length&&connected&&<div className="newsroom-empty-state">
      <h3>{cmsText("NewsPage","ae2708be8faad49a","The first stories are on their way.")}</h3>
      <p>{cmsText("NewsPage","1f040188b34cee47","Sign up for alerts and be the first to know.")}</p>
      <a className="newsroom-story-link" href="#get-alerts">{cmsText("NewsPage","544d7a26bff87e1c","Get Alerts")} <span aria-hidden="true">→</span></a>
     </div>}
-    {visibleStories.length>0&&<div className="newsroom-card-grid">
-     {visibleStories.slice(0,count).map(entry=><article className="newsroom-news-card" id={entry.slug} key={entry.id}>
-      <a className="newsroom-card-story" href={storyHref(entry)}>
+    {filtered.length>0&&<div className="newsroom-card-grid">
+     {filtered.slice(0,count).map(entry=><article className="newsroom-news-card" id={entry.slug} key={entry.id}>
+      <a className="newsroom-card-story" href={storyHref(entry)} aria-labelledby={`news-title-${entry.id}`}>
        {entry.image_url&&<StudioImage src={entry.image_url} alt="" loading="lazy"/>}
        <div className="newsroom-card-copy">
         <p className="newsroom-story-meta"><span>{categoryOf(entry)}</span>{entry.published_at&&<time dateTime={entry.published_at}>{date(entry.published_at)}</time>}</p>
-        <h3>{entry.title}</h3>
+        <h3 id={`news-title-${entry.id}`}>{entry.title}</h3>
         {entry.summary&&<p className="newsroom-card-summary">{entry.summary}</p>}
        </div>
       </a>
       {entry.metadata?.pdf_url&&<a className="newsroom-story-link" href={entry.metadata.pdf_url} target="_blank" rel="noopener noreferrer">{cmsText("NewsPage","ec4ab384b56c3b10","Download PDF")}</a>}
      </article>)}
     </div>}
-    {news.length>0&&!visibleStories.length&&<p>{cmsText("NewsPage","c0f51ca609cb0527","No stories match your search. Try another topic or keyword.")}</p>}
-    {visibleStories.length>count&&<button type="button" className="newsroom-load-more" onClick={()=>setCount(value=>value+8)}>{cmsText("NewsPage","494d00e6f0e9e429","Load more stories")}</button>}
-   </section>}
+    {news.length>0&&!filtered.length&&<p>{cmsText("NewsPage","c0f51ca609cb0527","No stories match your search. Try another topic or keyword.")}</p>}
+    {filtered.length>count&&<button type="button" className="newsroom-load-more" onClick={()=>setCount(value=>value+6)}>{cmsText("NewsPage","494d00e6f0e9e429","Load more stories")}</button>}
+   </section>
   </div>
   <div className="newsroom-information">
   <section className="newsroom-shell newsroom-section" id="press-resources"><span id="press-room" className="press-legacy-anchor"/><MotionHeading as="h2">Press resources</MotionHeading><p>{cmsText("NewsPage","ce2124b69ffa622f","Everything journalists, broadcasters and festival teams need, in one place. No sign-up required.")}</p><div className="newsroom-press-grid"><article><h3>{cmsText("NewsPage","837168377684c373","Press Office")}</h3><p>{cmsText("NewsPage","c84314c6370da9b0","KEMSOR Studios Press Office")}</p><p><a href={`mailto:${studioEmail}`}>{studioEmail}</a><br/>{landline&&<><span>{cmsText("ContactPage","contact-landline-label","Landline")}: </span><a href={landlineHref}>{landline}</a><br/></>}<span>{cmsText("ContactPage","5d7f8cc7fd7df74f","Mobile (calls only)")}: </span><a href={studioPhoneHref}>{studioPhone}</a>{whatsapp&&<><br/><span>{cmsText("ContactPage","contact-whatsapp-label","WhatsApp only")}: </span><a href={whatsappHref} target="_blank" rel="noopener noreferrer">{whatsapp}</a></>}</p><p>{cmsText("NewsPage","0bc2434a172b0478","We reply within one working day, Monday to Friday, 10 AM to 6 PM IST.")}</p><div className="newsroom-actions"><a className="line-link" href={`mailto:${studioEmail}`}>{cmsText("NewsPage","0a813ca68544c0dc","Email the press office")}</a><TextLink href="/contact/?category=press">{cmsText("NewsPage","b269d78b4b3652ce","Request an interview")}</TextLink></div></article><article><h3>{cmsText("NewsPage","df55768b0e67258f","Media Kit")}</h3>{kit?.metadata?.asset_url?<a className="line-link" href={kit.metadata.asset_url} target="_blank" rel="noopener noreferrer">{cmsText("NewsPage","b2cd2991cb43ef0e","Download the full media kit")}</a>:<p>{cmsText("NewsPage","19739461f24be9c7","The full media kit will be available here when published.")}</p>}<CmsText text={kit?.body} richText={kit?.metadata?.rich_text}/>{supportingAssets.length>0&&<><p>{cmsText("NewsPage","14daaebb8cfd53bb","Or choose what you need: logos, leadership photos, production stills, fact sheet and electronic press kits by title.")}</p><div className="newsroom-assets">{supportingAssets.map(entry=><article key={entry.id}><h4>{entry.title}</h4>{entry.image_url&&<StudioImage src={entry.image_url} alt={entry.image_alt||entry.title} loading="lazy"/>}{entry.summary&&<p>{entry.summary}</p>}<CmsText text={entry.body} richText={entry.metadata?.rich_text}/>{entry.metadata?.asset_url&&<a href={entry.metadata.asset_url} target="_blank" rel="noopener noreferrer">{cmsText("NewsPage","88ad30f2fafe3c0e","Download resource")}</a>}{entry.metadata?.usage&&<p>{entry.metadata.usage}</p>}</article>)}</div></>}{(kit?.metadata?.asset_url||supportingAssets.length>0)&&<p>{cmsText("NewsPage","7440ea819fa565fc","Free for editorial use with the credit “Courtesy KEMSOR Studios”. Please do not alter our logos.")}</p>}</article></div>
