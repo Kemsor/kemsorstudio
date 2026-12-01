@@ -24,6 +24,7 @@ function GalleryCard({item}){
 
 export default function GalleryPage(){
  const [year,setYear]=useState('');
+ const [kind,setKind]=useState('');
  const [page,setPage]=useState(1);
  const [years,setYears]=useState([]);
  const [result,setResult]=useState(null);
@@ -31,15 +32,15 @@ export default function GalleryPage(){
  const [retry,setRetry]=useState(0);
  useEffect(()=>{
   const controller=new AbortController();
-  const query=new URLSearchParams({year,page:String(page)});
+  const query=new URLSearchParams({year,kind,page:String(page)});
   fetch(`/api/gallery?${query}`,{signal:controller.signal})
    .then(response=>{if(!response.ok)throw new Error('Gallery unavailable');return response.json();})
    .then(data=>{setYears(data.years);setResult(data);})
    .catch(()=>{if(!controller.signal.aborted)setError(true);});
   return ()=>controller.abort();
- },[page,year,retry]);
+ },[page,year,kind,retry]);
  const changePage=next=>{setResult(null);setError(false);setPage(next);};
- const changeYear=value=>{setResult(null);setError(false);setPage(1);setYear(value);};
+ const changeFilter=(update,value)=>{changePage(1);update(value);};
  const groups=new Map();
  for(const item of result?.items||[]){
   const itemYear=item.item_date.slice(0,4);
@@ -49,16 +50,23 @@ export default function GalleryPage(){
  return <div className="studio-gallery">
   <header className="studio-gallery-heading">
    <div><h1>Gallery</h1><p>Photos and videos from Kemsor Studios.</p></div>
-   {!!years.length&&<label>Browse by year
-    <select value={year} onChange={event=>changeYear(event.target.value)}>
-     <option value="">All years</option>
-     {years.map(value=><option key={value} value={value}>{value}</option>)}
-    </select>
-   </label>}
+   <div className="studio-gallery-filters">
+    <label>Media type
+     <select value={kind} onChange={event=>changeFilter(setKind,event.target.value)}>
+      <option value="">All media</option><option value="photo">Photos</option><option value="video">Videos</option>
+     </select>
+    </label>
+    {!!years.length&&<label>Browse by year
+     <select value={year} onChange={event=>changeFilter(setYear,event.target.value)}>
+      <option value="">All years</option>
+      {years.map(value=><option key={value} value={value}>{value}</option>)}
+     </select>
+    </label>}
+   </div>
   </header>
   {error?<div role="alert"><p>Could not load the gallery.</p><button type="button" onClick={()=>{setError(false);setRetry(value=>value+1);}}>Try again</button></div>
    :!result?<p role="status">Loading gallery…</p>
-   :!groups.size?<p className="studio-gallery-empty" role="status">{year?'No items for this year.':'No gallery items have been published yet.'}</p>
+   :!groups.size?<p className="studio-gallery-empty" role="status">{year||kind?'No gallery items match these filters.':'No gallery items have been published yet.'}</p>
    :[...groups].map(([heading,items])=><section key={heading} aria-labelledby={`gallery-${heading}`}>
     <h2 id={`gallery-${heading}`}>{heading}</h2>
     <div className="studio-gallery-grid">{items.map(item=><GalleryCard key={item.id} item={item}/>)}</div>

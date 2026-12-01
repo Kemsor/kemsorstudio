@@ -10,7 +10,6 @@
  <div class="field-grid">
   <label>Title<input name="title" value="<%= record.title||'' %>" maxlength="200" required></label>
   <label>Gallery date<input type="date" name="item_date" value="<%= record.item_date %>" required></label>
-  <label>Media type<select name="kind"><option value="photo" <%= record.kind==='photo'?'selected':'' %>>Photo</option><option value="video" <%= record.kind==='video'?'selected':'' %>>Video</option></select></label>
   <label class="wide">Short description <span class="muted">(optional)</span><textarea name="description" maxlength="600" rows="3"><%= record.description||'' %></textarea></label>
   <label class="wide">Destination URL <span class="muted">(optional for uploads)</span><input name="destination" inputmode="url" maxlength="1500" value="<%= record.destination||'' %>">
    <small>Clicking a linked photo opens this URL. For a video, the View button opens this URL or the uploaded MP4.</small>
@@ -18,6 +17,8 @@
  </div>
  <fieldset>
   <legend>Gallery media</legend>
+  <label>Media type<select name="kind"><option value="photo" <%= record.kind==='photo'?'selected':'' %>>Photo</option><option value="video" <%= record.kind==='video'?'selected':'' %>>Video</option></select></label>
+  <div data-gallery-image>
   <label><span data-gallery-image-label>Photo or video thumbnail</span>
    <select name="image_id" data-keep-image-select>
     <option value="">Choose a library image</option>
@@ -27,6 +28,7 @@
    </select>
    <small data-gallery-image-help>A photo needs an image. Video thumbnails are optional.</small>
   </label>
+  </div>
   <div data-gallery-video>
    <label>MP4 video
     <select name="video_id" data-content-video data-keep-image-select>
@@ -38,6 +40,9 @@
     <small>Add an MP4 or a destination URL.</small>
    </label>
   </div>
+  <details data-gallery-thumbnail hidden>
+   <summary>Video thumbnail (optional)</summary>
+  </details>
  </fieldset>
  <div class="form-actions"><button type="submit" class="admin-save"><%= record.id?'Save changes':'Publish item' %></button></div>
 </form>
@@ -60,5 +65,5 @@
   </form>
  </section>
 <% } %>
-<script src="/gallery-edit.js?v=1" defer></script>
+<script src="/gallery-edit.js?v=2" defer></script>
 <%- include('foot') %>

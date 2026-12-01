@@ -1123,6 +1123,10 @@ test('Gallery publishes dated photos and videos, keeps archives private, and pro
   assert.equal(feed.items[1].video_id,videoMedia);
   assert.equal(feed.items[0].destination,'https://example.test/watch');
   assert.deepEqual((await guest.get('/api/gallery?year=2025').expect(200)).body.items.map(item=>item.id),[still]);
+  assert.deepEqual((await guest.get('/api/gallery?kind=video').expect(200)).body.items.map(item=>item.id),[linked,clip]);
+  assert.deepEqual((await guest.get('/api/gallery?year=2025&kind=photo').expect(200)).body.items.map(item=>item.id),[still]);
+  assert.deepEqual((await guest.get('/api/gallery?year=2025&kind=video').expect(200)).body.items,[]);
+  await guest.get('/api/gallery?kind=other').expect(422);
   await guest.get('/api/gallery?year=invalid').expect(422);
   await guest.get('/media/'+photoMedia).expect(200);
   await admin.get(path+'/'+still).expect(200).then(response=>assert.match(response.text,/Archive item/));

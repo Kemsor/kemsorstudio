@@ -17,6 +17,7 @@
   border-bottom:1px solid var(--gallery-line);
 }
 .studio-gallery-heading p {margin:8px 0 0;color:var(--gallery-muted)}
+.studio-gallery-filters {display:flex;flex-wrap:wrap;gap:12px}
 .studio-gallery-heading label {display:grid;gap:6px;font-size:14px;font-weight:600}
 .studio-gallery-heading select,.studio-gallery button {
   min-height:44px;

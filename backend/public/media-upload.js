@@ -189,6 +189,7 @@ const initializeMediaUploads=form=>{
    if(await blocked.uploadOnSave())form.requestSubmit(submitter||undefined);
    return;
   }
+  const disclosure=blocked.status.closest('details');if(disclosure)disclosure.open=true;
   blocked.status.textContent=blocked.busy?'Wait for the upload to finish before saving.':'Upload the selected file or cancel its selection before saving.';blocked.status.focus();blocked.status.scrollIntoView({block:'center'});
  },true);
 };

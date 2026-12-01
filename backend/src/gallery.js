@@ -45,15 +45,17 @@ export function galleryRouter(db){
  const router=Router();
  router.get('/api/gallery',async(req,res)=>{
   const year=req.query.year??'';
+  const kind=req.query.kind??'';
   ensure(typeof year==='string'&&(!year||/^[1-9]\d{3}$/.test(year)),'Choose a valid year.');
+  ensure(['','photo','video'].includes(kind),'Choose a valid media type.');
   const page=Math.max(1,Math.min(10000,Number.parseInt(req.query.page,10)||1));
   const limit=24;
-  const filters=year?'AND g.item_date BETWEEN ? AND ?':'';
-  const dates=year?[`${year}-01-01`,`${year}-12-31`]:[];
+  const filters=[year&&'AND g.item_date BETWEEN ? AND ?',kind&&'AND g.kind=?'].filter(Boolean).join(' ');
+  const params=[...(year?[`${year}-01-01`,`${year}-12-31`]:[]),...(kind?[kind]:[])];
   const [items,years]=await Promise.all([
    rows(db,`SELECT g.id,g.kind,g.title,g.description,g.item_date,g.image_id,g.video_id,g.destination,m.alt
      FROM cms_gallery_items g LEFT JOIN cms_media m ON m.id=g.image_id WHERE g.status='published' ${filters}
-     ORDER BY g.item_date DESC,g.id DESC LIMIT ? OFFSET ?`,[...dates,limit+1,(page-1)*limit]),
+     ORDER BY g.item_date DESC,g.id DESC LIMIT ? OFFSET ?`,[...params,limit+1,(page-1)*limit]),
    rows(db,"SELECT DISTINCT YEAR(item_date) AS year FROM cms_gallery_items WHERE status='published' ORDER BY year DESC"),
   ]);
   res.set('Cache-Control','no-store').json({items:items.slice(0,limit),years:years.map(record=>record.year),page,hasMore:items.length>limit});
