@@ -1139,6 +1139,8 @@ test('Gallery publishes dated photos and videos, keeps archives private, and pro
   await action('restore',2).expect(303);
   await save({...photo,id:still,revision:3,title:'Updated photo'}).expect(303);
   assert.equal((await guest.get('/api/gallery?year=2025').expect(200)).body.items[0].title,'Updated photo');
+  const galleryList=await admin.get(path).expect(200);
+  assert.ok(galleryList.text.includes(`action="${path}/${still}/delete"`));
   await action('delete',4).expect(422);
   await action('delete',4,'delete').expect(303);
   assert.deepEqual((await guest.get('/api/gallery?year=2025').expect(200)).body.items,[]);
@@ -1794,6 +1796,31 @@ test('Production press kits upload, replace and remove with published-only downl
  }finally{if(id)await rows(db,'DELETE FROM cms_entries WHERE id=?',[id]);}
 });
 
+test('News row deletion requires admin confirmation and preserves linked campaigns',async()=>{
+ const {insertId:id}=await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status) VALUES('news','News deletion fixture','news-deletion-fixture','','','{}','draft')");
+ let campaign;
+ const path=`/admin/content/${id}/delete`;
+ const remove=(agent,csrf,fields)=>agent.post(path).set('Accept','application/json').type('form').send({_csrf:csrf,revision:1,...fields});
+ try{
+  const list='/admin/content?type=news&q=News+deletion+fixture';
+  const action=`action="${path}"`;
+  assert.ok((await admin.get(list).expect(200)).text.includes(action));
+  assert.ok(!(await editor.get(list).expect(200)).text.includes(action));
+  await remove(editor,csrfEditor,{confirm:'delete'}).expect(403);
+  await remove(admin,csrfAdmin,{}).expect(422);
+  await remove(admin,csrfAdmin,{revision:2,confirm:'delete'}).expect(409);
+  campaign=(await rows(db,"INSERT INTO cms_news_campaigns(news_id,subject,message,topics) VALUES(?,'Fixture','Fixture','[]')",[id])).insertId;
+  const blocked=await remove(admin,csrfAdmin,{confirm:'delete'}).expect(409);
+  assert.match(blocked.body.error,/linked to a campaign/);
+  await rows(db,'DELETE FROM cms_news_campaigns WHERE id=?',[campaign]);
+  await remove(admin,csrfAdmin,{confirm:'delete'}).expect(303);
+  assert.equal((await rows(db,'SELECT id FROM cms_entries WHERE id=?',[id])).length,0);
+ }finally{
+  if(campaign)await rows(db,'DELETE FROM cms_news_campaigns WHERE id=?',[campaign]);
+  await rows(db,'DELETE FROM cms_entries WHERE id=?',[id]);
+ }
+});
+
 test('Casting calls link to productions, enforce staff access and keep drafts private',async()=>{
  const production=(await rows(db,'INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status) VALUES("production","Casting test production","casting-test-production","","","{}","draft")')).insertId;
  const values={_csrf:csrfEditor,production_id:production,title:'Casting fixture',summary:'Approved call',requirements:'Relevant experience.',location:'Dehradun',deadline:'2099-12-31',role_name:['Advocate','Student'],role_playing_age:['45–55','25'],role_character_gender:['Male',''],role_language:['Hindi','Haryanvi'],role_eligibility:['Screen experience',''],call_state:'open',status:'draft'};let id;
@@ -1867,6 +1894,28 @@ test('Talent casting applications enforce consent, role identity, duplicates, pr
   await rows(db,'UPDATE casting_calls SET call_state="open",deadline="2020-01-01" WHERE id=?',[call]);await artist.post(url).set('X-CSRF-Token',csrf).send(second).expect(409);
   await rows(db,'UPDATE casting_calls SET deadline="2099-12-31",status="draft" WHERE id=?',[call]);await artist.post(url).set('X-CSRF-Token',csrf).send(second).expect(404);
   await admin.get('/admin/casting-application-settings').expect(200);
+  const applicationDelete=`/admin/casting-applications/${applicationId}/delete`;
+  const callDelete=`/admin/casting/${call}/delete`;
+  for(const [list,path] of [['/admin/casting-applications',applicationDelete],['/admin/casting',callDelete]]){
+   const action=`action="${path}"`;
+   assert.ok((await admin.get(list).expect(200)).text.includes(action));
+   assert.ok(!(await editor.get(list).expect(200)).text.includes(action));
+   await editor.post(path).type('form').send({_csrf:csrfEditor,confirm:'delete'}).expect(403);
+   await admin.post(path).type('form').send({confirm:'delete'}).expect(403);
+   await admin.post(path).type('form').send({_csrf:csrfAdmin}).expect(422);
+  }
+  const remove=path=>admin.post(path).set('Accept','application/json').type('form').send({_csrf:csrfAdmin,confirm:'delete'});
+  const blocked=await remove(callDelete).expect(409);
+  assert.match(blocked.body.error,/has applications/);
+  await rows(db,"UPDATE cms_email_outbox SET status='sending' WHERE id=?",[rejection.id]);
+  await remove(applicationDelete).expect(409);
+  await rows(db,"UPDATE cms_email_outbox SET status='sent' WHERE id=?",[rejection.id]);
+  await remove(applicationDelete).expect(303);
+  await admin.get(`/admin/casting-applications/${applicationId}`).expect(404);
+  assert.equal((await rows(db,'SELECT id FROM cms_email_outbox WHERE casting_application_id=?',[applicationId])).length,0);
+  assert.equal((await rows(db,'SELECT id FROM talent_accounts WHERE id=?',[accounts[0]])).length,1);
+  await remove(callDelete).expect(303);
+  await admin.get(`/admin/casting/${call}`).expect(404);
  }finally{
   await rows(db,'UPDATE casting_application_settings SET enabled=?,terms=?,terms_version=?,updated_by=? WHERE id=1',[original.enabled,original.terms,original.terms_version,original.updated_by]);
   await rows(db,'DELETE FROM casting_applications WHERE call_id=?',[call]);await rows(db,'DELETE FROM casting_calls WHERE id=?',[call]);for(const id of accounts)await rows(db,'DELETE FROM talent_accounts WHERE id=?',[id]);

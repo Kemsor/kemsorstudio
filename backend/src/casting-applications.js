@@ -190,6 +190,22 @@ export function castingApplicationsRouter(db){
    await rows(connection,'UPDATE casting_applications SET status=?,reviewer_note=?,updated_by=? WHERE id=?',[req.body.status,note,req.user.id,req.params.id]);const event=await rows(connection,'INSERT INTO casting_application_events(application_id,status,note,user_id) VALUES(?,?,?,?)',[req.params.id,req.body.status,note,req.user.id]);if(application.call_id!==null&&application.status!==req.body.status&&['shortlisted','rejected'].includes(req.body.status))await queueCastingMail(connection,application,application,req.body.status,event.insertId);await audit(connection,req.user,'review','casting_application',req.params.id);await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}res.redirect(303,`/admin/casting-applications/${req.params.id}?saved=1`);
  });
+ router.post('/admin/casting-applications/:id/delete',administrator,async(req,res)=>{
+  ensure(/^[1-9]\d{0,9}$/.test(req.params.id),'Application not found.',404);
+  ensure(req.body.confirm==='delete','Confirm permanent deletion.');
+  const connection=await db.getConnection();
+  try{
+   await connection.beginTransaction();
+   const [application]=await rows(connection,'SELECT id FROM casting_applications WHERE id=? FOR UPDATE',[req.params.id]);
+   ensure(application,'Application not found.',404);
+   const emails=await rows(connection,'SELECT status FROM cms_email_outbox WHERE casting_application_id=? FOR UPDATE',[application.id]);
+   ensure(!emails.some(email=>email.status==='sending'),'An email for this application is being sent. Try deleting the application again after delivery finishes.',409);
+   await rows(connection,'DELETE FROM casting_applications WHERE id=?',[application.id]);
+   await audit(connection,req.user,'delete','casting_application',application.id);
+   await connection.commit();
+  }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+  res.redirect(303,`${adminApplications}?saved=1`);
+ });
  router.post('/admin/casting-applications/:id/emails/:mailId/retry',staff,async(req,res)=>{
   const result=await rows(db,"UPDATE cms_email_outbox SET status='pending',attempts=0,available_at=UTC_TIMESTAMP(),claim_token=NULL,last_error=NULL WHERE id=? AND casting_application_id=? AND status='failed'",[req.params.mailId,req.params.id]);ensure(result.affectedRows,'Only failed emails belonging to this application can be retried.',409);await audit(db,req.user,'retry','casting_email',req.params.mailId);res.redirect(303,`/admin/casting-applications/${req.params.id}?saved=1`);
  });

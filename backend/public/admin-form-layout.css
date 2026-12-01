@@ -107,6 +107,27 @@ html[data-admin-theme] body #main .site-editor-actions {
   margin-top:var(--admin-form-gap);
   padding-block:.85rem;
 }
+#main td .row-delete {
+  margin-block:.45rem 0;
+  white-space:normal;
+}
+html[data-admin-theme] body #main .row-delete > summary,
+html[data-admin-theme] body #main .row-delete button {
+  color:#a61b1b;
+  cursor:pointer;
+}
+#main .row-delete > summary {
+  width:fit-content;
+}
+#main .row-delete form {
+  display:grid;
+  justify-items:start;
+  gap:.5rem;
+  margin-block-start:.5rem;
+}
+#main .row-delete label {
+  margin:0;
+}
 @media(max-width:600px) {
   html[data-admin-theme] body #main form :is(.site-editor-actions,.form-actions) {
     position:static;

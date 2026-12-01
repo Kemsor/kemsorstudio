@@ -70,7 +70,7 @@ export function galleryRouter(db){
  router.get(adminPath,async(req,res)=>{
   const status=statuses.includes(req.query.status)?req.query.status:'';
   const page=Math.max(1,Math.min(10000,Number.parseInt(req.query.page,10)||1));
-  const items=await rows(db,`SELECT id,kind,title,item_date,status,image_id FROM cms_gallery_items WHERE (?='' OR status=?)
+  const items=await rows(db,`SELECT id,kind,title,item_date,status,revision FROM cms_gallery_items WHERE (?='' OR status=?)
     ORDER BY item_date DESC,id DESC LIMIT 31 OFFSET ?`,[status,status,(page-1)*30]);
   res.render('gallery-admin',{items:items.slice(0,30),status,page,hasMore:items.length>30});
  });

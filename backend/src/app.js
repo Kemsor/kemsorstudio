@@ -198,7 +198,7 @@ export function createApp(db, options={}) {
     const params=[type,type,state,state,`%${search}%`,pageFilter,pageFilter];
     const total=Number((await rows(db,`SELECT COUNT(*) AS total FROM cms_entries ${where}`,params))[0].total);
     const table=tableView(req,total,{title:'title',status:'status',updated:'updated_at'},'updated',{type,status:state,q:search,page:pageFilter});
-    const entries=await rows(db,`SELECT id,type,title,slug,status,updated_at FROM cms_entries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
+    const entries=await rows(db,`SELECT id,type,title,slug,status,revision,updated_at FROM cms_entries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
     res.render('content',{entries,type,state,search,pageFilter,table,homepageSections});
   });
   app.use('/admin/content',editor,async(req,res,next)=>{
@@ -369,6 +369,25 @@ export function createApp(db, options={}) {
     }catch(error){if(uploaded&&!contentSaved)await unlink(path.join(root,'storage/uploads',uploaded.filename)).catch(()=>{});throw error;}
   });
 
+  app.post('/admin/content/:id/delete',admin,async(req,res)=>{
+    ensure(/^[1-9]\d{0,9}$/.test(req.params.id),'News post not found.',404);
+    ensure(req.body.confirm==='delete','Confirm permanent deletion.');
+    const connection=await db.getConnection();
+    try{
+      await connection.beginTransaction();
+      const [entry]=await rows(connection,"SELECT * FROM cms_entries WHERE id=? AND type='news' FOR UPDATE",[req.params.id]);
+      ensure(entry,'News post not found.',404);
+      requireEntryRevision(entry,req.body.revision);
+      await rows(connection,'DELETE FROM cms_entries WHERE id=?',[entry.id]);
+      await audit(connection,req.user,'delete','content',entry.id);
+      await connection.commit();
+    }catch(error){
+      await connection.rollback();
+      ensure(error.code!=='ER_ROW_IS_REFERENCED_2','This news post is linked to a campaign. Archive the post to hide it while keeping the campaign record.',409);
+      throw error;
+    }finally{connection.release();}
+    res.redirect(303,'/admin/content?type=news&saved=1');
+  });
   app.post('/admin/content/:id/archive',editor,async(req,res)=>{
     const connection=await db.getConnection();
     try{await connection.beginTransaction();const record=(await rows(connection,'SELECT * FROM cms_entries WHERE id=? FOR UPDATE',[req.params.id]))[0];ensure(record,'Content not found.',404);ensure(record.type!=='legal','Use the managed legal editor to unpublish a legal document.');requireEntryRevision(record,req.body.revision);

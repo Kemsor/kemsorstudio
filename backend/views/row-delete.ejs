@@ -1,0 +1,9 @@
+<details class="row-delete">
+ <summary class="button quiet" aria-label="Delete <%= name %>">Delete</summary>
+ <form method="post" action="<%= action %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <% if(revision !== null){ %><input type="hidden" name="revision" value="<%= revision %>"><% } %>
+  <label class="check"><input type="checkbox" name="confirm" value="delete" required> Permanently delete this <%= recordType %></label>
+  <button type="submit" class="quiet">Delete permanently</button>
+ </form>
+</details>

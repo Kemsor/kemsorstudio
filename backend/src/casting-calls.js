@@ -101,5 +101,23 @@ export function castingCallsRouter(db){
   else savedId=(await rows(db,"INSERT INTO casting_calls(production_id,title,summary,requirements,location,opens_on,deadline,roles,call_state,status,published_at,created_by,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,IF(?='published',UTC_TIMESTAMP(),NULL),?,?)",[...values,call.status,req.user.id,req.user.id])).insertId;
   await audit(db,req.user,id?'update':'create','casting_call',savedId);res.redirect(303,`/admin/casting/${savedId}?saved=1`);
  });
+ router.post('/admin/casting/:id/delete',async(req,res)=>{
+  ensure(req.user.role==='admin','Administrator access required.',403);
+  ensure(/^[1-9]\d{0,9}$/.test(req.params.id),'Casting call not found.',404);
+  ensure(req.body.confirm==='delete','Confirm permanent deletion.');
+  const connection=await db.getConnection();
+  try{
+   await connection.beginTransaction();
+   const result=await rows(connection,'DELETE FROM casting_calls WHERE id=?',[req.params.id]);
+   ensure(result.affectedRows,'Casting call not found.',404);
+   await audit(connection,req.user,'delete','casting_call',req.params.id);
+   await connection.commit();
+  }catch(error){
+   await connection.rollback();
+   ensure(error.code!=='ER_ROW_IS_REFERENCED_2','This casting call has applications. Archive the call to hide it while keeping those applications.',409);
+   throw error;
+  }finally{connection.release();}
+  res.redirect(303,'/admin/casting?saved=1');
+ });
  return router;
 }
