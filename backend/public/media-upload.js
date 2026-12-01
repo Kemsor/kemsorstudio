@@ -116,7 +116,7 @@ const initializeMediaUploads=form=>{
    if(picker)providedLabel.hidden=true;
   }else target.closest('label').after(box);
   if(target.tagName==='SELECT'&&!target.hasAttribute('data-keep-image-select'))target.closest('label').hidden=true;
-  const state={file,status,busy:false,pending:false};stages.push(state);let xhr,uploadController,uploadedReference;
+  const state={target,file,status,busy:false,pending:false};stages.push(state);let xhr,uploadController,uploadedReference;
   const updateFilename=()=>{if(filename)filename.textContent=file.files[0]?.name||'';};
   const clearFile=()=>{
    file.value='';
@@ -182,7 +182,7 @@ const initializeMediaUploads=form=>{
  if(form.dataset.uploadHandlers==='true')return;form.dataset.uploadHandlers='true';
  if(pageMedia&&page)page.addEventListener('change',()=>{if(pageMedia.hidden)for(const state of stages){if(state.file.closest('[data-page-video-fields]')){state.file.value='';state.pending=false;state.status.textContent='';}}});
  form.addEventListener('submit',async event=>{
-  const blocked=stages.find(state=>state.file.isConnected&&(state.busy||state.pending));if(!blocked)return;
+  const blocked=stages.find(state=>state.file.isConnected&&(state.busy||state.pending&&!state.target.disabled));if(!blocked)return;
   event.preventDefault();event.stopImmediatePropagation();
   if(blocked.uploadOnSave&&!blocked.busy&&(blocked.uploadOnAnySave||['publish','draft'].includes(event.submitter?.value))){
    const submitter=event.submitter;

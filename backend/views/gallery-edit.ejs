@@ -4,7 +4,7 @@
  <a class="button quiet" href="/admin/gallery">Back to gallery</a>
 </div>
 <% if(error){ %><p class="notice" role="alert"><%= error %></p><% } %>
-<form method="post" action="/admin/gallery/save" class="panel">
+<form method="post" action="/admin/gallery/save" class="panel" data-gallery-editor>
  <input type="hidden" name="_csrf" value="<%= csrf %>">
  <% if(record.id){ %><input type="hidden" name="id" value="<%= record.id %>"><input type="hidden" name="revision" value="<%= record.revision %>"><% } %>
  <div class="field-grid">
@@ -18,24 +18,26 @@
  </div>
  <fieldset>
   <legend>Gallery media</legend>
-  <label>Photo or video thumbnail
+  <label><span data-gallery-image-label>Photo or video thumbnail</span>
    <select name="image_id" data-keep-image-select>
     <option value="">Choose a library image</option>
     <% media.filter(asset=>asset.mime.startsWith('image/')).forEach(asset=>{ %>
      <option value="<%= asset.id %>" <%= String(record.image_id)===String(asset.id)?'selected':'' %>><%= asset.original_name %><%= asset.alt?' · '+asset.alt:'' %></option>
     <% }) %>
    </select>
-   <small>A photo needs an image. Video thumbnails are optional.</small>
+   <small data-gallery-image-help>A photo needs an image. Video thumbnails are optional.</small>
   </label>
-  <label>MP4 video
-   <select name="video_id" data-content-video data-keep-image-select>
-    <option value="">Choose a library video</option>
-    <% media.filter(asset=>asset.mime==='video/mp4').forEach(asset=>{ %>
-     <option value="<%= asset.id %>" <%= String(record.video_id)===String(asset.id)?'selected':'' %>><%= asset.original_name %><%= asset.alt?' · '+asset.alt:'' %></option>
-    <% }) %>
-   </select>
-   <small>For a video entry, add an MP4 or a destination URL.</small>
-  </label>
+  <div data-gallery-video>
+   <label>MP4 video
+    <select name="video_id" data-content-video data-keep-image-select>
+     <option value="">Choose a library video</option>
+     <% media.filter(asset=>asset.mime==='video/mp4').forEach(asset=>{ %>
+      <option value="<%= asset.id %>" <%= String(record.video_id)===String(asset.id)?'selected':'' %>><%= asset.original_name %><%= asset.alt?' · '+asset.alt:'' %></option>
+     <% }) %>
+    </select>
+    <small>Add an MP4 or a destination URL.</small>
+   </label>
+  </div>
  </fieldset>
  <div class="form-actions"><button type="submit" class="admin-save"><%= record.id?'Save changes':'Publish item' %></button></div>
 </form>
@@ -58,4 +60,5 @@
   </form>
  </section>
 <% } %>
+<script src="/gallery-edit.js?v=1" defer></script>
 <%- include('foot') %>
