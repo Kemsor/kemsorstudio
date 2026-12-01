@@ -1943,6 +1943,7 @@ test('Guests can apply during the casting date range and staff can review their 
   });
   const manual={...payload,_csrf:csrfAdmin,call_id:String(call),name:'Walk-in Applicant',signature:'Walk-in Applicant',email:'walk-in@example.test',consent:'on',audition_links:'https://example.test/audition'};
   const record=fields=>admin.post(newApplication).type('form').send({...manual,...fields});
+  const recordFromBrowser=fields=>admin.post(newApplication).set('Accept','application/json').field(Object.fromEntries(Object.entries({...manual,...fields}).map(([key,value])=>[key,String(value)])));
   await record({_csrf:'bad'}).expect(403);
   await editor.post(newApplication).type('form').send({...manual,_csrf:csrfEditor}).expect(403);
   await record({date_of_birth:'2099-01-01'}).expect(422).then(r=>assert.match(r.text,/Walk-in Applicant/));
@@ -1950,8 +1951,11 @@ test('Guests can apply during the casting date range and staff can review their 
   await record({consent:''}).expect(422);
   await record({terms_version:'old'}).expect(409);
   await record({email:payload.email}).expect(409);
-  const saved=await record().expect(303);
-  const recordedId=Number(saved.headers.location.match(/\/(\d+)\?saved=1$/)[1]);
+  await recordFromBrowser({whatsapp:'invalid'}).expect(422).expect('Content-Type',/json/).then(r=>assert.equal(r.body.fields.whatsapp,'Enter a valid WhatsApp number.'));
+  await recordFromBrowser({date_of_birth:'2099-01-01'}).expect(422).then(r=>assert.match(r.body.fields.date_of_birth,/valid date of birth/));
+  await recordFromBrowser({email:payload.email}).expect(409).then(r=>assert.match(r.body.fields.email,/already exists/));
+  const saved=await recordFromBrowser().expect(201).expect('Content-Type',/json/);
+  const recordedId=Number(saved.body.redirect.match(/\/(\d+)\?saved=1$/)[1]);
   const [recorded]=await rows(db,'SELECT guest_email,profile_snapshot,audition_links,status FROM casting_applications WHERE id=?',[recordedId]);
   assert.equal(recorded.guest_email,manual.email);
   assert.equal(recorded.status,'submitted');
@@ -1960,7 +1964,7 @@ test('Guests can apply during the casting date range and staff can review their 
   assert.deepEqual(json(recorded.audition_links),[manual.audition_links]);
   assert.equal((await rows(db,'SELECT id FROM cms_email_outbox WHERE casting_application_id=?',[recordedId])).length,0);
   assert.ok((await rows(db,'SELECT user_id FROM casting_application_events WHERE application_id=?',[recordedId]))[0].user_id);
-  await admin.get(saved.headers.location).expect(200).then(r=>assert.match(r.text,/Recorded by staff/));
+  await admin.get(saved.body.redirect).expect(200).then(r=>assert.match(r.text,/Recorded by staff/));
   await record().expect(409);
   await admin.get(newApplication).expect(200).then(r=>{
    assert.match(r.text,/Standalone application/);
@@ -1968,12 +1972,12 @@ test('Guests can apply during the casting date range and staff can review their 
    assert.doesNotMatch(r.text,/name="role_key"/);
   });
   await record({call_id:'9999999999'}).expect(409);
-  const standalone=await record({call_id:'',role_key:'',email:'paper@example.test'}).expect(303);
-  const standaloneId=Number(standalone.headers.location.match(/\/(\d+)\?saved=1$/)[1]);
+  const standalone=await recordFromBrowser({call_id:'',role_key:'',email:'paper@example.test'}).expect(201);
+  const standaloneId=Number(standalone.body.redirect.match(/\/(\d+)\?saved=1$/)[1]);
   try{
    const [paper]=await rows(db,'SELECT call_id,role_name,guest_email FROM casting_applications WHERE id=?',[standaloneId]);
    assert.deepEqual(paper,{call_id:null,role_name:'',guest_email:'paper@example.test'});
-   await admin.get(standalone.headers.location).expect(200).then(r=>assert.match(r.text,/Standalone application/));
+   await admin.get(standalone.body.redirect).expect(200).then(r=>assert.match(r.text,/Standalone application/));
    await admin.get('/admin/casting-applications').expect(200).then(r=>assert.match(r.text,/Standalone application/));
    await admin.get(`/admin/casting-applications?call=${call}`).expect(200).then(r=>assert.doesNotMatch(r.text,/paper@example.test/));
    await editor.post(`/admin/casting-applications/${standaloneId}`).type('form').send({_csrf:csrfEditor,expected_status:'submitted',status:'shortlisted'}).expect(303);

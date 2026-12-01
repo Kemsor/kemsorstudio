@@ -4,11 +4,11 @@ import {rows,json,audit} from './db.js';
 import {canEdit,rateLimited} from './security.js';
 import {castingState,castingToday,publicCastingCallSql} from './casting-calls.js';
 import {castingRoleKey} from './casting-role.js';
-const ensure=(ok,message,status=422)=>{if(!ok)throw Object.assign(new Error(message),{status});};
-const text=(value,max,label)=>{ensure(typeof value==='string'&&value.trim().length<=max,`${label} must be text, up to ${max} characters.`);return value.trim();};
+const ensure=(ok,message,status=422,field)=>{if(!ok)throw Object.assign(new Error(message),{status,...(field?{fields:{[field]:message}}:{})});};
+const text=(value,max,label,field)=>{ensure(typeof value==='string'&&value.trim().length<=max,`${label} must be text, up to ${max} characters.`,422,field);return value.trim();};
 export const applicationStates=['submitted','reviewing','shortlisted','rejected'];
 export function auditionLinks(value){
- const lines=text(value??'',8000,'Audition links').split(/\r\n|\n|\r/);
+ const lines=text(value??'',8000,'Audition links','audition_links').split(/\r\n|\n|\r/);
  const links=new Set();
  for(const [index,line] of lines.entries()){
   const link=line.trim().replace(/^https\\:\/\//i,'https://').replace(/\\+$/,'');
@@ -18,10 +18,10 @@ export function auditionLinks(value){
   let url;
   try{url=new URL(address);}catch{}
   ensure(link.length<=1500&&/^https:\/\//i.test(address)&&!/[\s\\]/.test(address)&&url?.protocol==='https:'&&!url.username&&!url.password,
-   `Check audition or portfolio link on line ${index+1}. Paste a share link like https://example.com/showreel, or leave the field blank.`);
+   `Check audition or portfolio link on line ${index+1}. Paste a share link like https://example.com/showreel, or leave the field blank.`,422,'audition_links');
   links.add(url.href);
  }
- ensure(links.size<=5,'Use up to five audition links.');
+ ensure(links.size<=5,'Use up to five audition links.',422,'audition_links');
  return [...links];
 }
 const auditionFields=[
@@ -36,21 +36,21 @@ const auditionLabels={...Object.fromEntries(auditionFields.map(([key,label])=>[k
 const validPhone=value=>/^[+\d(). -]+$/.test(value)&&/^\d{7,15}$/.test(value.replace(/\D/g,''));
 function guestContact(body,today){
  const contact=Object.fromEntries(auditionFields.map(([key,label,max])=>{
-  const value=text(body[key]??'',max,label);
-  ensure(value,`${label} is required.`);
+  const value=text(body[key]??'',max,label,key);
+  ensure(value,`${label} is required.`,422,key);
   return [key,value];
  }));
  contact.email=contact.email.toLowerCase();
- ensure(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email),'Enter a valid email address.');
- ensure(validPhone(contact.phone),'Enter a valid mobile number.');
- ensure(validPhone(contact.whatsapp),'Enter a valid WhatsApp number.');
+ ensure(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email),'Enter a valid email address.',422,'email');
+ ensure(validPhone(contact.phone),'Enter a valid mobile number.',422,'phone');
+ ensure(validPhone(contact.whatsapp),'Enter a valid WhatsApp number.',422,'whatsapp');
  const dob=contact.date_of_birth;
  const birth=new Date(`${dob}T00:00:00Z`);
  ensure(/^\d{4}-\d{2}-\d{2}$/.test(dob)&&!dob.startsWith('0000')&&!Number.isNaN(birth.getTime())&&birth.toISOString().slice(0,10)===dob&&dob<=today,
-  'Enter a valid date of birth on or before today.');
+  'Enter a valid date of birth on or before today.',422,'date_of_birth');
  contact.age=Number(today.slice(0,4))-birth.getUTCFullYear()-(today.slice(5)<dob.slice(5)?1:0);
  for(const [key,label] of [['height_cm','height in centimetres'],['weight_kg','weight in kilograms']]){
-  ensure(/^\d+(?:\.\d{1,2})?$/.test(contact[key])&&Number(contact[key])>0,`Enter a positive ${label} with up to two decimal places.`);
+  ensure(/^\d+(?:\.\d{1,2})?$/.test(contact[key])&&Number(contact[key])>0,`Enter a positive ${label} with up to two decimal places.`,422,key);
  }
  return contact;
 }
@@ -61,10 +61,10 @@ const recordableCalls="status IN ('published','archived') AND published_at IS NO
 const applicationTerms='SELECT enabled,terms_version,terms FROM casting_application_settings WHERE id=1';
 
 function selectedRole(call,key){
- const roleKey=text(key??'',64,'Role');
- ensure(/^[a-f0-9]{64}$/.test(roleKey),'Choose a valid role.');
+ const roleKey=text(key??'',64,'Role','role_key');
+ ensure(/^[a-f0-9]{64}$/.test(roleKey),'Choose a valid role.',422,'role_key');
  const role=json(call.roles).find(role=>castingRoleKey(role.name)===roleKey);
- ensure(role,'This role is no longer available. Choose a current role.',409);
+ ensure(role,'This role is no longer available. Choose a current role.',409,'role_key');
  return role;
 }
 
@@ -141,11 +141,12 @@ export function castingApplicationsRouter(db){
  router.get(`${adminApplications}/new`,administrator,(req,res)=>renderNew(res,req.query.call));
  router.post(`${adminApplications}/new`,administrator,async(req,res)=>{
   const {call_id:callId=''}=req.body;
+  const wantsJson=req.accepts(['html','json'])==='json';
   try{
    ensure(typeof callId==='string'&&(callId===''||/^[1-9]\d{0,9}$/.test(callId)),'Choose a valid casting call.');
    const contact=guestContact(req.body,castingToday());
    const links=auditionLinks(req.body.audition_links);
-   ensure(req.body.consent==='on','Confirm that the applicant accepted the casting application terms.');
+   ensure(req.body.consent==='on','Confirm that the applicant accepted the casting application terms.',422,'consent');
    const connection=await db.getConnection();
    let id;
    try{
@@ -163,10 +164,19 @@ export function castingApplicationsRouter(db){
     await connection.commit();
    }catch(error){await connection.rollback();throw error;}
    finally{connection.release();}
-   res.redirect(303,`${adminApplications}/${id}?saved=1`);
+   const redirect=`${adminApplications}/${id}?saved=1`;
+   if(wantsJson)return res.status(201).json({redirect});
+   res.redirect(303,redirect);
   }catch(error){
-   if(error.code==='ER_DUP_ENTRY')return renderNew(res,callId,req.body,{status:409,message:'An application with this email already exists for that role.'});
-   if([409,422].includes(error.status))return renderNew(res,callId,req.body,error);
+   if(error.code==='ER_DUP_ENTRY'){
+    const message='An application with this email already exists for that role.';
+    if(wantsJson)return res.status(409).json({error:message,fields:{email:message}});
+    return renderNew(res,callId,req.body,{status:409,message});
+   }
+   if([409,422].includes(error.status)){
+    if(wantsJson)return res.status(error.status).json({error:error.message,fields:error.fields||{}});
+    return renderNew(res,callId,req.body,error);
+   }
    throw error;
   }
  });
