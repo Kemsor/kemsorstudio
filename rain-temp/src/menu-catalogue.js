@@ -33,10 +33,11 @@ const footerPaths = new Set(footerDefaults.flatMap(group=>group.links.map(link=>
 const otherFooterPages = available.filter(page=>!footerPaths.has(pageHref(page.key)));
 const footerGroup = page => resources.has(page.key)?'connected':
  ['find-talent','careers','script-to-production','partner-with-us'].includes(page.key)?'explore':'studio';
-export const footerMenu = footerDefaults.map(group=>({
- ...group,
- links:[...group.links,...otherFooterPages.filter(page=>footerGroup(page)===group.id).map(optionalLink)],
-}));
+export const footerMenu = footerDefaults.map(group=>{
+ const links=[...group.links,...otherFooterPages.filter(page=>footerGroup(page)===group.id).map(optionalLink)];
+ if(group.id==='connected')links.push({id:'gallery',label:'Gallery',page:'gallery',href:pageHref('gallery')});
+ return {...group,links};
+});
 
 const socialProfiles = [
  ['facebook','Facebook','https://www.facebook.com/kemsorstudio'],

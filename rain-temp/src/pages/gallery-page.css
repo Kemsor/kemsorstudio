@@ -1,0 +1,68 @@
+.studio-gallery {
+  --gallery-ink:#28231c;
+  --gallery-muted:#62584c;
+  --gallery-line:#e7dfd0;
+  max-width:1280px;
+  margin-inline:auto;
+  padding:clamp(24px,5vw,64px) clamp(18px,5vw,60px) clamp(60px,8vw,110px);
+  color:var(--gallery-ink);
+}
+.studio-gallery .studio-gallery-heading {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:end;
+  gap:16px 32px;
+  padding-bottom:24px;
+  border-bottom:1px solid var(--gallery-line);
+}
+.studio-gallery-heading p {margin:8px 0 0;color:var(--gallery-muted)}
+.studio-gallery-heading label {display:grid;gap:6px;font-size:14px;font-weight:600}
+.studio-gallery-heading select,.studio-gallery button {
+  min-height:44px;
+  padding:8px 16px;
+  border:1px solid #a98b58;
+  border-radius:6px;
+  background:#fff;
+  color:var(--gallery-ink);
+}
+.studio-gallery section {margin-top:clamp(28px,4vw,48px)}
+.studio-gallery section h2 {margin-bottom:16px}
+.studio-gallery-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.studio-gallery-card {
+  overflow:hidden;
+  border:1px solid var(--gallery-line);
+  border-radius:12px;
+  background:#faf7f1;
+}
+.studio-gallery-image {
+  display:grid;
+  place-items:center;
+  aspect-ratio:16 / 10;
+  color:#f0c678;
+  background:#2b2219;
+  overflow:hidden;
+}
+.studio-gallery-image img {display:block;width:100%;height:100%;object-fit:cover}
+.studio-gallery-image:is(:hover,:focus-visible) img {filter:brightness(.9)}
+.studio-gallery-image:focus-visible {outline:3px solid #835411;outline-offset:-3px}
+.studio-gallery-card-copy {padding:clamp(14px,2vw,22px)}
+.studio-gallery-card time {font-size:13px;color:var(--gallery-muted)}
+.studio-gallery-card h3 {margin:5px 0 0;overflow-wrap:anywhere}
+.studio-gallery-card p {margin:8px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.studio-gallery .studio-gallery-watch {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  margin-top:14px;
+  padding:8px 14px;
+  border-radius:6px;
+  background:#54381e;
+  color:#fff;
+}
+.studio-gallery-pages {display:flex;align-items:center;justify-content:center;gap:12px;margin-top:28px}
+.studio-gallery button:disabled {opacity:.5}
+.studio-gallery-empty {padding-block:35px}
+@media(max-width:850px){.studio-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:530px){.studio-gallery-grid{grid-template-columns:minmax(0,1fr)}}

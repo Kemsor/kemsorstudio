@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS cms_gallery_items (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ kind ENUM('photo','video') NOT NULL,
+ title VARCHAR(200) NOT NULL,
+ description VARCHAR(600) NOT NULL DEFAULT '',
+ item_date DATE NOT NULL,
+ image_id INT UNSIGNED NULL,
+ video_id INT UNSIGNED NULL,
+ destination VARCHAR(1500) NOT NULL DEFAULT '',
+ status ENUM('published','archived') NOT NULL DEFAULT 'published',
+ revision INT UNSIGNED NOT NULL DEFAULT 1,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX gallery_public_date(status,item_date,id),
+ FOREIGN KEY(image_id) REFERENCES cms_media(id) ON DELETE RESTRICT,
+ FOREIGN KEY(video_id) REFERENCES cms_media(id) ON DELETE RESTRICT
+);

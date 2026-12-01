@@ -1,0 +1,72 @@
+import React,{useEffect,useState} from 'react';
+import {ArrowUpRight,Play} from 'lucide-react';
+import './gallery-page.css';
+
+const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+
+function GalleryCard({item}){
+ const photo=item.image_id&&<img src={`/media/${item.image_id}`} alt={item.alt||''} loading="lazy" decoding="async"/>;
+ const date=dateFormat.format(new Date(item.item_date+'T00:00Z'));
+ const video=item.kind==='video';
+ const watch=item.destination||`/media/${item.video_id}/video.mp4`;
+ return <article className="studio-gallery-card">
+  {video?<div className="studio-gallery-image">
+   {photo||<Play size={38} aria-hidden="true"/>}
+  </div>:item.destination?<a className="studio-gallery-image" href={item.destination} aria-label={`Open ${item.title}`}>{photo}</a>:<div className="studio-gallery-image">{photo}</div>}
+  <div className="studio-gallery-card-copy">
+   <time dateTime={item.item_date}>{date}</time>
+   <h3>{item.title}</h3>
+   {item.description&&<p>{item.description}</p>}
+   {video&&<a className="studio-gallery-watch" href={watch} aria-label={`View ${item.title}`}>View <ArrowUpRight size={16} aria-hidden="true"/></a>}
+  </div>
+ </article>;
+}
+
+export default function GalleryPage(){
+ const [year,setYear]=useState('');
+ const [page,setPage]=useState(1);
+ const [years,setYears]=useState([]);
+ const [result,setResult]=useState(null);
+ const [error,setError]=useState(false);
+ const [retry,setRetry]=useState(0);
+ useEffect(()=>{
+  const controller=new AbortController();
+  const query=new URLSearchParams({year,page:String(page)});
+  fetch(`/api/gallery?${query}`,{signal:controller.signal})
+   .then(response=>{if(!response.ok)throw new Error('Gallery unavailable');return response.json();})
+   .then(data=>{setYears(data.years);setResult(data);})
+   .catch(()=>{if(!controller.signal.aborted)setError(true);});
+  return ()=>controller.abort();
+ },[page,year,retry]);
+ const changePage=next=>{setResult(null);setError(false);setPage(next);};
+ const changeYear=value=>{setResult(null);setError(false);setPage(1);setYear(value);};
+ const groups=new Map();
+ for(const item of result?.items||[]){
+  const itemYear=item.item_date.slice(0,4);
+  if(!groups.has(itemYear))groups.set(itemYear,[]);
+  groups.get(itemYear).push(item);
+ }
+ return <div className="studio-gallery">
+  <header className="studio-gallery-heading">
+   <div><h1>Gallery</h1><p>Photos and videos from Kemsor Studios.</p></div>
+   {!!years.length&&<label>Browse by year
+    <select value={year} onChange={event=>changeYear(event.target.value)}>
+     <option value="">All years</option>
+     {years.map(value=><option key={value} value={value}>{value}</option>)}
+    </select>
+   </label>}
+  </header>
+  {error?<div role="alert"><p>Could not load the gallery.</p><button type="button" onClick={()=>{setError(false);setRetry(value=>value+1);}}>Try again</button></div>
+   :!result?<p role="status">Loading gallery…</p>
+   :!groups.size?<p className="studio-gallery-empty" role="status">{year?'No items for this year.':'No gallery items have been published yet.'}</p>
+   :[...groups].map(([heading,items])=><section key={heading} aria-labelledby={`gallery-${heading}`}>
+    <h2 id={`gallery-${heading}`}>{heading}</h2>
+    <div className="studio-gallery-grid">{items.map(item=><GalleryCard key={item.id} item={item}/>)}</div>
+   </section>)}
+  {result&&(result.hasMore||page>1)&&<nav className="studio-gallery-pages" aria-label="Gallery pages">
+   <button type="button" disabled={page===1} onClick={()=>changePage(page-1)}>Previous</button>
+   <span>Page {page}</span>
+   <button type="button" disabled={!result.hasMore} onClick={()=>changePage(page+1)}>Next</button>
+  </nav>}
+ </div>;
+}

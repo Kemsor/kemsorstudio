@@ -1,0 +1,31 @@
+<%- include('head') %>
+<div class="heading-row">
+ <h1>Gallery</h1>
+ <div class="button-row"><a class="button quiet" href="/gallery/">View public gallery</a><a class="button" href="/admin/gallery/new">Add gallery item</a></div>
+</div>
+<form method="get" class="filters">
+ <label>Status<select name="status">
+  <option value="">All items</option>
+  <option value="published" <%= status==='published'?'selected':'' %>>Published</option>
+  <option value="archived" <%= status==='archived'?'selected':'' %>>Archived</option>
+ </select></label>
+ <button type="submit">Filter</button>
+</form>
+<% if(items.length){ %>
+ <div class="table-wrap"><table>
+  <thead><tr><th>Title</th><th>Date</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+   <% items.forEach(item=>{ %>
+    <tr><td><strong><%= item.title %></strong></td><td><time datetime="<%= item.item_date %>"><%= item.item_date %></time></td><td><%= item.kind==='photo'?'Photo':'Video' %></td><td><span class="badge"><%= item.status==='published'?'Published':'Archived' %></span></td><td><a href="/admin/gallery/<%= item.id %>">Edit item</a></td></tr>
+   <% }) %>
+  </tbody>
+ </table></div>
+<% }else{ %><p class="panel">No gallery items match this view.</p><% } %>
+<% if(page>1||hasMore){ %>
+ <nav class="button-row" aria-label="Gallery pages">
+  <% if(page>1){ %><a class="button quiet" href="?status=<%= status %>&amp;page=<%= page-1 %>">Previous</a><% } %>
+  <span>Page <%= page %></span>
+  <% if(hasMore){ %><a class="button quiet" href="?status=<%= status %>&amp;page=<%= page+1 %>">Next</a><% } %>
+ </nav>
+<% } %>
+<%- include('foot') %>

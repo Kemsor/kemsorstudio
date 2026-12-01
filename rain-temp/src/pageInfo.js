@@ -1,4 +1,5 @@
 export const pageInfo = {
+ gallery:{label:'Gallery',title:'Gallery | Kemsor Studios',description:'Photos and videos from Kemsor Studios, organised by date.'},
  "casting-call": {label:"Casting call",title:"Casting Call | Kemsor Studios",description:"View the roles, audition details and application dates for a Kemsor Studios casting call."},
  "career-application": {"label":"Career application","title":"Apply for Film & Production Roles | Career Application","description":"Share your CV, portfolio and experience to apply for film and production roles. Tell us about your skills and the kind of work you want to pursue."},
  "leadership": {"label":"Leadership","title":"Meet the Leadership | The People Behind Kemsor Studio","description":"Meet the people guiding Kemsor Studio’s creative vision, production decisions and the partnerships that bring its film and series projects to life."},

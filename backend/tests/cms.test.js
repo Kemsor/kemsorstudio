@@ -72,7 +72,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -1070,6 +1070,64 @@ test('Separate media uploads persist before content save and support MP4 range p
  await request(app).get(clip.body.url).set('Range','bytes=0-99').expect(206).expect('Content-Type',/video\/mp4/);
  await admin.post('/admin/news/save').type('form').send(await withContentVersion({_csrf:csrf,type:'news',title:'Video is not a banner',status:'draft',image_id:clip.body.id})).expect(422);
  const form=await admin.get('/admin/content/new?type=news').expect(200);assert.ok(!form.text.includes(`value="${clip.body.id}"`));assert.match(form.text,/media-upload\.js/);
+});
+
+test('Gallery publishes dated photos and videos, keeps archives private, and protects media references',async()=>{
+ const guest=request(app);
+ const path='/admin/gallery';
+ await guest.get(path).expect(302);
+ await editor.get(path).expect(403);
+ await admin.get(path+'/new').expect(200).then(response=>assert.match(response.text,/Add gallery item/));
+ const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWN4O83kPwgzwBgAYgIK2V6WzBUAAAAASUVORK5CYII=','base64');
+ const video=await readFile(new URL('../../rain-temp/public/assets/motion-films/period-intrigue-preview.mp4',import.meta.url));
+ const upload=(kind,file,name,type)=>admin.post('/admin/media/upload').set('Accept','application/json').field('_csrf',csrfAdmin).field('kind',kind).field('alt','Gallery fixture').attach('image',file,{filename:name,contentType:type}).expect(201);
+ const photoMedia=(await upload('image',image,'gallery-photo.png','image/png')).body.id;
+ const videoMedia=(await upload('video',video,'gallery-video.mp4','video/mp4')).body.id;
+ const photo={kind:'photo',title:'Studio photo',item_date:'2025-12-31',image_id:photoMedia,destination:'/news/',description:'Studio opening'};
+ const save=values=>admin.post(path+'/save').type('form').send({_csrf:csrfAdmin,...values});
+ const ids=[];
+ const create=async values=>{
+  const saved=await save(values).expect(303);
+  const id=Number(saved.headers.location.match(/gallery\/(\d+)/)[1]);
+  ids.push(id);
+  return id;
+ };
+ try{
+  await save({...photo,item_date:'2025-02-29'}).expect(422);
+  await save({...photo,destination:'javascript:alert(1)'}).expect(422);
+  await save({...photo,destination:'//example.test/path'}).expect(422);
+  await save({...photo,image_id:videoMedia}).expect(422);
+  await save({kind:'video',title:'Missing video',item_date:'2026-02-01'}).expect(422);
+  await admin.post(path+'/save').type('form').send(photo).expect(403);
+  const still=await create(photo);
+  const clip=await create({kind:'video',title:'Studio video',item_date:'2026-03-02',video_id:videoMedia});
+  const linked=await create({kind:'video',title:'External video',item_date:'2026-03-03',destination:'https://example.test/watch'});
+  const feed=(await guest.get('/api/gallery').expect(200).expect('Cache-Control','no-store')).body;
+  assert.deepEqual(feed.years,[2026,2025]);
+  assert.deepEqual(feed.items.map(item=>item.id),[linked,clip,still]);
+  assert.equal(feed.items[2].destination,'/news/');
+  assert.equal(feed.items[1].video_id,videoMedia);
+  assert.equal(feed.items[0].destination,'https://example.test/watch');
+  assert.deepEqual((await guest.get('/api/gallery?year=2025').expect(200)).body.items.map(item=>item.id),[still]);
+  await guest.get('/api/gallery?year=invalid').expect(422);
+  await guest.get('/media/'+photoMedia).expect(200);
+  await admin.get(path+'/'+still).expect(200).then(response=>assert.match(response.text,/Archive item/));
+  const action=(name,revision,confirm)=>admin.post(path+'/'+still+'/'+name).type('form').send({_csrf:csrfAdmin,revision,confirm});
+  await action('archive',1).expect(303);
+  assert.deepEqual((await guest.get('/api/gallery').expect(200)).body.years,[2026]);
+  await admin.get(path+'?status=archived').expect(200).then(response=>assert.match(response.text,/Studio photo/));
+  await admin.post('/admin/media/'+photoMedia+'/delete').type('form').send({_csrf:csrfAdmin}).expect(409);
+  await action('restore',1).expect(409);
+  await action('restore',2).expect(303);
+  await save({...photo,id:still,revision:3,title:'Updated photo'}).expect(303);
+  assert.equal((await guest.get('/api/gallery?year=2025').expect(200)).body.items[0].title,'Updated photo');
+  await action('delete',4).expect(422);
+  await action('delete',4,'delete').expect(303);
+  assert.deepEqual((await guest.get('/api/gallery?year=2025').expect(200)).body.items,[]);
+  await guest.get('/media/'+photoMedia).expect(200);
+ }finally{
+  for(const id of ids)await rows(db,'DELETE FROM cms_gallery_items WHERE id=?',[id]);
+ }
 });
 
 test('Format pages and productions publish optional videos with a poster and caption',async()=>{

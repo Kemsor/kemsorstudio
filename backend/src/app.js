@@ -17,6 +17,7 @@ import {newsAlertsRouter} from './news-alerts.js';
 import {parseRichText,richTextPlain,richTextHtml} from '../public/rich-text-core.js';
 import {publicLegalRouter} from './public-legal.js';
 import {managedContentRouter,publicManagedContent} from './managed-content.js';
+import {galleryRouter} from './gallery.js';
 import {operationsRouter} from './operations-admin.js';
 import {deletePersonalRecord} from './retention.js';
 import {reportsRouter} from './reports.js';
@@ -385,7 +386,7 @@ export function createApp(db, options={}) {
     const url=`CASE m.mime WHEN 'video/mp4' THEN CONCAT('/media/',m.id,'/video.mp4') WHEN 'application/pdf' THEN CONCAT('/media/',m.id,'/document.pdf') WHEN 'text/vtt' THEN CONCAT('/media/',m.id,'/captions.vtt') ELSE CONCAT('/media/',m.id) END`;
     const references=[`CONCAT('/media/',m.id)`,url];
     const linked=(column)=>references.map(ref=>`JSON_SEARCH(${column},'one',${ref}) IS NOT NULL`).join(' OR ');
-    const contentUses=`(SELECT COUNT(*) FROM cms_entries e WHERE e.image_id=m.id OR ${linked('e.metadata')} OR (e.type='production' AND JSON_CONTAINS(COALESCE(JSON_EXTRACT(e.metadata,'$.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',m.id))))`;
+    const contentUses=`(SELECT COUNT(*) FROM cms_entries e WHERE e.image_id=m.id OR ${linked('e.metadata')} OR (e.type='production' AND JSON_CONTAINS(COALESCE(JSON_EXTRACT(e.metadata,'$.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',m.id))))+(SELECT COUNT(*) FROM cms_gallery_items g WHERE g.image_id=m.id OR g.video_id=m.id)`;
     const peopleUses='(SELECT COUNT(*) FROM production_people p WHERE p.image_id=m.id)';
     const websiteUses=`(EXISTS(SELECT 1 FROM cms_site_modules s WHERE ${linked('s.draft')} OR ${linked('s.published')}))+(EXISTS(SELECT 1 FROM cms_managed_content d WHERE ${linked('d.draft')} OR ${linked('d.published')}))`;
     const revisionUses=`(EXISTS(SELECT 1 FROM cms_site_module_revisions r WHERE ${linked('r.snapshot')}))+(EXISTS(SELECT 1 FROM cms_managed_revisions h WHERE ${linked('h.snapshot')}))+(EXISTS(SELECT 1 FROM cms_entry_revisions r WHERE JSON_EXTRACT(r.snapshot,'$.image_id')=m.id OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(r.snapshot,'$.metadata.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',m.id)) OR ${linked('r.snapshot')}))`;
@@ -403,6 +404,7 @@ export function createApp(db, options={}) {
     const connection=await db.getConnection();let image;
     try{await connection.beginTransaction();image=(await rows(connection,'SELECT * FROM cms_media WHERE id=? FOR UPDATE',[req.params.id]))[0];ensure(image,'Image not found.',404);
       ensure(!(await rows(connection,'SELECT id FROM production_people WHERE image_id=? LIMIT 1',[req.params.id])).length,'This portrait is in use by a person profile.',409);
+      ensure(!(await rows(connection,'SELECT id FROM cms_gallery_items WHERE image_id=? OR video_id=? LIMIT 1',[image.id,image.id])).length,'This media is used by a gallery item.',409);
       const galleries=await rows(connection,`SELECT id FROM cms_entries WHERE type="production" AND JSON_CONTAINS(COALESCE(JSON_EXTRACT(metadata,'$.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',?)) LIMIT 1`,[Number(image.id)]);ensure(!galleries.length,'This image is used in a production gallery. Remove it from that gallery before deleting it.',409);
       const historical=await rows(connection,`SELECT id FROM cms_entry_revisions WHERE JSON_EXTRACT(snapshot,'$.image_id')=? OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(snapshot,'$.metadata.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',?)) OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL LIMIT 1`,[image.id,image.id,`/media/${image.id}`,`/media/${image.id}/video.mp4`,`/media/${image.id}/document.pdf`,`/media/${image.id}/captions.vtt`]);ensure(!historical.length,'This media is retained in content revision history. Keep it to allow earlier versions to be restored.',409);
       const references=[`/media/${image.id}`,`/media/${image.id}/video.mp4`,`/media/${image.id}/captions.vtt`,`/media/${image.id}/document.pdf`];
@@ -612,6 +614,7 @@ export function createApp(db, options={}) {
   });
   app.use(siteModulesRouter(db));
   app.use(managedContentRouter(db));
+  app.use(galleryRouter(db));
   app.use(operationsRouter(db));
   app.use(newsAlertsRouter(db));
   app.use(newsCampaignsRouter(db));

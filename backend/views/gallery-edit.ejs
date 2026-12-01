@@ -1,0 +1,61 @@
+<%- include('head') %>
+<div class="heading-row">
+ <h1><%= record.id?'Edit gallery item':'Add gallery item' %></h1>
+ <a class="button quiet" href="/admin/gallery">Back to gallery</a>
+</div>
+<% if(error){ %><p class="notice" role="alert"><%= error %></p><% } %>
+<form method="post" action="/admin/gallery/save" class="panel">
+ <input type="hidden" name="_csrf" value="<%= csrf %>">
+ <% if(record.id){ %><input type="hidden" name="id" value="<%= record.id %>"><input type="hidden" name="revision" value="<%= record.revision %>"><% } %>
+ <div class="field-grid">
+  <label>Title<input name="title" value="<%= record.title||'' %>" maxlength="200" required></label>
+  <label>Gallery date<input type="date" name="item_date" value="<%= record.item_date %>" required></label>
+  <label>Media type<select name="kind"><option value="photo" <%= record.kind==='photo'?'selected':'' %>>Photo</option><option value="video" <%= record.kind==='video'?'selected':'' %>>Video</option></select></label>
+  <label class="wide">Short description <span class="muted">(optional)</span><textarea name="description" maxlength="600" rows="3"><%= record.description||'' %></textarea></label>
+  <label class="wide">Destination URL <span class="muted">(optional for uploads)</span><input name="destination" inputmode="url" maxlength="1500" value="<%= record.destination||'' %>">
+   <small>Clicking a linked photo opens this URL. For a video, the View button opens this URL or the uploaded MP4.</small>
+  </label>
+ </div>
+ <fieldset>
+  <legend>Gallery media</legend>
+  <label>Photo or video thumbnail
+   <select name="image_id" data-keep-image-select>
+    <option value="">Choose a library image</option>
+    <% media.filter(asset=>asset.mime.startsWith('image/')).forEach(asset=>{ %>
+     <option value="<%= asset.id %>" <%= String(record.image_id)===String(asset.id)?'selected':'' %>><%= asset.original_name %><%= asset.alt?' · '+asset.alt:'' %></option>
+    <% }) %>
+   </select>
+   <small>A photo needs an image. Video thumbnails are optional.</small>
+  </label>
+  <label>MP4 video
+   <select name="video_id" data-content-video data-keep-image-select>
+    <option value="">Choose a library video</option>
+    <% media.filter(asset=>asset.mime==='video/mp4').forEach(asset=>{ %>
+     <option value="<%= asset.id %>" <%= String(record.video_id)===String(asset.id)?'selected':'' %>><%= asset.original_name %><%= asset.alt?' · '+asset.alt:'' %></option>
+    <% }) %>
+   </select>
+   <small>For a video entry, add an MP4 or a destination URL.</small>
+  </label>
+ </fieldset>
+ <div class="form-actions"><button type="submit" class="admin-save"><%= record.id?'Save changes':'Publish item' %></button></div>
+</form>
+<% if(record.id){ %>
+ <section class="panel">
+  <h2>Visibility</h2>
+  <p><%= record.status==='archived'?'Archived. This item is visible to admins only.':'Published in the public gallery.' %></p>
+  <form method="post" action="/admin/gallery/<%= record.id %>/<%= record.status==='archived'?'restore':'archive' %>">
+   <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="revision" value="<%= record.revision %>">
+   <button type="submit"><%= record.status==='archived'?'Restore to gallery':'Archive item' %></button>
+  </form>
+ </section>
+ <section class="panel danger">
+  <h2>Delete gallery item</h2>
+  <p>Deleting permanently removes the gallery entry. Its files stay in the media library.</p>
+  <form method="post" action="/admin/gallery/<%= record.id %>/delete">
+   <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="revision" value="<%= record.revision %>">
+   <label class="check"><input type="checkbox" name="confirm" value="delete" required> Confirm permanent deletion</label>
+   <button type="submit">Delete item</button>
+  </form>
+ </section>
+<% } %>
+<%- include('foot') %>
