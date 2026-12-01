@@ -13,4 +13,5 @@ export const navigation = [
   ] },
   { id:'india', label:'India Production Services', page:'india-production-services', href:pageHref('india-production-services') },
   { id:'productions', label:'Productions', page:'productions', href:pageHref('productions') },
+  { id:'newsroom', label:'News', page:'news', href:pageHref('news') },
 ];
