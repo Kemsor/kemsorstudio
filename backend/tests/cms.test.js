@@ -1092,7 +1092,21 @@ test('Gallery publishes dated photos and videos, keeps archives private, and pro
   ids.push(id);
   return id;
  };
+ const newsMedia=[];
+ let newsId;
  try{
+  for(const name of ['news-only-banner.webp','news-only-article.webp','news-only-revision.webp']){
+   newsMedia.push((await rows(db,"INSERT INTO cms_media(filename,original_name,mime,size,alt) VALUES(?,?,'image/webp',1,'Gallery exclusion test')",[name,name])).insertId);
+  }
+  newsId=(await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,image_id,metadata,status) VALUES('news','Gallery exclusion test','gallery-exclusion-test','','',?,?,'draft')",[newsMedia[0],JSON.stringify({article_photo_url:`/media/${newsMedia[1]}`})])).insertId;
+  await rows(db,"INSERT INTO cms_entry_revisions(content_id,revision,action,snapshot) VALUES(?,1,'initial-state',?)",[newsId,JSON.stringify({image_id:newsMedia[2],metadata:{}})]);
+  const picker=await admin.get(path+'/new').expect(200);
+  assert.doesNotMatch(picker.text,/news-only-/);
+  assert.match(picker.text,/gallery-photo\.png/);
+  for(const imageId of newsMedia){
+   const blocked=await save({...photo,image_id:imageId}).expect(422);
+   assert.doesNotMatch(blocked.text,/news-only-/);
+  }
   await save({...photo,item_date:'2025-02-29'}).expect(422);
   await save({...photo,destination:'javascript:alert(1)'}).expect(422);
   await save({...photo,destination:'//example.test/path'}).expect(422);
@@ -1127,6 +1141,8 @@ test('Gallery publishes dated photos and videos, keeps archives private, and pro
   await guest.get('/media/'+photoMedia).expect(200);
  }finally{
   for(const id of ids)await rows(db,'DELETE FROM cms_gallery_items WHERE id=?',[id]);
+  if(newsId)await rows(db,'DELETE FROM cms_entries WHERE id=?',[newsId]);
+  for(const id of newsMedia)await rows(db,'DELETE FROM cms_media WHERE id=?',[id]);
  }
 });
 

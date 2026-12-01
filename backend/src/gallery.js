@@ -5,6 +5,12 @@ const validId=value=>/^[1-9]\d{0,9}$/.test(value);
 const validDate=value=>/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)&&new Date(value+'T00:00Z').toJSON()?.slice(0,10)===value;
 const statuses=['published','archived'];
 const adminPath='/admin/gallery';
+const newsMediaReferences=(image,metadata)=>`(${image}=m.id
+ OR JSON_SEARCH(${metadata},'one',CONCAT('/media/',m.id)) IS NOT NULL
+ OR JSON_SEARCH(${metadata},'one',CONCAT('/media/',m.id,'/video.mp4')) IS NOT NULL)`;
+const availableToGallery=`NOT EXISTS(SELECT 1 FROM cms_entries e WHERE e.type='news' AND ${newsMediaReferences('e.image_id','e.metadata')})
+ AND NOT EXISTS(SELECT 1 FROM cms_entry_revisions r JOIN cms_entries e ON e.id=r.content_id
+ WHERE e.type='news' AND ${newsMediaReferences("JSON_EXTRACT(r.snapshot,'$.image_id')","JSON_EXTRACT(r.snapshot,'$.metadata')")})`;
 const ensure=(condition,message,status=422)=>{
  if(!condition)throw Object.assign(new Error(message),{status});
 };
@@ -67,10 +73,11 @@ export function galleryRouter(db){
   res.render('gallery-admin',{items:items.slice(0,30),status,page,hasMore:items.length>30});
  });
 
- const edit=async(req,res,record,error='')=>{
+ const edit=async(req,res,record,error='',attached=record)=>{
   const media=await rows(db,`SELECT m.id,m.mime,m.original_name,m.alt FROM cms_media m
    WHERE (m.mime LIKE 'image/%' OR m.mime='video/mp4') AND m.private_epk=0
-   AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC`);
+   AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id)
+   AND (m.id IN (?,?) OR (${availableToGallery})) ORDER BY m.id DESC`,[attached?.image_id??null,attached?.video_id??null]);
   res.render('gallery-edit',{record,media,error});
  };
  const getItem=async id=>{
@@ -91,11 +98,12 @@ export function galleryRouter(db){
    const data=galleryFields(req.body);
    const {kind,title,description,itemDate,imageId,videoId,destination}=data;
    await connection.beginTransaction();
-   for(const [mediaId,kind] of [[imageId,'image/%'],[videoId,'video/mp4']]){
+   for(const [mediaId,kind,originalId] of [[imageId,'image/%',previous?.image_id],[videoId,'video/mp4',previous?.video_id]]){
     if(!mediaId)continue;
     const [available]=await rows(connection,`SELECT m.id FROM cms_media m WHERE m.id=? AND m.mime LIKE ? AND m.private_epk=0
-      AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) FOR UPDATE`,[mediaId,kind]);
-    ensure(available,'Choose available media of the correct type.');
+      AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id)
+      AND (m.id=? OR (${availableToGallery})) FOR UPDATE`,[mediaId,kind,originalId??null]);
+    ensure(available,'Choose available gallery media of the correct type. Media used by News is reserved for News.');
    }
    const values=[kind,title,description,itemDate,imageId,videoId,destination];
    let itemId=id;
@@ -114,7 +122,7 @@ export function galleryRouter(db){
    if(error.status===422){
     const fields=['kind','title','description','item_date','image_id','video_id','destination'];
     const submitted=Object.fromEntries(fields.map(key=>[key,typeof req.body[key]==='string'?req.body[key]:'']));
-    return edit(req,res.status(422),{...previous,...submitted,id},error.message);
+    return edit(req,res.status(422),{...previous,...submitted,id},error.message,previous);
    }
    throw error;
   }finally{connection.release();}
