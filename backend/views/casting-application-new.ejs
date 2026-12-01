@@ -14,7 +14,7 @@
      <% }) %>
     </select>
    </label>
-   <button type="submit">Use this call</button>
+   <div class="form-actions"><button type="submit">Use this call</button></div>
   </form>
 <% } %>
 <% if(!terms?.terms || !terms.terms_version){ %>
@@ -78,7 +78,7 @@
     The applicant signed their application and accepted these terms.
    </label>
   </fieldset>
-  <button class="admin-save" type="submit">Save application</button>
+  <div class="form-actions"><button class="admin-save" type="submit">Save application</button></div>
  </form>
 <% } %>
 <%- include('foot') %>

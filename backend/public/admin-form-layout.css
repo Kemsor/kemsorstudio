@@ -3,6 +3,7 @@ html[data-admin-theme] #main {
   --admin-form-padding:clamp(1.125rem,2.3vw,1.75rem);
   --admin-field-padding:clamp(.875rem,1.6vw,1.25rem);
   --admin-form-gap:clamp(.85rem,1.5vw,1.25rem);
+  --admin-form-section-gap:clamp(1.25rem,2vw,2rem);
 }
 html[data-admin-theme] body #main :is(form.panel,.panel:has(> form:only-child),form fieldset) {
   min-inline-size:0;
@@ -12,6 +13,12 @@ html[data-admin-theme] body #main :is(form.panel,.panel:has(> form:only-child),f
 html[data-admin-theme] body #main form fieldset > legend {
   padding-inline:.45rem;
   font-weight:600;
+}
+html[data-admin-theme] body #main form.panel > :not([hidden], input[type=hidden]) + fieldset {
+  margin-block-start:var(--admin-form-section-gap);
+}
+html[data-admin-theme] body #main form.panel fieldset > details + .check {
+  margin-block-start:var(--admin-form-gap);
 }
 html[data-admin-theme] body #main form .field-grid {
   gap:var(--admin-form-gap);
@@ -92,6 +99,9 @@ html[data-admin-theme] body #main form :is(.form-actions,.site-editor-actions) {
   flex-wrap:wrap;
   align-items:center;
   gap:.65rem;
+}
+html[data-admin-theme] body #main form.panel > :is(.form-actions,button.admin-save) {
+  margin-block-start:var(--admin-form-section-gap);
 }
 html[data-admin-theme] body #main .site-editor-actions {
   margin-top:var(--admin-form-gap);
