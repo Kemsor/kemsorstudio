@@ -24,6 +24,7 @@ import {reportsRouter} from './reports.js';
 import {kpiRouter} from './kpi-admin.js';
 import {optimizeImage} from './image-optimizer.js';
 import {categories,statuses,enquiryListScope} from './enquiry-options.js';
+import {enquiryPhones} from './enquiry-phones.js';
 import { saveWithReceipt, mailConfiguration, verifyMailConnection } from './mail.js';
 import { website, websiteNotFound } from './website.js';
 import express from 'express';
@@ -622,12 +623,13 @@ export function createApp(db, options={}) {
     ensure(!(await rateLimited(db,`enquiry:${req.ip}`,5,600)),'Too many enquiries. Try again in ten minutes.',429);
     const b=req.body;ensure(Object.hasOwn(categories,b.category),'Choose a valid enquiry category.');
     const name=text(b.name,100,'Name',true),email=text(b.email,254,'Email',true);ensure(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),'Enter a valid email.');
+    const {contactPhone,whatsapp}=enquiryPhones(b);
     const organisation=text(b.organisation,150,'Organisation'),subject=text(b.subject,200,'Subject',true);let message=text(b.message,8000,'Message',true);const source=text(b.source,200,'Source')||'website';if(b.category==='copyright'){const evidence=text(b.evidence_url,1000,'Evidence URL',true);let parsed;try{parsed=new URL(evidence)}catch{}ensure(['http:','https:'].includes(parsed?.protocol),'Enter a valid evidence URL.');message+=`\n\nEvidence URL: ${evidence}`;}
     ensure(b.consent===true || b.consent==='true' || b.consent==='on','Accept the privacy notice to send your enquiry.');
     let filename=null,fileName=null,mime=null;const file=req.files?.attachment?.[0];
     if(file){ensure(config.attachments_enabled,'Attachments are not enabled.');let kind=imageKind(file);if(file.mimetype==='application/pdf' && file.buffer.subarray(0,5).toString()==='%PDF-')kind=['pdf','application/pdf'];ensure(kind,'Only PDF, PNG, JPEG or WebP attachments are allowed.');filename=await fileSave(file,kind[0]);fileName=path.basename(file.originalname).slice(0,255);mime=kind[1];}
     try{
-      const reference=await saveWithReceipt(db,'enquiry',name,email,connection=>rows(connection,'INSERT INTO cms_enquiries(category,name,email,organisation,subject,message,consent_at,consent_version,attachment_filename,attachment_name,attachment_mime,source) VALUES(?,?,?,?,?,?,UTC_TIMESTAMP(),?,?,?,?,?)',[b.category,name,email,organisation,subject,message,config.consent_version,filename,fileName,mime,source]),{category:b.category,subject});
+      const reference=await saveWithReceipt(db,'enquiry',name,email,connection=>rows(connection,'INSERT INTO cms_enquiries(category,name,email,organisation,subject,message,contact_phone,whatsapp,consent_at,consent_version,attachment_filename,attachment_name,attachment_mime,source) VALUES(?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),?,?,?,?,?)',[b.category,name,email,organisation,subject,message,contactPhone,whatsapp,config.consent_version,filename,fileName,mime,source]),{category:b.category,subject,contactPhone,whatsapp});
       res.status(201).json({reference,message:'Your enquiry has been recorded for the studio.'});
     }catch(error){if(filename)await unlink(path.join(root,'storage/uploads',filename)).catch(()=>{});throw error;}
   });

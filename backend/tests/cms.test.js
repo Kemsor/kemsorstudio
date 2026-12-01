@@ -72,7 +72,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -247,6 +247,34 @@ test('All public enquiry categories reach the mail transport',async()=>{
  }}finally{
   await rows(db,"DELETE FROM cms_email_outbox WHERE recipient LIKE 'enquiry-%@example.test'");
   await rows(db,"DELETE FROM cms_enquiries WHERE email LIKE 'enquiry-%@example.test'");
+ }
+});
+
+test('Contact enquiries save independent international numbers and include them in the receipt',async()=>{
+ const guest=request.agent(app),csrf=(await guest.get('/api/csrf')).body.token;
+ const email='contact-number-test@example.test';
+ const enquiry={category:'general',name:'Contact test',email,subject:'Phone details',message:'Test only',consent:true,source:'/contact/',
+  contact_phone_code:'+91',contact_phone:'98765 43210',whatsapp_code:'+44',whatsapp:'7700-900123'};
+ const submit=fields=>guest.post('/api/enquiries').set('X-CSRF-Token',csrf).send({...enquiry,...fields});
+ try{
+  await rows(db,'DELETE FROM cms_rate_limits');
+  await submit({whatsapp_code:''}).expect(422);
+  await submit({contact_phone:'+919876543210'}).expect(422);
+  await submit({contact_phone_code:'+999'}).expect(422);
+  const result=await submit({}).expect(201);
+  const [record]=await rows(db,'SELECT id,contact_phone,whatsapp FROM cms_enquiries WHERE email=?',[email]);
+  assert.equal(record.contact_phone,'+919876543210');
+  assert.equal(record.whatsapp,'+447700900123');
+  const detail=await manager.get(`/admin/enquiries/${record.id}`).expect(200);
+  assert.match(detail.text,/href="tel:\+919876543210"/);
+  assert.match(detail.text,/href="https:\/\/wa.me\/447700900123"/);
+  const delivered=await checkFormEmail(result.body.reference,email);
+  assert.match(delivered.text,/Contact number: \+919876543210/);
+  assert.match(delivered.text,/WhatsApp number: \+447700900123/);
+ }finally{
+  await rows(db,'DELETE FROM cms_email_outbox WHERE recipient=?',[email]);
+  await rows(db,'DELETE FROM cms_enquiries WHERE email=?',[email]);
+  await rows(db,'DELETE FROM cms_rate_limits');
  }
 });
 

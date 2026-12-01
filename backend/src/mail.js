@@ -15,7 +15,13 @@ export function receipt(kind, id, name, details={}) {
     ? 'Thank you for your interest in working with Kemsor. We have received your application. Our team will review it and contact you if your profile matches the opportunity.'
     : 'Thank you for contacting Kemsor. We have received your enquiry. Our team will review your message and get back to you.';
   const category=kind==='enquiry'&&Object.hasOwn(categories,details.category)?categories[details.category]:null;
-  const enquiryDetails=category?`Enquiry type: ${category}\n${details.subject?`Enquiry subject: ${details.subject}\n`:''}\n`:'';
+  const enquiryDetails=category?[
+    `Enquiry type: ${category}`,
+    details.subject&&`Enquiry subject: ${details.subject}`,
+    details.contactPhone&&`Contact number: ${details.contactPhone}`,
+    details.whatsapp&&`WhatsApp number: ${details.whatsapp}`,
+    '\n'
+  ].filter(Boolean).join('\n'):'';
   return {reference,subject:`${subject}${category?` — ${category}`:''} | ${reference}`,body:`Hello ${name},\n\n${message}\n\n${enquiryDetails}Your reference: ${reference}\n\nKemsor Studios`};
 }
 

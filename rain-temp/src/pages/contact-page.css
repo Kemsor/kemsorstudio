@@ -19,6 +19,18 @@ html body #top.creative-site.site-page-contact #main.inner-page .contact-simple 
 html body #top.creative-site.site-page-contact #main.inner-page .contact-simple .cms-enquiry-form{width:100%;margin:0;padding:clamp(18px,2vw,28px)}
 html body #top.creative-site.site-page-contact #main.inner-page .contact-simple .form-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 html body #top.creative-site.site-page-contact #main.inner-page .contact-simple :is(input,select,textarea){box-sizing:border-box;min-width:0;max-width:100%}
+.contact-simple .enquiry-phone-field {
+ min-width:0;margin:0;padding:0;border:0;
+}
+.contact-simple .enquiry-phone-field legend {
+ padding:0;margin:0 0 8px;font-weight:700;
+}
+.contact-simple .enquiry-phone-inputs {
+ display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;
+}
+.contact-simple .enquiry-phone-inputs label {font-size:.82rem}
+.contact-simple .enquiry-phone-inputs :is(input,select) {width:100%}
+.contact-simple .enquiry-phone-field small {display:block;margin-top:7px;font-size:.78rem;color:#625749}
 html body #top.creative-site.site-page-contact #main.inner-page .contact-simple .check{overflow-wrap:anywhere}
 html body #top.creative-site.site-page-contact #main.inner-page .ep-hero .ep-width{width:100%;max-width:none;margin:0}
 html body #top.creative-site.site-page-contact #main.inner-page .ep-hero .ep-hero-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,56px);width:100%}

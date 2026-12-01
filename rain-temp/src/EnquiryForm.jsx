@@ -1,9 +1,36 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { cmsApi, useCms } from './CmsContent';
 import { TaskLoader } from './Loading';
 import EnquirySuccess from './EnquirySuccess';
 import categories from '../../shared/enquiry-categories.json';
-export default function EnquiryForm({ standalone = false, title = 'Studio enquiry', initialCategory = 'business', initialSubject = '', showHeading = true, artistBrief, sectionId = 'send-enquiry' }) {
+import callingCodes from '../../shared/country-calling-codes.json';
+
+const regionNames = new Intl.DisplayNames(['en-IN'], { type: 'region' });
+const countryOptions = Object.entries(callingCodes)
+  .map(([country, code]) => ({ country, code: `+${code}`, name: regionNames.of(country) }))
+  .sort((a, b) => Number(b.country === 'IN') - Number(a.country === 'IN') || a.name.localeCompare(b.name));
+
+function PhoneFields({ name, label, autoComplete }) {
+  const id = useId();
+  const [country, setCountry] = useState('IN');
+  return <fieldset className="enquiry-phone-field story-field">
+    <legend>{label}</legend>
+    <div className="enquiry-phone-inputs">
+      <label htmlFor={`${id}-country`}>Country code
+        <select id={`${id}-country`} aria-label={`${label} country code`} value={country} onChange={event => setCountry(event.target.value)} autoComplete={autoComplete ? 'tel-country-code' : 'off'} required>
+          {countryOptions.map(option => <option key={option.country} value={option.country}>{option.code} {option.name}</option>)}
+        </select>
+      </label>
+      <input type="hidden" name={`${name}_code`} value={`+${callingCodes[country]}`}/>
+      <label htmlFor={id}>Number
+        <input id={id} name={name} aria-label={label} aria-describedby={`${id}-hint`} type="tel" inputMode="tel" autoComplete={autoComplete ? 'tel-national' : 'off'} required maxLength="30"/>
+      </label>
+    </div>
+    <small id={`${id}-hint`}>Enter the number without its country code.</small>
+  </fieldset>;
+}
+
+export default function EnquiryForm({ standalone = false, title = 'Studio enquiry', initialCategory = 'business', initialSubject = '', showHeading = true, artistBrief, requireContactNumbers = false, sectionId = 'send-enquiry' }) {
   const { settings, connected } = useCms();
   const request = useRef(null);
   const mounted = useRef(true);
@@ -58,6 +85,10 @@ export default function EnquiryForm({ standalone = false, title = 'Studio enquir
         {artistBrief ? <input type="hidden" name="category" value={initialCategory}/> : <label>Enquiry category<select name="category" required defaultValue={initialCategory} onChange={event=>setSelectedCategory(event.target.value)}>{Object.entries(categories).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>}
         <label>Your name<input name="name" required maxLength="100" autoComplete="name" /></label>
         <label>Email<input type="email" name="email" required maxLength="254" autoComplete="email" /></label>
+        {requireContactNumbers && <>
+          <PhoneFields name="contact_phone" label="Contact number" autoComplete/>
+          <PhoneFields name="whatsapp" label="WhatsApp number"/>
+        </>}
         {artistBrief ? <>
           <label>Phone<input name="phone" type="tel" required maxLength="50" autoComplete="tel"/></label>
           <label>What’s it for?<select name="shoot_goal" required value={artistBrief.purpose} onChange={event=>artistBrief.setPurpose(event.target.value)}>
