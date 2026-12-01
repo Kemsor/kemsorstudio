@@ -5,19 +5,25 @@ import './gallery-page.css';
 const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 
 function GalleryCard({item}){
- const photo=item.image_id&&<img src={`/media/${item.image_id}`} alt={item.alt||''} loading="lazy" decoding="async"/>;
+ const imageUrl=item.image_id?`/media/${item.image_id}`:undefined;
+ const photo=imageUrl&&<img src={imageUrl} alt={item.alt||''} loading="lazy" decoding="async"/>;
  const date=dateFormat.format(new Date(item.item_date+'T00:00Z'));
  const video=item.kind==='video';
- const watch=item.destination||`/media/${item.video_id}/video.mp4`;
+ const videoUrl=item.video_id?`/media/${item.video_id}/video.mp4`:undefined;
+ const destination=item.destination||(video&&videoUrl);
  return <article className="studio-gallery-card">
-  {video?<div className="studio-gallery-image">
-   {photo||<Play size={38} aria-hidden="true"/>}
-  </div>:item.destination?<a className="studio-gallery-image" href={item.destination} aria-label={`Open ${item.title}`}>{photo}</a>:<div className="studio-gallery-image">{photo}</div>}
+  {videoUrl?<div className="studio-gallery-media studio-gallery-player">
+   <video src={videoUrl} poster={imageUrl} controls playsInline preload="metadata" aria-label={item.title}/>
+  </div>:video?<div className="studio-gallery-media">
+   {photo||<div className="studio-gallery-video-placeholder"><Play size={32} aria-hidden="true"/></div>}
+  </div>:item.destination?<a className="studio-gallery-media" href={item.destination} aria-label={`Open ${item.title}`}>{photo}</a>:<div className="studio-gallery-media">{photo}</div>}
   <div className="studio-gallery-card-copy">
-   <time dateTime={item.item_date}>{date}</time>
    <h3>{item.title}</h3>
    {item.description&&<p>{item.description}</p>}
-   {video&&<a className="studio-gallery-watch" href={watch} aria-label={`View ${item.title}`}>View <ArrowUpRight size={16} aria-hidden="true"/></a>}
+   <div className="studio-gallery-card-meta">
+    <time dateTime={item.item_date}>{date}</time>
+    {destination&&<a className="studio-gallery-watch" href={destination} aria-label={video?`View ${item.title}`:`Visit link for ${item.title}`}>{video?'View':'Visit link'} <ArrowUpRight size={16} aria-hidden="true"/></a>}
+   </div>
   </div>
  </article>;
 }
