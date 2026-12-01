@@ -80,8 +80,44 @@ html body #top.creative-site #main #productions.motion-work p{font:400 14px/1.7 
 @media(prefers-reduced-motion:reduce){#productions.motion-work .mw-slide-track{transition:none}}
 #productions.motion-work[data-reduced=true] .mw-slide-track{transition:none}
 
-#productions.motion-work .mw-card.mw-poster{background:#100e0b}
-#productions.motion-work .mw-card.mw-poster>img{object-fit:contain;object-position:center;filter:none}
+#productions.motion-work .mw-card.mw-framed-art{
+ background:
+  radial-gradient(ellipse at 4% 30%,#856032 0%,transparent 51%),
+  radial-gradient(ellipse at 97% 43%,#673e26 0%,transparent 50%),
+  #21170f;
+}
+#productions.motion-work .mw-card.mw-framed-art>img{
+ object-fit:contain;object-position:center;filter:none;
+}
+#productions.motion-work .mw-backdrop{
+ position:absolute;inset:0;overflow:hidden;pointer-events:none;
+}
+#productions.motion-work .mw-backdrop>div{
+ position:absolute;inset-block:0;width:43%;overflow:hidden;
+ opacity:.35;
+}
+#productions.motion-work .mw-backdrop-prev{
+ left:0;mask-image:linear-gradient(90deg,#000 18%,transparent 97%);
+}
+#productions.motion-work .mw-backdrop-next{
+ right:0;mask-image:linear-gradient(270deg,#000 18%,transparent 97%);
+}
+#productions.motion-work .mw-backdrop img{
+ display:block;width:100%;height:100%;max-width:none;object-fit:cover;
+ filter:sepia(.7) saturate(.65) blur(4px);transform:scale(1.06);
+}
+#productions.motion-work .mw-backdrop .studio-image-needed{display:none}
+#productions.motion-work .mw-backdrop::after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(0deg,#1a110ae6 0%,transparent 43%,#4f35233d 100%);
+}
+#productions.motion-work .mw-slide-details{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:18px;
+}
+#productions.motion-work .mw-framed-caption{
+ display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-top:16px;overflow-wrap:anywhere;
+}
+#productions.motion-work .mw-framed-caption small{color:#e1c59b}
 
 #productions.motion-work .mw-release-title{margin:0 0 12px;color:#e5b765;text-align:center;font:500 clamp(14px,1.2vw,18px)/1.5 Inter,sans-serif;letter-spacing:0;text-transform:none}
 

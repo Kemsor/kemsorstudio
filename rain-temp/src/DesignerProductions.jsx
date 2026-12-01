@@ -20,6 +20,19 @@ const releaseNote=metadata=>{
  return `${metadata.production_stage==='released'?'Released':'Release date'} · ${releaseDateFormat.format(date)}`;
 };
 const priorCopy = (key, fallback) => cmsText('DesignerProductions', key, fallback);
+const imageSlot=item=>item.production||item.hasEditedImage?undefined:item.poster?'DesignerProductions-poster':'DesignerProductions-1';
+const artworkKey=item=>`${item.id}:${item.image}`;
+
+function NeighborArtwork({item}){
+ if(!item?.image)return null;
+ return <StudioImage
+  mediaSlot={imageSlot(item)}
+  src={item.image}
+  alt=""
+  altOverride=""
+  loading="lazy"
+ />;
+}
 
 export default function DesignerProductions({reduced=false}){
  const {entries}=useCms();
@@ -65,9 +78,11 @@ export default function DesignerProductions({reduced=false}){
  const slides=[...productionSlides,...referenceSlides.filter(item=>item.id!=='featured'||!productionSlides.some(slide=>slide.replacesFeatured))];
  const [position,setPosition]=useState(0);
  const [paused,setPaused]=useState(false);
+ const [portraitImages,setPortraitImages]=useState({});
  const count=slides.length;
  const active=count?position%count:0;
  const selected=slides[active];
+ const hasFramedArtwork=item=>Boolean(item.image&&(item.poster||portraitImages[artworkKey(item)]));
  const advance=direction=>setPosition(index=>(index+direction+count)%count);
  useEffect(()=>{
   if(reduced||paused||count<2)return;
@@ -88,13 +103,41 @@ export default function DesignerProductions({reduced=false}){
    {selected&&<div className="mw-gallery-wrap" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocusCapture={()=>setPaused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setPaused(false)}}>
     {selected.note&&<p className="mw-release-title">{selected.note}</p>}
     <div className="mw-gallery" role="region" aria-roledescription="carousel" aria-label="Productions and references" tabIndex={0} onKeyDown={event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();advance(event.key==='ArrowLeft'?-1:1)}}}>
-     <div className="mw-slide-track" style={{transform:`translateX(-${active*100}%)`}}>{slides.map((item,index)=><article key={item.id} className={`mw-card${active===index?' is-active':''}${item.poster?' mw-poster':''}${item.image?'':' mw-no-art'}`} aria-hidden={active!==index} aria-label={`${index+1} of ${count}`}>
-      {item.image&&<StudioImage mediaSlot={item.production||item.hasEditedImage?undefined:item.poster?'DesignerProductions-poster':'DesignerProductions-1'} src={item.image} alt={item.production?item.alt:item.poster?defaults.slides[0].alt:''} altOverride={item.production?undefined:item.alt} loading="lazy" decoding="async" width="640" height="900"/>}
-      {item.showCaption&&<><span className="mw-scrim" aria-hidden="true"/><div className="mw-caption"><small>{item.category}</small><strong>{item.title}</strong>{!item.production&&!item.poster&&<span>{copy('referenceLabel','a933db72f5fd6764')}</span>}</div></>}
-     </article>)}</div>
+     <div className="mw-slide-track" style={{transform:`translateX(-${active*100}%)`}}>{slides.map((item,index)=>{
+      const imageKey=artworkKey(item);
+      const framed=hasFramedArtwork(item);
+      const neighbor=offset=>slides[(index+offset+count)%count];
+      return <article key={item.id} className={`mw-card${active===index?' is-active':''}${framed?' mw-framed-art':''}${item.image?'':' mw-no-art'}`} aria-hidden={active!==index} aria-label={`${index+1} of ${count}`}>
+       {framed&&count>1&&<div className="mw-backdrop" aria-hidden="true">
+        <div className="mw-backdrop-prev"><NeighborArtwork item={neighbor(-1)}/></div>
+        <div className="mw-backdrop-next"><NeighborArtwork item={neighbor(1)}/></div>
+       </div>}
+       {item.image&&<StudioImage
+        mediaSlot={imageSlot(item)}
+        src={item.image}
+        alt={item.production?item.alt:item.poster?defaults.slides[0].alt:''}
+        altOverride={item.production?undefined:item.alt}
+        loading="lazy"
+        width="640"
+        height="900"
+        onLoad={event=>{
+         const image=event.currentTarget;
+         const portrait=image.naturalWidth<=image.naturalHeight;
+         setPortraitImages(current=>Boolean(current[imageKey])===portrait?current:{...current,[imageKey]:portrait});
+        }}
+       />}
+       {item.showCaption&&!framed&&<><span className="mw-scrim" aria-hidden="true"/><div className="mw-caption"><small>{item.category}</small><strong>{item.title}</strong>{!item.production&&!item.poster&&<span>{copy('referenceLabel','a933db72f5fd6764')}</span>}</div></>}
+      </article>;
+     })}</div>
      {count>1&&<div className="mw-slide-controls"><button type="button" onClick={()=>advance(-1)} aria-label="Previous slide">←</button><span>{active+1} / {count}</span><button type="button" onClick={()=>advance(1)} aria-label="Next slide">→</button></div>}
     </div>
-    {selected.href&&<a className="mw-format-link" href={selected.href}>{selected.production?"View production":`Explore ${selected.category}`}<SiteIcon name="arrow" size={18}/></a>}
+    <div className="mw-slide-details">
+     {selected.showCaption&&hasFramedArtwork(selected)&&<div className="mw-framed-caption">
+      <strong>{selected.title}</strong>
+      <small>{selected.category}{!selected.production&&!selected.poster&&` · ${copy('referenceLabel','a933db72f5fd6764')}`}</small>
+     </div>}
+     {selected.href&&<a className="mw-format-link" href={selected.href}>{selected.production?"View production":`Explore ${selected.category}`}<SiteIcon name="arrow" size={18}/></a>}
+    </div>
    </div>}
   </div>
  </section>;
