@@ -36,6 +36,7 @@ const footerGroup = page => resources.has(page.key)?'connected':
 export const footerMenu = footerDefaults.map(group=>{
  const links=[...group.links,...otherFooterPages.filter(page=>footerGroup(page)===group.id).map(optionalLink)];
  if(group.id==='connected')links.push({id:'gallery',label:'Gallery',page:'gallery',href:pageHref('gallery')});
+ if(group.id==='explore')links.push({id:'casting-calls',label:'Casting Calls',href:`${pageHref('casting')}#casting-calls`});
  return {...group,links};
 });
 
