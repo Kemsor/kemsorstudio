@@ -45,15 +45,16 @@ test('Artists can register, edit their profile, log out/in and appear only after
  assert.equal((await rows(db,'SELECT status FROM cms_email_outbox WHERE talent_account_id=?',[user.id]))[0].status,'sent');
  await account.agent.get('/api/talent/workspace').expect(200);
  await post(account,'/api/talent/profile',{name:'Artist registration fixture',profession:'Actor',city:'Dehradun',languages:'Hindi, English',skills:'Acting',bio:'Isolated automated test',visible:true}).then(res=>assert.equal(res.status,200));
- assert.equal((await request(app).get('/api/talent')).body.people.length,0);
+ await request(app).get('/api/talent').expect(401);
+ assert.equal((await account.agent.get('/api/talent').expect(200)).body.people.length,0);
  const review=await admin.get(`/admin/talent/${user.id}`).expect(200);assert.match(review.text,/Artist registration fixture/);
  await admin.post(`/admin/talent/${user.id}`).type('form').send({_csrf:adminCsrf,status:'approved',contact_checked:'on'}).expect(302);
- const listing=(await request(app).get('/api/talent?city=Dehradun&profession=Actor&language=Hindi')).body;assert.equal(listing.people[0].id,user.id);assert.equal(listing.people[0].email,undefined);
+ const listing=(await account.agent.get('/api/talent?city=Dehradun&profession=Actor&language=Hindi').expect(200)).body;assert.equal(listing.people[0].id,user.id);assert.equal(listing.people[0].email,undefined);
  await post(account,'/api/talent/logout',{}).then(res=>assert.equal(res.status,200));assert.equal((await account.agent.get('/api/talent/session')).body.user,null);
  await post(account,'/api/talent/login',{email:user.email,password,role:'hirer'}).then(res=>assert.equal(res.status,401));
  assert.equal((await account.agent.get('/api/talent/session')).body.user,null);
  await post(account,'/api/talent/login',{email:user.email,password,role:'artist'}).then(res=>assert.equal(res.status,200));assert.equal((await account.agent.get('/api/talent/session')).body.user.id,user.id);
- await post(account,'/api/talent/profile',{name:'Artist registration fixture',visible:false}).then(res=>assert.equal(res.status,200));assert.equal((await request(app).get('/api/talent')).body.people.length,0);
+ await post(account,'/api/talent/profile',{name:'Artist registration fixture',visible:false}).then(res=>assert.equal(res.status,200));assert.equal((await account.agent.get('/api/talent').expect(200)).body.people.length,0);
 });
 test('All 42 filmmaking roles across all eight departments register, retain their specialty and receive a workspace',async()=>{
  let count=0;

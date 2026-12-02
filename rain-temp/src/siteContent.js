@@ -46,6 +46,7 @@ export function applyNavigation(items,prefix='header',overrides=getSiteModule('n
    if(Object.hasOwn(overrides,`${key}.${name}`))value[name]=overrides[`${key}.${name}`];
   }
   if(value.href)value.href=currentNavigationHref(value.href);
+  if(value.page==='find-talent'&&/^find talent$/i.test(value.label))value.label='Talent Hunt';
   for(const name of ['groups','links']){
    if(item[name])value[name]=applyNavigation(item[name],`${key}.${name}`,overrides);
   }

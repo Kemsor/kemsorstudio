@@ -1145,14 +1145,14 @@
       },
       {
         "key": "29e728740e1c0e31",
-        "label": "related: Talent Network: Find Talent",
-        "default": "Talent Network: Find Talent",
+        "label": "related: Talent Hunt",
+        "default": "Talent Hunt",
         "type": "text"
       },
       {
         "key": "b179c93d4ec09414",
-        "label": "related: Find talent",
-        "default": "Find talent",
+        "label": "related: Talent Hunt",
+        "default": "Talent Hunt",
         "type": "text"
       },
       {
@@ -1343,8 +1343,8 @@
       },
       {
         "key": "4264c1ef25a49993",
-        "label": "Find talent",
-        "default": "Find talent",
+        "label": "Talent Hunt",
+        "default": "Talent Hunt",
         "type": "text"
       },
       {
@@ -18677,8 +18677,8 @@
       },
       {
         "key": "ae47e46e8e95461c",
-        "label": "panels: Find talent",
-        "default": "Find talent",
+        "label": "panels: Talent Hunt",
+        "default": "Talent Hunt",
         "type": "text"
       },
       {

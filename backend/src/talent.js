@@ -66,12 +66,17 @@ export function talentRouter(db,{imageKind}){
   const file=req.files?.image?.[0];fail(file,'Choose a portrait photo.');const kind=imageKind(file);fail(kind,'Use a valid PNG, JPEG or WebP photo.');await mkdir(storage,{recursive:true});const filename=`${randomUUID()}.${kind[0]}`;await writeFile(new URL(filename,storage),file.buffer,{mode:0o600});
   let conn;try{conn=await db.getConnection();await conn.beginTransaction();const account=(await rows(conn,"SELECT id,name FROM talent_accounts WHERE id=? AND status!='suspended' FOR UPDATE",[req.member.id]))[0];fail(account,'Member account is unavailable.',404);const result=await rows(conn,'INSERT INTO cms_media(filename,original_name,mime,size,alt,created_by) VALUES(?,?,?,?,?,NULL)',[filename,path.basename(file.originalname).slice(0,255),kind[1],file.size,`${account.name} portfolio portrait`]);await rows(conn,"UPDATE talent_accounts SET image_id=?,status='pending' WHERE id=?",[result.insertId,req.member.id]);await conn.commit();res.json({ok:true});}catch(e){await conn?.rollback();await unlink(new URL(filename,storage)).catch(()=>{});throw e;}finally{conn?.release();}
  });
- router.get('/api/talent',async(req,res)=>{
+ router.get('/api/talent',member,async(req,res)=>{
   const q=value(req.query.q,100),city=value(req.query.city,100),profession=value(req.query.profession,100),language=value(req.query.language,100);const page=Math.max(1,Math.min(100,Number(req.query.page)||1));
   const filterOptions=await rows(db,"SELECT city,profession,languages FROM talent_accounts WHERE role='artist' AND status='approved' AND contact_checked=1 AND visible=1");
   const people=await rows(db,`SELECT ${publicFields} FROM talent_accounts WHERE role='artist' AND status='approved' AND contact_checked=1 AND visible=1 AND (name LIKE ? OR skills LIKE ?) AND city LIKE ? AND profession LIKE ? AND languages LIKE ? ORDER BY updated_at DESC LIMIT 24 OFFSET ${(page-1)*24}`,[`%${q}%`,`%${q}%`,`%${city}%`,`%${profession}%`,`%${language}%`]);res.json({people,page,filters:{city:[...new Set(filterOptions.map(p=>p.city).filter(Boolean))].sort(),profession:[...new Set(filterOptions.map(p=>p.profession).filter(Boolean))].sort(),language:[...new Set(filterOptions.flatMap(p=>p.languages.split(',').map(v=>v.trim())).filter(Boolean))].sort()}});
  });
- router.get('/api/talent/person/:id',async(req,res)=>{const p=(await rows(db,`SELECT ${publicFields} FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1`,[req.params.id]))[0];fail(p,'Profile not found.',404);res.json({person:p});});
+ router.get('/api/talent/person/:id',member,async(req,res)=>{
+  fail(/^[1-9]\d{0,9}$/.test(req.params.id),'Profile not found.',404);
+  const [person]=await rows(db,`SELECT ${publicFields} FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1`,[req.params.id]);
+  fail(person,'Profile not found.',404);
+  res.json({person});
+ });
  router.get('/api/talent/workspace',member,async(req,res)=>{
   const saved=req.member.role==='hirer'?await rows(db,`SELECT a.${publicFields.replaceAll(',',',a.')} FROM talent_shortlists s JOIN talent_accounts a ON a.id=s.artist_id WHERE s.account_id=? AND a.status='approved' AND a.visible=1 AND a.contact_checked=1`,[req.member.id]):[];
   const enquiries=await rows(db,'SELECT e.id,e.project,e.message,e.status,e.created_at,a.name AS other_name FROM talent_enquiries e JOIN talent_accounts a ON a.id=IF(e.sender_id=?,e.artist_id,e.sender_id) WHERE e.sender_id=? OR e.artist_id=? ORDER BY e.id DESC',[req.member.id,req.member.id,req.member.id]);res.json({saved,enquiries});

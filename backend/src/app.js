@@ -475,9 +475,18 @@ export function createApp(db, options={}) {
     res.redirect('/admin/media?saved=1');
   });
   app.get(['/media/:id','/media/:id/video.mp4','/media/:id/document.pdf','/media/:id/captions.vtt'],async(req,res)=>{
-    const owner=(await rows(db,'SELECT id,status,visible,contact_checked FROM talent_accounts WHERE image_id=?',[req.params.id]))[0];
-    if(owner && !(owner.status==='approved' && owner.visible && owner.contact_checked) && req.session.memberId!==owner.id && req.user?.role!=='admin')return res.status(404).end();
-    const image=(await rows(db,'SELECT filename,mime,private_epk FROM cms_media WHERE id=?',[req.params.id]))[0];ensure(image,'Image not found.',404);
+    const image=(await rows(db,'SELECT filename,mime,private_epk,created_by,alt FROM cms_media WHERE id=?',[req.params.id]))[0];ensure(image,'Image not found.',404);
+    const owner=(await rows(db,'SELECT id,role,status,visible,contact_checked FROM talent_accounts WHERE image_id=?',[req.params.id]))[0];
+    // Talent uploads use this portrait description even after a member replaces their photo.
+    const talentPortrait=owner||(!image.created_by&&/^[a-f0-9-]{36}\.(?:png|jpe?g|webp)$/.test(image.filename)&&image.alt?.endsWith(' portfolio portrait'));
+    if(talentPortrait){
+      res.set('Cache-Control','private, no-store');
+      if(req.user?.role!=='admin'){
+        const permitted=owner&&owner.status!=='suspended'&&(owner.id===req.session.memberId||
+          (owner.role==='artist'&&owner.status==='approved'&&owner.visible&&owner.contact_checked));
+        if(!permitted||!req.session.memberId||!(await rows(db,"SELECT id FROM talent_accounts WHERE id=? AND status<>'suspended'",[req.session.memberId])).length)return res.status(404).end();
+      }
+    }
     if(image.mime==='application/pdf'&&!canEdit(req.user)){
       const privateUse=await rows(db,`SELECT id FROM cms_entries WHERE type='production' AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.epk_url'))=? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.epk_mode')),'public')<>'public' LIMIT 1`,[`/media/${req.params.id}/document.pdf`]);
       ensure(!image.private_epk&&!privateUse.length,'Media not found.',404);
@@ -485,7 +494,7 @@ export function createApp(db, options={}) {
     const suffix=req.path.split('/').at(-1);const expected={'video.mp4':'video/mp4','document.pdf':'application/pdf','captions.vtt':'text/vtt'}[suffix];ensure(!expected||image.mime===expected,'Media not found.',404);
     if(image.mime==='application/pdf')res.set('Content-Disposition','attachment; filename="kemsor-resource.pdf"');
     const directory=bundledNewsPhotos.has(image.filename)?'public/news-assets':'storage/uploads';
-    res.set({'Content-Type':image.mime,'Cache-Control':owner?'private, no-store':'public, max-age=86400'});res.sendFile(path.join(root,directory,image.filename));
+    res.set({'Content-Type':image.mime,'Cache-Control':talentPortrait?'private, no-store':'public, max-age=86400'});res.sendFile(path.join(root,directory,image.filename));
   });
   app.get('/admin/enquiries',manager,async(req,res)=>{
     const {section,state,where:scope,params:scopeParams}=enquiryListScope(req.query),workflow=workflowFilters(req.query,req.user.id,'enquiry');
@@ -495,7 +504,7 @@ export function createApp(db, options={}) {
     const total=Number((await rows(db,`SELECT COUNT(*) AS total FROM cms_enquiries ${where}`,params))[0].total);
     const summary=await workflowSummary(db,'cms_enquiries',`${scope} AND ${workflow.withoutDue} ${tail}`,params,workflow.active);
     const table=tableView(req,total,{name:'name',subject:'subject',category:'category',status:'status',received:'created_at',follow_up:followUpOrder('enquiry')},'follow_up',{section,status:state,category,q:search,owner:workflow.owner,priority:workflow.priority,due:workflow.due},'asc');
-    const enquiries=await rows(db,`SELECT id,category,name,email,subject,status,created_at,assigned_to,priority,follow_up_at,next_action,(SELECT CONCAT(u.name,IF(u.active=0,' (inactive)','')) FROM cms_users u WHERE u.id=cms_enquiries.assigned_to) AS assigned_name FROM cms_enquiries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
+    const enquiries=await rows(db,`SELECT id,category,name,email,contact_phone,whatsapp,subject,status,created_at,assigned_to,priority,follow_up_at,next_action,(SELECT CONCAT(u.name,IF(u.active=0,' (inactive)','')) FROM cms_users u WHERE u.id=cms_enquiries.assigned_to) AS assigned_name FROM cms_enquiries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
     res.render('enquiries',{enquiries,state,category,search,table,section,workflow,summary,followUpState});
   });
   app.get('/admin/enquiries/export.csv',manager,async(req,res)=>{

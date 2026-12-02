@@ -265,6 +265,10 @@ test('Contact enquiries save independent international numbers and include them 
   const [record]=await rows(db,'SELECT id,contact_phone,whatsapp FROM cms_enquiries WHERE email=?',[email]);
   assert.equal(record.contact_phone,'+919876543210');
   assert.equal(record.whatsapp,'+447700900123');
+  const inbox=await manager.get('/admin/enquiries?q=contact-number-test').expect(200);
+  assert.match(inbox.text,/<th scope="col">Contact number<\/th><th scope="col">WhatsApp number<\/th>/);
+  assert.match(inbox.text,/href="tel:\+919876543210"/);
+  assert.match(inbox.text,/href="https:\/\/wa.me\/447700900123"/);
   const detail=await manager.get(`/admin/enquiries/${record.id}`).expect(200);
   assert.match(detail.text,/href="tel:\+919876543210"/);
   assert.match(detail.text,/href="https:\/\/wa.me\/447700900123"/);
@@ -343,7 +347,9 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  await post(request.agent(app),'/api/talent/register',{name:'Invalid professional',email:'invalid-role@example.test',password:'A-long-member-password',role:'hirer',department:'Camera Department',specialty:'Producer',adult:true,consent:true}).then(r=>assert.equal(r.status,422));
  await post(hirer,'/api/talent/profile',{name:h.name,department:'Camera Department',specialty:'Producer'}).then(r=>assert.equal(r.status,422));
  await post(artist,'/api/talent/profile',{name:'Test Artist',profession:'Actor',city:'Mumbai',languages:'Hindi',skills:'Dance',bio:'Synthetic test profile',visible:true}).then(r=>assert.equal(r.status,200));
- assert.equal((await request(app).get('/api/talent')).body.people.length,0);
+ await request(app).get('/api/talent').expect(401);
+ assert.equal((await hirer.get('/api/talent').expect(200)).body.people.length,0);
+ await hirer.get(`/api/talent/person/${a.id}`).expect(404);
  await post(hirer,`/api/talent/shortlists/${a.id}`,{}).then(r=>assert.equal(r.status,403));
  const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWN4O83kPwgzwBgAYgIK2V6WzBUAAAAASUVORK5CYII=','base64');
  const photoCsrf=(await artist.get('/api/csrf')).body.token;
@@ -357,8 +363,12 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  assert.ok(!(await manager.get('/admin/notifications.json')).body.items.some(n=>n.key.startsWith('talent:')));
  assert.match(review.text,/Test Artist/);
  for(const id of [a.id,h.id])await admin.post(`/admin/talent/${id}`).type('form').send({_csrf:csrfAdmin,status:'approved',contact_checked:'on'}).expect(302);
- await request(app).get(`/media/${photoId}`).expect(200);
- const directoryResult=(await request(app).get('/api/talent?city=Mumbai')).body;assert.ok(directoryResult.filters.city.includes('Mumbai'));assert.ok(directoryResult.filters.profession.includes('Actor'));assert.ok(directoryResult.filters.language.includes('Hindi'));const directory=directoryResult.people;assert.equal(directory.length,1);assert.equal(directory[0].email,undefined);assert.equal(directory[0].password_hash,undefined);
+ await request(app).get(`/media/${photoId}`).expect(404).expect('Cache-Control','private, no-store');
+ await request(app).get(`/api/talent/person/${a.id}`).expect(401).expect('Cache-Control','no-store');
+ await hirer.get(`/media/${photoId}`).expect(200).expect('Cache-Control','private, no-store');
+ await hirer.get(`/api/talent/person/${a.id}`).expect(200).expect('Cache-Control','no-store');
+ await hirer.get(`/api/talent/person/${a.id}invalid`).expect(404);
+ const directoryResult=(await hirer.get('/api/talent?city=Mumbai').expect(200)).body;assert.ok(directoryResult.filters.city.includes('Mumbai'));assert.ok(directoryResult.filters.profession.includes('Actor'));assert.ok(directoryResult.filters.language.includes('Hindi'));const directory=directoryResult.people;assert.equal(directory.length,1);assert.equal(directory[0].email,undefined);assert.equal(directory[0].password_hash,undefined);
  await post(hirer,`/api/talent/shortlists/${a.id}`,{}).then(r=>assert.equal(r.status,200));
  assert.equal((await hirer.get('/api/talent/workspace')).body.saved[0].id,a.id);
  await post(hirer,'/api/talent/enquiries',{artistId:a.id,project:'Test production',message:'Synthetic enquiry'}).then(r=>assert.equal(r.status,201));

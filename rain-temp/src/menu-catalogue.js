@@ -6,7 +6,7 @@ import {getStudioContacts} from './studioContact.js';
 
 export const headerCta = {label:'Talk to studio',href:'/contact/'};
 const extraPages = [
- {key:'find-talent',label:'Find Talent'},
+ {key:'find-talent',label:'Talent Hunt'},
  {key:'script-to-production',label:'FilmDesk'},
  {key:'legal',label:'Legal'},
  {key:'privacy-policy',label:'Privacy Policy'},

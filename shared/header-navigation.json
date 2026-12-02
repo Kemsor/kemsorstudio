@@ -1,7 +1,7 @@
 [
   {
     "id": "talent",
-    "label": "Find Talent",
+    "label": "Talent Hunt",
     "page": "find-talent",
     "href": "/find-talent/"
   },

@@ -17,6 +17,9 @@ html body #top.creative-site.site-page-home #main #services.designer-services .d
   letter-spacing:0!important;
   font-feature-settings:'blwf' on,'cv09' on,'cv03' on,'cv04' on,'cv11' on;
 }
+html body #top.creative-site .creative-header .creative-nav-group a {
+  font-size:calc(var(--navigation-text-size) + 1px)!important;
+}
 html body #top.creative-site .creative-header :is(.creative-nav-trigger,.creative-nav-direct,.creative-nav-cta,.creative-nav-toggle,.header-login,.creative-nav-mobile-login),
 html body #top.creative-site.site-page-home #main #services.designer-services .ds-tabs button {
   text-transform:uppercase!important;
