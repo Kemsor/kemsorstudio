@@ -60,6 +60,8 @@ import './display-headings.css';
 import './navigation-type.css';
 import './mobile-navigation.css';
 import '../../backend/public/form-controls.css';
+import '../../backend/public/form-validation.css';
+import '../../backend/public/form-validation.js';
 import './reference-navigation.css';
 import './warm-background.css';
 import './inner-paper-images.css';
@@ -78,6 +80,7 @@ const memberAccess=(name,type)=>lazy(()=>import('./pages/TalentPages').then(modu
 const routes={
  'person-detail':lazy(()=>import('./pages/ProductionPersonPage')),
  'production-detail':lazy(()=>import('./pages/ProductionDetailPage')),
+ showreel:lazy(()=>import('./pages/ShowreelPage')),
  gallery:lazy(()=>import('./pages/GalleryPage')),
  'news-article':lazy(()=>import('./pages/NewsPage').then(module=>({default:module.NewsArticlePage}))),
  'sitemap':lazy(()=>import('./pages/SitemapPage')),

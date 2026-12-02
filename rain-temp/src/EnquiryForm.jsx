@@ -10,20 +10,20 @@ const countryOptions = Object.entries(callingCodes)
   .map(([country, code]) => ({ country, code: `+${code}`, name: regionNames.of(country) }))
   .sort((a, b) => Number(b.country === 'IN') - Number(a.country === 'IN') || a.name.localeCompare(b.name));
 
-function PhoneFields({ name, label, autoComplete }) {
+function PhoneFields({ name, label, autoComplete, required = true }) {
   const id = useId();
   const [country, setCountry] = useState('IN');
   return <fieldset className="enquiry-phone-field story-field">
-    <legend>{label}</legend>
+    <legend>{label}{!required && ' (optional)'}</legend>
     <div className="enquiry-phone-inputs">
       <label htmlFor={`${id}-country`}>Country code
-        <select id={`${id}-country`} aria-label={`${label} country code`} value={country} onChange={event => setCountry(event.target.value)} autoComplete={autoComplete ? 'tel-country-code' : 'off'} required>
+        <select id={`${id}-country`} aria-label={`${label} country code`} value={country} onChange={event => setCountry(event.target.value)} autoComplete={autoComplete ? 'tel-country-code' : 'off'} required={required}>
           {countryOptions.map(option => <option key={option.country} value={option.country}>{option.code} {option.name}</option>)}
         </select>
       </label>
       <input type="hidden" name={`${name}_code`} value={`+${callingCodes[country]}`}/>
       <label htmlFor={id}>Number
-        <input id={id} name={name} aria-label={label} aria-describedby={`${id}-hint`} placeholder="Number without country code" type="tel" inputMode="tel" autoComplete={autoComplete ? 'tel-national' : 'off'} required maxLength="30"/>
+        <input id={id} name={name} aria-label={label} aria-describedby={`${id}-hint`} placeholder="Number without country code" type="tel" inputMode="tel" data-phone-format="national" autoComplete={autoComplete ? 'tel-national' : 'off'} required={required} maxLength="30"/>
       </label>
     </div>
     <small id={`${id}-hint`}>Enter the number without its country code.</small>
@@ -65,7 +65,7 @@ export default function EnquiryForm({ standalone = false, title = 'Studio enquir
         xhr.open('POST', `${cmsApi}/enquiries`); xhr.setRequestHeader('X-CSRF-Token', token); xhr.timeout = 30000;
         xhr.upload.onprogress = event => { if (event.lengthComputable && mounted.current) setProgress(10 + Math.round(event.loaded / event.total * 70)); };
         xhr.upload.onload = () => { if (mounted.current) setProgress(90); };
-        xhr.onload = () => { let value; try { value = JSON.parse(xhr.responseText); } catch { reject(new Error('The enquiry service is unavailable. Please try again.')); return; } if (xhr.status >= 200 && xhr.status < 300) resolve(value); else reject(new Error(value.error || 'Could not send your enquiry.')); };
+        xhr.onload = () => { let value; try { value = JSON.parse(xhr.responseText); } catch { reject(new Error('The enquiry service is unavailable. Please try again.')); return; } if (xhr.status >= 200 && xhr.status < 300) resolve(value); else reject(Object.assign(new Error(value.error || 'Could not send your enquiry.'),{fields:value.fields})); };
         xhr.onerror = () => reject(new Error('Could not connect. Please check your connection and try again.'));
         xhr.ontimeout = () => reject(new Error('The request timed out. Check with the studio before sending again.'));
         xhr.onabort = () => reject(new Error('Sending was cancelled.'));
@@ -73,7 +73,7 @@ export default function EnquiryForm({ standalone = false, title = 'Studio enquir
       });
       if (!mounted.current) return;
       setProgress(100); setResult(response); form.reset(); artistBrief?.setPurpose('');
-    } catch (reason) { if (mounted.current) setError(reason.message); }
+    } catch (reason) { if (mounted.current && !window.formValidation.serverErrors(form,reason.fields)) setError(reason.message); }
     finally { request.current = null; if (mounted.current) setBusy(false); }
   };
   return <section className={standalone ? "partner-enquiry-page" : "page-section page-split"} id={sectionId}>
@@ -87,7 +87,7 @@ export default function EnquiryForm({ standalone = false, title = 'Studio enquir
         <label className={requireContactNumbers ? "story-field" : undefined}>Email<input type="email" name="email" placeholder="you@example.com" required maxLength="254" autoComplete="email" /></label>
         {requireContactNumbers && <>
           <PhoneFields name="contact_phone" label="Contact number" autoComplete/>
-          <PhoneFields name="whatsapp" label="WhatsApp number"/>
+          <PhoneFields name="whatsapp" label="WhatsApp number" required={false}/>
         </>}
         {artistBrief ? <>
           <label>Phone<input name="phone" type="tel" placeholder="e.g. +91 98765 43210" required maxLength="50" autoComplete="tel"/></label>

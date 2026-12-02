@@ -57,12 +57,12 @@
        <div class="casting-language-field">
         <label for="casting-<%= key %>"><%= field.label %></label>
         <ul class="casting-language-tags" aria-label="<%= field.label %> selected"></ul>
-        <input id="casting-<%= key %>" name="<%= key %>" value="<%= value(key) %>" maxlength="<%= field.max %>" aria-describedby="casting-<%= key %>-help" data-casting-language-input required>
+        <input id="casting-<%= key %>" name="<%= key %>" value="<%= value(key) %>" maxlength="<%= field.max %>" aria-describedby="casting-<%= key %>-help" data-casting-language-input data-required-label required>
         <small id="casting-<%= key %>-help">Press comma or Enter to add each language.</small>
        </div>
       <% }else{ %>
       <label>
-       <%= field?.label||'Audition or portfolio links (optional)' %>
+       <%= field?.label||'Audition or portfolio links (optional)' %><%= key==='whatsapp'?' (optional)':'' %>
        <% if(key==='gender'){ %>
         <select name="gender" required>
          <option value="" disabled <%= applicationOptions.genders.includes(value(key))?'':'selected' %>>Select gender</option>
@@ -78,7 +78,7 @@
        <% }else if(['address','experience','audition_links'].includes(key)){ %>
         <textarea name="<%= key %>" rows="<%= key==='experience'?4:2 %>" maxlength="<%= field?.max||8000 %>" <%= field?'required':'' %>><%= value(key) %></textarea>
        <% }else{ %>
-        <input name="<%= key %>" type="<%= type[key]||'text' %>" value="<%= value(key) %>" maxlength="<%= field.max %>" <%- type[key]==='number'?'min="0.01" step="0.01"':'' %> required>
+        <input name="<%= key %>" type="<%= type[key]||'text' %>" value="<%= value(key) %>" maxlength="<%= field.max %>" <%- type[key]==='number'?'min="0.01" step="0.01"':'' %><% if(type[key]==='tel'){ %> data-phone-format="international"<% } %><% if(key!=='whatsapp'){ %> required<% } %>>
        <% } %>
        <% if(help[key]){ %><small><%= help[key] %></small><% } %>
       </label>

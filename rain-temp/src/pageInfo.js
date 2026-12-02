@@ -1,4 +1,5 @@
 export const pageInfo = {
+ showreel:{label:'Showreel',title:'Showreel | Kemsor Studios',description:'Watch the latest showreels from Kemsor Studios and browse the full collection.'},
  gallery:{label:'Gallery',title:'Gallery | Kemsor Studios',description:'Photos and videos from Kemsor Studios, organised by date.'},
  "casting-call": {label:"Casting call",title:"Casting Call | Kemsor Studios",description:"View the roles, audition details and application dates for a Kemsor Studios casting call."},
  "career-application": {"label":"Career application","title":"Apply for Film & Production Roles | Career Application","description":"Share your CV, portfolio and experience to apply for film and production roles. Tell us about your skills and the kind of work you want to pursue."},

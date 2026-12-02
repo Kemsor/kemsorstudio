@@ -1,0 +1,11 @@
+  <div data-gallery-video>
+   <label>MP4 video
+    <select name="video_id" data-content-video data-keep-image-select <%- showreel?'required':'' %>>
+     <option value="">Choose a library video or upload below</option>
+     <% media.filter(asset=>asset.mime==='video/mp4').forEach(asset=>{ %>
+      <option value="<%= asset.id %>" <%= String(record.video_id)===String(asset.id)?'selected':'' %>><%= asset.original_name %><%= asset.alt?' · '+asset.alt:'' %></option>
+     <% }) %>
+    </select>
+    <small><%= showreel?'Choose an existing MP4 or upload a new one below.':'Add an MP4 or a destination URL.' %></small>
+   </label>
+  </div>

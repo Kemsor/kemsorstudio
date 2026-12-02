@@ -2,14 +2,19 @@ import categories from '../../shared/enquiry-categories.json' with {type:'json'}
 export {categories};
 export const statuses=['new','assigned','in_review','information_required','contacted','meeting_scheduled','qualified','accepted','converted','rejected','closed','spam'];
 export const followUpStatuses=['assigned','in_review','information_required','contacted','meeting_scheduled','qualified','accepted'];
+const partnershipCategories=['partnerships','brand','distribution','financing','partner_registration'];
 // Shared by the list and CSV export so dashboard links and exports show the same scope.
 export function enquiryListScope(query){
- const section=['all','other'].includes(query.section)?query.section:'contact';
+ const section=['all','other','partnerships'].includes(query.section)?query.section:'contact';
  const state=[...statuses,'follow_up'].includes(query.status)?query.status:'';
  const contact="COALESCE(source,'') REGEXP '(^|/)contact(/index[.]html|/)?([?].*)?$'";
- const source=section==='all'?'1=1':section==='contact'?contact:`NOT (${contact})`;
+ const partnership=`(category IN (${partnershipCategories.map(()=>'?').join(',')})
+  OR COALESCE(source,'') REGEXP '(^|/)partner-with-us(/index[.]html|/)?([?].*)?$'
+  OR (${contact} AND COALESCE(source,'') REGEXP '[?&](via=partnership|partner=(filmmakers|studios|co-producers|international-productions))(&|$)'))`;
+ const scopes={all:'1=1',contact,other:`NOT (${contact})`,partnerships:partnership};
+ const scopeParams=section==='partnerships'?partnershipCategories:[];
  const condition=state==='follow_up'?`status IN (${followUpStatuses.map(()=>'?').join(',')})`:'(?="" OR status=?)';
- return {section,state,where:`${source} AND ${condition}`,params:state==='follow_up'?followUpStatuses:[state,state]};
+ return {section,state,where:`${scopes[section]} AND ${condition}`,params:[...scopeParams,...(state==='follow_up'?followUpStatuses:[state,state])]};
 }
 export function workflowFields(body){
  const priority=body.priority||'normal',tags=typeof body.tags==='string'?body.tags.trim():'',source=typeof body.source==='string'?body.source.trim():'website';

@@ -2,7 +2,9 @@ import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import mysql from 'mysql2/promise';
 import request from 'supertest';
-import { readFile, unlink, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, unlink, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { createApp } from '../src/app.js';
 import {dashboard as buildDashboard} from '../src/dashboard.js';
 import { recoverAdmin } from '../src/admin-recovery.js';
@@ -73,7 +75,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -104,6 +106,99 @@ test('Manage pages groups homepage editors under Homepage',async()=>{
  assert.equal(before['showreel.title'],'Homepage reel');
  await saveVideos(undefined,1,'reset').expect(302);
  assert.deepEqual(await publishedVideos(),before);
+});
+
+test('Editors can publish page, news and production metadata into initial public HTML',async()=>{
+ const key='seo:contact',edit='/admin/site-content/edit?key=seo%3Acontact';
+ const directory=await mkdtemp(path.join(tmpdir(),'kemsor-seo-html-'));
+ const original='<html><head><title>Static default</title><link rel="canonical" href="https://kemsorstudio.com/contact/"><meta name="description" content="Original description"></head><body><div id="root"></div></body></html>';
+ let newsId,productionId;
+ try{
+  await writeFile(path.join(directory,'index.html'),original);
+  for(const folder of ['contact','news','productions']){
+   await mkdir(path.join(directory,folder));
+   await writeFile(path.join(directory,folder,'index.html'),original);
+  }
+  const publicSite=request(createApp(db,{frontendDirectory:directory}));
+  const pageAdmin=await editor.get('/admin/pages/contact').expect(200);
+  assert.ok(pageAdmin.text.includes(edit));
+  const editorHtml=await editor.get(edit).expect(200);
+  assert.match(editorHtml.text,/Meta title/);
+  assert.match(editorHtml.text,/Meta description/);
+  await manager.get(edit).expect(403);
+  const savePage=(action,revision,fields)=>editor.post('/admin/site-content/save').type('form')
+   .send({_csrf:csrfEditor,module_key:key,action,revision,...fields});
+  await savePage('draft',0,{'value:title':'Draft page title'}).expect(302);
+  assert.match((await publicSite.get('/contact/').expect(200)).text,/<title>Static default<\/title>/);
+  await savePage('publish',1,{'value:title':'A'.repeat(201)}).expect(422);
+  await savePage('publish',1,{'value:title':'Contact & production','value:description':'Talk to the team.'}).expect(302);
+  const page=await publicSite.get('/contact/').expect(200);
+  assert.match(page.text,/<title>Contact &amp; production<\/title>/);
+  assert.match(page.text,/<meta name="description" content="Talk to the team\.">/);
+  assert.match(page.text,/<meta property="og:title" content="Contact &amp; production">/);
+  assert.match(page.text,/<link rel="canonical" href="https:\/\/kemsorstudio\.com\/contact\/">/);
+  await savePage('reset',2,{}).expect(302);
+  assert.match((await publicSite.get('/contact/').expect(200)).text,/<title>Static default<\/title>/);
+
+  const newsForm=await editor.get('/admin/content/new?type=news').expect(200);
+  assert.match(newsForm.text,/name="seo_title"/);
+  assert.match(newsForm.text,/name="seo_description"/);
+  const news={_csrf:csrfEditor,type:'news',title:'SEO article fixture',summary:'Article summary',status:'published'};
+  await editor.post('/admin/news/save').type('form').send({...news,seo_title:'News & updates',seo_description:'News link preview'}).expect(302);
+  const [story]=await rows(db,'SELECT id,slug,revision FROM cms_entries WHERE title=?',[news.title]);
+  newsId=story.id;
+  const articlePath=`/news/${story.slug}/`;
+  const article=await publicSite.get(articlePath).expect(200);
+  assert.match(article.text,/<title>News &amp; updates<\/title>/);
+  assert.match(article.text,/<meta name="twitter:description" content="News link preview">/);
+  assert.match(article.text,/<h1>SEO article fixture<\/h1>/);
+  await editor.post('/admin/news/save').type('form').send({...news,id:newsId,revision:story.revision}).expect(302);
+  assert.match((await publicSite.get(articlePath).expect(200)).text,/<title>News &amp; updates<\/title>/);
+  await editor.post('/admin/news/save').type('form').send({...news,id:newsId,revision:story.revision+1,seo_title:'',seo_description:''}).expect(302);
+  assert.match((await publicSite.get(articlePath).expect(200)).text,/<title>SEO article fixture \| Kemsor Studios<\/title>/);
+
+  const productionForm=await admin.get('/admin/content/new?type=production').expect(200);
+  for(const field of ['body','video_url','gallery','cast_credits_rows','rights_holder','awards','seo_title','seo_description']){
+   assert.ok(productionForm.text.includes(`name="${field}"`));
+  }
+  const production={_csrf:csrfAdmin,type:'production',production_section:'basics',title:'SEO production fixture',summary:'Production logline',status:'published',production_stage:'upcoming'};
+  const saveProduction=fields=>admin.post('/admin/content/save').type('form').send({...production,...fields});
+  await saveProduction({
+   seo_title:'Production & preview',seo_description:'Custom production description',
+   body:'The production synopsis',genres:'Drama',rights_holder:'Studio',
+   cast_credits_rows:JSON.stringify([{name:'Example Actor',role:'Lead'}]),
+   awards:JSON.stringify([{event:'Example Festival',outcome:'nominee',year:'2026'}]),
+   production_media:JSON.stringify([{type:'trailer',title:'Approved trailer',url:'https://example.test/trailer.mp4'}]),
+  }).expect(302);
+  const [record]=await rows(db,'SELECT id,slug,revision,body,metadata FROM cms_entries WHERE title=?',[production.title]);
+  productionId=record.id;
+  const metadata=json(record.metadata);
+  assert.equal(record.body,'The production synopsis');
+  assert.deepEqual(metadata.genres,['Drama']);
+  assert.equal(metadata.cast_credits[0].name,'Example Actor');
+  assert.equal(metadata.rights_holder,'Studio');
+  assert.equal(metadata.awards[0].event,'Example Festival');
+  assert.equal(metadata.production_media[0].title,'Approved trailer');
+  const productionUrl=`/productions/${record.slug}/`;
+  const published=await publicSite.get(productionUrl).expect(200);
+  assert.match(published.text,/<title>Production &amp; preview<\/title>/);
+  assert.match(published.text,/<meta name="description" content="Custom production description">/);
+  assert.match(published.text,/<meta property="og:title" content="Production &amp; preview">/);
+  assert.match(published.text,/<h1>SEO production fixture<\/h1>/);
+  assert.match((await admin.get('/admin/content/'+productionId).expect(200)).text,/value="Production &amp; preview"/);
+  await admin.post('/admin/content/save').type('form').send({_csrf:csrfAdmin,type:'production',production_section:'rights',id:productionId,revision:record.revision,rights_holder:'Studio'}).expect(302);
+  assert.match((await publicSite.get(productionUrl).expect(200)).text,/<title>Production &amp; preview<\/title>/);
+  await saveProduction({id:productionId,revision:record.revision+1,seo_title:'',seo_description:''}).expect(302);
+  const fallback=await publicSite.get(productionUrl).expect(200);
+  assert.match(fallback.text,/<title>SEO production fixture \| Kemsor Studios<\/title>/);
+  assert.match(fallback.text,/<meta name="description" content="Production logline">/);
+ }finally{
+  if(newsId)await rows(db,'DELETE FROM cms_entries WHERE id=?',[newsId]);
+  if(productionId)await rows(db,'DELETE FROM cms_entries WHERE id=?',[productionId]);
+  await rows(db,'DELETE FROM cms_site_module_revisions WHERE module_key=?',[key]);
+  await rows(db,'DELETE FROM cms_site_modules WHERE module_key=?',[key]);
+  await rm(directory,{recursive:true,force:true});
+ }
 });
 
 test('Existing page content highlights throughout its editors',async()=>{
@@ -279,6 +374,12 @@ test('Contact enquiries save independent international numbers and include them 
   const delivered=await checkFormEmail(result.body.reference,email);
   assert.match(delivered.text,/Contact number: \+919876543210/);
   assert.match(delivered.text,/WhatsApp number: \+447700900123/);
+  await rows(db,'DELETE FROM cms_rate_limits');
+  const omitted=await submit({whatsapp:undefined,whatsapp_code:undefined}).expect(201);
+  await submit({whatsapp:'',whatsapp_code:'+44'}).expect(201);
+  const [optional]=await rows(db,'SELECT COUNT(*) AS total FROM cms_enquiries WHERE email=? AND contact_phone=? AND whatsapp IS NULL',[email,'+919876543210']);
+  assert.equal(Number(optional.total),2);
+  assert.doesNotMatch((await checkFormEmail(omitted.body.reference,email)).text,/WhatsApp number:/);
  }finally{
   await rows(db,'DELETE FROM cms_email_outbox WHERE recipient=?',[email]);
   await rows(db,'DELETE FROM cms_enquiries WHERE email=?',[email]);
@@ -1194,6 +1295,50 @@ test('Gallery publishes dated photos and videos, keeps archives private, and pro
  }
 });
 
+test('Showreels publish separately and expose the five newest uploads to the homepage',async()=>{
+ const guest=request(app),path='/admin/showreels';
+ const ids=[];
+ const save=values=>admin.post(path+'/save').type('form').send({_csrf:csrfAdmin,...values});
+ const video=await readFile(new URL('../../rain-temp/public/assets/motion-films/period-intrigue-preview.mp4',import.meta.url));
+ const upload=await admin.post('/admin/media/upload').set('Accept','application/json')
+  .field('_csrf',csrfAdmin).field('kind','video').field('alt','Test showreel')
+  .attach('image',video,{filename:'showreel.mp4',contentType:'video/mp4'}).expect(201);
+ const media=upload.body;
+ try{
+  await guest.get(path).expect(302);
+  await editor.get(path).expect(403);
+  const form=await admin.get(path+'/new').expect(200);
+  assert.match(form.text,/Publish showreel/);
+  assert.match(form.text,/data-content-video/);
+  assert.equal((await guest.get('/api/showreels').expect(200)).body.configured,false);
+  await save({title:'Missing MP4',destination:'https://example.test/video'}).expect(422);
+  for(let i=0;i<6;i++){
+   const response=await save({title:'Studio showreel '+i,video_id:media.id,description:'Behind the scenes'}).expect(303);
+   ids.push(Number(response.headers.location.match(/showreels\/(\d+)/)[1]));
+  }
+  const newest=[...ids].reverse();
+  const home=await guest.get('/api/showreels?latest=1').expect(200).expect('Cache-Control','no-store');
+  assert.deepEqual(home.body.items.map(item=>item.id),newest.slice(0,5));
+  assert.equal(home.body.items[0].video_id,media.id);
+  const full=await guest.get('/api/showreels').expect(200);
+  assert.deepEqual(full.body.items.map(item=>item.id),newest);
+  assert.equal(full.body.configured,true);
+  const gallery=await guest.get('/api/gallery').expect(200);
+  assert.ok(gallery.body.items.every(item=>!ids.includes(item.id)));
+  await admin.get('/admin/gallery/'+newest[0]).expect(404);
+  await admin.post(path+'/'+newest[0]+'/archive').type('form').send({_csrf:csrfAdmin,revision:1}).expect(303);
+  const afterArchive=await guest.get('/api/showreels?latest=1').expect(200);
+  assert.deepEqual(afterArchive.body.items.map(item=>item.id),newest.slice(1));
+  await admin.post(path+'/'+newest[0]+'/restore').type('form').send({_csrf:csrfAdmin,revision:2}).expect(303);
+  await admin.post(path+'/'+newest[0]+'/delete').type('form').send({_csrf:csrfAdmin,revision:3,confirm:'delete'}).expect(303);
+  assert.deepEqual((await guest.get('/api/showreels').expect(200)).body.items.map(item=>item.id),newest.slice(1));
+ }finally{
+  for(const id of ids)await rows(db,'DELETE FROM cms_gallery_items WHERE id=?',[id]);
+  await rows(db,"DELETE FROM cms_settings WHERE name='showreel_library_enabled'");
+  await admin.post('/admin/media/'+media.id+'/delete').type('form').send({_csrf:csrfAdmin}).expect(302);
+ }
+});
+
 test('Format pages and productions publish optional videos with a poster and caption',async()=>{
  await rows(db,'DELETE FROM cms_rate_limits');
  const [editor,csrf]=await login('publishing-editor');
@@ -1658,7 +1803,7 @@ test('Client contact correction separates landline, calls and WhatsApp, and rema
 
 
 test('Contact inbox separates source pages and shares Contact form category options',async()=>{
- const fixtures=[['Contact brand fixture','brand','/contact/?category=brand'],['Contact press fixture','press','/contact/'],['Partner contact fixture','production','/contact/?partner=filmmakers'],['Other source fixture','brand','/partner-with-us/'],['Legacy source fixture','general','website']];
+ const fixtures=[['Contact brand fixture','brand','/contact/?category=brand'],['Contact press fixture','press','/contact/'],['Partner contact fixture','production','/contact/?partner=filmmakers'],['Other source fixture','brand','/partner-with-us/'],['Legacy source fixture','general','website'],['Marked creative fixture','creative','/contact/?category=creative&via=partnership'],['General creative fixture','creative','/contact/?category=creative'],['Direct partner fixture','general','/partner-with-us/']];
  const ids=[];
  try{
   for(const [subject,category,source] of fixtures)ids.push((await rows(db,'INSERT INTO cms_enquiries(category,name,email,subject,message,consent_at,consent_version,source) VALUES(?,?,?,?,?,UTC_TIMESTAMP(),?,?)',[category,'Inbox fixture','inbox@test.local',subject,'Synthetic only','test',source])).insertId);
@@ -1678,6 +1823,21 @@ test('Contact inbox separates source pages and shares Contact form category opti
   assert.ok(csv.text.includes('Contact brand fixture'));assert.ok(!csv.text.includes('Other source fixture'));
   const otherCsv=await manager.get('/admin/enquiries/export.csv?section=other&category=brand&q=fixture').expect(200);
   assert.ok(otherCsv.text.includes('Other source fixture'));assert.ok(!otherCsv.text.includes('Contact brand fixture'));
+  const partnershipUrl='/admin/enquiries?section=partnerships&q=fixture';
+  await editor.get(partnershipUrl).expect(403);
+  const partnerships=await manager.get(partnershipUrl).expect(200);
+  assert.match(partnerships.text,/<h1>Partnership enquiries<\/h1>/);
+  assert.match(partnerships.text,/href="\/admin\/enquiries\?section=partnerships" aria-current="page"/);
+  const partnershipRows=partnerships.text.slice(partnerships.text.indexOf('<tbody>'),partnerships.text.indexOf('</tbody>'));
+  const partnershipCsv=await manager.get('/admin/enquiries/export.csv?section=partnerships&q=fixture').expect(200);
+  for(const subject of ['Contact brand fixture','Partner contact fixture','Other source fixture','Marked creative fixture','Direct partner fixture']){
+   assert.ok(partnershipRows.includes(subject));assert.ok(partnershipCsv.text.includes(subject));
+  }
+  for(const subject of ['Contact press fixture','Legacy source fixture','General creative fixture']){
+   assert.ok(!partnershipRows.includes(subject));assert.ok(!partnershipCsv.text.includes(subject));
+  }
+  const detail=await manager.get(`/admin/enquiries/${ids[0]}?return_to=${encodeURIComponent(partnershipUrl)}`).expect(200);
+  assert.ok(detail.text.includes('href="/admin/enquiries?section=partnerships&amp;q=fixture"'));
  }finally{for(const id of ids)await rows(db,'DELETE FROM cms_enquiries WHERE id=?',[id]);}
 });
 
@@ -1728,7 +1888,7 @@ test('Staff email replies use stored recipients, deduplicate submissions, and ke
 test('Production record fields persist through editing and keep working titles private',async()=>{
  const form=await editor.get('/admin/content/new?type=production').expect(200);
  for(const name of ['title','summary','production_stage','format','image_id','status'])assert.ok(form.text.includes(`name="${name}"`));
- for(const name of ['body','working_title','genres','language','release_date','cast_credits_rows','crew_credits_rows'])assert.ok(!form.text.includes(`name="${name}"`));
+ for(const name of ['body','working_title','genres','language','release_date','cast_credits_rows','crew_credits_rows'])assert.ok(form.text.includes(`name="${name}"`));
  const values={_csrf:csrfEditor,type:'production',title:'Production record fixture',summary:'A concise logline',body:'An approved production synopsis.',production_stage:'in_development',format:'Feature film',language:'Hindi, English',genres:'Drama, Thriller',working_title:'CONFIDENTIAL WORKING TITLE',cast_credits:'Actor <One> | Lead\nActor Two',crew_credits:'Crew One | Director',year:'2028',release_date:'2028-02-29',status:'draft'};
  await editor.post('/admin/content/save').type('form').send(await withContentVersion({...values,release_date:'2026-02-29'})).expect(422);
  await manager.post('/admin/content/save').type('form').send(await withContentVersion({...values,_csrf:csrfManager})).expect(403);
@@ -1859,6 +2019,32 @@ test('News row deletion requires admin confirmation and preserves linked campaig
   assert.equal((await rows(db,'SELECT id FROM cms_entries WHERE id=?',[id])).length,0);
  }finally{
   if(campaign)await rows(db,'DELETE FROM cms_news_campaigns WHERE id=?',[campaign]);
+  await rows(db,'DELETE FROM cms_entries WHERE id=?',[id]);
+ }
+});
+
+test('Production row deletion requires admin confirmation and preserves linked casting calls',async()=>{
+ const {insertId:id}=await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status) VALUES('production','Production deletion fixture','production-deletion-fixture','','','{}','draft')");
+ const list='/admin/content?type=production&q=Production+deletion+fixture';
+ const deletePath=`/admin/content/${id}/delete`;
+ const remove=(agent,csrf,fields)=>agent.post(deletePath).set('Accept','application/json').type('form').send({_csrf:csrf,revision:1,...fields});
+ let call;
+ try{
+  const action=`action="${deletePath}"`;
+  assert.ok((await admin.get(list).expect(200)).text.includes(action));
+  assert.ok(!(await editor.get(list).expect(200)).text.includes(action));
+  await remove(editor,csrfEditor,{confirm:'delete'}).expect(403);
+  await remove(admin,csrfAdmin,{}).expect(422);
+  await remove(admin,csrfAdmin,{revision:2,confirm:'delete'}).expect(409);
+  call=(await rows(db,"INSERT INTO casting_calls(production_id,title,summary,requirements,location,deadline,roles) VALUES(?,'Linked casting call','','','Dehradun','2099-12-31','[]')",[id])).insertId;
+  const blocked=await remove(admin,csrfAdmin,{confirm:'delete'}).expect(409);
+  assert.match(blocked.body.error,/linked to a casting call/);
+  assert.equal((await rows(db,'SELECT production_id FROM casting_calls WHERE id=?',[call]))[0].production_id,id);
+  await rows(db,'DELETE FROM casting_calls WHERE id=?',[call]);
+  await remove(admin,csrfAdmin,{confirm:'delete'}).expect(303).expect('Location','/admin/content?type=production&saved=1');
+  assert.equal((await rows(db,'SELECT id FROM cms_entries WHERE id=?',[id])).length,0);
+ }finally{
+  if(call)await rows(db,'DELETE FROM casting_calls WHERE id=?',[call]);
   await rows(db,'DELETE FROM cms_entries WHERE id=?',[id]);
  }
 });
@@ -2018,6 +2204,9 @@ test('Guests can apply during the casting date range and staff can review their 
   const notices=await rows(db,'SELECT recipient,body FROM cms_email_outbox WHERE casting_application_id=?',[applicationId]);
   assert.equal(notices.length,2);
   assert.ok(notices.every(mail=>mail.recipient==='casting-guest@test.local'&&!mail.body.includes('/profile/')));
+  const optional=await apply({email:'casting-no-whatsapp@example.test',whatsapp:undefined}).expect(201);
+  const [noWhatsApp]=await rows(db,'SELECT profile_snapshot FROM casting_applications WHERE id=?',[optional.body.id]);
+  assert.equal(json(noWhatsApp.profile_snapshot).whatsapp,'');
   await editor.post('/admin/casting/save').type('form').send({...values,id:call,opens_on:'2020-01-01',deadline:'2020-01-01'}).expect(303);
   const closed=(await request(app).get(detail).expect(200)).body;
   assert.equal(closed.state,'closed');assert.equal(closed.can_apply,false);
@@ -2031,6 +2220,7 @@ test('Guests can apply during the casting date range and staff can review their 
    assert.match(r.text,/Guest casting fixture/);
    assert.match(r.text,/name="date_of_birth" type="date"/);
    assert.match(r.text,/name="signature"/);
+   assert.doesNotMatch(r.text,/name="whatsapp"[^>]*\brequired\b/);
   });
   const manual={...payload,_csrf:csrfAdmin,call_id:String(call),name:'Walk-in Applicant',signature:'Walk-in Applicant',email:'walk-in@example.test',consent:'on',audition_links:'https://example.test/audition'};
   const record=fields=>admin.post(newApplication).type('form').send({...manual,...fields});
@@ -2063,11 +2253,14 @@ test('Guests can apply during the casting date range and staff can review their 
    assert.doesNotMatch(r.text,/name="role_key"/);
   });
   await record({call_id:'9999999999'}).expect(409);
-  const standalone=await recordFromBrowser({call_id:'',role_key:'',email:'paper@example.test'}).expect(201);
+  const standalone=await recordFromBrowser({call_id:'',role_key:'',email:'paper@example.test',whatsapp:''}).expect(201);
   const standaloneId=Number(standalone.body.redirect.match(/\/(\d+)\?saved=1$/)[1]);
   try{
-   const [paper]=await rows(db,'SELECT call_id,role_name,guest_email FROM casting_applications WHERE id=?',[standaloneId]);
-   assert.deepEqual(paper,{call_id:null,role_name:'',guest_email:'paper@example.test'});
+   const [paper]=await rows(db,'SELECT call_id,role_name,guest_email,profile_snapshot FROM casting_applications WHERE id=?',[standaloneId]);
+   assert.equal(paper.call_id,null);
+   assert.equal(paper.role_name,'');
+   assert.equal(paper.guest_email,'paper@example.test');
+   assert.equal(json(paper.profile_snapshot).whatsapp,'');
    await admin.get(standalone.body.redirect).expect(200).then(r=>assert.match(r.text,/Standalone application/));
    await admin.get('/admin/casting-applications').expect(200).then(r=>assert.match(r.text,/Standalone application/));
    await admin.get(`/admin/casting-applications?call=${call}`).expect(200).then(r=>assert.doesNotMatch(r.text,/paper@example.test/));

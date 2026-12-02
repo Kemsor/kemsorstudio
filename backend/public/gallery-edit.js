@@ -6,6 +6,7 @@ if(galleryEditor){
  const thumbnail=galleryEditor.querySelector('[data-gallery-thumbnail]');
  const imageLabel=galleryEditor.querySelector('[data-gallery-image-label]');
  const imageHelp=galleryEditor.querySelector('[data-gallery-image-help]');
+ const destination=galleryEditor.elements.destination;
  const updateMediaFields=()=>{
   const showVideo=kind.value==='video';
   videoFields.hidden=!showVideo;
@@ -13,9 +14,12 @@ if(galleryEditor){
   if(showVideo)thumbnail.append(imageFields);
   else videoFields.before(imageFields);
   galleryEditor.elements.video_id.disabled=!showVideo;
+  galleryEditor.elements.image_id.required=!showVideo;
+  galleryEditor.elements.video_id.required=showVideo&&!destination.value.trim();
   imageLabel.textContent=showVideo?'Thumbnail image':'Photo';
   imageHelp.textContent=showVideo?'Choose a photo to display above the View button.':'Choose a library image or upload a photo below.';
  };
  kind.addEventListener('change',updateMediaFields);
+ destination.addEventListener('input',()=>{galleryEditor.elements.video_id.required=kind.value==='video'&&!destination.value.trim();});
  updateMediaFields();
 }

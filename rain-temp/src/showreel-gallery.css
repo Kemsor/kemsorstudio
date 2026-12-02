@@ -311,3 +311,18 @@ html body #top.creative-site.site-page-home #main #studio #showreel.showreel-ref
 
 /* Match the production slideshow’s thin gold frame. */
 html body #top.creative-site.site-page-home #main #studio #showreel.showreel-reference .showreel-card-screen{border:1px solid #d1aa6c;box-sizing:border-box}
+
+html body #top.creative-site #main #showreel .showreel-all-link {
+ display:inline-flex;
+ align-items:center;
+ flex:none;
+ gap:8px;
+ min-height:44px;
+ color:var(--chapter-ink,#f4d894);
+ font-weight:600;
+ white-space:nowrap;
+}
+html body #top.creative-site #main #showreel .showreel-all-link:hover { text-decoration:underline; text-underline-offset:4px; }
+@media(max-width:600px) {
+ .showreel-gallery-head:has(.showreel-all-link) { flex-wrap:wrap; gap:8px 16px; }
+}

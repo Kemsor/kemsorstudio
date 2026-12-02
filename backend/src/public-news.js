@@ -5,7 +5,8 @@ import { rows, json } from './db.js';
 import { websiteDirectory } from './website.js';
 import { richTextHtml, safeRichLink } from '../public/rich-text-core.js';
 import { studioNewsHref } from '../../shared/press-releases.js';
-import { pageSeo, schemaJson, seoMetaTags } from '../../rain-temp/src/seo.js';
+import { pageSeo, schemaJson } from '../../rain-temp/src/seo.js';
+import { renderSeoHead } from './seo-html.js';
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -92,21 +93,9 @@ export function publicNewsRouter(db, directory = websiteDirectory) {
       if (error.code === 'ENOENT') return res.status(503).send('Website build is not available.');
       throw error;
     }
-    const seo = articleSeo(story);
-    const tags = [
-      `<title>${escape(seo.title)}</title>`,
-      `<link rel="canonical" href="${escape(seo.canonical)}">`,
-      ...seoMetaTags(seo).map(attrs => `<meta ${Object.entries(attrs).map(([key, value]) => `${key}="${escape(value)}"`).join(' ')}>`),
-      `<script type="application/ld+json" id="site-structured-data">${schemaJson(seo.schema)}</script>`,
-    ];
-    html = html
-      .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
-      .replace(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi, '')
-      .replace(/<meta\b(?=[^>]*(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'])[^>]*>/gi, '')
-      .replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, '')
+    html = renderSeoHead(html,articleSeo(story))
       .replace('data-page="press-media"', 'data-page="news-article"')
-      .replace('<div id="root"></div>', () => `<div id="root">${articleHtml(story)}</div><script id="news-record" type="application/json">${schemaJson(story)}</script>`)
-      .replace('</head>', () => `${tags.join('\n')}\n</head>`);
+      .replace('<div id="root"></div>', () => `<div id="root">${articleHtml(story)}</div><script id="news-record" type="application/json">${schemaJson(story)}</script>`);
     res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }).type('html').send(html);
   });
   return router;

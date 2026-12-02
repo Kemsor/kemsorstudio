@@ -11,7 +11,7 @@ function LanguageField({name,label}){
  return <div className="casting-language-field">
   <label htmlFor={id}>{label}</label>
   <ul className="casting-language-tags" aria-label={`${label} selected`}></ul>
-  <input ref={languageInputRef} id={id} name={name} placeholder={name==="languages_known" ? "e.g. Hindi, English" : "e.g. Garhwali"} aria-describedby={`${id}-help`} maxLength={options.languageMaxLength} required />
+  <input ref={languageInputRef} id={id} name={name} placeholder={name==="languages_known" ? "e.g. Hindi, English" : "e.g. Garhwali"} aria-describedby={`${id}-help`} data-required-label maxLength={options.languageMaxLength} required />
   <small id={`${id}-help`}>Press comma or Enter to add each language.</small>
  </div>;
 }
@@ -22,14 +22,15 @@ export default function CastingApplicationForm({call,settings}){
  async function submit(event){
   event.preventDefault();
   if(submitting.current)return;
-  const fields=Object.fromEntries(new FormData(event.currentTarget));
+  const form=event.currentTarget;
+  const fields=Object.fromEntries(new FormData(form));
   submitting.current=true;
   setBusy(true);
   setError('');
   try{
    const response=await api(`/api/casting-calls/${call.id}/applications`,{...fields,guest:true,consent:fields.consent==='on',terms_version:settings.version});
    setSuccess(response.message);
-  }catch(error){setError(error.message);}
+  }catch(error){if(!window.formValidation.serverErrors(form,error.fields))setError(error.message);}
   finally{submitting.current=false;setBusy(false);}
  }
  if(!settings.enabled)return <p>Online applications are currently unavailable.</p>;
@@ -54,8 +55,8 @@ export default function CastingApplicationForm({call,settings}){
     <optgroup label="States">{options.states.map(state=><option key={state}>{state}</option>)}</optgroup>
     <optgroup label="Union territories">{options.unionTerritories.map(territory=><option key={territory}>{territory}</option>)}</optgroup>
    </select></label>
-   <label>Mobile number<input name="phone" type="tel" placeholder="e.g. +91 98765 43210" autoComplete="tel" required maxLength="40"/></label>
-   <label>WhatsApp number<input name="whatsapp" type="tel" placeholder="e.g. +91 98765 43210" required maxLength="40"/><small>Use your mobile number if it’s the same.</small></label>
+   <label>Mobile number<input name="phone" type="tel" data-phone-format="international" placeholder="e.g. +91 98765 43210" autoComplete="tel" required maxLength="40"/></label>
+   <label>WhatsApp number (optional)<input name="whatsapp" type="tel" data-phone-format="international" placeholder="e.g. +91 98765 43210" maxLength="40"/></label>
    <label className="casting-wide-field">Email address<input name="email" type="email" placeholder="you@example.com" autoComplete="email" required maxLength="254"/></label>
   </fieldset>
   <fieldset className="casting-fields">

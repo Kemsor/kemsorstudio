@@ -1,19 +1,25 @@
 import express from 'express';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { rows,json } from './db.js';
+import { renderSeoHead } from './seo-html.js';
+import { pageSeo,defaultSiteUrl } from '../../rain-temp/src/seo.js';
+import { sitePages } from '../../rain-temp/src/sitePages.js';
 
 export const websiteDirectory=fileURLToPath(new URL('../../rain-temp/dist/',import.meta.url));
+const metadataPages=new Map(sitePages.filter(page=>page.indexable).map(page=>[page.href,page.key]));
 
 // Hosting the built website beside the API keeps cookies, uploads and CSRF on one origin.
-export function website(directory=websiteDirectory) {
+export function website(directory=websiteDirectory,db) {
   if(!existsSync(path.join(directory,'index.html')))return (req,res,next)=>next();
   const files=express.static(directory,{dotfiles:'deny',setHeaders(res,file){
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
     res.setHeader('Cache-Control',file.endsWith('.html')?'no-cache':'public, max-age=604800');
   }});
-  return (req,res,next)=>{
+  return async (req,res,next)=>{
     if(/^\/(?:admin|api|login|join|profile)(?:\/|$)/.test(req.path))res.setHeader('X-Robots-Tag','noindex, follow');
     if(/^\/(?:api|admin|media|health)(?:\/|$)/.test(req.path))return next();
     if(['GET','HEAD'].includes(req.method)){
@@ -26,6 +32,22 @@ export function website(directory=websiteDirectory) {
       if(req.path.endsWith('/index.html')){
         const destination=req.path.slice(0,-'index.html'.length);
         if(existsSync(path.join(directory,`.${req.path}`)))return res.redirect(301,destination+query);
+      }
+      const page=metadataPages.get(req.path);
+      if(db&&page){
+        const filename=path.join(directory,`.${req.path}index.html`);
+        if(existsSync(filename)){
+          const [record]=await rows(db,'SELECT published FROM cms_site_modules WHERE module_key=?',[`seo:${page}`]);
+          const metadata=json(record?.published);
+          if(metadata?.title||metadata?.description){
+            const html=await readFile(filename,'utf8');
+            const canonical=html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["']/i)?.[1];
+            const origin=canonical||process.env.SITE_URL||process.env.VITE_SITE_URL||defaultSiteUrl;
+            const seo=pageSeo(page,{origin,title:metadata.title,description:metadata.description});
+            return res.set({'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'})
+              .type('html').send(renderSeoHead(html,seo));
+          }
+        }
       }
     }
     return files(req,res,next);

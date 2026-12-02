@@ -88,7 +88,7 @@ export function createApp(db, options={}) {
   app.use(publicProductionsRouter(db,options.frontendDirectory));
   app.use(publicNewsRouter(db,options.frontendDirectory));
   app.use(publicLegalRouter(db,options.frontendDirectory));
-  app.use(website(options.frontendDirectory));
+  app.use(website(options.frontendDirectory,db));
   if(process.env.TRUST_PROXY==='true')app.set('trust proxy',1);
   app.set('view engine','ejs'); app.set('views',path.join(root,'views'));
   app.use((req,res,next)=>{
@@ -264,7 +264,10 @@ export function createApp(db, options={}) {
     if(richText)metadata.rich_text=richText;
     if(type==='team')metadata.board_member=Object.hasOwn(b,'board_member_present')?b.board_member==='on':Boolean(previousMetadata.board_member);
     if(type==='career')Object.assign(metadata,careerFields(b,previousEntry?json(previousEntry.metadata):{}));
-    if(type==='news')Object.assign(metadata,await categoryMetadata(db,type,b,previousEntry));
+    if(type==='news'){
+      for(const key of ['seo_title','seo_description'])if(!Object.hasOwn(b,key))metadata[key]=previousMetadata[key]||'';
+      Object.assign(metadata,await categoryMetadata(db,type,b,previousEntry));
+    }
     if(type==='home'){ensure(!b.home_slot||['hero','section'].includes(b.home_slot),'Choose a homepage placement.');metadata.home_slot=b.home_slot||'section';}
     if(type==='news'){
       if(previousMetadata.legacy_blog_slug)metadata.legacy_blog_slug=previousMetadata.legacy_blog_slug;
@@ -372,23 +375,28 @@ export function createApp(db, options={}) {
   });
 
   app.post('/admin/content/:id/delete',admin,async(req,res)=>{
-    ensure(/^[1-9]\d{0,9}$/.test(req.params.id),'News post not found.',404);
+    ensure(/^[1-9]\d{0,9}$/.test(req.params.id),'Content not found.',404);
     ensure(req.body.confirm==='delete','Confirm permanent deletion.');
     const connection=await db.getConnection();
+    let entry;
     try{
       await connection.beginTransaction();
-      const [entry]=await rows(connection,"SELECT * FROM cms_entries WHERE id=? AND type='news' FOR UPDATE",[req.params.id]);
-      ensure(entry,'News post not found.',404);
+      [entry]=await rows(connection,"SELECT id,type,revision FROM cms_entries WHERE id=? AND type IN ('news','production') FOR UPDATE",[req.params.id]);
+      ensure(entry,'Content not found.',404);
       requireEntryRevision(entry,req.body.revision);
       await rows(connection,'DELETE FROM cms_entries WHERE id=?',[entry.id]);
       await audit(connection,req.user,'delete','content',entry.id);
       await connection.commit();
     }catch(error){
       await connection.rollback();
-      ensure(error.code!=='ER_ROW_IS_REFERENCED_2','This news post is linked to a campaign. Archive the post to hide it while keeping the campaign record.',409);
+      if(error.code==='ER_ROW_IS_REFERENCED_2'){
+        ensure(false,entry?.type==='production'
+          ?'This production is linked to a casting call. Archive the production to keep the casting record.'
+          :'This news post is linked to a campaign. Archive the post to hide it while keeping the campaign record.',409);
+      }
       throw error;
     }finally{connection.release();}
-    res.redirect(303,'/admin/content?type=news&saved=1');
+    res.redirect(303,`/admin/content?type=${entry.type}&saved=1`);
   });
   app.post('/admin/content/:id/archive',editor,async(req,res)=>{
     const connection=await db.getConnection();
@@ -506,7 +514,7 @@ export function createApp(db, options={}) {
     const summary=await workflowSummary(db,'cms_enquiries',`${scope} AND ${workflow.withoutDue} ${tail}`,params,workflow.active);
     const table=tableView(req,total,{name:'name',subject:'subject',category:'category',status:'status',received:'created_at',follow_up:followUpOrder('enquiry')},'follow_up',{section,status:state,category,q:search,owner:workflow.owner,priority:workflow.priority,due:workflow.due},'asc');
     const enquiries=await rows(db,`SELECT id,category,name,email,contact_phone,whatsapp,subject,status,created_at,assigned_to,priority,follow_up_at,next_action,(SELECT CONCAT(u.name,IF(u.active=0,' (inactive)','')) FROM cms_users u WHERE u.id=cms_enquiries.assigned_to) AS assigned_name FROM cms_enquiries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
-    res.render('enquiries',{enquiries,state,category,search,table,section,workflow,summary,followUpState});
+    res.render('enquiries',{enquiries,state,category,search,table,section,enquirySection:section,workflow,summary,followUpState});
   });
   app.get('/admin/enquiries/export.csv',manager,async(req,res)=>{
     const {where:scope,params:scopeParams}=enquiryListScope(req.query),workflow=workflowFilters(req.query,req.user.id,'enquiry');
@@ -523,7 +531,9 @@ export function createApp(db, options={}) {
     const users=await rows(db,'SELECT id,name,active FROM cms_users WHERE (active=1 AND role IN ("admin","enquiry_manager")) OR id=?',[enquiry.assigned_to||0]);
     const history=await rows(db,'SELECT h.*,u.name FROM cms_enquiry_history h LEFT JOIN cms_users u ON u.id=h.user_id WHERE enquiry_id=? ORDER BY h.id DESC',[enquiry.id]);
     const timeline=await recordTimeline(db,'enquiry',enquiry,notes,history,users);
-    res.render('enquiry',{enquiry,notes,users,history,timeline,back:workflowReturn(req.query.return_to,'enquiry'),returnTo:typeof req.query.return_to==='string'?workflowReturn(req.query.return_to,'enquiry'):'',followUp:followUpState(enquiry,'enquiry')});
+    const back=workflowReturn(req.query.return_to,'enquiry');
+    const enquirySection=new URL(back,'http://local').searchParams.get('section');
+    res.render('enquiry',{enquiry,notes,users,history,timeline,back,enquirySection,returnTo:typeof req.query.return_to==='string'?back:'',followUp:followUpState(enquiry,'enquiry')});
   });
   app.post('/admin/enquiries/:id',manager,async(req,res)=>{
     ensure(statuses.includes(req.body.status),'Choose a valid status.');const note=text(req.body.note,4000,'Follow-up note');
@@ -668,9 +678,9 @@ export function createApp(db, options={}) {
     const message=error.code==='ER_DUP_ENTRY'?'That email or content slug already exists.':error instanceof multer.MulterError?'The upload could not be accepted. Try again; photos are optimized automatically.':status===500?'The CMS could not complete this request. Please try again.':error.message;
     if(status===500)console.error('CMS request failed:',error);
     if(req.path.startsWith('/api/') || (req.path.startsWith('/admin/') && req.get('Accept')?.includes('application/json'))){
-      const fields={};
+      const fields={...error.fields};
       const mappings=[[/This image could not/,'image'],[/contact email/i,'contact_email'],[/contact phone/i,'contact_phone'],[/^Title|^Title is/,'title'],[/^Name /,'name'],[/^Email |email address|valid email/i,'email'],[/^Summary/,'summary'],[/^Body/,'body'],[/slug|lowercase letters/i,'slug'],[/publishing status/i,'status'],[/valid page/i,'page'],[/selected image/i,'image_id'],[/banner description/i,'banner_alt'],[/banners|banner|content images/i,'image'],[/privacy notice.*version|approved privacy/i,'privacy_notice'],[/current password/i,'current'],[/password/i,'password']];
-      const match=mappings.find(([pattern])=>pattern.test(message));if(match)fields[match[1]]=message;
+      const match=mappings.find(([pattern])=>pattern.test(message));if(match&&!Object.keys(fields).length)fields[match[1]]=message;
       if(error instanceof multer.MulterError)fields[error.field || (req.path==='/admin/news/save'?'image':'attachment')]=message;
       return res.status(status).json({error:message,fields,...(error.code==='CONTENT_CONFLICT'?{code:error.code,conflict:error.conflict}:{})});
     }

@@ -38,13 +38,13 @@ const validPhone=value=>/^[+\d(). -]+$/.test(value)&&/^\d{7,15}$/.test(value.rep
 function guestContact(body,today){
  const contact=Object.fromEntries(auditionFields.map(([key,label,max])=>{
   const value=text(body[key]??'',max,label,key);
-  ensure(value,`${label} is required.`,422,key);
+  ensure(key==='whatsapp'||value,`${label} is required.`,422,key);
   return [key,value];
  }));
  contact.email=contact.email.toLowerCase();
  ensure(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email),'Enter a valid email address.',422,'email');
  ensure(validPhone(contact.phone),'Enter a valid mobile number.',422,'phone');
- ensure(validPhone(contact.whatsapp),'Enter a valid WhatsApp number.',422,'whatsapp');
+ ensure(!contact.whatsapp||validPhone(contact.whatsapp),'Enter a valid WhatsApp number.',422,'whatsapp');
  const dob=contact.date_of_birth;
  const birth=new Date(`${dob}T00:00:00Z`);
  ensure(/^\d{4}-\d{2}-\d{2}$/.test(dob)&&!dob.startsWith('0000')&&!Number.isNaN(birth.getTime())&&birth.toISOString().slice(0,10)===dob&&dob<=today,

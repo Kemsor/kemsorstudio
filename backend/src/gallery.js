@@ -4,7 +4,7 @@ import {rows,audit} from './db.js';
 const validId=value=>/^[1-9]\d{0,9}$/.test(value);
 const validDate=value=>/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)&&new Date(value+'T00:00Z').toJSON()?.slice(0,10)===value;
 const statuses=['published','archived'];
-const adminPath='/admin/gallery';
+const currentDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
 const newsMediaReferences=(image,metadata)=>`(${image}=m.id
  OR JSON_SEARCH(${metadata},'one',CONCAT('/media/',m.id)) IS NOT NULL
  OR JSON_SEARCH(${metadata},'one',CONCAT('/media/',m.id,'/video.mp4')) IS NOT NULL)`;
@@ -19,13 +19,13 @@ const field=(value,max,label)=>{
  return value.trim();
 };
 
-function galleryFields(body){
- const kind=body.kind;
+function galleryFields(body,showreel,previous){
+ const kind=showreel?'video':body.kind;
  ensure(kind==='photo'||kind==='video','Choose photo or video.');
  const title=field(body.title??'',200,'Title');
  const description=field(body.description??'',600,'Short description');
- const itemDate=field(body.item_date??'',10,'Date');
- const destination=field(body.destination??'',1500,'Destination URL');
+ const itemDate=showreel?(previous?.item_date||currentDate()):field(body.item_date??'',10,'Date');
+ const destination=showreel?'':field(body.destination??'',1500,'Destination URL');
  ensure(title,'Enter a title.');
  ensure(validDate(itemDate),'Enter a valid full date.');
  if(destination){
@@ -54,12 +54,37 @@ export function galleryRouter(db){
   const params=[...(year?[`${year}-01-01`,`${year}-12-31`]:[]),...(kind?[kind]:[])];
   const [items,years]=await Promise.all([
    rows(db,`SELECT g.id,g.kind,g.title,g.description,g.item_date,g.image_id,g.video_id,g.destination,m.alt
-     FROM cms_gallery_items g LEFT JOIN cms_media m ON m.id=g.image_id WHERE g.status='published' ${filters}
+     FROM cms_gallery_items g LEFT JOIN cms_media m ON m.id=g.image_id WHERE g.collection='gallery' AND g.status='published' ${filters}
      ORDER BY g.item_date DESC,g.id DESC LIMIT ? OFFSET ?`,[...params,limit+1,(page-1)*limit]),
-   rows(db,"SELECT DISTINCT YEAR(item_date) AS year FROM cms_gallery_items WHERE status='published' ORDER BY year DESC"),
+   rows(db,"SELECT DISTINCT YEAR(item_date) AS year FROM cms_gallery_items WHERE collection='gallery' AND status='published' ORDER BY year DESC"),
   ]);
   res.set('Cache-Control','no-store').json({items:items.slice(0,limit),years:years.map(record=>record.year),page,hasMore:items.length>limit});
  });
+
+ router.get('/api/showreels',async(req,res)=>{
+  const page=Math.max(1,Math.min(10000,Number.parseInt(req.query.page,10)||1));
+  const limit=req.query.latest==='1'?5:12;
+  const [items,library]=await Promise.all([
+   rows(db,`SELECT id,title,description,item_date,image_id,video_id FROM cms_gallery_items
+    WHERE collection='showreel' AND status='published' ORDER BY id DESC LIMIT ? OFFSET ?`,[limit+1,(page-1)*limit]),
+   rows(db,"SELECT 1 FROM cms_settings WHERE name='showreel_library_enabled'"),
+  ]);
+  res.set('Cache-Control','no-store').json({items:items.slice(0,limit),configured:items.length>0||library.length>0,hasMore:items.length>limit});
+ });
+
+ registerMediaCollection(router,db,'gallery');
+ registerMediaCollection(router,db,'showreel');
+ return router;
+}
+
+function registerMediaCollection(router,db,collection){
+ const showreel=collection==='showreel';
+ const adminPath=showreel?'/admin/showreels':'/admin/gallery';
+ const publicPath=showreel?'/showreel/':'/gallery/';
+ const collectionTitle=showreel?'Kemsor Showreels':'Gallery';
+ const itemLabel=showreel?'showreel':'gallery item';
+ const view={showreel,adminPath,publicPath,collectionTitle,itemLabel};
+ const order=showreel?'id DESC':'item_date DESC,id DESC';
 
  router.use(adminPath,(req,res,next)=>{
   res.set('Cache-Control','no-store');
@@ -70,9 +95,9 @@ export function galleryRouter(db){
  router.get(adminPath,async(req,res)=>{
   const status=statuses.includes(req.query.status)?req.query.status:'';
   const page=Math.max(1,Math.min(10000,Number.parseInt(req.query.page,10)||1));
-  const items=await rows(db,`SELECT id,kind,title,item_date,status,revision FROM cms_gallery_items WHERE (?='' OR status=?)
-    ORDER BY item_date DESC,id DESC LIMIT 31 OFFSET ?`,[status,status,(page-1)*30]);
-  res.render('gallery-admin',{items:items.slice(0,30),status,page,hasMore:items.length>30});
+  const items=await rows(db,`SELECT id,kind,title,item_date,status,revision FROM cms_gallery_items WHERE collection=? AND (?='' OR status=?)
+    ORDER BY ${order} LIMIT 31 OFFSET ?`,[collection,status,status,(page-1)*30]);
+  res.render('gallery-admin',{...view,items:items.slice(0,30),status,page,hasMore:items.length>30});
  });
 
  const edit=async(req,res,record,error='',attached=record)=>{
@@ -80,15 +105,15 @@ export function galleryRouter(db){
    WHERE (m.mime LIKE 'image/%' OR m.mime='video/mp4') AND m.private_epk=0
    AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id)
    AND (m.id IN (?,?) OR (${availableToGallery})) ORDER BY m.id DESC`,[attached?.image_id??null,attached?.video_id??null]);
-  res.render('gallery-edit',{record,media,error});
+  res.render('gallery-edit',{...view,record,media,error});
  };
  const getItem=async id=>{
-  ensure(validId(id),'Gallery item not found.',404);
-  const [item]=await rows(db,'SELECT * FROM cms_gallery_items WHERE id=?',[id]);
-  ensure(item,'Gallery item not found.',404);
+  ensure(validId(id),`${collectionTitle} entry not found.`,404);
+  const [item]=await rows(db,'SELECT * FROM cms_gallery_items WHERE id=? AND collection=?',[id,collection]);
+  ensure(item,`${collectionTitle} entry not found.`,404);
   return item;
  };
- router.get(adminPath+'/new',(req,res)=>edit(req,res,{kind:'photo',status:'published',item_date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())}));
+ router.get(adminPath+'/new',(req,res)=>edit(req,res,{kind:showreel?'video':'photo',status:'published',item_date:currentDate()}));
  router.get(adminPath+'/:id',async(req,res)=>edit(req,res,await getItem(req.params.id)));
 
  router.post(adminPath+'/save',async(req,res)=>{
@@ -97,7 +122,7 @@ export function galleryRouter(db){
   const connection=await db.getConnection();
   try{
    ensure(!previous||String(previous.revision)===req.body.revision,'This item changed. Reopen it before saving.',409);
-   const data=galleryFields(req.body);
+   const data=galleryFields(req.body,showreel,previous);
    const {kind,title,description,itemDate,imageId,videoId,destination}=data;
    await connection.beginTransaction();
    for(const [mediaId,kind,originalId] of [[imageId,'image/%',previous?.image_id],[videoId,'video/mp4',previous?.video_id]]){
@@ -114,14 +139,18 @@ export function galleryRouter(db){
      WHERE id=? AND revision=?`,[...values,id,previous.revision]);
     ensure(result.affectedRows,'This item changed. Reopen it before saving.',409);
    }else{
-    itemId=(await rows(connection,'INSERT INTO cms_gallery_items(kind,title,description,item_date,image_id,video_id,destination) VALUES(?,?,?,?,?,?,?)',values)).insertId;
+    itemId=(await rows(connection,'INSERT INTO cms_gallery_items(kind,title,description,item_date,image_id,video_id,destination,collection) VALUES(?,?,?,?,?,?,?,?)',[...values,collection])).insertId;
    }
-   await audit(connection,req.user,previous?'update':'create','gallery',itemId);
+   if(showreel&&!previous){
+    await rows(connection,"INSERT IGNORE INTO cms_settings(name,value) VALUES('showreel_library_enabled','true')");
+   }
+   await audit(connection,req.user,previous?'update':'create',collection,itemId);
    await connection.commit();
    res.redirect(303,`${adminPath}/${itemId}?saved=1`);
   }catch(error){
    await connection.rollback();
    if(error.status===422){
+    if(req.get('Accept')?.includes('application/json'))return res.status(422).json({error:error.message});
     const fields=['kind','title','description','item_date','image_id','video_id','destination'];
     const submitted=Object.fromEntries(fields.map(key=>[key,typeof req.body[key]==='string'?req.body[key]:'']));
     return edit(req,res.status(422),{...previous,...submitted,id},error.message,previous);
@@ -133,7 +162,7 @@ export function galleryRouter(db){
  router.post(adminPath+'/:id/:action',async(req,res)=>{
   const item=await getItem(req.params.id);
   const action=req.params.action;
-  ensure(['archive','restore','delete'].includes(action),'Unknown gallery action.',404);
+  ensure(['archive','restore','delete'].includes(action),'Unknown media collection action.',404);
   ensure(String(item.revision)===req.body.revision,'This item changed. Reopen it before saving.',409);
   if(action==='delete')ensure(req.body.confirm==='delete','Confirm permanent deletion.');
   const connection=await db.getConnection();
@@ -143,10 +172,9 @@ export function galleryRouter(db){
     ?await rows(connection,'DELETE FROM cms_gallery_items WHERE id=? AND revision=?',[item.id,item.revision])
     :await rows(connection,'UPDATE cms_gallery_items SET status=?,revision=revision+1 WHERE id=? AND revision=?',[action==='archive'?'archived':'published',item.id,item.revision]);
    ensure(result.affectedRows,'This item changed. Reopen it before saving.',409);
-   await audit(connection,req.user,action,'gallery',item.id);
+   await audit(connection,req.user,action,collection,item.id);
    await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   res.redirect(303,action==='delete'?adminPath+'?saved=1':`${adminPath}/${item.id}?saved=1`);
  });
- return router;
 }

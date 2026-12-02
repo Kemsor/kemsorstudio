@@ -118,28 +118,43 @@ document.querySelectorAll('input[type="password"]').forEach(input=>{
  button.addEventListener('click',event=>{event.preventDefault();const show=input.type==='password';input.type=show?'text':'password';button.setAttribute('aria-label',show?'Hide password':'Show password');button.setAttribute('aria-pressed',String(show));button.replaceChildren(workspaceIcon(show?'eye-off':'eye'));});wrapper.append(button);
 });
 
-let adminFormSequence=0;
 // Progressive form handling: failed saves leave the actual form and uploads in place.
 for(const form of document.querySelectorAll('main form[method="post"],main form[method="POST"]')){
  if(form.closest('.notification-dropdown')||form.matches('[data-blog-category-form]'))continue;
- const formNumber=++adminFormSequence,errorIds=new WeakMap();let errorSequence=0;
- const errorId=field=>{if(!errorIds.has(field))errorIds.set(field,`admin-error-${formNumber}-${++errorSequence}`);return errorIds.get(field);};
+ const invalidFields=new Map();
  form.noValidate=true;
- const clear=()=>{form.querySelectorAll('[data-form-field-error],.admin-form-feedback').forEach(node=>node.remove());for(const field of form.querySelectorAll('[aria-invalid=true]')){field.removeAttribute('aria-invalid');const ids=(field.getAttribute('aria-describedby')||'').split(' ').filter(id=>!id.startsWith('admin-error-'));if(ids.length)field.setAttribute('aria-describedby',ids.join(' '));else field.removeAttribute('aria-describedby');}};
+ const clear=()=>{
+  form.querySelectorAll('.admin-form-feedback').forEach(node=>node.remove());
+  for(const field of invalidFields.keys())window.formValidation.clear(field);
+  invalidFields.clear();
+ };
  const feedback=(message,errors={},success=false)=>{
   clear();const box=document.createElement('div');box.className='admin-form-feedback';box.setAttribute('role',success?'status':'alert');box.classList.toggle('is-success',success);box.tabIndex=-1;
-  const title=document.createElement('strong');title.textContent=success?'Saved successfully.':'Please check the details below.';const copy=document.createElement('span');copy.textContent=message;box.append(title,copy);
+  const title=document.createElement('strong');title.textContent=success?'Saved successfully.':'A few details need attention';const copy=document.createElement('span');copy.textContent=message;box.append(title,copy);
   const list=document.createElement('ul');
-  for(const [name,text]of Object.entries(errors)){
-   const field=[...form.elements].find(field=>field.name===name && field.type!=='hidden');if(!field)continue;
-   const note=document.createElement('small');note.className='admin-field-error';note.dataset.formFieldError='true';note.id=errorId(field);note.textContent=text;
-   field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',`${field.getAttribute('aria-describedby')||''} ${note.id}`.trim());
-   (field.closest('label')||field.closest('.password-control')||field).after(note);
-   const row=document.createElement('li'),link=document.createElement('a');link.href='#';link.textContent=text;link.addEventListener('click',event=>{event.preventDefault();window.adminRevealField?.(field);field.focus();field.scrollIntoView({block:'center',behavior:'instant'});});row.append(link);list.append(row);
+  const fieldErrors=errors instanceof Map?errors:Object.entries(errors).map(([name,text])=>[
+   [...form.elements].find(field=>field.name===name&&field.type!=='hidden'),text,
+  ]);
+  for(const [field,text] of fieldErrors){
+   if(!field)continue;
+   window.formValidation.show(field,text,true);
+   const row=document.createElement('li'),link=document.createElement('a');link.href='#';link.textContent=text;
+   link.addEventListener('click',event=>{event.preventDefault();window.formValidation.reveal(field);});
+   row.append(link);list.append(row);invalidFields.set(field,{row,box,client:errors instanceof Map});
   }
   if(list.childNodes.length)box.append(list);form.prepend(box);box.focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:'instant'});return box;
  };
- form.addEventListener('input',event=>{const field=event.target;if(field.getAttribute('aria-invalid')==='true'){field.removeAttribute('aria-invalid');const id=errorId(field);form.querySelector(`[id="${CSS.escape(id)}"]`)?.remove();const description=(field.getAttribute('aria-describedby')||'').split(' ').filter(value=>value!==id).join(' ');if(description)field.setAttribute('aria-describedby',description);else field.removeAttribute('aria-describedby');}});
+ const clearEdited=event=>{
+  const field=event.target;
+  for(const [current,{row,box,client}] of invalidFields){
+   if(current!==field&&!(field.type==='radio'&&current.name===field.name))continue;
+   if(client&&window.formValidation.message(current))continue;
+   window.formValidation.clear(current);row.remove();invalidFields.delete(current);
+   if(client&&!invalidFields.size)box.remove();
+  }
+ };
+ form.addEventListener('input',clearEdited);
+ form.addEventListener('change',clearEdited);
  // Track unsaved changes on non-publishing forms that have a Save action.
  if(form.querySelector('.admin-save')&&!form.matches('.editor')){
   const snapshot=()=>JSON.stringify([...form.elements].filter(field=>field.name&&field.name!=='_csrf'&&!['submit','button'].includes(field.type)).map(field=>[field.name,field.type==='file'?[...field.files].map(file=>[file.name,file.size,file.lastModified]):['checkbox','radio'].includes(field.type)?field.checked:field.multiple?[...field.selectedOptions].map(option=>option.value):(field.dataset.languageTagsValue??field.value)]));
@@ -153,9 +168,11 @@ for(const form of document.querySelectorAll('main form[method="post"],main form[
  form.addEventListener('submit',async event=>{
   if(event.defaultPrevented)return;
   if(form.dataset.saving==='true'){event.preventDefault();return;}
-  const errors={};
-  for(const field of form.elements){if(field.willValidate && !field.checkValidity())errors[field.name]=field.validationMessage;if(field.type==='file'&&field.name!=='image'&&field.files?.[0]?.size>5*1024*1024)errors[field.name]='Choose a file of up to 5 MB.';}
-  if(Object.keys(errors).length){event.preventDefault();feedback('Correct the highlighted fields and try again.',errors);return;}
+  const errors=window.formValidation.fields(form);
+  for(const field of form.elements){
+   if(field.type==='file'&&field.name!=='image'&&field.files?.[0]?.size>5*1024*1024)errors.set(field,'Choose a file of up to 5 MB.');
+  }
+  if(errors.size){event.preventDefault();feedback('Check the highlighted fields and try again.',errors);return;}
   if(new URL(form.getAttribute('action')||location.href,location.href).pathname==='/admin/login'){adminProgress.navigation();return;}
   event.preventDefault();clear();
   const data=new FormData(form);if(event.submitter?.name)data.append(event.submitter.name,event.submitter.value);

@@ -5,6 +5,7 @@ import {legalHref,legalSlug} from './LegalDocument';
 import React, { useEffect } from 'react';
 import { useCms } from './CmsContent';
 import { pageSeo, seoMetaTags, schemaJson, defaultSiteUrl } from './seo';
+import { getSiteModule } from './siteContent';
 
 // Keep visible-page and sharing metadata consistent when CMS overrides load.
 export default function SeoMetadata({ page }) {
@@ -13,8 +14,9 @@ export default function SeoMetadata({ page }) {
  const documentInfo=legalDocuments?.find(item=>item.slug===slug);
  const sections = entries.filter(entry => entry.type === 'page' && (entry.metadata?.page==='news'?'press-media':entry.metadata?.page) === page);
  const fixedMetadata = page==='privacy-policy' || page==='post-production';
- const title = fixedMetadata ? pageInfo[page].title : documentInfo?.title ? `${documentInfo.title} | Kemsor Studios` : sections.find(entry => entry.metadata?.seo_title)?.metadata.seo_title;
- const description = (fixedMetadata ? pageInfo[page].description : documentInfo?.description) || sections.find(entry => entry.metadata?.seo_description)?.metadata.seo_description;
+ const pageMetadata=slug&&page==='legal'?null:getSiteModule(`seo:${page}`,null);
+ const title = pageMetadata ? pageMetadata.title : fixedMetadata ? pageInfo[page].title : documentInfo?.title ? `${documentInfo.title} | Kemsor Studios` : sections.find(entry => entry.metadata?.seo_title)?.metadata.seo_title;
+ const description = pageMetadata ? pageMetadata.description : (fixedMetadata ? pageInfo[page].description : documentInfo?.description) || sections.find(entry => entry.metadata?.seo_description)?.metadata.seo_description;
  useEffect(() => {
   if(page==='news-article')return;
   const production=page==='production-detail'?JSON.parse(document.getElementById('production-record')?.textContent||'null'):null;

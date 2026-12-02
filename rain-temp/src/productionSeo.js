@@ -1,8 +1,14 @@
 import {pageSeo} from './seo.js';
 export const productionHref = slug => `/productions/${encodeURIComponent(slug)}/`;
 export function productionSeo(record, options={}) {
- const seo=pageSeo('productions',{...options,href:productionHref(record.slug),label:record.title,title:`${record.title} | Kemsor Studios`,description:record.summary||`Discover ${record.title}, a Kemsor Studios production.`});
  const metadata=record.metadata||{};
+ const seo=pageSeo('productions',{
+  ...options,
+  href:productionHref(record.slug),
+  label:record.title,
+  title:metadata.seo_title||`${record.title} | Kemsor Studios`,
+  description:metadata.seo_description||record.summary||`Discover ${record.title}, a Kemsor Studios production.`,
+ });
  if(record.image_url){seo.image=new URL(record.image_url,seo.canonical).href;seo.imageAlt=record.image_alt||record.title;}
  const graph=seo.schema['@graph'];
  const type=/series|ott/i.test(metadata.format||'')?'TVSeries':/film|documentary/i.test(metadata.format||'')?'Movie':'CreativeWork';

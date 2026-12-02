@@ -4,7 +4,8 @@ import faqDefaults from '../../shared/inner-faq-defaults.json' with {type:'json'
 import {applyNavigation} from '../../rain-temp/src/siteContent.js';
 import {headerMenu,footerMenu,headerCta,footerSocialProfiles,menuPlacements,defaultMenuPlacement} from '../../rain-temp/src/menu-catalogue.js';
 import contentPages from '../../shared/content-pages.json' with {type:'json'};
-import {pageHref} from '../../rain-temp/src/pageInfo.js';
+import {pageHref,pageInfo} from '../../rain-temp/src/pageInfo.js';
+import {sitePages} from '../../rain-temp/src/sitePages.js';
 import leadership from '../../shared/leadership-content.json' with {type:'json'};
 import {Router} from 'express';
 import {rows,json,audit,settings} from './db.js';
@@ -135,6 +136,17 @@ const pageRegistry=new Map([
  ['home',{key:'home',label:'Homepage'}],
  ...editableInnerPages.map(page=>[page.key,page]),
 ]);
+for(const page of sitePages.filter(page=>page.indexable)){
+ if(!pageRegistry.has(page.key))pageRegistry.set(page.key,page);
+ modules.set(`seo:${page.key}`,{
+  label:`${pageRegistry.get(page.key).label} · SEO metadata`,
+  area:'SEO metadata',href:page.href,
+  fields:[
+   {key:'title',label:'Meta title',type:'text',default:'',maxLength:200,placeholder:pageInfo[page.key].title},
+   {key:'description',label:'Meta description',type:'text',default:'',maxLength:300,placeholder:pageInfo[page.key].description},
+  ],
+ });
+}
 const contentPageKeys=new Set(contentPages.map(page=>page.key));
 const pageExtras={
  home:[['Homepage hero slides','/admin/manage/hero',true],['Showreel',editUrl('videos','showreel')],['The work. In frame.',editUrl('home-work-in-frame'),true],['Default hero text and additional content','/admin/pages/home/sections']],
@@ -158,6 +170,7 @@ export function pageEditors(page,role){
   const module=modules.get(key);
   if(module&&(!module.adminOnly||role==='admin'))links.push({label,href:editUrl(key)});
  };
+ addModule('seo:'+page,'SEO metadata');
  addModule('hero:'+page,'Hero settings');
  for(const key of pageCopyKeys(page)){
   const module=modules.get(key),sections=moduleSections.get(key);
@@ -174,7 +187,7 @@ export function pageEditors(page,role){
   if(!adminOnly||role==='admin')links.push({label,href});
  }
  if(contentPageKeys.has(page)&&page!=='home'){
-  links.push({label:'Additional sections and metadata',href:'/admin/content?'+new URLSearchParams({type:'page',page})});
+  links.push({label:'Additional sections',href:'/admin/content?'+new URLSearchParams({type:'page',page})});
  }
  return {module:{...entry,href:pageHref(page)},sections:links};
 }
@@ -205,7 +218,7 @@ export async function pageEditorGroups(db,role){
 }
 
 function parentPageForModule(key){
- if(key.startsWith('hero:')||key.startsWith('faq:'))return key.slice(key.indexOf(':')+1);
+ if(key.startsWith('hero:')||key.startsWith('faq:')||key.startsWith('seo:'))return key.slice(key.indexOf(':')+1);
  if(key.startsWith('copy:'))return [...pageRegistry.keys()].find(page=>pageCopyKeys(page).includes(key));
  if(key.startsWith('images:'))return [...pageRegistry.keys()].find(page=>key==='images:'+encodeURIComponent(pageHref(page)));
  if(key==='leadership'||key==='careers-copy')return key==='leadership'?'leadership':'careers';
@@ -283,7 +296,8 @@ export function validateSiteModule(key,body,fields){
    }
    if(field.type==='language')fail(/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(value),'Use a language code such as en or hi.');
   }
-  if(key.startsWith('hero:'))value=value.trim();
+  if(key.startsWith('hero:')||key.startsWith('seo:'))value=value.trim();
+  if(field.maxLength)fail(typeof raw!=='object'&&value.length<=field.maxLength,`${field.label} must be up to ${field.maxLength} characters.`);
   if(field.key==='header.cta.label'){
    value=value.trim();
    fail(value.length>0&&value.length<=80,'Enter a header button label of up to 80 characters.');

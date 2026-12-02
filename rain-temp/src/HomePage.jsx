@@ -1,4 +1,4 @@
-import {getSiteVideo} from './siteVideo';
+import {fetchShowreels,legacyShowreels,showreelClip} from './showreels';
 import {useCookieConsent} from './CookieConsent';
 import {cmsText,cmsData,getSiteModule} from './siteContent';
 import {CmsEntries,useCms} from './CmsContent';
@@ -25,16 +25,16 @@ import './homepage-heading-system.css';
 import './home-colour-chapters.css';
 
 const formats=cmsData(()=>([cmsText("HomePage","e4ede886581bdc0e","WEB SERIES & OTT"),cmsText("HomePage","fb089af784b1541b","REGIONAL CINEMA"),cmsText("HomePage","bc94b1694380ef15","DOCUMENTARIES"),cmsText("HomePage","6748ab414f611500","SHORT FILMS"),cmsText("HomePage","c88ab69d440af429","INTERNATIONAL CO-PRODUCTIONS")]));
-const studioClips=cmsData(()=>([
- {src:'/assets/motion-films/city-conversation-preview.mp4',poster:'/assets/motion-films/city-conversation.webp',label:cmsText("HomePage","4f5be475a0ed158b","City stories")},
- {src:'/assets/motion-films/period-intrigue-preview.mp4',poster:'/assets/motion-films/period-intrigue.webp',label:cmsText("HomePage","67334dd611e2dd19","Period worlds")},
- {src:'/assets/motion-films/field-encounter-preview.mp4',poster:'/assets/motion-films/field-encounter.webp',label:cmsText("HomePage","2a344bc623514623","Stories in motion")},
- {src:'/assets/motion-films/theatre-facade.mp4',poster:'/assets/motion-films/theatre-facade-960.webp',label:cmsText("HomePage","d032375ab0938ab1","The big screen")},
-]));
 function StudioClipRail({paused,reduced}){
  const {preferences,openPreferences}=useCookieConsent();
  const showreel=getSiteModule('videos',{});
- const clips=studioClips.map((fallback,index)=>getSiteVideo(`showreel-${index+1}`,fallback)).filter(clip=>clip.enabled).sort((a,b)=>a.position-b.position);
+ const [showreels,setShowreels]=useState(null);
+ useEffect(()=>{
+  const controller=new AbortController();
+  fetchShowreels({latest:'1'},controller.signal).then(setShowreels).catch(()=>{});
+  return()=>controller.abort();
+ },[]);
+ const clips=showreels?.configured?showreels.items.map(showreelClip):legacyShowreels();
  const clipSignature=clips.map(clip=>clip.id+clip.src).join('|'),loop=clips.length>1;
  const panels=loop?[...clips,...clips,...clips]:clips;
  const external=clip=>new URL(clip.src,location.origin).origin!==location.origin;
@@ -110,7 +110,7 @@ function StudioClipRail({paused,reduced}){
    onPointerDown={noteInteraction} onWheel={noteInteraction}
    onFocusCapture={event=>{if(event.target.matches(':focus-visible'))setFocusPaused(true);}}
    onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocusPaused(false);}}>
-   <div className="showreel-gallery-head"><div><span>{showreel['showreel.eyebrow']||cmsText("HomePage","36d6762f01807930","SHOWREEL")}</span><MotionHeading as="h2" id="showreel-title">{showreel['showreel.title']||<>{cmsText("HomePage","6223a66561407607","Kemsor ")}<span className="heading-accent">{cmsText("HomePage","da44fb72cab10d28","showreel")}</span></>}</MotionHeading></div></div>
+   <div className="showreel-gallery-head"><div><span>{showreel['showreel.eyebrow']||cmsText("HomePage","36d6762f01807930","SHOWREEL")}</span><MotionHeading as="h2" id="showreel-title">{showreel['showreel.title']||<>{cmsText("HomePage","6223a66561407607","Kemsor ")}<span className="heading-accent">{cmsText("HomePage","da44fb72cab10d28","showreel")}</span></>}</MotionHeading></div><a className="showreel-all-link" href="/showreel/">View all showreels <Arrow/></a></div>
    {clips.length>0 && <div className="showreel-carousel-toolbar"><div className="showreel-progress" role="progressbar" aria-label="Showreel browsing progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(railState.progress*100)}><span style={{width:`${railState.progress*100}%`}}/></div><div className="compact-rail-controls" role="group" aria-label="Navigate showreel">
 
     <button type="button" onClick={()=>move(-1)} disabled={!loop} aria-label="Previous showreel films"><SiteIcon name="arrow-left" size={22}/></button><button type="button" onClick={()=>move(1)} disabled={!loop} aria-label="Next showreel films"><SiteIcon name="arrow" size={22}/></button>

@@ -1,6 +1,6 @@
 <% const combinedFaq=typeof budgetingFaqLayout!=='undefined'&&budgetingFaqLayout; const imagePlacements=key.startsWith('images:'); const editingSection=typeof sectionId!=='undefined'&&sectionId; %><%- include('head') %><p class="eyebrow"><%= module.area %></p><h1><%= imagePlacements && typeof sectionsLabel!=='undefined' ? sectionsLabel+' images' : combinedFaq?'FAQs':module.label %></h1><% if(!imagePlacements){ %><p>These controls update existing website content. Save a draft to review it later, or publish to apply changes. Reset returns this area to its supplied defaults. Public pages refresh CMS content within 30 seconds.</p><% } %><p><% if(typeof sectionsUrl!=='undefined' && sectionsUrl){ %><a href="<%= sectionsUrl %>">All sections for <%= sectionsLabel %></a><% }else{ %><a href="/admin/site-content">All website areas</a><% } %> · <span class="badge"><%= live?'Published overrides':'Supplied defaults are live' %></span></p>
 <% if(module.href){ %><p><a href="/admin/pages">Website pages</a> · <a href="<%= module.href %>" target="_blank" rel="noopener">View published page</a></p><% } %>
-<% if(key.startsWith('hero:')){ %><p>Leave a field blank to use the page’s current default.</p><% } %>
+<% if(key.startsWith('hero:')||key.startsWith('seo:')){ %><p>Leave a field blank to use the page’s default.</p><% } %>
 <% if(!module.faq&&!combinedFaq){ %><label<%- imagePlacements?' class="image-placement-search"':'' %>><%= imagePlacements?'Find an image':'Find a field' %><input type="search" <%- imagePlacements?'data-image-placement-search':'data-site-search' %> placeholder="<%= imagePlacements?'Search image placements':'Search existing copy or field labels…' %>"></label><% } %>
 <% if(imagePlacements){ %>
   <div class="image-placement-editor" data-image-placement-list>
@@ -14,7 +14,8 @@
 %><div class="wide site-content-field" data-site-search-item data-field-type="<%= field.type %>" data-section="<%= field.section || '' %>"><label><%= field.label %>
 <% if(field.type==='boolean'){ %><input type="checkbox" name="value:<%= field.key %>" <%= value?'checked':'' %>>
 <% }else if(field.type==='number'){ %><input type="number" name="value:<%= field.key %>" min="1" max="1000" value="<%= value %>">
-<% }else if(field.type==='text'){ %><textarea name="value:<%= field.key %>" maxlength="12000" rows="<%= value.length>160?4:2 %>"><%= value %></textarea>
+<% }else if(key.startsWith('seo:')&&field.key==='title'){ %><input name="value:<%= field.key %>" maxlength="<%= field.maxLength %>" value="<%= value %>" placeholder="<%= field.placeholder %>">
+<% }else if(field.type==='text'){ %><textarea name="value:<%= field.key %>" maxlength="<%= field.maxLength||12000 %>" rows="<%= field.key==='description'&&key.startsWith('seo:')?3:value.length>160?4:2 %>"<% if(field.placeholder){ %> placeholder="<%= field.placeholder %>"<% } %>><%= value %></textarea>
 <% }else{ %><input name="value:<%= field.key %>" value="<%= value %>" maxlength="1500" <%- field.type==='image'?'data-image-url':field.type==='video'?'data-content-video':field.type==='captions'?'data-caption-upload':'' %><% if(descriptionKey){ %> data-image-description-field="value:<%= descriptionKey %>"<% } %>>
 <% } %></label><% if(field.type==='image'&&value){ %><img class="media-upload-preview" src="<%= value %>" alt="Current image"><% } %></div><% }); %></div>
 <% if(module.faq){ %><%- include('site-module-faq-fields') %><% } %>
