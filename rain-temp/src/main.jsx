@@ -203,7 +203,7 @@ function App({ homePage }) {
   <main id="main" tabIndex="-1" className={page==='home'?'':'inner-page editorial-inner'}><TextMotionProvider disabled={reduced||paused} suspended={opening}><Suspense fallback={<PendingPage/>}><ReadyPage paused={paused} reduced={reduced} onReady={onReady}><Page paused={paused||opening} reduced={reduced}/>{page!=='artist-digital-media-studio' && contentPages.some(item=>item.key===page) && <CmsPageSections page={page}/>}
   {Boolean(addFaq) && <Suspense fallback={null}><ManagedPageFaq page={faqPage}/></Suspense>}</ReadyPage></Suspense></TextMotionProvider></main>
   <Footer page={page} reduced={reduced}/>
-  {<ExperienceTools page={page}/>}
+  <ExperienceTools page={page} ready={ready}/>
  </div><CookiePreferences hidden={opening||switching}/></>;
 }
 export function mountSite(homePage) {

@@ -25,6 +25,7 @@ import {kpiRouter} from './kpi-admin.js';
 import {optimizeImage} from './image-optimizer.js';
 import {categories,statuses,enquiryListScope} from './enquiry-options.js';
 import {enquiryPhones} from './enquiry-phones.js';
+import {studioChatRouter} from './studio-chat.js';
 import { saveWithReceipt, mailConfiguration, verifyMailConnection } from './mail.js';
 import { website, websiteNotFound } from './website.js';
 import express from 'express';
@@ -616,6 +617,7 @@ export function createApp(db, options={}) {
   });
   app.use(auditLogRouter(db));
   app.get('/api/csrf',async(req,res)=>{await saveSession(req);res.json({token:req.session.csrf});});
+  app.use(studioChatRouter(db));
   app.get('/api/site',async(req,res)=>{
     const config=await settings(db);
     let cursor=null;if(req.query.cursor){try{ensure(typeof req.query.cursor==='string'&&req.query.cursor.length<700,'Invalid content cursor.');cursor=JSON.parse(Buffer.from(req.query.cursor,'base64url').toString());}catch{ensure(false,'Invalid content cursor.');}ensure(cursor&&Number.isSafeInteger(cursor.id)&&cursor.id>0&&Number.isSafeInteger(cursor.max)&&cursor.max>=cursor.id&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(cursor.time)&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(cursor.before),'Invalid content cursor.');}

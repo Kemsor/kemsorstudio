@@ -31,8 +31,8 @@ html body #top.creative-site .footer-grid .footer-info-block>p>span{display:bloc
 html body #top.creative-site .footer-grid .footer-info-block>p+ p{margin-top:10px}
 html body #top.creative-site .footer-grid .footer-info-block:first-child>a{display:inline-block;margin-top:8px}
 html body #top.creative-site .footer-grid .footer-info-block a:hover{color:var(--footer-accent)}
-html body #top.creative-site .footer-grid .footer-grid-baseline{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1680px;margin:42px auto 0;padding-top:20px;border-top:1px solid #ffffff1c}
-html body #top.creative-site .footer-grid .footer-grid-baseline>p{margin:0;color:#aaa;font:400 11px/1.7 Inter,sans-serif}
+html body #top.creative-site .footer-grid .footer-grid-baseline{display:flex;align-items:center;justify-content:flex-end;gap:24px;max-width:1680px;margin:42px auto 0;padding-top:20px;border-top:1px solid #ffffff1c}
+html body #top.creative-site .footer-grid .footer-grid-copyright{margin:12px 0 0;color:#aaa;font:400 11px/1.7 Inter,sans-serif}
 html body #top.creative-site .footer-grid .footer-grid-tools{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 html body #top.creative-site .footer-grid .footer-guide-slot .experience-guide-launch,
 html body #top.creative-site .footer-grid .cookie-footer-button{display:inline-flex!important;align-items:center;gap:8px;min-height:32px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#ccc;font:400 11px/1.5 Inter,sans-serif;cursor:pointer;text-decoration:none}

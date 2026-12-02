@@ -95,9 +95,9 @@ export function JoinPage({type}){
  return <AuthShell joining type={selectedType}>
   {selectedType?<form className="talent-form" onSubmit={submit}>
    {selectedType==='director'&&<ProfessionalFields initialDepartment={legacyProfessional?'':directorDepartment.name} initialRole={legacyProfessional?'':'Director'}/>}
-   <Field label="Full name" name="name" autoComplete="name" required maxLength={100}/>
-   <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254}/>
-   <Field label="Password · at least 12 characters" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={200} required/>
+   <Field label="Full name" name="name" placeholder="Your full name" autoComplete="name" required maxLength={100}/>
+   <Field label="Email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required maxLength={254}/>
+   <Field label="Password · at least 12 characters" name="password" type="password" placeholder="At least 12 characters" autoComplete="new-password" minLength={12} maxLength={200} required/>
    <label className="talent-check"><input type="checkbox" name="adult" required/> I am 18 or older.</label>
    <label className="talent-check"><input type="checkbox" name="consent" required/> I agree that KEMSOR may store my registration and profile details to operate this talent service. I choose separately whether to publish my portfolio.</label>
    <a href={link('legal')}>Privacy information</a>
@@ -120,8 +120,8 @@ export function LoginPage({type}){
  }
  return <AuthShell type={type}>
   {type?<form className="talent-form" onSubmit={submit}>
-   <Field label="Email" name="email" type="email" autoComplete="email" required/>
-   <Field label="Password" name="password" type="password" autoComplete="current-password" required/>
+   <Field label="Email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required/>
+   <Field label="Password" name="password" type="password" placeholder="Enter your password" autoComplete="current-password" required/>
    <Notice error={error}/>
    <button className="talent-button" disabled={busy||publicPreview}>{busy?'Signing in…':'Sign in'}</button>
    <div className="auth-register-prompt"><p>New to KEMSOR?</p><a className="auth-register-button" href={authLink(`join/${type}`)}>Create an account</a></div>
@@ -213,8 +213,8 @@ function TalentProfilePage({id}){
       {canShortlist(user)&&(sent?<EnquirySuccess message="Your enquiry has been sent. The member can respond through their workspace." onAnother={()=>setSent(false)}/>
        :<form className="talent-form" onSubmit={enquire}>
         <h3>Make an introduction</h3>
-        <Field label="Project / role" name="project" required maxLength={200}/>
-        <Field label="Details, dates and budget" name="message" type="textarea" required maxLength={4000}/>
+        <Field label="Project / role" name="project" placeholder="e.g. Supporting role in a short film" required maxLength={200}/>
+        <Field label="Details, dates and budget" name="message" type="textarea" placeholder="Describe the role, shoot dates and budget range." required maxLength={4000}/>
         <button className="talent-button" disabled={busy}>{busy?'Sending…':'Send enquiry'}</button>
        </form>)}
      </div>

@@ -48,7 +48,10 @@ export default function Footer({ reduced, page = 'home' }) {
         <a className="footer-grid-brand" href="/" aria-label="Kemsor Studios home">
           <img src={branding.logo||'/assets/kemsor-logo.webp'} alt="" width="250" height="250" loading="lazy" decoding="async"/>
         </a>
-        <SocialIcons settings={settings}/>
+        <div>
+          <SocialIcons settings={settings}/>
+          <p className="footer-grid-copyright">© {new Date().getFullYear()} {settings.footer_copyright||'Kemsor Studios'}. All rights reserved.</p>
+        </div>
       </div>
       <div className="footer-grid-information">
         <nav className="footer-grid-navigation" aria-label="Footer navigation">{orderedGroups.map(group=><div className="footer-grid-link-group" key={group.id}>
@@ -61,7 +64,6 @@ export default function Footer({ reduced, page = 'home' }) {
       </div>
     </div>
     <div className="footer-grid-baseline">
-      <p>© {new Date().getFullYear()} {settings.footer_copyright||'Kemsor Studios'}. All rights reserved.</p>
       <div className="footer-grid-tools"><div id="footer-guide-slot" className="footer-guide-slot"/><button type="button" className="cookie-footer-button" onClick={openPreferences}>{cmsText('Footer','bdc267b775d4971d','Cookie preferences')}</button></div>
     </div>
     {reduced&&<span className="sr-only">{cmsText('Footer','c66ed758780a0707','Your reduced motion preference is respected.')}</span>}

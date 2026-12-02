@@ -23,7 +23,7 @@ function PhoneFields({ name, label, autoComplete }) {
       </label>
       <input type="hidden" name={`${name}_code`} value={`+${callingCodes[country]}`}/>
       <label htmlFor={id}>Number
-        <input id={id} name={name} aria-label={label} aria-describedby={`${id}-hint`} type="tel" inputMode="tel" autoComplete={autoComplete ? 'tel-national' : 'off'} required maxLength="30"/>
+        <input id={id} name={name} aria-label={label} aria-describedby={`${id}-hint`} placeholder="Number without country code" type="tel" inputMode="tel" autoComplete={autoComplete ? 'tel-national' : 'off'} required maxLength="30"/>
       </label>
     </div>
     <small id={`${id}-hint`}>Enter the number without its country code.</small>
@@ -83,23 +83,23 @@ export default function EnquiryForm({ standalone = false, title = 'Studio enquir
       <fieldset className="enquiry-fields" disabled={busy || !connected || !settings.enquiries_enabled}>
       <div className="form-fields">
         {artistBrief ? <input type="hidden" name="category" value={initialCategory}/> : <label>Enquiry category<select name="category" required defaultValue={initialCategory} onChange={event=>setSelectedCategory(event.target.value)}>{Object.entries(categories).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>}
-        <label>Your name<input name="name" required maxLength="100" autoComplete="name" /></label>
-        <label>Email<input type="email" name="email" required maxLength="254" autoComplete="email" /></label>
+        <label>Your name<input name="name" placeholder="Your full name" required maxLength="100" autoComplete="name" /></label>
+        <label className={requireContactNumbers ? "story-field" : undefined}>Email<input type="email" name="email" placeholder="you@example.com" required maxLength="254" autoComplete="email" /></label>
         {requireContactNumbers && <>
           <PhoneFields name="contact_phone" label="Contact number" autoComplete/>
           <PhoneFields name="whatsapp" label="WhatsApp number"/>
         </>}
         {artistBrief ? <>
-          <label>Phone<input name="phone" type="tel" required maxLength="50" autoComplete="tel"/></label>
+          <label>Phone<input name="phone" type="tel" placeholder="e.g. +91 98765 43210" required maxLength="50" autoComplete="tel"/></label>
           <label>What’s it for?<select name="shoot_goal" required value={artistBrief.purpose} onChange={event=>artistBrief.setPurpose(event.target.value)}>
             <option value="">Choose a goal</option>{artistBrief.purposes.map(goal=><option key={goal}>{goal}</option>)}
           </select></label>
           <input type="hidden" name="subject" value={initialSubject}/>
         </> : <>
-        <label>Organisation<input name="organisation" maxLength="150" autoComplete="organization" /></label>
-        <label className="story-field">Subject<input name="subject" defaultValue={initialSubject} required maxLength="200" /></label>
+        <label className={requireContactNumbers ? "story-field" : undefined}>Organisation<input name="organisation" placeholder="Company or organisation name" maxLength="150" autoComplete="organization" /></label>
+        <label className="story-field">Subject<input name="subject" placeholder="What is your enquiry about?" defaultValue={initialSubject} required maxLength="200" /></label>
         </>}
-        {selectedCategory==='copyright'&&<label className="story-field">Evidence / infringing URL<input type="url" name="evidence_url" required maxLength="1000" placeholder="https://…"/></label>}<input type="hidden" name="source" value={location.pathname+location.search}/><label className="story-field">{artistBrief ? 'Tell us about the shoot' : 'Your enquiry'}<textarea name="message" rows="6" required maxLength={artistBrief ? 7800 : 8000} /></label>
+        {selectedCategory==='copyright'&&<label className="story-field">Evidence / infringing URL<input type="url" name="evidence_url" required maxLength="1000" placeholder="https://example.com/evidence"/></label>}<input type="hidden" name="source" value={location.pathname+location.search}/><label className="story-field">{artistBrief ? 'Tell us about the shoot' : 'Your enquiry'}<textarea name="message" placeholder={artistBrief ? "Tell us the shoot goal, dates and location." : "Tell us what you need and share any relevant dates or details."} rows="6" required maxLength={artistBrief ? 7800 : 8000} /></label>
         {settings.attachments_enabled && <label className="story-field">Optional attachment<input name="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" /><span>PDF, JPEG, PNG or WebP. Maximum 5 MB.</span></label>}
       </div>
       <label className="enquiry-honeypot" aria-hidden="true">Website<input name="website" tabIndex="-1" autoComplete="off" /></label>

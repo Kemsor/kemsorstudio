@@ -11,7 +11,7 @@ function LanguageField({name,label}){
  return <div className="casting-language-field">
   <label htmlFor={id}>{label}</label>
   <ul className="casting-language-tags" aria-label={`${label} selected`}></ul>
-  <input ref={languageInputRef} id={id} name={name} aria-describedby={`${id}-help`} maxLength={options.languageMaxLength} required />
+  <input ref={languageInputRef} id={id} name={name} placeholder={name==="languages_known" ? "e.g. Hindi, English" : "e.g. Garhwali"} aria-describedby={`${id}-help`} maxLength={options.languageMaxLength} required />
   <small id={`${id}-help`}>Press comma or Enter to add each language.</small>
  </div>;
 }
@@ -40,39 +40,39 @@ export default function CastingApplicationForm({call,settings}){
   </select></label>
   <fieldset className="casting-fields">
    <legend>Personal information</legend>
-   <label className="casting-wide-field">Full name<input name="name" autoComplete="name" required maxLength="160"/></label>
+   <label className="casting-wide-field">Full name<input name="name" placeholder="Your full name" autoComplete="name" required maxLength="160"/></label>
    <label>Date of birth<input name="date_of_birth" type="date" autoComplete="bday" required/><small>We calculate your age from this date.</small></label>
    <label>Gender<select name="gender" autoComplete="sex" defaultValue="" required>
     <option value="" disabled>Select gender</option>
     {options.genders.map(gender=><option key={gender}>{gender}</option>)}
    </select></label>
-   <label className="casting-wide-field">Nationality<input name="nationality" required maxLength="100"/></label>
-   <label className="casting-wide-field">Current address<textarea name="address" autoComplete="street-address" rows="2" required maxLength="1000"/></label>
-   <label>City<input name="location" autoComplete="address-level2" required maxLength="200"/></label>
+   <label className="casting-wide-field">Nationality<input name="nationality" placeholder="e.g. Indian" required maxLength="100"/></label>
+   <label className="casting-wide-field">Current address<textarea name="address" placeholder="House or flat number, street and locality" autoComplete="street-address" rows="2" required maxLength="1000"/></label>
+   <label>City<input name="location" placeholder="e.g. Dehradun" autoComplete="address-level2" required maxLength="200"/></label>
    <label>State<select name="state" autoComplete="address-level1" defaultValue="" required>
     <option value="" disabled>Select a state or union territory</option>
     <optgroup label="States">{options.states.map(state=><option key={state}>{state}</option>)}</optgroup>
     <optgroup label="Union territories">{options.unionTerritories.map(territory=><option key={territory}>{territory}</option>)}</optgroup>
    </select></label>
-   <label>Mobile number<input name="phone" type="tel" autoComplete="tel" required maxLength="40"/></label>
-   <label>WhatsApp number<input name="whatsapp" type="tel" required maxLength="40"/><small>Use your mobile number if it’s the same.</small></label>
-   <label className="casting-wide-field">Email address<input name="email" type="email" autoComplete="email" required maxLength="254"/></label>
+   <label>Mobile number<input name="phone" type="tel" placeholder="e.g. +91 98765 43210" autoComplete="tel" required maxLength="40"/></label>
+   <label>WhatsApp number<input name="whatsapp" type="tel" placeholder="e.g. +91 98765 43210" required maxLength="40"/><small>Use your mobile number if it’s the same.</small></label>
+   <label className="casting-wide-field">Email address<input name="email" type="email" placeholder="you@example.com" autoComplete="email" required maxLength="254"/></label>
   </fieldset>
   <fieldset className="casting-fields">
    <legend>Physical details and languages</legend>
-   <label>Height (cm)<input name="height_cm" type="number" inputMode="decimal" min="0.01" step="0.01" required/></label>
-   <label>Weight (kg)<input name="weight_kg" type="number" inputMode="decimal" min="0.01" step="0.01" required/></label>
-   <label>Eye colour<input name="eye_colour" required maxLength="80"/></label>
-   <label>Hair colour<input name="hair_colour" required maxLength="80"/></label>
+   <label>Height (cm)<input name="height_cm" type="number" placeholder="e.g. 170" inputMode="decimal" min="0.01" step="0.01" required/></label>
+   <label>Weight (kg)<input name="weight_kg" type="number" placeholder="e.g. 65" inputMode="decimal" min="0.01" step="0.01" required/></label>
+   <label>Eye colour<input name="eye_colour" placeholder="e.g. Brown" required maxLength="80"/></label>
+   <label>Hair colour<input name="hair_colour" placeholder="e.g. Black" required maxLength="80"/></label>
    <LanguageField name="languages_known" label="Languages known"/>
    <LanguageField name="native_language" label="Native language"/>
   </fieldset>
   <fieldset className="casting-fields">
    <legend>Audition experience</legend>
-   <label className="casting-wide-field">Experience<textarea name="experience" rows="4" required maxLength="4000"/></label>
-   <label className="casting-wide-field">Audition or portfolio links (optional)<textarea name="audition_links" rows="2" maxLength="8000"/><small>Paste up to five share links, one per line.</small></label>
+   <label className="casting-wide-field">Experience<textarea name="experience" placeholder="Mention any roles, training or related experience." rows="4" required maxLength="4000"/></label>
+   <label className="casting-wide-field">Audition or portfolio links (optional)<textarea name="audition_links" placeholder="https://example.com/showreel" rows="2" maxLength="8000"/><small>Paste up to five share links, one per line.</small></label>
   </fieldset>
-  <label>Signature<input name="signature" required maxLength="160"/><small>Type your full name to sign this application.</small></label>
+  <label>Signature<input name="signature" placeholder="Your full name as a signature" required maxLength="160"/><small>Type your full name to sign this application.</small></label>
   <details><summary>Casting application terms</summary><p className="casting-requirements">{settings.terms}</p></details>
   <label className="casting-consent"><input type="checkbox" name="consent" required/> I accept the casting application terms and agree to share these details with the casting team.</label>
   {error&&<p role="alert">{error}</p>}
