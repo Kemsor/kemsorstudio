@@ -10,6 +10,7 @@ import { hashPassword, csrfValid } from '../src/security.js';
 import { rows, createPool, settings, json } from '../src/db.js';
 import {deliverReceipt} from '../src/mail.js';
 import {categories as enquiryCategories} from '../src/enquiry-options.js';
+import {recordTimeline} from '../src/follow-up.js';
 let db, root, app, admin, editor, manager, csrfAdmin, csrfEditor, csrfManager;
 const database=`kemsor_cms_test_${process.pid}`;
 const options={host:process.env.DB_HOST || '127.0.0.1',socketPath:process.env.DB_SOCKET || undefined,user:process.env.DB_MIGRATION_USER || process.env.DB_USER || 'root',password:process.env.DB_MIGRATION_PASSWORD || '',timezone:'Z',dateStrings:true};
@@ -269,7 +270,10 @@ test('Contact enquiries save independent international numbers and include them 
   assert.match(inbox.text,/<th scope="col">Contact number<\/th><th scope="col">WhatsApp number<\/th>/);
   assert.match(inbox.text,/href="tel:\+919876543210"/);
   assert.match(inbox.text,/href="https:\/\/wa.me\/447700900123"/);
-  const detail=await manager.get(`/admin/enquiries/${record.id}`).expect(200);
+  const viewLink=inbox.text.match(/class="enquiry-view" href="([^"]+)"/)?.[1];
+  assert.ok(viewLink);
+  const detail=await manager.get(viewLink.replaceAll('&amp;','&')).expect(200);
+  assert.match(detail.text,/Contact test/);
   assert.match(detail.text,/href="tel:\+919876543210"/);
   assert.match(detail.text,/href="https:\/\/wa.me\/447700900123"/);
   const delivered=await checkFormEmail(result.body.reference,email);
@@ -2188,6 +2192,7 @@ test('Media type filters, gallery and portrait usage, and descriptions stay accu
 test('Enquiry and application follow-up queues preserve filters, validate owners and keep unified history',async()=>{
  const staff=(await rows(db,'SELECT id FROM cms_users WHERE email="enquiry_manager@test.local"'))[0],publisher=(await rows(db,'SELECT id FROM cms_users WHERE email="editor@test.local"'))[0];
  const enquiryIds=[],applicationIds=[];
+ let replyAuditId;
  try{
   for(const [name,status,owner,days] of [['Followup test overdue','new',staff.id,-2],['Followup test upcoming','new',null,2],['Followup test closed','closed',staff.id,-3]])enquiryIds.push((await rows(db,'INSERT INTO cms_enquiries(category,name,email,subject,message,status,assigned_to,source,priority,next_action,follow_up_at,consent_at,consent_version) VALUES("general",?,"followup@example.test","Followup test enquiry","Synthetic test",?,?,"/contact/","high","Call the producer",DATE_ADD(UTC_TIMESTAMP(),INTERVAL ? DAY),UTC_TIMESTAMP(),"test")',[name,status,owner,days])).insertId);
   for(const [name,status,owner,days] of [['Followup test candidate overdue','new',staff.id,-2],['Followup test candidate upcoming','new',null,2],['Followup test candidate rejected','rejected',staff.id,-3]])applicationIds.push((await rows(db,'INSERT INTO career_applications(career_title,name,email,phone,message,resume_filename,resume_name,consent_version,status,assigned_to,priority,next_action,follow_up_at) VALUES("Followup test role",?,"workflow@example.test","1234567890","Test only","workflow-fixture.pdf","fixture.pdf","test",?,?,"high","Review the portfolio",DATE_ADD(UTC_TIMESTAMP(),INTERVAL ? DAY))',[name,status,owner,days])).insertId);
@@ -2208,10 +2213,25 @@ test('Enquiry and application follow-up queues preserve filters, validate owners
    await editor.get(`${base}/${id}`).expect(403);
   }
   const prefix=`KEM-${String(enquiryIds[0]).padStart(6,'0')}-REPLY-`;
-  for(const [key,status]of [['sent','sent'],['failed','failed']])await rows(db,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,status,sent_at) VALUES(?,"followup@example.test",?,"Reply body <script> is escaped",?,IF(?="sent",UTC_TIMESTAMP(),NULL))',[prefix+key,'Workflow '+key+' reply',status,status]);
+  for(const status of ['sent','failed']){
+   const reply=await rows(db,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,status,sent_at) VALUES(?,"followup@example.test",?,"Reply body <script> is escaped",?,IF(?="sent",UTC_TIMESTAMP(),NULL))',[prefix+status,'Workflow '+status+' reply',status,status]);
+   if(status==='sent')replyAuditId=(await rows(db,"INSERT INTO cms_audit(user_id,action,target_type,target_id) VALUES(?,'compose_reply','email',?)",[staff.id,String(reply.insertId)])).insertId;
+  }
+  const connection=await mysql.createConnection({...options,database});
+  try{
+   const [column]=await rows(connection,"SELECT COLLATION_NAME AS name FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='cms_audit' AND COLUMN_NAME='target_id'");
+   const collation=column.name==='utf8mb4_unicode_ci'?'utf8mb4_general_ci':'utf8mb4_unicode_ci';
+   await connection.query(`SET NAMES utf8mb4 COLLATE ${collation}`);
+   const [record]=await rows(connection,'SELECT * FROM cms_enquiries WHERE id=?',[enquiryIds[0]]);
+   const [author]=await rows(connection,'SELECT name FROM cms_users WHERE id=?',[staff.id]);
+   const events=await recordTimeline(connection,'enquiry',record,[],[]);
+   assert.equal(events.find(event=>event.delivery==='sent').actor,author.name);
+   assert.equal(events.find(event=>event.delivery==='failed').actor,'Staff member');
+  }finally{await connection.end();}
   const timeline=await manager.get(`/admin/enquiries/${enquiryIds[0]}`).expect(200);assert.match(timeline.text,/Workflow sent reply/);assert.match(timeline.text,/Workflow failed reply/);assert.match(timeline.text,/>Sent</);assert.match(timeline.text,/>Failed</);assert.match(timeline.text,/Reply body &lt;script&gt; is escaped/);
   const unsafe=await manager.get(`/admin/enquiries/${enquiryIds[0]}?return_to=${encodeURIComponent('https://evil.test/')}`).expect(200);assert.ok(!unsafe.text.includes('href="https://evil.test/"'));
  }finally{
+  if(replyAuditId)await rows(db,'DELETE FROM cms_audit WHERE id=?',[replyAuditId]);
   for(const id of enquiryIds){await rows(db,'DELETE FROM cms_email_outbox WHERE receipt_key LIKE ?',[`KEM-${String(id).padStart(6,'0')}-REPLY-%`]);await rows(db,'DELETE FROM cms_enquiries WHERE id=?',[id]);}for(const id of applicationIds)await rows(db,'DELETE FROM career_applications WHERE id=?',[id]);
  }
 });

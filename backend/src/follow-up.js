@@ -49,7 +49,8 @@ export async function workflowSummary(db,table,where,params,active){
 }
 export async function recordTimeline(db,resource,record,notes,history,users=[]){
  const prefix=resource==='enquiry'?'KEM':'APP';
- const replies=await rows(db,`SELECT o.id,o.subject,o.body,o.status,o.created_at,o.sent_at,o.last_error,u.name AS staff_name FROM cms_email_outbox o LEFT JOIN cms_audit a ON a.action='compose_reply' AND a.target_type='email' AND a.target_id=CAST(o.id AS CHAR) LEFT JOIN cms_users u ON u.id=a.user_id WHERE o.receipt_key LIKE ? ORDER BY o.id DESC`,[`${prefix}-${String(record.id).padStart(6,'0')}-REPLY-%`]);
+ // Audit target IDs are stored as text. Match the exact decimal ID independently of the connection collation.
+ const replies=await rows(db,`SELECT o.id,o.subject,o.body,o.status,o.created_at,o.sent_at,o.last_error,u.name AS staff_name FROM cms_email_outbox o LEFT JOIN cms_audit a ON a.action='compose_reply' AND a.target_type='email' AND a.target_id=CAST(o.id AS BINARY) LEFT JOIN cms_users u ON u.id=a.user_id WHERE o.receipt_key LIKE ? ORDER BY o.id DESC`,[`${prefix}-${String(record.id).padStart(6,'0')}-REPLY-%`]);
  const names=new Map(users.map(user=>[Number(user.id),user.name]));
  const format=(key,value)=>value===null||value===''?'Not set':key==='assigned_to'?(names.get(Number(value))||'Staff #'+value):String(value).replaceAll('_',' ');
  const events=[{id:0,kind:'received',date:record.created_at,title:resource==='enquiry'?'Enquiry received':'Application submitted',actor:record.name,changes:[]}];

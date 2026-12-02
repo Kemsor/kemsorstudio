@@ -13,6 +13,29 @@ html[data-admin-theme] body #main .workflow-owner-cell{min-width:200px;max-width
 html[data-admin-theme] body #main .workflow-owner-cell>strong{display:block;font-size:12px;font-weight:500;margin-bottom:5px}
 html[data-admin-theme] body #main .workflow-owner-cell>small{white-space:normal;overflow-wrap:anywhere;line-height:1.6;margin-top:6px;max-width:270px}
 html[data-admin-theme] body #main .workflow-date-cell{min-width:170px;white-space:nowrap}
+html[data-admin-theme] body #main .enquiry-table td{padding:12px;vertical-align:middle}
+html[data-admin-theme] body #main .enquiry-table .enquiry-sender{min-width:172px;max-width:240px}
+html[data-admin-theme] body #main .enquiry-table .enquiry-sender strong{display:block;margin-top:5px;font-weight:600}
+html[data-admin-theme] body #main .enquiry-table .enquiry-sender small{overflow-wrap:anywhere}
+html[data-admin-theme] body #main .enquiry-table .enquiry-subject{min-width:145px;overflow-wrap:anywhere}
+html[data-admin-theme] body #main .enquiry-table .enquiry-received{white-space:nowrap;font-variant-numeric:tabular-nums}
+html[data-admin-theme] body #main .enquiry-table .workflow-owner-cell{min-width:150px}
+html[data-admin-theme] body #main .enquiry-table .workflow-date-cell{min-width:128px}
+html[data-admin-theme] body #main .enquiry-table td :is(.enquiry-reference,.enquiry-phone,.enquiry-view){
+ white-space:nowrap;box-shadow:none;border-radius:6px
+}
+html[data-admin-theme] body #main .enquiry-table td .enquiry-reference{
+ min-height:28px;padding:3px 8px;background:#eef2ff;color:#373e78;border:1px solid #dce3fa;
+ font-size:11px;font-weight:700;font-variant-numeric:tabular-nums
+}
+html[data-admin-theme] body #main .enquiry-table td .enquiry-phone{
+ min-height:28px;padding:0;background:transparent;color:#3e536d;border:0;font-variant-numeric:tabular-nums
+}
+html[data-admin-theme] body #main .enquiry-table td .enquiry-view{
+ min-height:34px;padding:5px 10px;background:#fff;color:#303b5a;border:1px solid #d7dfeb;font-size:12px;font-weight:600
+}
+html[data-admin-theme] body #main .enquiry-table td .enquiry-view:hover{background:#eef2ff;border-color:#aebbe0}
+html[data-admin-theme] body #main .enquiry-table td :is(.enquiry-reference,.enquiry-phone):hover{text-decoration:underline}
 html[data-admin-theme] body #main .workflow-priority{display:inline-block;padding:2px 8px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;font-size:11px;font-weight:500;text-transform:capitalize;color:#475569}
 html[data-admin-theme] body #main .workflow-priority.priority-high{color:#b91c1c;border-color:#fecaca}
 html[data-admin-theme] body #main .workflow-priority.priority-urgent{color:#fff;background:#dc2626;border-color:#dc2626}
