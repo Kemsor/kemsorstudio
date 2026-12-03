@@ -20795,8 +20795,8 @@
       },
       {
         "key": "50124190bcda2e88",
-        "label": "description: Announcements, production updates and press resources from KEMSOR Studios, ",
-        "default": "Announcements, production updates and press resources from KEMSOR Studios, as they happen.",
+        "label": "description: Announcements and production updates from KEMSOR Studios.",
+        "default": "Announcements and production updates from KEMSOR Studios.",
         "type": "text"
       },
       {

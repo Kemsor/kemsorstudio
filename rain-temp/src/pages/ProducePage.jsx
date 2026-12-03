@@ -81,7 +81,7 @@ export default function ProducePage() {
       </a>)}</div>
     </section>
 
-    <ProduceProcess id="produce-process" aria-labelledby="produce-process-title" title={cmsText("ProducePage","3cb85b423a4cd273","How we work.")} steps={steps}/>
+    <ProduceProcess actionHref={null} className="produce-stage-timeline" id="produce-process" aria-labelledby="produce-process-title" title={cmsText("ProducePage","3cb85b423a4cd273","How we work.")} steps={steps}/>
 
     <AudienceCollage id="produce-audiences-title" label={cmsText("ProducePage","47804cf4de4a66ea","WHO IT’S FOR")} heading={cmsText("ProducePage","05e2d55bbb495b0d","Who it’s for.")} audiences={audiences} images={["/assets/supplied/editorial/performer-in-red-jacket.webp","/assets/supplied/editorial/train-seats-in-sunlight.webp"]} eyebrow="STORY · PEOPLE · PLAN"/>
 

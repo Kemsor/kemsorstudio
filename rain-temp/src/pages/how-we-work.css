@@ -18,7 +18,7 @@
 .call-sheet-section h2{font-size:clamp(28px,3.6vw,50px);line-height:1.16;font-weight:500;letter-spacing:-.04em;margin:0 0 28px;max-width:830px}
 .call-sheet-section h2 em{font-weight:400;color:var(--sheet-accent)}
 .call-sheet-schedule-head,.call-sheet-schedule>li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.5fr) minmax(0,1.2fr);gap:clamp(16px,2.2vw,32px)}
-.call-sheet-schedule-head{padding:16px 0;border-bottom:2px solid #242424;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.call-sheet-schedule-head{padding:16px 0;border-bottom:1px solid var(--sheet-line);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .call-sheet-schedule{list-style:none;padding:0;margin:0}
 .call-sheet-schedule>li{padding-block:28px;border-bottom:1px solid var(--sheet-line)}
 .call-sheet-schedule h3,.call-sheet-engagements h3,.call-sheet-principles h3{font-size:18px;line-height:1.4;font-weight:500;letter-spacing:-.02em;margin:0}
@@ -26,13 +26,6 @@
 .call-sheet-mobile-label{display:none}
 .call-sheet-engagements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:28px}
 .call-sheet-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(28px,7vw,100px)}
-.call-sheet-contacts{margin:0;border-top:1px solid var(--sheet-line)}
-.call-sheet-contacts>div{padding-block:24px;border-bottom:1px solid var(--sheet-line)}
-.call-sheet-contacts dt{font-size:18px;letter-spacing:-.02em;margin-bottom:9px}.call-sheet-contacts dd{max-width:450px}
-.call-sheet-principles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;padding:0;margin:38px 0 0;border-top:1px solid var(--sheet-line)}
-.call-sheet-principles>li{display:flex;gap:28px;padding:30px 30px 30px 0;border-bottom:1px solid var(--sheet-line)}
-.call-sheet-principles>li:nth-child(even){padding-left:30px;border-left:1px solid var(--sheet-line)}
-.call-sheet-principles>li>span{font-size:12px;color:var(--sheet-accent);line-height:2}.call-sheet-principles p{margin:12px 0 0;max-width:440px}
 .call-sheet-needs{list-style:none;padding:0;margin:0;border-top:1px solid var(--sheet-line)}
 .call-sheet-needs li{display:flex;gap:22px;padding-block:24px;border-bottom:1px solid var(--sheet-line);font-size:13px;line-height:1.85}
 .call-sheet-needs li>span{color:var(--sheet-accent)}
@@ -42,32 +35,15 @@
 .call-sheet-signoff{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px;margin:50px 0 0;padding-block:24px;border-block:1px solid var(--sheet-line)}
 .call-sheet-signoff dt{margin-bottom:8px}.call-sheet-end{letter-spacing:.14em;margin:20px 0 0;color:var(--sheet-accent)}
 @media(max-width:800px){
- .call-sheet-hero-grid,.call-sheet-split,.call-sheet-closing-grid{grid-template-columns:1fr}
- .call-sheet-hero-grid{gap:36px}.call-sheet-fields>div{padding-block:12px}
  .call-sheet-schedule-head{display:none}.call-sheet-schedule{border-top:2px solid #242424}
  .call-sheet-schedule>li{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:24px}
  .call-sheet-schedule p{grid-column:1}.call-sheet-mobile-label{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--sheet-accent);margin-bottom:6px}
+ .call-sheet-hero-grid,.call-sheet-split,.call-sheet-closing-grid{grid-template-columns:1fr}
+ .call-sheet-hero-grid{gap:36px}.call-sheet-fields>div{padding-block:12px}
  .call-sheet-engagements{grid-template-columns:1fr}
- .call-sheet-principles{grid-template-columns:1fr}.call-sheet-principles>li,.call-sheet-principles>li:nth-child(even){padding:24px 0;border-left:0;gap:20px}
  .call-sheet-signoff{grid-template-columns:1fr 1fr;gap:22px}.call-sheet-signoff>div:first-child{grid-column:1/-1}
 }
 @media(max-width:380px){.call-sheet-fields>div{grid-template-columns:96px minmax(0,1fr);gap:12px}.call-sheet-masthead{font-size:9px;letter-spacing:.06em}}
-
-/* Contacts: one broad image and a practical two-column contact directory. */
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"].visual-chapter{padding-block:40px!important}
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"]>.visual-chapter-layout{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,4vw,64px);align-items:start}
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] .visual-chapter-content{display:block;width:100%;max-width:none}
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] .call-sheet-label{margin:0 0 22px;padding-top:0;gap:24px}
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] h2{max-width:none;margin:0 0 18px;line-height:1.2!important}
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] .visual-chapter-content>div>p{margin:0 0 28px}
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] .call-sheet-contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px;border:0;margin:0}
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] .call-sheet-contacts>div{padding:19px 0 0;border-top:1px solid #e6dfd4;border-bottom:0;min-width:0}
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] .call-sheet-contacts dt{font-size:15px;font-weight:500;line-height:1.5;color:#282018!important;-webkit-text-fill-color:#282018!important;margin-bottom:9px}
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] .call-sheet-contacts dd{font-size:13px;line-height:1.8;max-width:none;margin:0;color:#53504b!important;-webkit-text-fill-color:#53504b!important}
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] .visual-chapter-image{align-self:start;width:100%}
-html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] .visual-chapter-image>div{aspect-ratio:1.1;max-height:440px}
-@media(max-width:900px){html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"]>.visual-chapter-layout{grid-template-columns:1fr;gap:28px}html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] .visual-chapter-image>div{aspect-ratio:1.7;max-height:320px}}
-@media(max-width:480px){html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"] .call-sheet-contacts{grid-template-columns:1fr;gap:18px}html body #top.creative-site #main.inner-page [aria-labelledby="call-sheet-contacts-title"].visual-chapter{padding-block:28px!important}}
 
 /* Compact image cards keep every engagement option readable without a hover. */
 html body #top.creative-site #main.inner-page .engagement-ground-cards{gap:16px;border:0}
@@ -86,6 +62,7 @@ html body #top.creative-site #main.inner-page .engagement-ground-cards .call-she
 @media(max-width:380px){html body #top.creative-site #main.inner-page .engagement-ground-cards>article:nth-child(n){padding:20px}}
 @media(prefers-reduced-motion:reduce){.engagement-ground-image{transition:none}.engagement-ground-cards>article:hover .engagement-ground-image{transform:none}}
 
+
 .call-sheet-schedule h3{min-width:0;word-break:normal;overflow-wrap:normal;align-self:start}
 
 html body #top.creative-site #main.inner-page section.call-sheet-section[aria-labelledby="call-sheet-schedule-title"]{
@@ -93,4 +70,279 @@ html body #top.creative-site #main.inner-page section.call-sheet-section[aria-la
  background:var(--schedule-background)!important;
  box-shadow:0 0 0 100vmax var(--schedule-background)!important;
  clip-path:inset(0 -100vmax);
+}
+
+.principles-roadmap {
+ --roadmap-stop-size: 44px;
+ position: relative;
+ margin: clamp(30px, 5vw, 60px) 0 0;
+}
+
+.principles-roadmap-path {
+ position: absolute;
+ inset: calc(var(--roadmap-stop-size) / 2) 0 auto;
+ width: 100%;
+ height: 50%;
+ overflow: visible;
+ pointer-events: none;
+}
+
+.principles-roadmap-path :is(path, line) {
+ fill: none;
+ stroke: white;
+ stroke-width: 4px;
+ stroke-linecap: round;
+ vector-effect: non-scaling-stroke;
+}
+
+.principles-roadmap-color {
+ height: calc(100% + 6px);
+}
+
+.principles-roadmap-steps {
+ display: grid;
+ grid-template: repeat(2, 1fr) / repeat(2, minmax(0, 1fr));
+ margin: 0;
+ padding: 0;
+ list-style: none;
+ text-align: center;
+}
+
+.principles-roadmap-steps > li {
+ position: relative;
+ padding: 0 13% clamp(22px, 4vw, 48px);
+}
+
+.principles-roadmap-steps > li:nth-child(3) {
+ grid-area: 2 / 2;
+}
+
+.principles-roadmap-steps > li:nth-child(4) {
+ grid-area: 2 / 1;
+}
+
+.principles-roadmap-stop {
+ display: grid;
+ place-items: center;
+ width: var(--roadmap-stop-size);
+ height: var(--roadmap-stop-size);
+ margin: 0 auto 16px;
+ border: 1px solid #bc8b4a;
+ border-radius: 50%;
+ background: #2b211a;
+ color: #f1d58e;
+}
+
+.principles-roadmap-steps h3 {
+ margin: 0 0 8px;
+}
+
+.principles-roadmap-steps p {
+ max-width: 36ch;
+ margin: 0 auto;
+}
+
+@media (max-width: 620px) {
+ .principles-roadmap-path {
+  display: none;
+ }
+ .principles-roadmap-steps {
+  position: relative;
+  display: grid;
+  grid-template: auto / minmax(0, 1fr);
+  gap: 22px;
+  text-align: start;
+ }
+ .principles-roadmap-steps::before {
+  content: "";
+  position: absolute;
+  inset: 22px auto 0 20px;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(#8b542a, #d5a650 55%, #a76b37);
+ }
+ .principles-roadmap-steps > li:nth-child(n) {
+  grid-area: auto;
+  padding: 0 0 6px calc(var(--roadmap-stop-size) + 16px);
+ }
+ .principles-roadmap-stop {
+  position: absolute;
+  inset: 0 auto auto 0;
+ }
+ .principles-roadmap-steps p {
+  margin-inline: 0;
+ }
+}
+
+.call-sheet-contact-section .call-sheet-contacts {
+ position: relative;
+ display: grid;
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ align-items: start;
+ gap: clamp(18px, 3vw, 42px);
+ margin: clamp(26px, 5vw, 52px) 0 0;
+ padding: 0 6px 12px;
+}
+
+.call-sheet-contacts::before {
+ content: "";
+ position: absolute;
+ inset: -18px 5% auto;
+ height: 42px;
+ border-bottom: 2px solid #b5915e;
+ border-radius: 50%;
+}
+
+.call-sheet-contact-hanger {
+ --badge-drop: 54px;
+ --badge-angle: -3deg;
+ position: relative;
+ min-width: 0;
+ margin-top: var(--badge-drop);
+ padding: 12px 12px 18px;
+ border: 1px solid #e6d9c6;
+ border-radius: 12px;
+ background: #faf7f0;
+ box-shadow: 0 10px 24px #50361414;
+ transform: rotate(var(--badge-angle));
+ transform-origin: center top;
+ transition: transform 220ms ease;
+}
+
+.call-sheet-contact-hanger:nth-child(even) {
+ --badge-drop: 80px;
+ --badge-angle: 3deg;
+}
+
+.call-sheet-contact-hanger::before {
+ content: "";
+ position: absolute;
+ left: 50%;
+ bottom: 100%;
+ height: calc(var(--badge-drop) - 18px);
+ border-left: 1px solid #b5915e;
+ transform: rotate(calc(-1 * var(--badge-angle)));
+ transform-origin: bottom;
+}
+
+.call-sheet-contact-hanger::after {
+ content: "";
+ position: absolute;
+ left: 50%;
+ top: -8px;
+ width: 12px;
+ height: 12px;
+ transform: translateX(-50%);
+ border: 2px solid #b5915e;
+ border-radius: 50%;
+ background: #faf7f0;
+}
+
+.call-sheet-contact-hanger dt {
+ display: grid;
+ gap: 12px;
+ color: #282018;
+ font-size: clamp(16px, 1.7vw, 22px);
+ font-weight: 650;
+ line-height: 1.25;
+}
+
+.call-sheet-contact-icon {
+ display: grid;
+ place-items: center;
+ min-height: clamp(70px, 9vw, 115px);
+ border-radius: 7px;
+ background: #f1e6d2;
+ color: #815019;
+}
+
+.call-sheet-contact-hanger dd {
+ margin: 8px 0 0;
+ color: #53504b;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+ .call-sheet-contact-hanger:hover {
+  transform: rotate(0deg);
+ }
+}
+
+@media (max-width: 760px) {
+ .call-sheet-contact-section .call-sheet-contacts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+ }
+ .call-sheet-contacts::before,
+ .call-sheet-contact-hanger::before,
+ .call-sheet-contact-hanger::after {
+  display: none;
+ }
+ .call-sheet-contact-hanger:nth-child(n) {
+  --badge-angle: 0deg;
+  margin-top: 0;
+ }
+}
+
+@media (max-width: 420px) {
+ .call-sheet-contact-section .call-sheet-contacts {
+  grid-template-columns: minmax(0, 1fr);
+ }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .call-sheet-contact-hanger {
+  transition: none;
+ }
+}
+
+.call-sheet-schedule-head > span,
+.call-sheet-schedule > li > h3,
+.call-sheet-schedule .call-sheet-mobile-label {
+ width: fit-content;
+ max-width: 100%;
+ padding: 7px 12px;
+ border-radius: 6px;
+ background-color: #e5bf76;
+ color: #30251a;
+ -webkit-text-fill-color: currentColor;
+ font-weight: 650;
+ transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.call-sheet-schedule > li > h3 {
+ --inner-card-ink: #fff7e9;
+ background-color: #392a20;
+}
+
+.call-sheet-schedule > li > p {
+ border-radius: 6px;
+ transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+@media (hover: hover) {
+ .call-sheet-schedule-head > span:hover,
+ .call-sheet-schedule .call-sheet-mobile-label:hover {
+  background-color: #efcc86;
+  box-shadow: 0 2px 8px #62421e26;
+ }
+
+ html body #top.creative-site #main.inner-page .call-sheet-schedule > li:hover > h3,
+ .call-sheet-section:has(.call-sheet-schedule-head > span:first-child:hover) .call-sheet-schedule > li > h3 {
+  background-color: #634427;
+ }
+
+ .call-sheet-schedule > li:hover > p,
+ .call-sheet-section:has(.call-sheet-schedule-head > span:nth-child(2):hover) .call-sheet-schedule > li > p:nth-child(2),
+ .call-sheet-section:has(.call-sheet-schedule-head > span:nth-child(3):hover) .call-sheet-schedule > li > p:nth-child(3) {
+  background-color: #fff7e9;
+  box-shadow: 0 0 0 7px #fff7e9;
+ }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .call-sheet-schedule-head > span,
+ .call-sheet-schedule > li > :is(h3, p),
+ .call-sheet-schedule .call-sheet-mobile-label {
+  transition: none;
+ }
 }

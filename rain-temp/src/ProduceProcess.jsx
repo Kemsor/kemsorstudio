@@ -19,8 +19,8 @@ export default function ProduceProcess({
     <div className="produce-stage-copy"><h3>{step}</h3><p>{description}</p></div>
    </li>)}
   </ol>
-  <a className="produce-stage-contact" href={actionHref}>
+  {actionHref && <a className="produce-stage-contact" href={actionHref}>
    {actionLabel} <SiteIcon name="arrow" size={17} aria-hidden="true"/>
-  </a>
+  </a>}
  </div>;
 }

@@ -93,10 +93,147 @@ html body #top.creative-site #main#main.inner-page .produce-stage-panel .produce
 .produce-stage-contact:hover{background:var(--stage-gold);color:#181614}
 .produce-stage-contact:focus-visible{outline:2px solid #fff7eb;outline-offset:4px}
 @media(min-width:701px) and (max-width:1000px){
- .produce-stage-list:has(>li:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .produce-stage-panel:not(.produce-stage-timeline) .produce-stage-list:has(>li:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:700px){
  .produce-stage-list{grid-template-columns:1fr;gap:14px}
  .produce-stage-list>li{min-height:132px}
  .produce-stage-number{font-size:110px}
+}
+
+html body #top.creative-site #main#main.inner-page .produce-hub #produce-process:has(.produce-stage-timeline) {
+ background: var(--page-bg, #fff) !important;
+ border-bottom-color: var(--line, #31313126) !important;
+}
+
+#produce-process .produce-stage-timeline {
+ --inner-heading-ink: var(--ink, #222);
+ --inner-card-ink: var(--ink, #222);
+ --stage-gold: #916028;
+ --timeline-line: #b98b54;
+ display: grid;
+ justify-items: center;
+}
+
+html body #top.creative-site #main#main.inner-page .produce-stage-timeline :is(.produce-stage-heading h2, .produce-stage-copy h3, .produce-stage-copy p) {
+ color: var(--ink, #222) !important;
+ -webkit-text-fill-color: currentColor !important;
+}
+
+.produce-stage-timeline .produce-stage-list {
+ position: relative;
+ max-width: 1160px;
+ gap: clamp(18px, 4vw, 56px);
+}
+
+.produce-stage-timeline .produce-stage-list::before {
+ content: "";
+ position: absolute;
+ inset: 50% 0 auto;
+ height: 2px;
+ transform: translateY(-50%);
+ background: linear-gradient(90deg, transparent, #ffc064 40%, #fff1c8 50%, #e9a64f 60%, transparent) no-repeat -50% 50% / 32% 100%, var(--timeline-line);
+ box-shadow: 0 0 9px #e9a64f80;
+ animation: produce-timeline-glow 4s linear infinite;
+}
+
+@keyframes produce-timeline-glow {
+ from { background-position: -50% 50%, center; }
+ to { background-position: 150% 50%, center; }
+}
+
+.produce-stage-timeline .produce-stage-list > li {
+ grid-template-rows: 1fr 1fr;
+ gap: 42px;
+ align-items: center;
+ min-height: 250px;
+ padding: 0;
+ border: 0;
+}
+
+.produce-stage-timeline .produce-stage-list > li::before {
+ content: "";
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ width: 10px;
+ height: 10px;
+ transform: translate(-50%, -50%);
+ border: 1px solid #a46d31;
+ border-radius: 50%;
+ background: #ffdb9b;
+ box-shadow: 0 0 10px #ecab55a0;
+}
+
+.produce-stage-timeline .produce-stage-copy {
+ grid-area: 1 / 1;
+ align-self: end;
+}
+
+.produce-stage-timeline .produce-stage-number {
+ position: static;
+ grid-area: 2 / 1;
+ justify-self: center;
+ align-self: start;
+ transform: none;
+ color: color-mix(in srgb, var(--stage-gold) 21%, transparent);
+ font-size: clamp(88px, 11vw, 160px);
+}
+
+.produce-stage-timeline li:nth-child(even) .produce-stage-copy {
+ grid-row: 2;
+ align-self: start;
+}
+
+.produce-stage-timeline li:nth-child(even) .produce-stage-number {
+ grid-row: 1;
+ align-self: end;
+}
+
+@media (max-width: 700px) {
+ .produce-stage-timeline .produce-stage-list {
+  gap: 24px;
+  padding-inline-start: 30px;
+ }
+ .produce-stage-timeline .produce-stage-list::before {
+  inset: 0 auto 0 6px;
+  width: 2px;
+  height: auto;
+  transform: none;
+  background: linear-gradient(180deg, transparent, #fff1c8, transparent) no-repeat 50% -50% / 100% 32%, var(--timeline-line);
+  animation-name: produce-timeline-glow-down;
+ }
+ .produce-stage-timeline .produce-stage-list > li {
+  grid-template: auto / minmax(0, 1fr);
+  min-height: 105px;
+  align-items: center;
+ }
+ .produce-stage-timeline .produce-stage-list > li::before {
+  left: -23px;
+ }
+ .produce-stage-timeline .produce-stage-list li .produce-stage-copy,
+ .produce-stage-timeline .produce-stage-list li .produce-stage-number {
+  grid-area: 1 / 1;
+  align-self: center;
+ }
+ .produce-stage-timeline .produce-stage-copy {
+  max-width: none;
+  margin-inline: 0;
+  text-align: start;
+ }
+ .produce-stage-timeline .produce-stage-number {
+  justify-self: end;
+ }
+}
+
+@keyframes produce-timeline-glow-down {
+ from { background-position: 50% -50%, center; }
+ to { background-position: 50% 150%, center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .produce-stage-timeline .produce-stage-list::before {
+  animation: none;
+  background-position: center;
+ }
 }

@@ -17,10 +17,9 @@ const clean=value=>String(value||'').toLowerCase().replace(/[^a-z]/g,'');
 const categoriesOf=entry=>[...new Set(blogCategoryNames(entry.metadata).map(name=>/^pressreleases?$/.test(clean(name))?'Press Release':name))];
 const categoryOf=entry=>categoriesOf(entry).join(' · ')||'News';
 const date=value=>{if(!value)return '';const time=new Date(value.includes('T')?value:value.replace(' ','T')+'Z');return Number.isNaN(time.getTime())?'':new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:cmsText("NewsPage","dc472cff8d8e6ed9","Asia/Kolkata")}).format(time);};
-const about='KEMSOR Studios is an independent film and content studio based in Dehradun, India. It develops, finances, produces and releases feature films, series, documentaries and short films for cinema and streaming audiences, and offers full production services in India for international productions.';
 const newsUrl = import.meta.env.BASE_URL + 'news/';
 const storyHref = story => studioNewsHref(story.slug, import.meta.env.BASE_URL);
-const sectionAnchors = new Set(['latest','slate-tracker','press-resources','press-room','get-alerts']);
+const sectionAnchors = new Set(['latest','slate-tracker','get-alerts']);
 const publishedNews = entries => entries.filter(entry=>entry.type==='news')
  .sort((a,b)=>String(b.published_at||'').localeCompare(String(a.published_at||''))||b.id-a.id);
 
@@ -70,17 +69,12 @@ export function NewsArticlePage() {
 }
 export function NewsPage() {
  const {entries,settings,connected}=useCms();
- const {email:studioEmail,phone:studioPhone,phoneHref:studioPhoneHref,landline,landlineHref,whatsapp,whatsappHref}=getStudioContacts(settings);
- const [category,setCategory]=useState('All'),[search,setSearch]=useState(''),[count,setCount]=useState(6),[stage,setStage]=useState('all'),[copyState,setCopyState]=useState('');
+ const {email:studioEmail}=getStudioContacts(settings);
+ const [category,setCategory]=useState('All'),[search,setSearch]=useState(''),[count,setCount]=useState(6),[stage,setStage]=useState('all');
  const news=publishedNews(entries);
  const categories=['All',...new Set([...news.flatMap(categoriesOf),...(category==='All'?[]:[category])])];
  const filtered=news.filter(entry=>(category==='All'||categoriesOf(entry).some(name=>clean(name)===clean(category)))&&`${entry.title} ${entry.summary} ${entry.body}`.toLowerCase().includes(search.trim().toLowerCase()));
  const productions=entries.filter(entry=>entry.type==='production'&&(stage==='all'||entry.metadata?.production_stage===stage));
- const assets=entries.filter(entry=>entry.type==='press_asset');
- const kit=assets.find(entry=>['mediakit','fullmediakit'].includes(clean(entry.metadata?.category)));
- const supportingAssets=assets.filter(entry=>entry.id!==kit?.id);
- const partners=entries.filter(entry=>entry.type==='media_partner'&&!/sample|example/i.test(entry.metadata?.category||''));
- const socials=[[cmsText("NewsPage","c161afb7b9f35df6","Instagram"),settings.instagram??'https://www.instagram.com/kemsorstudio/'],[cmsText("NewsPage","51adf5e3e40c8b1a","Facebook"),settings.facebook??'https://www.facebook.com/kemsorstudio'],[cmsText("NewsPage","77c0f7610dbf469f","YouTube"),settings.youtube],[cmsText("NewsPage","564b6eb63f9daed1","LinkedIn"),settings.linkedin]].filter(([,href])=>href);
  useEffect(()=>{setCount(6);},[category,search]);
  useEffect(()=>{
   const oldSlug = new URLSearchParams(location.search).get('post');
@@ -90,18 +84,16 @@ export function NewsPage() {
    : !sectionAnchors.has(hash) && news.find(item => item.slug === hash);
   if (entry) location.replace(storyHref(entry));
  },[news]);
- async function copyAbout(){try{await navigator.clipboard.writeText(about);setCopyState('Copied to clipboard.');}catch{setCopyState('Select the text above to copy it.');}}
  const browsing=category!=='All'||Boolean(search.trim());
  return <div className="newsroom-content-page">
   <div className="newsroom-editorial newsroom-shell">
    <header className="newsroom-masthead">
     <div>
      <h1>News</h1>
-     <p>{cmsText("NewsPage","50124190bcda2e88","Announcements, production updates and press resources from KEMSOR Studios, as they happen.")}</p>
+     <p>{cmsText("NewsPage","50124190bcda2e88","Announcements and production updates from KEMSOR Studios.")}</p>
     </div>
     <nav className="newsroom-jump-nav" aria-label="News sections">
      <a href="#latest">Latest news</a>
-     <a href="#press-resources">Press resources</a>
      <a href="#slate-tracker">{cmsText("NewsPage","958f39ad8d0f1ae6","Slate Tracker")}</a>
      <a href="#get-alerts">{cmsText("NewsPage","d2c2d17fbf5dca18","Get Alerts")}</a>
     </nav>
@@ -143,14 +135,9 @@ export function NewsPage() {
    </section>
   </div>
   <div className="newsroom-information">
-  <section className="newsroom-shell newsroom-section" id="press-resources"><span id="press-room" className="press-legacy-anchor"/><MotionHeading as="h2">Press resources</MotionHeading><p>{cmsText("NewsPage","ce2124b69ffa622f","Everything journalists, broadcasters and festival teams need, in one place. No sign-up required.")}</p><div className="newsroom-press-grid"><article><h3>{cmsText("NewsPage","837168377684c373","Press Office")}</h3><p>{cmsText("NewsPage","c84314c6370da9b0","KEMSOR Studios Press Office")}</p><p><a href={`mailto:${studioEmail}`}>{studioEmail}</a><br/>{landline&&<><span>{cmsText("ContactPage","contact-landline-label","Landline")}: </span><a href={landlineHref}>{landline}</a><br/></>}<span>{cmsText("ContactPage","5d7f8cc7fd7df74f","Mobile (calls only)")}: </span><a href={studioPhoneHref}>{studioPhone}</a>{whatsapp&&<><br/><span>{cmsText("ContactPage","contact-whatsapp-label","WhatsApp only")}: </span><a href={whatsappHref} target="_blank" rel="noopener noreferrer">{whatsapp}</a></>}</p><p>{cmsText("NewsPage","0bc2434a172b0478","We reply within one working day, Monday to Friday, 10 AM to 6 PM IST.")}</p><div className="newsroom-actions"><a className="line-link" href={`mailto:${studioEmail}`}>{cmsText("NewsPage","0a813ca68544c0dc","Email the press office")}</a><TextLink href="/contact/?category=press">{cmsText("NewsPage","b269d78b4b3652ce","Request an interview")}</TextLink></div></article><article><h3>{cmsText("NewsPage","df55768b0e67258f","Media Kit")}</h3>{kit?.metadata?.asset_url?<a className="line-link" href={kit.metadata.asset_url} target="_blank" rel="noopener noreferrer">{cmsText("NewsPage","b2cd2991cb43ef0e","Download the full media kit")}</a>:<p>{cmsText("NewsPage","19739461f24be9c7","The full media kit will be available here when published.")}</p>}<CmsText text={kit?.body} richText={kit?.metadata?.rich_text}/>{supportingAssets.length>0&&<><p>{cmsText("NewsPage","14daaebb8cfd53bb","Or choose what you need: logos, leadership photos, production stills, fact sheet and electronic press kits by title.")}</p><div className="newsroom-assets">{supportingAssets.map(entry=><article key={entry.id}><h4>{entry.title}</h4>{entry.image_url&&<StudioImage src={entry.image_url} alt={entry.image_alt||entry.title} loading="lazy"/>}{entry.summary&&<p>{entry.summary}</p>}<CmsText text={entry.body} richText={entry.metadata?.rich_text}/>{entry.metadata?.asset_url&&<a href={entry.metadata.asset_url} target="_blank" rel="noopener noreferrer">{cmsText("NewsPage","88ad30f2fafe3c0e","Download resource")}</a>}{entry.metadata?.usage&&<p>{entry.metadata.usage}</p>}</article>)}</div></>}{(kit?.metadata?.asset_url||supportingAssets.length>0)&&<p>{cmsText("NewsPage","7440ea819fa565fc","Free for editorial use with the credit “Courtesy KEMSOR Studios”. Please do not alter our logos.")}</p>}</article></div>
-   <div className="newsroom-press-grid newsroom-facts"><article><h3>{cmsText("NewsPage","c86da2211f419129","KEMSOR at a glance")}</h3><dl><dt>{cmsText("NewsPage","03d4777b84036a86","Name")}</dt><dd>{cmsText("NewsPage","ffda1fadb6302170","KEMSOR Studios Private Limited")}</dd><dt>{cmsText("NewsPage","ecb824b6dd6c7f22","Based in")}</dt><dd>{cmsText("NewsPage","8b42947b25e7e68a","Dehradun, India")}</dd><dt>{cmsText("NewsPage","a0a20c48a0213598","Leadership")}</dt><dd><a href="/about/#leadership">{cmsText("NewsPage","21d8d4ff2ee1432d","Meet the studio leadership")}</a></dd><dt>{cmsText("NewsPage","d130d60614ab8d11","What we make")}</dt><dd>{cmsText("NewsPage","3691846df640d4fb","Feature films, series and OTT, documentaries and short films")}</dd><dt>{cmsText("NewsPage","3c835fade01290c3","What we do")}</dt><dd>{cmsText("NewsPage","ef338c9f66c971fc","Develop, finance, produce and release, with full production services across India")}</dd></dl></article><article><h3>{cmsText("NewsPage","f7947ab5d40f8e54","About KEMSOR Studios")}</h3><p>{about}</p><button type="button" className="newsroom-copy" onClick={copyAbout}>{cmsText("NewsPage","779b7b45d124d5f1","Copy text")}</button><p role="status">{copyState}</p><h3>{cmsText("NewsPage","dd645a880e69aa3e","Press Releases")}</h3><p>Find official studio press notes and their approved PDFs under the Press Release category.</p><a className="line-link" href="#latest" onClick={()=>{setCategory('Press Release');setSearch('');}}>{cmsText("NewsPage","63d3f19dab98e725","View press releases")}</a></article></div>
-   {partners.length>0&&<div className="newsroom-partners"><h3>{cmsText("NewsPage","5b6c5dd17e12a2f9","Media partners")}</h3>{partners.map(partner=><div key={partner.id}>{partner.image_url?<StudioImage src={partner.image_url} alt={partner.title} loading="lazy"/>:<span>{partner.title}</span>}</div>)}</div>}
-  </section>
    <div className="newsroom-slate-band">
     <section className="newsroom-shell newsroom-section" id="slate-tracker"><p className="page-eyebrow">{cmsText("NewsPage","bea07bf94e084a4e","SLATE TRACKER")}</p><MotionHeading as="h2">{cmsText("NewsPage","13f1cef8672ab44b","Where every story stands")}</MotionHeading><p>{cmsText("NewsPage","cbd23b502a0ebc98","Follow each KEMSOR production from first draft to release.")}</p><div className="newsroom-category-filters" role="group" aria-label="Filter productions by stage">{[['all',cmsText("NewsPage","494b3e08fb0adcee","All")],...stages].map(([value,label])=><button type="button" key={value} aria-pressed={stage===value} onClick={()=>setStage(value)}>{label}</button>)}</div><div className="newsroom-slate">{productions.map(entry=><article key={entry.id}><div><h3>{entry.title}</h3><p>{[entry.metadata?.format,entry.metadata?.language].filter(Boolean).join(' · ')}</p></div><div><strong>{stages.find(([value])=>value===entry.metadata?.production_stage)?.[1]||String(entry.metadata?.production_stage||'Announced').replaceAll('_',' ')}</strong><p>{cmsText("NewsPage","833645298ae36ba7","Updated ")}{date(entry.updated_at||entry.published_at)}</p></div></article>)}</div>{!productions.length&&<p>{cmsText("NewsPage","83720355f7bd2b94","Production updates will appear here when the studio publishes them.")}</p>}<p>{cmsText("NewsPage","ee3962650e947ec1","Titles still under wraps are listed as untitled until they are officially announced.")}</p><TextLink href="/productions/">{cmsText("NewsPage","9571ec85a7dcbbc7","See all productions")}</TextLink></section>
    </div>
-  <section className="newsroom-shell newsroom-section newsroom-official"><div><h2>{cmsText("NewsPage","22e6d52cd1038b92","Only from us")}</h2><p>{cmsText("NewsPage","ad46b2ae27b1e2ce","KEMSOR shares news, casting calls and job openings only on this page and on our official accounts.")}</p><div className="newsroom-socials">{socials.map(([label,href])=><a key={label} href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}</div></div><p>{cmsText("NewsPage","20375c7b799ebec8","KEMSOR never charges any fee for auditions, casting or jobs. If you receive a suspicious offer in our name, please report it to ")}<a href={`mailto:${studioEmail}`}>{studioEmail}</a>.</p></section>
    <div className="newsroom-alerts-band">
     <section className="newsroom-shell newsroom-section newsroom-alerts" id="get-alerts"><div><MotionHeading as="h2">{cmsText("NewsPage","ea8e8d37960e91bb","Be the first to know")}</MotionHeading><p>{cmsText("NewsPage","c9f714a713f39bc0","Receive studio announcements by email. Choose the updates you want and unsubscribe at any time.")}</p></div><NewsAlertsForm/></section>
    </div>

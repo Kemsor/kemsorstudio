@@ -22,24 +22,79 @@ html body #top.creative-site #main.inner-page #about-chapter-3 .studio-lifecycle
 @media(max-width:600px){html body #top.creative-site #main.inner-page #about-chapter-3 .studio-lifecycle-grid{grid-template-columns:1fr;gap:16px;margin-top:28px}html body #top.creative-site #main.inner-page #about-chapter-3 .studio-lifecycle-card{min-height:260px;padding:24px;gap:24px}html body #top.creative-site #main.inner-page #about-chapter-3 .studio-lifecycle-feature{grid-row:auto;min-height:440px}}
 @media(prefers-reduced-motion:reduce){html body #top.creative-site #main.inner-page #about-chapter-3 .studio-lifecycle-card,html body #top.creative-site #main.inner-page #about-chapter-3 .studio-lifecycle-image{transition:none}html body #top.creative-site #main.inner-page #about-chapter-3 .studio-lifecycle-card:hover{transform:none}html body #top.creative-site #main.inner-page #about-chapter-3 .studio-lifecycle-card:hover .studio-lifecycle-image{transform:none}}
 
-/* On-the-ground services: comfortable spacing and the shared gold hover treatment. */
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground{display:block;box-sizing:border-box;min-width:0;margin-top:clamp(40px,5vw,64px);padding:clamp(24px,3vw,40px);border:0;border-radius:14px}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground>h3{margin:0 0 24px}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:0;margin:0;list-style:none}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground li{padding:0;min-width:0;display:flex}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground li::before{content:none}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:stretch;justify-content:flex-start;width:100%;height:100%;padding:28px!important;border-radius:14px;transition:box-shadow .25s,border-color .25s}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card::before{content:'';display:block;position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#f1d58e,#c3913e);opacity:0;transform:none;transition:opacity .3s}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card-content{display:flex;flex-direction:column;width:100%;transform:none}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card-content>svg{margin:0 0 22px;flex-shrink:0}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card h3{margin:0 0 14px;font-size:var(--inner-type-card)!important;line-height:1.4!important}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card-detail{display:flex;flex:1;flex-direction:column;height:auto;opacity:1;overflow:visible}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card-detail p{margin:0 0 24px;font-size:13px!important;line-height:1.8}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card-detail span{display:block;margin-top:auto;font-size:12px;line-height:1.5}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card:is(:hover,:focus-visible)::before{opacity:1}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card:is(:hover,:focus-visible){border-color:#c3913e!important;box-shadow:0 10px 24px #79551f24}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card:is(:hover,:focus-visible) :is(h3,p,span,svg){color:#30251a!important;-webkit-text-fill-color:#30251a!important}
-html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card:focus-visible{outline:3px solid #966622;outline-offset:4px}
-@media(max-width:950px){html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground{padding:20px}html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground ul{grid-template-columns:1fr;gap:16px}html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card{padding:24px!important}}
-@media(prefers-reduced-motion:reduce){html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card,html body #top.creative-site:not(.site-page-home) #main.inner-page #about-chapter-3 .studio-ground .ground-card::before{transition:none}}
+#about-chapter-3 .studio-ground {
+ display: block;
+ margin-block-start: clamp(40px, 6vw, 80px);
+ border: 0;
+ padding: 0;
+}
+
+#about-chapter-3 .studio-ground > h3 {
+ margin: 0 0 clamp(28px, 4vw, 52px);
+}
+
+#about-chapter-3 .studio-ground ul {
+ display: grid;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: clamp(36px, 5vw, 70px) clamp(22px, 4vw, 60px);
+ margin: 0;
+ padding: 0;
+}
+
+#about-chapter-3 .studio-ground li {
+ min-width: 0;
+ padding: 0;
+}
+
+#about-chapter-3 .studio-ground li::before {
+ content: none;
+}
+
+.studio-ground-service {
+ display: flex;
+ flex-direction: column;
+ align-items: flex-start;
+ height: 100%;
+ color: inherit;
+ text-decoration: none;
+}
+
+.studio-ground-service > svg {
+ flex-shrink: 0;
+ margin-bottom: 20px;
+}
+
+.studio-ground-service h3 {
+ margin: 0 0 10px;
+}
+
+.studio-ground-service p {
+ margin: 0 0 22px;
+}
+
+.studio-ground-service > span {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ margin-top: auto;
+ font-size: .875rem;
+ font-weight: 600;
+ text-decoration: underline;
+ text-underline-offset: 4px;
+}
+
+.studio-ground-service:is(:hover, :focus-visible) > span {
+ text-decoration-thickness: 2px;
+}
+
+@media (max-width: 950px) {
+ #about-chapter-3 .studio-ground ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+ }
+}
+
+@media (max-width: 600px) {
+ #about-chapter-3 .studio-ground ul {
+  grid-template-columns: 1fr;
+ }
+}

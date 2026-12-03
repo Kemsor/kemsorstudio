@@ -56,8 +56,8 @@ export const studioTopics = {
   },
   news: {
     terms: /\b(news|press|interviews?|announcements?|media kit|newsletters?)\b/i,
-    answer: 'News includes studio announcements, press resources and email alerts.',
-    links: [['Studio News', '/news/'], ['Press resources', '/news/#press-resources']],
+    answer: 'News includes studio announcements, production updates and email alerts. Use the contact form for press enquiries.',
+    links: [['Studio News', '/news/'], ['Press enquiries', '/contact/?category=press']],
   },
   gallery: {
     terms: /\b(gallery|photos?|photographs?|pictures?|videos?|stills)\b/i,
