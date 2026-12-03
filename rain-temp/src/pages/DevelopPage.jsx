@@ -4,7 +4,7 @@ import StudioImage from '../StudioImage';
 import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import React from 'react';
-import { MessageCircle, FilePenLine, PackageOpen, CalendarDays, Handshake, ArrowRight } from 'lucide-react';
+import { ProduceProcessSteps } from '../ProduceProcess';
 import EditorialPage from '../EditorialPage';
 import { CTA, TextLink } from '../PageUI';
 import './produce-page.css';
@@ -38,12 +38,11 @@ const steps = cmsData(()=>([
   [cmsText("DevelopPage","1fb3bf1bf90f114a","Plan"),cmsText("DevelopPage","f7d35e8497d67660","Budget and schedule built from the script up.")],
   [cmsText("DevelopPage","f909491402fa2ce9","Hand on"),cmsText("DevelopPage","b35af60382c86295","Into Finance or Production with the same team.")],
 ]));
-const stepIcons = [MessageCircle, FilePenLine, PackageOpen, CalendarDays, Handshake];
 const audiences = cmsData(()=>([
-  cmsText("DevelopPage","fb5e4b21b025784f","Writers with a script or an idea worth developing"),
-  cmsText("DevelopPage","f5d745415ad2dd16","Directors building a project around their vision"),
-  cmsText("DevelopPage","e07c8fcbe3c9dee4","Producers getting a project ready to pitch"),
-  cmsText("DevelopPage","c2edcb9ee2e891a4","Platforms and studios developing projects with a production partner"),
+  [cmsText("DevelopPage","fb5e4b21b025784f","Writers with a script or an idea worth developing"), 'script'],
+  [cmsText("DevelopPage","f5d745415ad2dd16","Directors building a project around their vision"), 'video'],
+  [cmsText("DevelopPage","e07c8fcbe3c9dee4","Producers getting a project ready to pitch"), 'film'],
+  [cmsText("DevelopPage","c2edcb9ee2e891a4","Platforms and studios developing projects with a production partner"), 'streaming'],
 ]));
 const questions = cmsData(()=>([
   [cmsText("DevelopPage","221e531df0fa3045","Do I need a finished script?"),cmsText("DevelopPage","3d333e14800fc6aa","No. An idea, a treatment or an early draft is enough to start a conversation.")],
@@ -64,13 +63,17 @@ export default function DevelopPage() {
 
     <section className="produce-section" id="cost-of-change" aria-labelledby="cost-title"><Label>{cmsText("DevelopPage","9b7abd47f32334de","WHY DEVELOPMENT DECIDES EVERYTHING · THE COST OF CHANGE")}</Label><MotionHeading as="h2" id="cost-title">{cmsText("DevelopPage","7f9717cfcacdaeb2","A change on the page costs a conversation.")}<br/><em>{cmsText("DevelopPage","3ade8b347c6b6def","A change on set can affect the schedule.")}</em></MotionHeading><MotionCopy className="develop-intro">{cmsText("DevelopPage","6ea85f6e86da181a","Development gives you time to identify and fix problems before money and people are committed. That’s why we put the work in here.")}</MotionCopy><div className="develop-costs"><div className="develop-cost-head" aria-hidden="true"><span>{cmsText("DevelopPage","d4fb6bcc6f2715c6","WHEN THE PROBLEM IS FOUND")}</span><span>{cmsText("DevelopPage","4898502357b57792","WHAT FIXING IT COSTS")}</span></div>{costs.map(([when,cost],i)=><article key={when}><h3>{when}</h3><p><span className="develop-mobile-label">{cmsText("DevelopPage","002c9d2729ddc579","WHAT FIXING IT COSTS")}</span>{cost}</p></article>)}</div></section>
 
-    <section className="produce-section" id="development-services" aria-labelledby="services-title"><Label>{cmsText("DevelopPage","0d95173e2c13bf04","OUR DEVELOPMENT SERVICES · THREE STEPS TO READY")}</Label><MotionHeading as="h2" id="services-title">{cmsText("DevelopPage","effc61d8cc50b1b1","Three services.")}<br/><em>{cmsText("DevelopPage","18d7e8adb933d8f7","One project, ready to move.")}</em></MotionHeading><MotionCopy className="develop-intro">{cmsText("DevelopPage","e75fc10912765279","Use one, or all three. Scope is shaped to the project, never imposed as a fixed package.")}</MotionCopy><div className="finance-service-grid develop-service-grid">{services.map((service,i)=><article className="finance-service-card" id={service.id} key={service.id}><p className="finance-service-name">{service.title}</p><h3>{service.headline}</h3><p>{service.body}</p><ul>{service.highlights.map(line=><li key={line}>{line}</li>)}</ul><TextLink href={service.href || "/contact/?category=creative#project-brief"}>{service.action}</TextLink></article>)}</div></section>
+    <section className="produce-section" id="development-services" aria-labelledby="services-title"><Label>{cmsText("DevelopPage","0d95173e2c13bf04","OUR DEVELOPMENT SERVICES · THREE STEPS TO READY")}</Label><MotionHeading as="h2" id="services-title">{cmsText("DevelopPage","effc61d8cc50b1b1","Three services.")}<br/><em>{cmsText("DevelopPage","18d7e8adb933d8f7","One project, ready to move.")}</em></MotionHeading><MotionCopy className="develop-intro">{cmsText("DevelopPage","e75fc10912765279","Use one, or all three. Scope is shaped to the project, never imposed as a fixed package.")}</MotionCopy><div className="finance-service-grid develop-service-grid">{services.map((service,i)=><article className="finance-service-card" id={service.id} key={service.id}><p className="finance-service-name">{service.title}</p><h3>{service.headline}</h3><p>{service.body}</p><ul className="develop-service-highlights" role="list">{service.highlights.map(line=><li key={line}><SiteIcon name="check" size={16}/><span>{line}</span></li>)}</ul><TextLink href={service.href || "/contact/?category=creative#project-brief"}>{service.action}</TextLink></article>)}</div></section>
 
     <section className="produce-section" id="ready-checklist" aria-labelledby="ready-title"><Label>{cmsText("DevelopPage","7ed4c26c1939c6af","WHAT “READY” LOOKS LIKE · THE DEVELOP EXIT CHECKLIST")}</Label><MotionHeading as="h2" id="ready-title">{cmsText("DevelopPage","873b521c122d216c","When development is done,")}<br/><em>{cmsText("DevelopPage","8b4c86a5709aa101","you’ll have all of this.")}</em></MotionHeading><MotionCopy className="develop-intro">{cmsText("DevelopPage","1c1d58115bf9d505","Development should leave you with a script, project package, budget and schedule that a financier, platform or partner can assess.")}</MotionCopy><dl data-independent className="line-production-deliverables studio-ledger studio-ledger-pairs">{checklist.map(([title,body])=><div key={title}><dt>{title}</dt><dd>{body}</dd></div>)}</dl><div className="develop-next"><CTA href="/finance/">{cmsText("DevelopPage","c7420fa200b68ec2","Next: 02 Finance")}</CTA></div></section>
 
-    <section className="produce-section produce-process" id="how-it-works" aria-labelledby="process-title"><Label>{cmsText("DevelopPage","7bc8c086ee2a8ed4","HOW IT WORKS · FROM IDEA TO READY")}</Label><MotionHeading as="h2" id="process-title">{cmsText("DevelopPage","dc4d741aa61f4c80","From idea")}<br/><em>{cmsText("DevelopPage","80d29fd4eacfe9b1","to ready.")}</em></MotionHeading><ol className="develop-process-steps">{steps.map(([title,body],i)=>{const Icon = stepIcons[i % stepIcons.length];return <li key={title}><span className="develop-step-icon" aria-hidden="true"><Icon size={30} strokeWidth={1.6}/></span><div className="develop-step-copy"><h3>{title}</h3><p>{body}</p></div>{i < steps.length-1 && <ArrowRight className="develop-step-arrow" size={14} aria-hidden="true"/>}</li>;})}</ol></section>
+    <section className="produce-section produce-stage-timeline" id="how-it-works" aria-labelledby="process-title"><Label>{cmsText("DevelopPage","7bc8c086ee2a8ed4","HOW IT WORKS · FROM IDEA TO READY")}</Label><MotionHeading as="h2" id="process-title">{cmsText("DevelopPage","dc4d741aa61f4c80","From idea")}<br/><em>{cmsText("DevelopPage","80d29fd4eacfe9b1","to ready.")}</em></MotionHeading><ProduceProcessSteps steps={steps} showNumbers={false}/></section>
 
-    <section className="produce-section" id="who-its-for" aria-labelledby="audiences-title"><Label>{cmsText("DevelopPage","f186d7c181597cb7","WHO IT’S FOR · FINISHED SCRIPT OR EARLY IDEA")}</Label><MotionHeading as="h2" id="audiences-title">{cmsText("DevelopPage","ee4174e674f0459b","Who it’s for.")}<br/><em>{cmsText("DevelopPage","e965378f6150a2fb","Any stage, any format.")}</em></MotionHeading><ul className="develop-audiences">{audiences.map(line=><li key={line}>{line}</li>)}</ul></section>
+    <section className="produce-section" id="who-its-for" aria-labelledby="audiences-title"><div><Label>{cmsText("DevelopPage","f186d7c181597cb7","WHO IT’S FOR · FINISHED SCRIPT OR EARLY IDEA")}</Label><MotionHeading as="h2" id="audiences-title">{cmsText("DevelopPage","ee4174e674f0459b","Who it’s for.")}<br/><em>{cmsText("DevelopPage","e965378f6150a2fb","Any stage, any format.")}</em></MotionHeading></div>
+      <ul className="develop-audience-roles" role="list">
+        {audiences.map(([line, icon]) => <li key={line}><strong>{line}</strong><SiteIcon name={icon} size={32}/></li>)}
+      </ul>
+    </section>
 
     {/* No approved project title, format, year or development credits supplied. */}
     <section className="produce-section produce-work" id="related-work" aria-labelledby="work-title"><Label>{cmsText("DevelopPage","3ffea5d877439733","RELATED WORK")}</Label><div><MotionHeading as="h2" id="work-title">{cmsText("DevelopPage","32d481e96fb44f68","Related work.")}</MotionHeading><TextLink href="/productions/">{cmsText("DevelopPage","b2f3743b740ecc1b","Explore productions")}</TextLink></div></section>

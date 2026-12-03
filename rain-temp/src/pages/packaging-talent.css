@@ -27,3 +27,77 @@ html .creative-site #main .packaging-statuses dt .packaging-small{margin:0}
 @media(max-width:1000px){.packaging-readers{grid-template-columns:1fr}.packaging-readers article{padding:26px}}
 @media(max-width:700px){.packaging-elements li{grid-template-columns:minmax(0,1fr)}.packaging-elements li>p{grid-column:1}.packaging-statuses>div{grid-template-columns:1fr;gap:18px}.packaging-statuses dt{font-size:21px}}
 @media(max-width:600px){.packaging-example li{padding-block:16px}}
+
+#attachment-explained .packaging-status-badge {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ padding: 7px 12px;
+ border-radius: 6px;
+ background: #f2e6d0;
+ color: #65441e;
+ font-weight: 700;
+}
+
+#attachment-explained .packaging-statuses > div:first-child .packaging-status-badge {
+ background: #e5bf76;
+ color: #30251a;
+}
+
+html body #top.creative-site #main#main.inner-page .packaging-page #who-its-for {
+ display: grid;
+ grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
+ align-items: start;
+ gap: clamp(24px, 5vw, 72px);
+}
+
+.packaging-audience-rows {
+ list-style: none;
+ margin: 0;
+ padding: 0;
+ border-bottom: 1px solid #d9ccba;
+}
+
+.packaging-audience-rows > li {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 18px;
+ padding: clamp(16px, 2.5vw, 28px) 6px clamp(16px, 2.5vw, 28px) 0;
+ border-top: 1px solid #d9ccba;
+}
+
+.packaging-audience-rows > li::before {
+ content: none;
+}
+
+.packaging-audience-rows strong {
+ font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+ line-height: 1.4;
+}
+
+.packaging-audience-rows a {
+ text-decoration: underline;
+ text-underline-offset: 4px;
+}
+
+.packaging-audience-rows .site-icon {
+ flex-shrink: 0;
+ color: #89632d;
+ transform: rotate(-7deg);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+ .packaging-audience-rows .site-icon {
+  transition: transform 180ms ease;
+ }
+ .packaging-audience-rows > li:hover .site-icon {
+  transform: rotate(-7deg) scale(1.25);
+ }
+}
+
+@media (max-width: 760px) {
+ html body #top.creative-site #main#main.inner-page .packaging-page #who-its-for {
+  grid-template-columns: minmax(0, 1fr);
+ }
+}

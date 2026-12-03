@@ -33,3 +33,78 @@ html .creative-site #main .budgeting-page .budgeting-small{display:block;font-si
 @media(max-width:600px){.budgeting-breakdown{padding:24px}.budgeting-schedule{padding:24px}.budgeting-schedule ul{grid-template-columns:1fr}.budgeting-scenarios article{padding:24px}}
 
 .budgeting-costs article>h3{min-width:0;word-break:normal;overflow-wrap:normal}
+
+#scenario-budgets .budgeting-scenarios {
+ margin-top: clamp(34px, 5vw, 60px);
+ row-gap: 36px;
+}
+
+html body #top.creative-site #main#main.inner-page .budgeting-page #scenario-budgets .budgeting-scenarios > article {
+ position: relative;
+ overflow: visible;
+ padding: 42px clamp(18px, 2.5vw, 30px) 26px !important;
+ border: 1px solid #c7a46d !important;
+ border-radius: 18px;
+ background: var(--scenario-surface, #fff) !important;
+ transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+#scenario-budgets .budgeting-scenarios > article:nth-child(odd) {
+ --scenario-surface: #302319;
+ --scenario-hover: #422e20;
+ --scenario-ink: #fff7e9;
+}
+
+html body #top.creative-site #main#main.inner-page .budgeting-page #scenario-budgets .budgeting-scenarios > article :is(h3, p:not(.budgeting-small)) {
+ color: var(--scenario-ink, #30251a) !important;
+ -webkit-text-fill-color: currentColor !important;
+}
+
+html body #top.creative-site #main#main.inner-page .budgeting-page #scenario-budgets .budgeting-scenarios .budgeting-small {
+ position: absolute;
+ top: 0;
+ left: 50%;
+ width: max-content;
+ max-width: calc(100% - 28px);
+ margin: 0 !important;
+ padding: 7px 14px;
+ transform: translate(-50%, -50%);
+ border-radius: 999px;
+ background: #e5bf76;
+ color: #30251a !important;
+ -webkit-text-fill-color: #30251a !important;
+ font-weight: 700;
+ text-align: center;
+}
+
+html body #top.creative-site #main#main.inner-page .budgeting-page #scenario-budgets .budgeting-scenarios > article:hover {
+ background: var(--scenario-hover, #faf6ef) !important;
+ box-shadow: 0 8px 24px #57351f16;
+}
+
+html body #top.creative-site #main#main.inner-page .budgeting-page :is(.budgeting-schedule, .budgeting-deliverables) {
+ padding: clamp(18px, 3vw, 34px);
+ border: 1px solid #d9ccba;
+ border-radius: 14px;
+ background: #fffaf1 !important;
+}
+
+html body #top.creative-site #main#main.inner-page .budgeting-page :is(.budgeting-schedule, .budgeting-deliverables) li {
+ display: flex;
+ align-items: flex-start;
+ gap: 12px;
+ padding: 8px 0 !important;
+ border: 0 !important;
+ background: transparent !important;
+ box-shadow: none;
+}
+
+.budgeting-page :is(.budgeting-schedule, .budgeting-deliverables) li::before {
+ content: none !important;
+}
+
+.budgeting-page :is(.budgeting-schedule, .budgeting-deliverables) .site-icon {
+ flex-shrink: 0;
+ margin-top: 3px;
+ color: #89632d;
+}

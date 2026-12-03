@@ -106,11 +106,14 @@ html body #top.creative-site #main#main.inner-page .produce-hub #produce-process
  border-bottom-color: var(--line, #31313126) !important;
 }
 
-#produce-process .produce-stage-timeline {
+.produce-stage-timeline {
  --inner-heading-ink: var(--ink, #222);
  --inner-card-ink: var(--ink, #222);
  --stage-gold: #916028;
  --timeline-line: #b98b54;
+}
+
+#produce-process .produce-stage-timeline {
  display: grid;
  justify-items: center;
 }

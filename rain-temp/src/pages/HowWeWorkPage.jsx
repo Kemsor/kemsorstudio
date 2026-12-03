@@ -1,6 +1,7 @@
 import {cmsText,cmsData} from '../siteContent';
 import PageVisuals from '../VisualChapters';
 import SiteIcon from '../SiteIcon';
+import ProcessRoadmap from '../ProcessRoadmap';
 import StudioImage from '../StudioImage';
 import React from 'react';
 import MotionHeading, { MotionCopy } from '../TextMotion';
@@ -115,32 +116,7 @@ export default function HowWeWorkPage() {
     <section className="call-sheet-section call-sheet-width" aria-labelledby="call-sheet-principles-title">
       <SheetLabel index="04 / 06">{cmsText("HowWeWorkPage","e40476ddb8786fd5","NOTES FROM PRODUCTION")}</SheetLabel>
       <MotionHeading as="h2" id="call-sheet-principles-title">{cmsText("HowWeWorkPage","1e9d850a603a9c33","Our principles, ")}<em>{cmsText("HowWeWorkPage","67423ab1d34bba6f","on an ordinary Tuesday.")}</em></MotionHeading>
-      <div className="principles-roadmap">
-        <svg className="principles-roadmap-path" aria-hidden="true">
-          <defs>
-            <linearGradient id="principles-roadmap-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop stopColor="#8b542a"/>
-              <stop offset=".55" stopColor="#d5a650"/>
-              <stop offset="1" stopColor="#a76b37"/>
-            </linearGradient>
-            <mask id="principles-roadmap-track" x="0" y="-4%" width="100%" height="108%">
-              <line x1="25%" y1="0%" x2="80%" y2="0%"/>
-              <svg x="80%" width="100%" height="100%" viewBox="0 0 100 200" preserveAspectRatio="xMinYMid meet" overflow="visible">
-                <path d="M0 0 A100 100 0 0 1 0 200"/>
-              </svg>
-              <line x1="80%" y1="100%" x2="25%" y2="100%"/>
-            </mask>
-          </defs>
-          <rect y="-3" width="100%" height="100%" fill="url(#principles-roadmap-gradient)" mask="url(#principles-roadmap-track)" className="principles-roadmap-color"/>
-        </svg>
-        <ol className="principles-roadmap-steps" role="list">
-          {principles.map(([title, copy], index) => <li key={title}>
-            <span className="principles-roadmap-stop"><SiteIcon name={['film', 'script', 'contact', 'partnership'][index]} size={20}/></span>
-            <h3>{title}</h3>
-            <p>{copy}</p>
-          </li>)}
-        </ol>
-      </div>
+      <ProcessRoadmap steps={principles} icons={['film', 'script', 'contact', 'partnership']}/>
     </section>
 
     <section className="call-sheet-section call-sheet-width call-sheet-split" aria-labelledby="call-sheet-needs-title">
