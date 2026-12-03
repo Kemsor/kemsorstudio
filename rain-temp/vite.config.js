@@ -59,7 +59,7 @@ export default defineConfig(({mode}) => {
  define:{'import.meta.env.VITE_SITE_URL':JSON.stringify(origin)},
  plugins:[legacyPages(),legacyPress(),notFoundPage(),legalPages(),runtimeBase(),sitemapAssets(origin),frontendSeo(origin)],
  appType:'mpa',
- server:{port:3007,strictPort:true,proxy:Object.fromEntries([...new Set(['/health','/admin','/api','/media','^/assets/[^/]+-[A-Za-z0-9_-]{8,}\\.(?:js|css)$','^/(?:productions|news)/[a-z0-9]+(?:-[a-z0-9]+)*(?:/|$)',...readdirSync(resolve(import.meta.dirname,'../backend/public')).filter(file=>!file.startsWith('.')).map(file=>'/'+file)])].map(prefix=>[prefix,{target:'http://127.0.0.1:8100'}]))},
+ server:{port:3007,strictPort:true,proxy:Object.fromEntries([...new Set(['/health','/admin','/api','/media','^/[a-z0-9-]+\\.(?:js|css)(?:\\?|$)','^/assets/[^/]+-[A-Za-z0-9_-]{8,}\\.(?:js|css)$','^/(?:productions|news)/[a-z0-9]+(?:-[a-z0-9]+)*(?:/|$)',...readdirSync(resolve(import.meta.dirname,'../backend/public')).filter(file=>!file.startsWith('.')).map(file=>'/'+file)])].map(prefix=>[prefix,{target:'http://127.0.0.1:8100'}]))},
  preview:{port:4177,strictPort:true},
  build:{target:'es2022',rollupOptions:{input:Object.fromEntries(entries.map(page=>[page,resolve(process.cwd(),page==='home'?'index.html':`${page}/index.html`)]))}},
 };

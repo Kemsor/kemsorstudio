@@ -2,7 +2,7 @@ import React, { useId } from 'react';
 import SiteIcon from './SiteIcon';
 import './process-roadmap.css';
 
-export default function ProcessRoadmap({ steps, icons }) {
+export default function ProcessRoadmap({ steps, icons, showNumbers = false }) {
   const id = useId();
   const gradientId = `${id}-gradient`;
   const trackId = `${id}-track`;
@@ -11,7 +11,7 @@ export default function ProcessRoadmap({ steps, icons }) {
   const rowSpacing = 100 / (rowCount - 1);
 
   return (
-    <div className="process-roadmap" style={{
+    <div className={showNumbers ? "process-roadmap process-roadmap-numbered" : "process-roadmap"} style={{
       '--roadmap-rows': rowCount,
       '--roadmap-path-height': `${100 * (rowCount - 1) / rowCount}%`,
     }}>
@@ -28,10 +28,11 @@ export default function ProcessRoadmap({ steps, icons }) {
               const turnsRight = row % 2 === 0;
               const lastRow = row === rowCount - 1;
               const turnX = turnsRight ? '80%' : '20%';
+              const singleStop = lastRow && steps.length % 2 === 1;
 
               return <React.Fragment key={row}>
-                <line x1={row > 0 && (turnsRight || !lastRow) ? '20%' : '25%'} y1={y}
-                  x2={lastRow && turnsRight ? '75%' : '80%'} y2={y}/>
+                <line x1={row > 0 && (turnsRight || !lastRow) ? '20%' : singleStop ? '75%' : '25%'} y1={y}
+                  x2={lastRow && turnsRight ? (singleStop ? '25%' : '75%') : '80%'} y2={y}/>
                 {!lastRow && <svg x={turnX} y={y} width="100%" height={`${rowSpacing}%`}
                   viewBox="0 0 100 200" preserveAspectRatio="xMinYMid meet" overflow="visible">
                   <path d={turnsRight ? 'M0 0 A100 100 0 0 1 0 200' : 'M0 0 A100 100 0 0 0 0 200'}/>
@@ -48,9 +49,14 @@ export default function ProcessRoadmap({ steps, icons }) {
           const column = row % 2 === 0 ? index % 2 + 1 : 2 - index % 2;
 
           return <li key={title} style={{'--roadmap-row': row + 1, '--roadmap-column': column}}>
-            <span className="process-roadmap-stop"><SiteIcon name={icons[index]} size={20}/></span>
-            <h3>{title}</h3>
-            <p>{copy}</p>
+            <span className="process-roadmap-stop" aria-hidden="true">
+              {!showNumbers && <SiteIcon name={icons[index]} size={20}/>}
+            </span>
+            {showNumbers && <span className="process-roadmap-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>}
+            <div className="process-roadmap-copy">
+              <h3>{title}</h3>
+              <p>{copy}</p>
+            </div>
           </li>;
         })}
       </ol>

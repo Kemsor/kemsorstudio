@@ -133,7 +133,7 @@ for(const form of document.querySelectorAll('main form[method="post"],main form[
   const title=document.createElement('strong');title.textContent=success?'Saved successfully.':'A few details need attention';const copy=document.createElement('span');copy.textContent=message;box.append(title,copy);
   const list=document.createElement('ul');
   const fieldErrors=errors instanceof Map?errors:Object.entries(errors).map(([name,text])=>[
-   [...form.elements].find(field=>field.name===name&&field.type!=='hidden'),text,
+   [...form.elements].find(field=>field.type!=='hidden'&&(field.name===name||field.dataset.formErrorKey===name)),text,
   ]);
   for(const [field,text] of fieldErrors){
    if(!field)continue;

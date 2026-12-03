@@ -22,3 +22,30 @@ html body #top.creative-site #main.inner-page .release-page #release-windows{
  box-shadow:0 0 0 100vmax var(--release-windows-background)!important;
  clip-path:inset(0 -100vmax);
 }
+
+#release-plan .principle-timeline {
+ --principle-gap: clamp(18px, 3vw, 34px);
+ --principle-marker-top: 12px;
+ align-self: stretch;
+ align-content: space-between;
+}
+
+#release-plan .principle-timeline-step {
+ display: flex;
+ flex-direction: column;
+}
+
+html body #top.creative-site #main#main.inner-page #release-plan .principle-timeline-card {
+ padding: 0;
+ border: 0;
+ border-radius: 0;
+ background: transparent !important;
+}
+
+#release-plan .principle-timeline {
+ grid-template-rows: repeat(4, minmax(auto, 1fr)) auto;
+}
+
+#release-plan .principle-timeline-card p {
+ margin: 0;
+}

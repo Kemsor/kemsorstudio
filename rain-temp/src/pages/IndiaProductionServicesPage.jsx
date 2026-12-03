@@ -4,7 +4,8 @@ import PageBreadcrumbs from '../PageBreadcrumbs';
 import {cmsText,cmsData} from '../siteContent';
 import StudioImage from '../StudioImage';
 import SiteIcon from '../SiteIcon';
-import React,{useEffect,useRef,useState} from 'react';
+import React from 'react';
+import ProcessRoadmap from '../ProcessRoadmap';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import { CTA, TextLink } from '../PageUI';
 import './india-production-services.css';
@@ -37,21 +38,6 @@ const steps = cmsData(()=>([
   [cmsText("IndiaProductionServicesPage","5838bd1dff95cde2","The shoot"), cmsText("IndiaProductionServicesPage","e640f29073451cfc","We run the production on the ground, with daily reports so you always know where things stand.")],
   [cmsText("IndiaProductionServicesPage","4c660816e871e80a","Wrap & handover"), cmsText("IndiaProductionServicesPage","0f1f106d6f49f1a2","Locations returned properly, accounts closed, and footage, records and paperwork handed over in order.")],
 ]));
-function JourneyProcess(){
- const list=useRef(null),current=useRef(null),[active,setActive]=useState(-1);
- function place(card,event){
-  const parent=list.current;if(!card||!parent)return;
-  current.current=card;
-  const box=card.getBoundingClientRect(),frame=parent.getBoundingClientRect();
-  parent.style.setProperty('--process-x',`${box.left-frame.left}px`);parent.style.setProperty('--process-y',`${box.top-frame.top}px`);
-  parent.style.setProperty('--process-width',`${box.width}px`);parent.style.setProperty('--process-height',`${box.height}px`);
-  if(event){parent.style.setProperty('--process-glow-x',`${event.clientX-box.left}px`);parent.style.setProperty('--process-glow-y',`${event.clientY-box.top}px`);}
-  setActive(Number(card.dataset.step));
- }
- useEffect(()=>{const observer=new ResizeObserver(()=>{if(current.current)place(current.current);});if(list.current)observer.observe(list.current);return()=>observer.disconnect();},[]);
- function leave(){const focused=document.activeElement;if(list.current?.contains(focused)){place(focused.closest('li'));return;}current.current=null;setActive(-1);}
- return <ol ref={list} className="india-process india-process-sliding" data-active={active>=0} onPointerLeave={leave} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget)){current.current=null;setActive(-1);}}}>{steps.map(([title,copy],index)=><li key={title} data-step={index} data-active={active===index} tabIndex={0} onPointerEnter={event=>place(event.currentTarget,event)} onPointerMove={event=>place(event.currentTarget,event)} onFocus={event=>place(event.currentTarget)}><h3>{title}</h3><p>{copy}</p></li>)}</ol>;
-}
 const international = cmsData(()=>([
   [cmsText("IndiaProductionServicesPage","5ddce5fa2d41ec91","One point of contact"), cmsText("IndiaProductionServicesPage","aa12fcf3299986c1","A named Kemsor lead who knows your production inside out.")],
   [cmsText("IndiaProductionServicesPage","e460d29cbcf32fdf","Your reporting format"), cmsText("IndiaProductionServicesPage","a2035127fbd23c38","Budgets and cost reports in the currency and structure your financiers expect.")],
@@ -118,7 +104,7 @@ export default function IndiaProductionServicesPage() {
     <section className="india-section india-band india-process-section" id="india-process" aria-labelledby="india-process-title"><div className="india-width">
       <Label number="04">{cmsText("IndiaProductionServicesPage","e5b300cfa699e020","HOW IT WORKS")}</Label>
       <MotionHeading as="h2" id="india-process-title">{cmsText("IndiaProductionServicesPage","df9e60ba8206f857","From first email ")}<em>{cmsText("IndiaProductionServicesPage","78bad5526b6ac562","to final wrap.")}</em></MotionHeading>
-      <JourneyProcess/>
+      <ProcessRoadmap steps={steps} showNumbers/>
     </div></section>
 
     <section className="india-section india-band india-band-dark india-borders-editorial" aria-labelledby="india-international-title"><div className="india-width">
