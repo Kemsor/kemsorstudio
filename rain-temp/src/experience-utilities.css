@@ -25,6 +25,8 @@ html body #top.creative-site .experience-whatsapp:hover img{filter:brightness(1.
 html body #top.creative-site :is(.experience-top-floating,.experience-whatsapp):focus-visible{outline:2px solid #a57745;outline-offset:3px}
 @media(max-width:760px){
  html body #top.creative-site .experience-floating-actions{bottom:calc(12px + env(safe-area-inset-bottom,0px));right:8px}
+ html body #top.creative-site.site-page-home .experience-floating-actions{grid-auto-flow:column;gap:4px;justify-items:end}
+ html body #top.creative-site.site-page-home .experience-floating-actions:has(.experience-top-floating:not(.is-visible)){grid-template-columns:auto 0;gap:0}
 }
 @media(prefers-reduced-motion:reduce){
  html body #top.creative-site .experience-top-floating{transition:none}

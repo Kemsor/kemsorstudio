@@ -51,6 +51,12 @@ html body #top.creative-site #main#main.inner-page .story-script-page #two-tests
  border: 0;
 }
 
+@media (max-width: 800px) {
+ html body #top.creative-site #main#main.inner-page .story-script-page #two-tests .story-reads {
+  row-gap: 48px !important;
+ }
+}
+
 html body #top.creative-site #main#main.inner-page .story-script-page #two-tests .story-reads > article {
  position: relative;
  overflow: visible;

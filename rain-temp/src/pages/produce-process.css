@@ -211,6 +211,10 @@ html body #top.creative-site #main#main.inner-page .produce-stage-timeline :is(.
   gap: 24px;
   padding-inline-start: 30px;
  }
+ #produce-process .produce-stage-timeline .produce-stage-list {
+  margin-block: 28px 12px;
+  padding-inline: 44px 20px;
+ }
  .produce-stage-timeline .produce-stage-list::before {
   inset: 0 auto 0 6px;
   width: 2px;
@@ -219,11 +223,18 @@ html body #top.creative-site #main#main.inner-page .produce-stage-timeline :is(.
   background: linear-gradient(180deg, transparent, #fff1c8, transparent) no-repeat 50% -50% / 100% 32%, var(--timeline-line);
   animation-name: produce-timeline-glow-down;
  }
+ #produce-process .produce-stage-timeline .produce-stage-list::before {
+  inset-inline-start: 20px;
+ }
  .produce-stage-timeline .produce-stage-list > li {
   grid-template: auto / minmax(0, 1fr) auto;
   gap:12px;
   min-height: 105px;
   align-items: center;
+ }
+ #produce-process .produce-stage-timeline .produce-stage-list > li {
+  min-height: 0;
+  padding-block: 10px;
  }
  .produce-stage-timeline .produce-stage-list > li::before {
   left: -23px;

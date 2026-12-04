@@ -110,4 +110,5 @@
 @media(max-width:760px) {
   .studio-chat {bottom:calc(12px + env(safe-area-inset-bottom,0px));inset-inline-start:8px}
   .studio-chat-panel {width:min(370px,calc(100vw - 16px))}
+  .site-page-home .studio-chat-launch {gap:6px;padding-inline:10px;font-size:.75rem}
 }

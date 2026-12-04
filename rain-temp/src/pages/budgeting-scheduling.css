@@ -39,6 +39,12 @@ html .creative-site #main .budgeting-page .budgeting-small{display:block;font-si
  row-gap: 36px;
 }
 
+@media (max-width: 800px) {
+ html body #top.creative-site #main#main.inner-page .budgeting-page #scenario-budgets .budgeting-scenarios {
+  row-gap: 48px !important;
+ }
+}
+
 html body #top.creative-site #main#main.inner-page .budgeting-page #scenario-budgets .budgeting-scenarios > article {
  position: relative;
  overflow: visible;

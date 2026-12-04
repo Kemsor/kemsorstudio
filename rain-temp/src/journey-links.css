@@ -48,7 +48,7 @@
  .home-journey-section .footer-journey-links a:nth-child(n+3){border-top:1px solid #30251b30}
 }
 @media(max-width:480px){
- .home-journey-section .footer-journey-links a{padding:16px 0;min-height:78px}
+ .home-journey-section .footer-journey-links a{padding:8px 0;min-height:64px}
  .home-journey-section .footer-journey-links a+a{border-left:0;border-top:1px solid #30251b30}
  .home-journey-section .footer-journey-number{top:12px;right:0}
 }
@@ -70,7 +70,7 @@
 .home-journey-section .journey-hover-grid a{isolation:auto}
 .home-journey-section .journey-hover-grid a:first-child{padding-left:18px}
 @media(max-width:1100px) and (min-width:481px){.home-journey-section .journey-hover-grid a:nth-child(3){padding-left:18px}}
-@media(max-width:480px){.home-journey-section .journey-hover-grid a{padding-inline:18px}}
+@media(max-width:480px){.home-journey-section .journey-hover-grid a{padding-inline:4px}.home-journey-section .journey-hover-grid a:first-child{padding-left:4px}}
 @media(prefers-reduced-motion:reduce){.home-journey-section .journey-hover-grid::before{transition:none}}
 
 /* Brown and gold bands connect the journey routes to the studio palette. */
@@ -88,9 +88,10 @@ html body #top.creative-site.site-page-home #main .home-journey-section .footer-
 html body #top.creative-site.site-page-home #main .home-journey-section .footer-journey-links h2{margin-bottom:28px}
 @media(max-width:700px){
  html body #top.creative-site.site-page-home[data-home-colors] #main>section.home-journey-section:not(#services){
-  padding-block:36px 40px;
-  background-image:linear-gradient(90deg,#e8bf7310 0% 28%,transparent 28% 66%,#e8bf7310 66%),radial-gradient(ellipse at 100% 100%,#b886364d,transparent 70%),linear-gradient(145deg,#35251b,#60442c)!important;
+  padding-block:28px 32px;
+  background-image:linear-gradient(145deg,#35251b,#60442c)!important;
  }
+ html body #top.creative-site.site-page-home #main .home-journey-section .footer-journey-links h2{margin-bottom:14px}
 }
 
 html body #top.creative-site.site-page-home #main .home-journey-section .footer-journey-links h2{color:#f3d195!important;-webkit-text-fill-color:#f3d195!important}

@@ -16,7 +16,7 @@ html .creative-site #main .develop-page .ep-file-card .develop-journey-label{fon
 .develop-mobile-label{display:none}
 .develop-next{margin-top:30px}
 .develop-page .produce-faqs p a{text-decoration:underline;text-underline-offset:4px}
-@media(max-width:600px){.develop-cost-head{display:none}.develop-costs article{grid-template-columns:1fr;gap:16px}.develop-costs article:first-of-type{border-top:1px solid var(--line)}.develop-mobile-label{display:block;font-size:10px;color:#636363;letter-spacing:.06em;margin-bottom:8px}.develop-journey{padding-block:18px}.develop-journey li{padding-block:14px}}
+@media(max-width:600px){.develop-journey{padding-block:18px}.develop-journey li{padding-block:14px}}
 
 #how-it-works .produce-stage-list {
  margin-inline: auto;
@@ -135,6 +135,12 @@ html body #top.creative-site #main#main.inner-page .develop-page #development-se
  row-gap: 36px;
 }
 
+@media (max-width: 800px) {
+ html body #top.creative-site #main#main.inner-page .develop-page #development-services .develop-service-grid {
+  row-gap: 48px !important;
+ }
+}
+
 html body #top.creative-site #main#main.inner-page .develop-page #development-services .develop-service-grid > article {
  position: relative;
  align-items: stretch;
@@ -235,4 +241,30 @@ html body #top.creative-site #main#main.inner-page .develop-page #development-se
 #development-services .develop-service-grid > article:nth-child(odd) {
  --develop-highlight-ink: #e5bf76;
  --develop-link-hover: #fff0c9;
+}
+
+@media(max-width:600px){
+ .develop-cost-head,.develop-costs>article{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+  align-items:start;
+  gap:12px;
+  padding-block:16px;
+ }
+ .develop-cost-head{font-size:10px;line-height:1.4;letter-spacing:.035em}
+ .develop-cost-head>span,.develop-costs>article>h3{padding:5px 8px;overflow-wrap:anywhere}
+ html body #top.creative-site #main.inner-page .develop-costs>article>:is(h3,p){
+  font-size:clamp(13px,3.5vw,15px)!important;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+ }
+ .develop-costs .develop-mobile-label{
+  display:block;
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+ }
 }
