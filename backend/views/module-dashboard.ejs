@@ -1,7 +1,9 @@
 <%- include('head') %>
-<h1>Admin workspace</h1>
+<div class="dashboard-colour-theme">
+<div class="dashboard-heading"><h1>Admin workspace</h1></div>
 <% const modules=adminModules.filter(module=>module.key!=='overview'&&hasModule(user,module.key)); %>
 <% if(modules.length){ %>
- <ul><% for(const module of modules){ %><li><a href="<%= module.href %>"><%= module.label %></a></li><% } %></ul>
+ <section class="panel dashboard-panel quick-create" aria-labelledby="module-shortcuts"><h2 id="module-shortcuts">Quick actions</h2><div class="dashboard-module-grid"><% for(const module of modules){ %><a class="dashboard-attention-card" href="<%= module.href %>"><%= module.label %> <span aria-hidden="true">→</span></a><% } %></div></section>
 <% }else{ %><p>No modules are assigned to your account.</p><% } %>
+</div>
 <%- include('foot') %>

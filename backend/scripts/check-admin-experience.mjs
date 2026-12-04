@@ -12,17 +12,18 @@ import {tableView} from '../src/admin-tables.js';
 import {adminIcon} from '../src/icons.js';
 import {dashboardShortcuts,activityTarget,describeActivity} from '../src/dashboard-presentation.js';
 import {canEdit,canEnquire} from '../src/security.js';
+import {adminModules,hasModule} from '../src/admin-modules.js';
 
 const backend=path.resolve(import.meta.dirname,'..');
 const app=express();app.use(express.urlencoded({extended:false}));app.use(express.static(path.join(backend,'public')));
-const locals={title:'Admin experience check',user:{id:1,name:'Test Editor',role:'admin'},csrf:'fixture-token',unreadCount:0,notifications:[],websiteUrl:'/',currentType:'blog',types:{blog:'Blog'},saved:false,adminIcon};
+const locals={title:'Admin experience check',user:{id:1,name:'Test Editor',role:'admin'},csrf:'fixture-token',unreadCount:0,notifications:[],websiteUrl:'/',currentType:'blog',types:{blog:'Blog'},saved:false,adminIcon,adminModules,hasModule};
 const entries=Array.from({length:80},(_,i)=>({id:i+1,type:'blog',title:`Studio story ${String(i+1).padStart(3,'0')}`,slug:`studio-${i+1}`,status:i%3?'draft':'published',updated_at:'2026-11-17 08:00:00'}));
 const render=(name,data)=>ejs.renderFile(path.join(backend,'views',name+'.ejs'),{...locals,...data});
 app.get('/admin/content',async(req,res,next)=>{try{
  const search=String(req.query.q||''),state=String(req.query.status||'');
  const filtered=entries.filter(entry=>(!search||entry.title.toLowerCase().includes(search.toLowerCase()))&&(!state||entry.status===state));
  const table=tableView(req,filtered.length,{title:'title',updated:'updated_at',status:'status'},'updated',{type:'blog',page:'',q:search,status:state});
- res.send(await render('content',{currentPath:req.path,type:'blog',pageFilter:'',search,state,table,entries:filtered.slice(table.offset,table.offset+table.limit),saved:req.query.saved==='1'}));
+ res.send(await render('content',{currentPath:req.path,type:'blog',homepageSections:false,pageFilter:'',search,state,table,entries:filtered.slice(table.offset,table.offset+table.limit),saved:req.query.saved==='1'}));
 }catch(error){next(error);}});
 app.get('/admin',async(req,res,next)=>{try{
  const role=['admin','editor','enquiry_manager'].includes(req.query.role)?req.query.role:'admin',user={id:1,name:'Test Editor',role};
@@ -34,6 +35,9 @@ app.get('/admin',async(req,res,next)=>{try{
  const notifications=empty?[]:[{key:publishing?'draft:1':'enquiry:1',tone:publishing?'violet':'coral',title:publishing?'Draft awaiting publication':'New studio enquiry',text:'Studio production update',href:publishing?'/admin/content/1':'/admin/enquiries/1',date:'2026-11-17 08:00:00',active:true,read:false},{key:'draft:2',tone:'violet',title:'Completed update',text:'Already reviewed',href:'/admin/content/2',date:'2026-11-17 07:00:00',active:false,read:true}];
  const series=['Wed','Thu','Fri','Sat','Sun','Mon','Tue'].map((label,i)=>({label,total:empty?0:i+1}));
  res.send(await render('dashboard',{user,currentPath:'/admin',currentType:'',publishing,inbox,attentionTasks:tasks,attentionTotal:tasks.reduce((n,t)=>n+t.value,0),nextTask:tasks.find(t=>t.value)||null,shortcuts:dashboardShortcuts(user),metrics:[...tasks,...summaries],counts:empty?[]:[{type:'blog',status:'draft',total:3},{type:'blog',status:'published',total:12}],enquiryCounts:empty?[]:[{status:'new',total:2},{status:'assigned',total:1},{status:'accepted',total:1}],recentRegistrations:empty?[]:[{id:1,name:'Riya Shah',role:'artist',status:'pending',created_at:'2026-11-17 08:00:00'}],recentContent:empty?[]:[{...entries[0],editor:'Asha'}],recentEnquiries:empty?[]:[{id:1,name:'Asha',subject:'Production enquiry',category:'general',status:'new'}],categories:{general:'General'},activity,series,weeklyTotal:series.reduce((n,d)=>n+d.total,0),media:empty?0:12,notifications,unreadCount:notifications.filter(n=>!n.read).length}));
+}catch(error){next(error);}});
+app.get('/admin/limited-workspace',async(req,res,next)=>{try{
+ res.send(await render('module-dashboard',{currentPath:'/admin',user:{id:1,name:'Test Editor',role:'editor',module_access:['overview','news']}}));
 }catch(error){next(error);}});
 app.get('/admin/experience-test',async(req,res,next)=>{try{res.send(await render('head',{currentPath:req.path})+`<h1>Save feedback check</h1><form method="post" action="/admin/experience-save"><input type="hidden" name="_csrf" value="fixture-token"><label>Title<input name="title" value="Original title" required minlength="3"></label><label>Response<select name="response"><option value="success">Success</option><option value="invalid">Invalid</option><option value="failure">Network failure</option><option value="redirect">Redirect</option></select></label><button class="admin-save" name="action" value="save">${adminIcon('check')}Save settings</button></form>`+await render('foot',{}));}catch(error){next(error);}});
 app.get('/api/csrf',(_req,res)=>res.json({token:'fixture-token'}));
@@ -86,6 +90,8 @@ try{
  await visit('/admin/content?type=blog&q=unmatched');assert.equal(await page.locator('[data-select-page]').isDisabled(),true);await page.getByRole('link',{name:'Clear filters',exact:true}).click();await page.locator('[data-row-select]').first().waitFor();assert.equal(await page.locator('[data-row-select]').count(),25);
  await visit('/admin/experience-test');
  const title=page.getByLabel('Title',{exact:true}),response=page.locator('select[name="response"]'),save=page.getByRole('button',{name:'Save settings',exact:true});
+ await title.focus();
+ assert.equal(await title.evaluate(node=>getComputedStyle(node).outlineColor),'rgb(147, 99, 39)');
  await title.fill('');await save.click();await page.locator('.admin-form-feedback[role=alert]').waitFor();assert.equal(await title.getAttribute('aria-invalid'),'true');
  await title.fill('Updated title');assert.equal(await page.locator('.admin-save-state').textContent(),'Unsaved changes');
  await response.selectOption('invalid');await save.click();await page.getByText('Use a different title.',{exact:true}).waitFor();assert.equal(await title.inputValue(),'Updated title');assert.equal(await title.getAttribute('aria-invalid'),'true');
@@ -96,6 +102,7 @@ try{
  await response.selectOption('redirect');await save.click();await page.waitForURL('**saved=1');await page.locator('.admin-saved-notice').waitFor();await page.getByRole('button',{name:'Dismiss save confirmation'}).click();assert.equal(await page.locator('.admin-saved-notice').count(),0);
  for(const role of ['admin','editor','enquiry_manager']){
   await visit('/admin?role='+role);
+  assert.deepEqual(await page.locator('.dashboard-colour-theme > :is(.dashboard-primary-overview,.dashboard-summary-metrics,.dashboard-work-grid,.dashboard-report-grid)').evaluateAll(nodes=>nodes.map(node=>node.classList[0])),['dashboard-primary-overview','metric-grid','dashboard-work-grid','dashboard-report-grid']);
   assert.equal(await page.locator('.dashboard-attention-card').count(),role==='admin'?4:role==='editor'?1:2);
   assert.equal(await page.locator('.quick-create>a').count(),role==='admin'?5:role==='editor'?4:3);
   assert.equal(await page.locator('.activity-record-link').textContent(),'Studio production update');
@@ -108,6 +115,10 @@ try{
   }
   await visit('/admin?role='+role+'&empty=1');await page.getByText('You’re up to date. New work will appear here automatically.',{exact:true}).waitFor();assert.equal(await page.locator('.dashboard-attention-card.has-pending').count(),0);
  }
+ await visit('/admin/limited-workspace');
+ const moduleLinks=page.locator('.dashboard-module-grid>a');
+ assert.equal(await moduleLinks.count(),1);
+ assert.match(await moduleLinks.first().getAttribute('href'),/type=news/);
  assert.deepEqual(errors,[]);
  console.log('Passed: role-specific dashboard queues, activity links, unread-only updates, empty states, filter removal/reset, saved views, guarded bulk actions, row selection, sticky headings, pagination, compact fields, white/green buttons, mobile layout, validation, success/error feedback, unsaved changes and redirect confirmation.');
  console.log(`Screenshots: ${screenshots}`);

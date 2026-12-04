@@ -56,7 +56,7 @@ html body #top.creative-site #main#main.inner-page .leadership-page .leadership-
 
 /* Screen work and recognition are independent editorial sections. */
 html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work.leadership-width{margin-top:clamp(40px,6vw,72px);padding:clamp(32px,4vw,52px)!important;background:#faf6ef;border:1px solid #e4d6c1;border-radius:22px}
-html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work>h2{margin:8px 0 28px!important;color:#57351f!important;-webkit-text-fill-color:#57351f!important;font-size:clamp(27px,3vw,38px)!important}
+html body #top.creative-site #main#main.inner-page .leadership-page .leadership-work-heading>h2{margin:8px 0 28px!important;color:#57351f!important;-webkit-text-fill-color:#57351f!important;font-size:clamp(27px,3vw,38px)!important}
 html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work .leadership-work-list>li{background:#fff!important;border-color:#dfceb4!important;min-height:145px}
 html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work .leadership-work-list>li:hover{background:#f8edcf!important;border-color:#c5a15e!important}
 html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work .leadership-work-list h3{color:#57351f!important;-webkit-text-fill-color:#57351f!important}
@@ -77,9 +77,9 @@ html body #top.creative-site #main#main.inner-page .leadership-page .leadership-
 /* Cinematic filmstrip and award-plaque treatments. */
 html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work.leadership-width{position:relative;overflow:hidden;background:#e8d4ad;border-color:#c79a55;padding:clamp(34px,4.5vw,60px)!important}
 html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-camera{position:absolute;right:clamp(-90px,-3vw,-30px);top:clamp(-110px,-6vw,-40px);width:clamp(270px,31vw,450px);height:auto;color:#5c3e20;opacity:.14;transform:rotate(-7deg);pointer-events:none}
-html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work>.leadership-kicker,html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work>h2,html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work>.leadership-work-list{position:relative;z-index:1}
-html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work:after{content:'K / SCREEN ARCHIVE';position:absolute;right:clamp(26px,4vw,58px);top:clamp(38px,4.5vw,58px);font-size:9px;letter-spacing:.18em;color:#76552d}
-html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work>h2{max-width:620px;margin-bottom:34px!important;font-family:'Cinzel Decorative',Georgia,serif!important;font-weight:400!important;font-size:clamp(26px,2.8vw,36px)!important;line-height:1.2!important;letter-spacing:0!important}
+html body #top.creative-site #main#main.inner-page .leadership-page .leadership-work-heading>.leadership-kicker,html body #top.creative-site #main#main.inner-page .leadership-page .leadership-work-heading>h2,html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work>.leadership-work-list{position:relative;z-index:1}
+html body #top.creative-site #main#main.inner-page .leadership-page .leadership-work-heading:after{content:'K / SCREEN ARCHIVE';position:absolute;right:clamp(26px,4vw,58px);top:clamp(38px,4.5vw,58px);font-size:9px;letter-spacing:.18em;color:#76552d}
+html body #top.creative-site #main#main.inner-page .leadership-page .leadership-work-heading>h2{max-width:620px;margin-bottom:34px!important;font-family:'Cinzel Decorative',Georgia,serif!important;font-weight:400!important;font-size:clamp(26px,2.8vw,36px)!important;line-height:1.2!important;letter-spacing:0!important}
 html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work .leadership-work-list{position:relative;counter-reset:screen-work;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:0!important;background:transparent;border:0!important;border-radius:0;overflow:visible}
 html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work .leadership-work-list:before,html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work .leadership-work-list:after{display:none}
 html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work .leadership-work-list:before{top:9px}
@@ -120,7 +120,7 @@ html body #top.creative-site #main#main.inner-page .leadership-page .leadership-
 html body #top.creative-site #main#main.inner-page .leadership-page .leadership-recognition .leadership-honours>h2{color:#fff7e9!important;-webkit-text-fill-color:#fff7e9!important;font-family:'Cinzel Decorative',Georgia,serif!important;font-weight:400!important;font-size:clamp(24px,2.5vw,32px)!important;letter-spacing:0!important}
 html body #top.creative-site #main#main.inner-page .leadership-page .leadership-recognition .leadership-honours li{color:#f0d6b5!important;-webkit-text-fill-color:#f0d6b5!important;font-size:clamp(14px,1.25vw,17px)!important;letter-spacing:.015em}
 @media(max-width:760px){
- html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work:after{display:none}
+ html body #top.creative-site #main#main.inner-page .leadership-page .leadership-work-heading:after{display:none}
  html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-camera{right:-90px;top:-45px;width:260px;opacity:.1}
  html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work .leadership-work-list{grid-template-columns:1fr;padding:0!important}
  html body #top.creative-site #main#main.inner-page .leadership-page .leadership-screen-work .leadership-work-list>li{min-height:125px;flex-direction:row;align-items:center}
@@ -136,10 +136,36 @@ html body #top.creative-site #main#main.inner-page .leadership-page .leadership-
 .leadership-work-band{
  display:flow-root;
  margin-top:clamp(24px,4vw,56px);
- padding-bottom:clamp(28px,4vw,52px);
+ padding-block:clamp(28px,4vw,52px);
  background:#f2e8d7;
 }
 
-html body #top.creative-site #main#main.inner-page .leadership-work-band > :is(.leadership-screen-work,.leadership-recognition){
+html body #top.creative-site #main#main.inner-page .leadership-work-band > :is(.leadership-work-heading,.leadership-screen-work,.leadership-recognition){
  background:transparent!important;
+}
+
+.leadership-work-heading{position:relative}
+
+@media(min-width:1100px){
+ .leadership-work-band{
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+  gap:clamp(24px,3vw,40px);
+  padding-inline:max(var(--inner-content-gutter),calc((100% - var(--inner-content-width,1200px))/2));
+ }
+ .leadership-work-heading{grid-column:1/-1}
+ .leadership-work-band > section{display:grid}
+ html body #top.creative-site #main#main.inner-page .leadership-page .leadership-work-heading>h2{margin-bottom:0!important}
+ html body #top.creative-site #main#main.inner-page .leadership-page .leadership-work-band > .leadership-width{
+  width:100%!important;
+  margin-top:0;
+  padding-block:0!important;
+ }
+ html body #top.creative-site #main#main.inner-page .leadership-page .leadership-recognition .leadership-honours{
+  align-content:center;
+  margin-top:0;
+  padding-inline:clamp(28px,3vw,44px)!important;
+  grid-template-columns:88px minmax(0,1fr);
+  column-gap:clamp(20px,2vw,34px);
+ }
 }
