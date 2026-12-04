@@ -26,7 +26,7 @@ function galleryFields(body,showreel,previous){
  const description=field(body.description??'',600,'Short description');
  const itemDate=showreel?(previous?.item_date||currentDate()):field(body.item_date??'',10,'Date');
  const destination=showreel?'':field(body.destination??'',1500,'Destination URL');
- ensure(title,'Enter a title.');
+ ensure(showreel||title,'Enter a title.');
  ensure(validDate(itemDate),'Enter a valid full date.');
  if(destination){
   let url;
@@ -65,11 +65,14 @@ export function galleryRouter(db){
   const page=Math.max(1,Math.min(10000,Number.parseInt(req.query.page,10)||1));
   const limit=req.query.latest==='1'?5:12;
   const [items,library]=await Promise.all([
-   rows(db,`SELECT id,title,description,item_date,image_id,video_id FROM cms_gallery_items
+   rows(db,`SELECT id,title,description,item_date,image_id,video_id,UNIX_TIMESTAMP(created_at) AS posted_at FROM cms_gallery_items
     WHERE collection='showreel' AND status='published' ORDER BY id DESC LIMIT ? OFFSET ?`,[limit+1,(page-1)*limit]),
    rows(db,"SELECT 1 FROM cms_settings WHERE name='showreel_library_enabled'"),
   ]);
-  res.set('Cache-Control','no-store').json({items:items.slice(0,limit),configured:items.length>0||library.length>0,hasMore:items.length>limit});
+  const showreels=items.slice(0,limit).map(item=>({
+   ...item,posted_at:item.posted_at==null?null:new Date(item.posted_at*1000).toISOString(),
+  }));
+  res.set('Cache-Control','no-store').json({items:showreels,configured:items.length>0||library.length>0,hasMore:items.length>limit});
  });
 
  registerMediaCollection(router,db,'gallery');

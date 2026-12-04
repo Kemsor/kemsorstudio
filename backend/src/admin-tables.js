@@ -3,6 +3,7 @@ import {statuses} from './enquiry-options.js';
 import {Router} from 'express';
 import {rows,audit} from './db.js';
 import {canEdit,canEnquire} from './security.js';
+import {canAccessEnquiry,hasContentModule} from './admin-modules.js';
 export function tableView(req,total,columns,defaultSort,filters={},defaultDirection='desc'){
  const sort=Object.hasOwn(columns,req.query.sort)?req.query.sort:defaultSort;
  const dir=req.query.dir==='asc'?'asc':req.query.dir==='desc'?'desc':defaultDirection;
@@ -31,6 +32,10 @@ export function bulkRouter(db){
    await conn.beginTransaction();const placeholders=ids.map(()=>'?').join(',');
    const selected=await rows(conn,`SELECT ${req.params.resource==='content'?'*':'id,status'} FROM ${config.table} WHERE id IN (${placeholders}) FOR UPDATE`,ids);
    if(req.params.resource==='content'&&selected.some(record=>record.type==='legal'))throw Object.assign(new Error('Use the managed legal editor for legal documents.'),{status:422});
+   if(req.params.resource==='content'&&req.user.module_access!=null&&selected.some(record=>!hasContentModule(req.user,record.type)))throw Object.assign(new Error('You do not have access to every selected item.'),{status:403});
+   if(req.params.resource==='enquiries'&&req.user.module_access!=null){
+    for(const record of selected)if(!await canAccessEnquiry(conn,req.user,record.id))throw Object.assign(new Error('You do not have access to every selected enquiry.'),{status:403});
+   }
    if(selected.length!==ids.length)throw Object.assign(new Error('One or more selected records no longer exist. Refresh the table and try again.'),{status:422});
    if(req.params.resource==='content')for(const record of selected)await captureEntryRevision(conn,record,'before-change',record.updated_by,{initial:true});
    const extra=req.params.resource==='content'?',updated_by=?,revision=revision+1':'';

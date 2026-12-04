@@ -5,7 +5,7 @@ import {productionExtraHtml} from './production-extra-html.js';
 import {publicPeopleRouter,productionPeopleRouter} from './production-people.js';
 import {castingApplicationsRouter} from './casting-applications.js';
 import {castingCallsRouter} from './casting-calls.js';
-import {publicProductionsRouter} from './public-productions.js';
+import {publicProductionsRouter,renderProductionDetail} from './public-productions.js';
 import {publicNewsRouter} from './public-news.js';
 import {productionMetadata,publicProductionMetadata} from './production-records.js';
 import {enquiryRepliesRouter} from './enquiry-replies.js';
@@ -16,7 +16,7 @@ const contentPageKeys=contentPages.map(page=>page.key);
 import {newsAlertsRouter} from './news-alerts.js';
 import {parseRichText,richTextPlain,richTextHtml} from '../public/rich-text-core.js';
 import {publicLegalRouter} from './public-legal.js';
-import {managedContentRouter,publicManagedContent} from './managed-content.js';
+import {managedContentRouter,managedUrl,publicManagedContent} from './managed-content.js';
 import {galleryRouter} from './gallery.js';
 import {operationsRouter} from './operations-admin.js';
 import {deletePersonalRecord} from './retention.js';
@@ -48,6 +48,7 @@ import {publishingCategoriesRouter,categoryChoices,categoryMetadata,lockCategory
 import {careerOptions,careerFields} from './career-fields.js';
 import {accountDeletionRouter} from './account-deletion.js';
 import { adminIcon } from './icons.js';
+import {adminModules,adminRequestAllowed,canManageModuleAccount,filterAdminNotifications,hasModule,selectedModules} from './admin-modules.js';
 import {staffAccessRouter,staffRoles,permissionGuide} from './staff-access.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -102,14 +103,10 @@ export function createApp(db, options={}) {
   app.use(session({name:options.cookieName || 'kemsor.cms',secret:process.env.SESSION_SECRET,store:new MysqlSessionStore(db),resave:false,saveUninitialized:false,rolling:true,cookie:{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:60*60*1000}}));
   app.use(async(req,res,next)=>{
     try {
-      req.user=req.session.userId ? (await rows(db,'SELECT id,name,email,role,active FROM cms_users WHERE id=? AND active=1',[req.session.userId]))[0] : null;
+      req.user=req.session.userId ? (await rows(db,'SELECT id,name,email,role,active,module_access FROM cms_users WHERE id=? AND active=1',[req.session.userId]))[0] : null;
       if(req.path.startsWith('/admin') || req.path==='/api/csrf')req.session.csrf ||= token();
-      res.locals={...res.locals,user:req.user,csrf:req.session.csrf,types,categories,statuses,contentPages,websiteUrl:process.env.WEBSITE_URL || 'http://127.0.0.1:3007',title:'Kemsor CMS',saved:req.query.saved==='1',adminBreadcrumbs:context=>adminBreadcrumbs(req.path,req.query,context),currentPath:req.path,currentType:req.query.type || '',notifications:[],unreadCount:0};
+      res.locals={...res.locals,user:req.user,csrf:req.session.csrf,types,categories,statuses,contentPages,websiteUrl:process.env.WEBSITE_URL || 'http://127.0.0.1:3007',title:'Kemsor CMS',saved:req.query.saved==='1',adminBreadcrumbs:context=>adminBreadcrumbs(req.path,req.query,context),currentPath:req.path,currentType:req.query.type || '',adminModules,hasModule,notifications:[],unreadCount:0};
       if(req.path.startsWith('/admin') && !['/admin/login','/admin/mfa'].includes(req.path) && !req.user)return res.redirect('/admin/login');
-      if(req.user && req.path.startsWith('/admin') && req.method==='GET'){
-        res.locals.notifications=await notifications(db,req.user);
-        res.locals.unreadCount=res.locals.notifications.filter(n=>!n.read).length;
-      }
       next();
     }catch(error){next(error);}
   });
@@ -134,6 +131,15 @@ export function createApp(db, options={}) {
     }
     next();
   });
+  app.use(async(req,res,next)=>{
+    if(!req.user||!/^\/admin(?:\/|$)/i.test(req.path))return next();
+    ensure(await adminRequestAllowed(db,req.user,req.path,req.query,req.body,req.method),'You do not have access to this module.',403);
+    if(req.method==='GET'&&hasModule(req.user,'notifications')){
+      res.locals.notifications=await filterAdminNotifications(db,req.user,await notifications(db,req.user));
+      res.locals.unreadCount=res.locals.notifications.filter(item=>!item.read).length;
+    }
+    next();
+  });
   const admin=(req,res,next)=>req.user?.role==='admin' ? next() : next(Object.assign(new Error('Administrator access required.'),{status:403}));
   const editor=(req,res,next)=>canEdit(req.user) ? next() : next(Object.assign(new Error('Publishing access required.'),{status:403}));
   const manager=(req,res,next)=>canEnquire(req.user) ? next() : next(Object.assign(new Error('Enquiry access required.'),{status:403}));
@@ -154,13 +160,17 @@ export function createApp(db, options={}) {
   app.get('/admin/mfa',(req,res)=>res.redirect(req.user?'/admin':'/admin/login'));
   app.post('/admin/logout',async(req,res)=>{await new Promise((resolve,reject)=>req.session.destroy(e=>e?reject(e):resolve()));res.clearCookie(options.cookieName || 'kemsor.cms');res.redirect('/admin/login');});
   app.get('/admin',async(req,res)=>{
+    if(req.user.module_access!=null){
+      if(hasModule(req.user,'overview'))return res.render('module-dashboard');
+      return res.redirect(adminModules.find(module=>hasModule(req.user,module.key))?.href||'/admin/profile');
+    }
     res.render('dashboard',await dashboard(db,req.user));
   });
   app.get('/admin/notifications.json',(req,res)=>res.json({items:res.locals.notifications,unread:res.locals.unreadCount}));
   app.get('/admin/notifications',async(req,res)=>{
     const view=['all','unread','read','history'].includes(req.query.view)?req.query.view:'all';
     const feedUnread=res.locals.unreadCount;
-    if(view==='history')res.locals.notifications=await notifications(db,req.user,{includeMuted:true});
+    if(view==='history')res.locals.notifications=await filterAdminNotifications(db,req.user,await notifications(db,req.user,{includeMuted:true}));
     res.render('notifications',{view,kind:['all','enquiry','application','draft','talent','setup'].includes(req.query.kind)?req.query.kind:'all',preferences:await notificationPreferences(db,req.user),feedUnread});
   });
   app.post('/admin/notifications/preferences',async(req,res)=>{
@@ -168,7 +178,7 @@ export function createApp(db, options={}) {
     res.redirect('/admin/notifications?saved=1');
   });
   app.post('/admin/notifications/read',async(req,res)=>{
-    const items=await notifications(db,req.user,{includeMuted:true});
+    const items=await filterAdminNotifications(db,req.user,await notifications(db,req.user,{includeMuted:true}));
     const selected=req.body.key==='all' ? items : items.filter(item=>item.key===req.body.key);
     ensure(selected.length || req.body.key==='all','Notification not found.',404);
     for(const item of selected)await rows(db,'INSERT IGNORE INTO cms_notification_reads(user_id,notification_key) VALUES(?,?)',[req.user.id,item.key]);
@@ -218,6 +228,10 @@ export function createApp(db, options={}) {
   app.get('/admin/content/:id/preview',editor,async(req,res)=>{
     const entry=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[req.params.id]))[0];ensure(entry,'Content not found.',404);entry.metadata=json(entry.metadata);
     if(entry.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);const managed=(await rows(db,"SELECT id FROM cms_managed_content WHERE kind='legal' AND slug=?",[entry.slug]))[0];return res.redirect(managed?`/admin/manage/legal/${managed.id}${req.path.endsWith('/preview')?'/preview':''}`:'/admin/manage/legal');}
+    if(entry.type==='production'&&req.query.layout==='website'){
+      const preview=await renderProductionDetail(db,entry,options.frontendDirectory,{preview:true});
+      return res.set('X-Robots-Tag','noindex, nofollow').type('html').send(preview);
+    }
     const image=entry.image_id?(await rows(db,'SELECT alt FROM cms_media WHERE id=?',[entry.image_id]))[0]:null;
     res.set('Content-Security-Policy',`default-src 'self'; img-src 'self' data:; media-src 'self' https:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'`);
     res.render('content-preview',{entry,image});
@@ -263,6 +277,11 @@ export function createApp(db, options={}) {
     const metadata={};for(const key of (type==='news'?['seo_title','seo_description']:type==='career'?['category','role','location']:['category','role','location','page','seo_title','seo_description']))metadata[key]=text(b[key],key==='seo_description'?300:200,key);
     if(richText)metadata.rich_text=richText;
     if(type==='team')metadata.board_member=Object.hasOwn(b,'board_member_present')?b.board_member==='on':Boolean(previousMetadata.board_member);
+    if(type==='media_partner'){
+      const website=managedUrl(b.website_url??previousMetadata.website_url);
+      ensure(!website||website.startsWith('https://'),'Use a complete HTTPS address for the partner website.');
+      metadata.website_url=website;
+    }
     if(type==='career')Object.assign(metadata,careerFields(b,previousEntry?json(previousEntry.metadata):{}));
     if(type==='news'){
       for(const key of ['seo_title','seo_description'])if(!Object.hasOwn(b,key))metadata[key]=previousMetadata[key]||'';
@@ -381,7 +400,7 @@ export function createApp(db, options={}) {
     let entry;
     try{
       await connection.beginTransaction();
-      [entry]=await rows(connection,"SELECT id,type,revision FROM cms_entries WHERE id=? AND type IN ('news','production') FOR UPDATE",[req.params.id]);
+      [entry]=await rows(connection,"SELECT id,type,revision FROM cms_entries WHERE id=? AND type IN ('news','production','team') FOR UPDATE",[req.params.id]);
       ensure(entry,'Content not found.',404);
       requireEntryRevision(entry,req.body.revision);
       await rows(connection,'DELETE FROM cms_entries WHERE id=?',[entry.id]);
@@ -392,7 +411,9 @@ export function createApp(db, options={}) {
       if(error.code==='ER_ROW_IS_REFERENCED_2'){
         ensure(false,entry?.type==='production'
           ?'This production is linked to a casting call. Archive the production to keep the casting record.'
-          :'This news post is linked to a campaign. Archive the post to hide it while keeping the campaign record.',409);
+          :entry?.type==='news'
+            ?'This news post is linked to a campaign. Archive the post to hide it while keeping the campaign record.'
+            :'This team profile is linked to another record. Archive the profile to hide it.',409);
       }
       throw error;
     }finally{connection.release();}
@@ -470,7 +491,8 @@ export function createApp(db, options={}) {
     }else if(captions){
       let value;try{value=new TextDecoder('utf-8',{fatal:true}).decode(original.buffer)}catch{}ensure(original.size<=1024*1024&&typeof value==='string'&&/^WEBVTT(?:[ \t][^\r\n]*)?\r?\n/.test(value)&&!value.includes('\0')&&/\d{2}:\d{2}\.\d{3} --> (?:\d{2}:)?\d{2}:\d{2}\.\d{3}/.test(value),'Choose a valid UTF-8 WebVTT subtitle file up to 1 MB.');file=original;extension='vtt';mime='text/vtt';
     }else{file=await optimizeImage(original);extension='webp';mime='image/webp';}
-    const alt=text(req.body.alt,300,video?'Video description':extension==='webp'?'Image description':'File description',extension!=='webp'),filename=await fileSave(file,extension);
+    const collectionVideo=video&&req.user.role==='admin'&&req.body.collection_video==='true';
+    const alt=text(req.body.alt,300,video?'Video description':extension==='webp'?'Image description':'File description',extension!=='webp'&&!collectionVideo),filename=await fileSave(file,extension);
     let id;
     try{const result=await rows(db,'INSERT INTO cms_media(filename,original_name,mime,size,alt,created_by,private_epk) VALUES(?,?,?,?,?,?,?)',[filename,path.basename(original.originalname).slice(0,255),mime,file.size,alt,req.user.id,document&&req.body.epk_private==='true']);id=result.insertId;}
     catch(error){await unlink(path.join(root,'storage/uploads',filename)).catch(()=>{});throw error;}
@@ -490,13 +512,13 @@ export function createApp(db, options={}) {
     const talentPortrait=owner||(!image.created_by&&/^[a-f0-9-]{36}\.(?:png|jpe?g|webp)$/.test(image.filename)&&image.alt?.endsWith(' portfolio portrait'));
     if(talentPortrait){
       res.set('Cache-Control','private, no-store');
-      if(req.user?.role!=='admin'){
+      if(!hasModule(req.user,'talent')){
         const permitted=owner&&owner.status!=='suspended'&&(owner.id===req.session.memberId||
           (owner.role==='artist'&&owner.status==='approved'&&owner.visible&&owner.contact_checked));
         if(!permitted||!req.session.memberId||!(await rows(db,"SELECT id FROM talent_accounts WHERE id=? AND status<>'suspended'",[req.session.memberId])).length)return res.status(404).end();
       }
     }
-    if(image.mime==='application/pdf'&&!canEdit(req.user)){
+    if(image.mime==='application/pdf'&&!hasModule(req.user,'production')){
       const privateUse=await rows(db,`SELECT id FROM cms_entries WHERE type='production' AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.epk_url'))=? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.epk_mode')),'public')<>'public' LIMIT 1`,[`/media/${req.params.id}/document.pdf`]);
       ensure(!image.private_epk&&!privateUse.length,'Media not found.',404);
     }
@@ -609,10 +631,10 @@ export function createApp(db, options={}) {
   });
   app.use(staffAccessRouter(db));
   app.use(accountDeletionRouter(db));
-  app.get('/admin/users',admin,async(req,res)=>res.render('users',{staffRoles,permissionGuide,users:await rows(db,'SELECT id,name,email,role,active,is_default_admin FROM cms_users ORDER BY id')}));
+  app.get('/admin/users',admin,async(req,res)=>res.render('users',{staffRoles,permissionGuide,users:(await rows(db,'SELECT id,name,email,role,active,is_default_admin,module_access FROM cms_users ORDER BY id')).filter(account=>canManageModuleAccount(req.user,account))}));
   app.post('/admin/users',admin,async(req,res)=>{
     const b=req.body;const name=text(b.name,100,'Name',true),email=text(b.email,254,'Email',true).toLowerCase();ensure(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),'Enter a valid email.');ensure(['admin','editor','enquiry_manager'].includes(b.role),'Choose a valid role.');const password=text(b.password,200,'Password',true);ensure(password.length>=12,'Use a password of at least 12 characters.');
-    const result=await rows(db,'INSERT INTO cms_users(name,email,role,password_hash) VALUES(?,?,?,?)',[name,email,b.role,await hashPassword(password)]);await audit(db,req.user,'create','user',result.insertId);res.redirect('/admin/users?saved=1');
+    const result=await rows(db,'INSERT INTO cms_users(name,email,role,password_hash,module_access) VALUES(?,?,?,?,?)',[name,email,b.role,await hashPassword(password),JSON.stringify(selectedModules(b,req.user))]);await audit(db,req.user,'create','user',result.insertId);res.redirect('/admin/users?saved=1');
   });
   app.get('/admin/profile',async(req,res)=>{
     const profile=(await rows(db,'SELECT name,email,role,active,created_at FROM cms_users WHERE id=?',[req.user.id]))[0];

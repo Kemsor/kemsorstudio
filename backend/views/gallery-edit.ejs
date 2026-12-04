@@ -8,7 +8,7 @@
  <input type="hidden" name="_csrf" value="<%= csrf %>">
  <% if(record.id){ %><input type="hidden" name="id" value="<%= record.id %>"><input type="hidden" name="revision" value="<%= record.revision %>"><% } %>
  <div class="field-grid">
-  <label>Title<input name="title" value="<%= record.title||'' %>" maxlength="200" required></label>
+  <label>Title <% if(showreel){ %><span class="muted">(optional)</span><% } %><input name="title" value="<%= record.title||'' %>" maxlength="200"<% if(!showreel){ %> required<% } %>></label>
   <% if(!showreel){ %><label>Gallery date<input type="date" name="item_date" value="<%= record.item_date %>" required></label><% } %>
   <label class="wide">Short description <span class="muted">(optional)</span><textarea name="description" maxlength="600" rows="3"><%= record.description||'' %></textarea></label>
   <% if(!showreel){ %><label class="wide">Destination URL <span class="muted">(optional for uploads)</span><input name="destination" inputmode="url" maxlength="1500" value="<%= record.destination||'' %>">

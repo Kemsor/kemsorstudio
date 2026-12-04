@@ -17,8 +17,9 @@
   <thead><tr><th>Title</th><th>Date</th><% if(!showreel){ %><th>Type</th><% } %><th>Status</th><th>Actions</th></tr></thead>
   <tbody>
    <% items.forEach(item=>{ %>
-    <tr><td><strong><%= item.title %></strong></td><td><time datetime="<%= item.item_date %>"><%= item.item_date %></time></td><% if(!showreel){ %><td><%= item.kind==='photo'?'Photo':'Video' %></td><% } %><td><span class="badge"><%= item.status==='published'?'Published':'Archived' %></span></td><td><a href="<%= adminPath %>/<%= item.id %>">Edit <%= itemLabel %></a>
-     <%- include('row-delete',{action:adminPath+'/'+item.id+'/delete',name:item.title,recordType:itemLabel,revision:item.revision}) %>
+    <% const displayTitle=item.title||'Untitled showreel '+item.id; %>
+    <tr><td><strong><%= displayTitle %></strong></td><td><time datetime="<%= item.item_date %>"><%= item.item_date %></time></td><% if(!showreel){ %><td><%= item.kind==='photo'?'Photo':'Video' %></td><% } %><td><span class="badge"><%= item.status==='published'?'Published':'Archived' %></span></td><td><a href="<%= adminPath %>/<%= item.id %>">Edit <%= itemLabel %></a>
+     <%- include('row-delete',{action:adminPath+'/'+item.id+'/delete',name:displayTitle,recordType:itemLabel,revision:item.revision}) %>
     </td></tr>
    <% }) %>
   </tbody>

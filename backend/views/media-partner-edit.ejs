@@ -10,6 +10,10 @@
       <label>Partner name
         <input name="title" value="<%= entry.title || '' %>" required maxlength="200">
       </label>
+      <label>Website URL (optional)
+        <input type="url" name="website_url" value="<%= entry.metadata.website_url || '' %>" maxlength="1500" placeholder="https://example.com">
+        <small>Links the partner logo on the Partner With Us page.</small>
+      </label>
       <label>Summary
         <textarea name="summary" rows="3" maxlength="2000"><%= entry.summary || '' %></textarea>
       </label>

@@ -2,3 +2,9 @@
 
 .staff-access-form label,.staff-access-form .admin-save-state{margin:0}.staff-access-form .admin-save-state{justify-self:start}.staff-access-form select{margin:0}
 .account-delete-block{border-top:1px solid #eaedf1;margin-top:16px;padding-top:12px;max-width:380px}.account-delete-block summary{cursor:pointer;font-size:12px;color:#b91c1c}.account-delete-block p{font-size:12px;line-height:1.7;margin:10px 0;color:#5d7186}.account-delete-form{margin:14px 0 0}.account-delete-form .check{font-size:12px;line-height:1.6;font-weight:400;white-space:normal}.account-delete-member{scroll-margin-top:90px}.account-delete-member>p{max-width:760px}
+
+.staff-module-access{margin-block:12px}
+.staff-module-access summary{cursor:pointer;font-weight:600}
+.staff-module-access fieldset{display:inline-grid;vertical-align:top;gap:8px;min-width:0;margin:0 10px 10px 0;padding:10px}
+.staff-module-access label.check{display:flex;align-items:center;gap:8px;font-size:inherit}
+.staff-module-access [hidden]{display:none}

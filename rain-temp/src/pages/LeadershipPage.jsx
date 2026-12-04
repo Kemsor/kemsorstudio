@@ -33,7 +33,7 @@ export default function LeadershipPage(){
    <h2 id="leadership-board-heading">Board of Directors</h2>
    <div className="leadership-board-grid">
     {board.map(member=><article className="leadership-board-profile" id={`board-${member.slug}`} key={member.id}>
-     {member.image_url&&<StudioImage src={member.image_url} alt={member.image_alt||member.title} loading="lazy" decoding="async" width="640" height="800"/>}
+     {member.image_url&&<figure className="leadership-board-portrait"><StudioImage src={member.image_url} alt={member.image_alt||member.title} loading="lazy" decoding="async" width="640" height="800"/></figure>}
      <div>
       {member.metadata?.role&&<p className="leadership-kicker leadership-role"><span/>{member.metadata.role}</p>}
       <h3>{member.title}</h3>

@@ -14,36 +14,33 @@ html body #top.creative-site #main .showreel-library-header h1 {
 }
 .showreel-library-grid {
  display:grid;
- grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+ grid-template-columns:repeat(4,minmax(0,1fr));
  align-items:start;
  gap:clamp(18px,3vw,32px);
 }
-.showreel-library-card {
- border:1px solid #e6ddce;
- border-radius:14px;
- overflow:hidden;
- background:#fff;
-}
 .showreel-library-screen {
+ position:relative;
  display:grid;
  place-items:center;
- aspect-ratio:16 / 9;
+ aspect-ratio:9 / 16;
  background:#211910;
  color:#fff;
 }
 .showreel-library-screen video {
+ position:absolute;
+ inset:0;
  display:block;
  width:100%;
  height:100%;
  object-fit:contain;
 }
-.showreel-library-copy { padding:16px 20px 20px; overflow-wrap:anywhere; }
-html body #top.creative-site #main .showreel-library-copy h2 {
+.showreel-library-details { margin-bottom:8px; overflow-wrap:anywhere; }
+html body #top.creative-site #main .showreel-library-details h2 {
  margin:0;
  font-size:clamp(1.1rem,2vw,1.4rem);
 }
-.showreel-library-copy p { margin:8px 0 0; white-space:pre-line; }
-.showreel-library-copy time { display:block; margin-top:8px; color:#64584a; font-size:.85rem; }
+.showreel-library-copy { margin:8px 0 0; overflow-wrap:anywhere; white-space:pre-line; }
+.showreel-library-posted { display:block; margin-top:4px; color:#64584a; font-size:.75rem; }
 .showreel-library-pages { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:24px; }
 .showreel-library button {
  min-height:44px;
@@ -55,3 +52,23 @@ html body #top.creative-site #main .showreel-library-copy h2 {
  cursor:pointer;
 }
 .showreel-library button:disabled { opacity:.45; cursor:default; }
+.showreel-library .showreel-library-enlarge {
+ position:absolute;
+ inset:8px 8px auto auto;
+ display:grid;
+ place-items:center;
+ width:36px;
+ min-height:36px;
+ padding:0;
+ border:0;
+ color:#fff;
+ background:#000b;
+}
+.showreel-library .showreel-library-enlarge:hover,
+.showreel-library .showreel-library-enlarge:focus-visible { background:#000; }
+@media (max-width:960px) {
+ .showreel-library-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:540px) {
+ .showreel-library-grid { grid-template-columns:minmax(0,1fr); }
+}

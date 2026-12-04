@@ -1,3 +1,4 @@
+import {hasModule} from './admin-modules.js';
 import {Router} from 'express';
 import {rows,audit} from './db.js';
 import {canEdit,canEnquire} from './security.js';
@@ -26,12 +27,12 @@ export function reportFilters(query,config){
 }
 export function reportsRouter(db){
  const router=Router();
- const allowedFor=user=>Object.entries(reportResources).filter(([,config])=>config.access(user));
+ const allowedFor=user=>Object.entries(reportResources).filter(([key,config])=>config.access(user)&&hasModule(user,'report_'+key));
  const renderReport=async(req,res)=>{
   const allowed=allowedFor(req.user);
   if(!allowed.length)fail('Report access required.',403);
   const type=req.params.type||req.query.type||allowed[0][0];
-  if(!Object.hasOwn(reportResources,type)||!reportResources[type].access(req.user))fail('You do not have access to this report.',403);
+  if(!allowed.some(([key])=>key===type))fail('You do not have access to this report.',403);
   const config=reportResources[type],reportUrl=`/admin/reports/${type}`;
   const filters=reportFilters(req.query,config),clauses=['created_at>=?','created_at<DATE_ADD(?,INTERVAL 1 DAY)'],params=[filters.from,filters.to];
   if(filters.status){clauses.push('status=?');params.push(filters.status)}

@@ -1,34 +1,41 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,Play} from 'lucide-react';
+import SiteIcon from '../SiteIcon';
+import StudioClipViewer from '../StudioClipViewer';
 import './gallery-page.css';
 
 const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 
-function GalleryCard({item}){
+function GalleryCard({item,viewer}){
+ const player=useRef(null);
  const imageUrl=item.image_id?`/media/${item.image_id}`:undefined;
  const photo=imageUrl&&<img src={imageUrl} alt={item.alt||''} loading="lazy" decoding="async"/>;
  const date=dateFormat.format(new Date(item.item_date+'T00:00Z'));
  const video=item.kind==='video';
  const videoUrl=item.video_id?`/media/${item.video_id}/video.mp4`:undefined;
- const destination=item.destination||(video&&videoUrl);
+ const destination=item.destination;
+ const enlarge=()=>{
+  player.current.pause();
+  viewer.current.open({src:videoUrl,poster:imageUrl,label:item.title},player.current.currentTime);
+ };
  return <article className="studio-gallery-card">
-  {videoUrl?<div className="studio-gallery-media studio-gallery-player">
-   <video src={videoUrl} poster={imageUrl} controls playsInline preload="metadata" aria-label={item.title}/>
+  <header className="studio-gallery-card-details">
+   <h3>{item.title}</h3>
+   <time dateTime={item.item_date}>{date}</time>
+  </header>
+  {videoUrl?<div className="studio-gallery-media">
+   <video ref={player} src={videoUrl} poster={imageUrl} controls controlsList="nofullscreen" playsInline preload="metadata" aria-label={item.title}/>
+   <button type="button" className="studio-gallery-enlarge" aria-label={`Enlarge ${item.title}`} title="Enlarge video" onClick={enlarge}><SiteIcon name="expand" size={16}/></button>
   </div>:video?<div className="studio-gallery-media">
    {photo||<div className="studio-gallery-video-placeholder"><Play size={32} aria-hidden="true"/></div>}
   </div>:item.destination?<a className="studio-gallery-media" href={item.destination} aria-label={`Open ${item.title}`}>{photo}</a>:<div className="studio-gallery-media">{photo}</div>}
-  <div className="studio-gallery-card-copy">
-   <h3>{item.title}</h3>
-   {item.description&&<p>{item.description}</p>}
-   <div className="studio-gallery-card-meta">
-    <time dateTime={item.item_date}>{date}</time>
-    {destination&&<a className="studio-gallery-watch" href={destination} aria-label={video?`View ${item.title}`:`Visit link for ${item.title}`}>{video?'View':'Visit link'} <ArrowUpRight size={16} aria-hidden="true"/></a>}
-   </div>
-  </div>
+  {item.description&&<p>{item.description}</p>}
+  {destination&&<a className="studio-gallery-watch" href={destination} aria-label={video?`View ${item.title}`:`Visit link for ${item.title}`}>{video?'View':'Visit link'} <ArrowUpRight size={16} aria-hidden="true"/></a>}
  </article>;
 }
 
 export default function GalleryPage(){
+ const viewer=useRef(null);
  const [year,setYear]=useState('');
  const [kind,setKind]=useState('');
  const [page,setPage]=useState(1);
@@ -75,8 +82,9 @@ export default function GalleryPage(){
    :!groups.size?<p className="studio-gallery-empty" role="status">{year||kind?'No gallery items match these filters.':'No gallery items have been published yet.'}</p>
    :[...groups].map(([heading,items])=><section key={heading} aria-labelledby={`gallery-${heading}`}>
     <h2 id={`gallery-${heading}`}>{heading}</h2>
-    <div className="studio-gallery-grid">{items.map(item=><GalleryCard key={item.id} item={item}/>)}</div>
+    <div className="studio-gallery-grid">{items.map(item=><GalleryCard key={item.id} item={item} viewer={viewer}/>)}</div>
    </section>)}
+  <StudioClipViewer ref={viewer}/>
   {result&&(result.hasMore||page>1)&&<nav className="studio-gallery-pages" aria-label="Gallery pages">
    <button type="button" disabled={page===1} onClick={()=>changePage(page-1)}>Previous</button>
    <span>Page {page}</span>

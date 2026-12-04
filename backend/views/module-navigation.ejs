@@ -1,0 +1,14 @@
+<% const allowedModules=adminModules.filter(module=>hasModule(user,module.key)); %>
+<% for(const group of new Set(allowedModules.map(module=>module.group))){ %>
+ <p class="nav-label"><%= group %></p>
+ <% for(const module of allowedModules.filter(module=>module.group===group)){
+  const [path,query]=module.href.split('?');
+  const active=module.key==='partnerships'?currentPath===path&&typeof enquirySection!=='undefined'&&enquirySection==='partnerships':
+   module.key==='enquiries'?currentPath===path&&(typeof enquirySection==='undefined'||enquirySection!=='partnerships'):
+   query?currentPath===path&&currentType===new URLSearchParams(query).get('type'):
+   currentPath===path||(path!=='/admin'&&currentPath.startsWith(path+'/'));
+ %>
+  <a href="<%= module.href %>" <%- active?'aria-current="page"':'' %>><%- include('icon',{name:module.icon}) %><%= module.label %></a>
+  <% if(module.key==='talent'){ %><a href="/admin/talent?role=artist">Artists &amp; crew</a><a href="/admin/talent?role=hirer">Directors &amp; producers</a><% } %>
+ <% } %>
+<% } %>

@@ -85,7 +85,8 @@ const initializeMediaUploads=form=>{
    (target.dataset.imageDescriptionField&&form.elements.namedItem(target.dataset.imageDescriptionField));
   const alt=provided?form.querySelector('[data-banner-alt]'):null;
   const description=alt||descriptionField||document.createElement('input');
-  if(!alt&&!descriptionField){description.type='text';description.maxLength=300;const label=document.createElement('label');label.textContent=kind==='video'?'Video description':kind==='document'?'Document title':kind==='captions'?'Subtitle description':'Image description (optional)';label.append(description);box.append(label);}
+  const collectionVideo=kind==='video'&&target.hasAttribute('data-collection-video');
+  if(!alt&&!descriptionField){description.type='text';description.maxLength=300;const label=document.createElement('label');label.textContent=kind==='video'?(collectionVideo?'Video description (optional)':'Video description'):kind==='document'?'Document title':kind==='captions'?'Subtitle description':'Image description (optional)';label.append(description);box.append(label);}
   const upload=document.createElement('button');upload.type='button';upload.className='quiet';upload.textContent=kind==='video'?'Upload video':kind==='captions'?'Upload subtitles':kind==='document'?'Upload PDF':'Upload image';upload.disabled=true;
   const cancel=document.createElement('button');cancel.type='button';cancel.className='quiet';cancel.textContent='Cancel selection';cancel.hidden=true;
   const progress=window.createAdminUploadProgress();
@@ -143,7 +144,7 @@ const initializeMediaUploads=form=>{
   cancel.addEventListener('click',()=>{clearFile();progress.update('idle');status.textContent='Selection cancelled. The previous media is kept.';});
   const uploadFile=async()=>{
    const selected=file.files[0];if(!selected||state.busy||form.dataset.mediaUploading==='true')return;
-   if(kind!=='image'&&!description.value.trim()){status.textContent='Add a description before uploading.';description.focus();return;}
+   if(kind!=='image'&&!collectionVideo&&!description.value.trim()){status.textContent='Add a description before uploading.';description.focus();return;}
    const limit=kind==='document'?10:kind==='captions'?1:50;
    if(selected.size>limit*1024*1024){status.textContent=`Choose a file of up to ${limit} MB.`;return;}
    const pageWasDisabled=page?.disabled;if(page)page.disabled=true;state.busy=true;form.dataset.mediaUploading='true';cancel.disabled=true;file.disabled=true;if(chooseFile)chooseFile.disabled=true;upload.disabled=true;progress.update('uploading');status.textContent='Uploading…';
@@ -154,6 +155,7 @@ const initializeMediaUploads=form=>{
     const session=await fetch('/api/csrf',{headers:{Accept:'application/json'},signal:controller.signal});if(!session.ok)throw new Error('Your session expired. Sign in again and retry.');
     const {token}=await session.json();if(controller.signal.aborted)return;const csrf=form.querySelector('input[name="_csrf"]');if(csrf)csrf.value=token;
     const data=new FormData();data.set('_csrf',token);data.set('image',selected);data.set('kind',kind);if(target.name==='epk_url')data.set('epk_private','true');data.set('alt',description.value.trim());
+    if(collectionVideo)data.set('collection_video','true');
     const result=await new Promise((resolve,reject)=>{
      xhr=new XMLHttpRequest();xhr.open('POST','/admin/media/upload');xhr.setRequestHeader('Accept','application/json');xhr.timeout=600000;
      const processing=()=>{if(controller.signal.aborted)return;progress.update('processing');status.textContent='Processing upload…';};

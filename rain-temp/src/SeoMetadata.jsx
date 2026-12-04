@@ -20,6 +20,7 @@ export default function SeoMetadata({ page }) {
  useEffect(() => {
   if(page==='news-article')return;
   const production=page==='production-detail'?JSON.parse(document.getElementById('production-record')?.textContent||'null'):null;
+  if(production?.privatePreview)return;
   const person=page==='person-detail'?JSON.parse(document.getElementById('person-record')?.textContent||'null'):null;
   const seo = person ? personSeo(person,{origin:import.meta.env.VITE_SITE_URL||defaultSiteUrl}) : production ? productionSeo(production,{origin:import.meta.env.VITE_SITE_URL||defaultSiteUrl}) : pageSeo(['production-detail','person-detail'].includes(page)?'productions':page,{origin:import.meta.env.VITE_SITE_URL||defaultSiteUrl,base:import.meta.env.BASE_URL,title,description,...(documentInfo?{href:legalHref(documentInfo.slug),label:documentInfo.title}:{})});
   document.title = seo.title;

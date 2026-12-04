@@ -123,8 +123,8 @@ function StudioClipRail({paused,reduced}){
    }} aria-label="Kemsor showreel films. Use arrows or swipe to explore.">
     <div className="showreel-track" ref={track}>{panels.map((clip,index)=><figure className="showreel-card" key={`${Math.floor(index/Math.max(1,clips.length))}-${clip.id}`} data-panel={index} data-clip={index%clips.length} aria-hidden={!visible[index]} inert={!visible[index]}>
      <div className="showreel-card-screen"><video ref={node=>{videos.current[index]=node;}} src={near&&visible[index]&&!reduced&&!saveData&&(!external(clip)||preferences?.externalMedia)?clip.src:undefined} poster={clip.poster} autoPlay muted loop playsInline preload="none" aria-hidden="true"/>
-      <span className="showreel-take" aria-hidden="true"><i/>{String(index%clips.length+1).padStart(2,'0')}</span><figcaption><strong>{clip.label}</strong>{clip.description&&<p>{clip.description}</p>}</figcaption>
-      <button type="button" className="showreel-card-expand" aria-label={`Watch ${clip.label} fullscreen`} onClick={()=>{if(external(clip)&&!preferences?.externalMedia){openPreferences();return;}viewer.current.open(clip,videos.current[index]?.currentTime||0);}}><span className="showreel-play-icon" aria-hidden="true"><SiteIcon name="play" size={14}/></span></button>
+      <span className="showreel-take" aria-hidden="true"><i/>{String(index%clips.length+1).padStart(2,'0')}</span>{(clip.label||clip.description)&&<figcaption>{clip.label&&<strong>{clip.label}</strong>}{clip.description&&<p>{clip.description}</p>}</figcaption>}
+      <button type="button" className="showreel-card-expand" aria-label={`Watch ${clip.label||'Kemsor showreel'} fullscreen`} onClick={()=>{if(external(clip)&&!preferences?.externalMedia){openPreferences();return;}viewer.current.open({...clip,label:clip.label||'Kemsor showreel'},videos.current[index]?.currentTime||0);}}><span className="showreel-play-icon" aria-hidden="true"><SiteIcon name="play" size={14}/></span></button>
      </div>
     </figure>)}</div>
    </div>

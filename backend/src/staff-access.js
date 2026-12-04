@@ -1,5 +1,6 @@
 import {Router} from 'express';
-import {rows,audit} from './db.js';
+import {canManageModuleAccount,hasModule,selectedModules} from './admin-modules.js';
+import {rows,audit,json} from './db.js';
 
 export const staffRoles = {admin:'Administrator',editor:'Editor',enquiry_manager:'Enquiry manager'};
 export const permissionGuide = [
@@ -30,18 +31,25 @@ export function staffAccessRouter(db){
   try{
    await conn.beginTransaction();
    // Serialize access changes, and recheck the acting administrator under the same lock.
-   const admins=await rows(conn,"SELECT id FROM cms_users WHERE role='admin' AND active=1 ORDER BY id FOR UPDATE");
-   fail(admins.some(account=>account.id===req.user.id),'Administrator access required. Sign in again.',403);
-   const target=(await rows(conn,'SELECT id,role,active,is_default_admin FROM cms_users WHERE id=? FOR UPDATE',[id]))[0];
+   const admins=await rows(conn,"SELECT id,role,module_access FROM cms_users WHERE role='admin' AND active=1 ORDER BY id FOR UPDATE");
+   const actor=admins.find(account=>account.id===req.user.id);
+   fail(actor&&hasModule(actor,'users'),'Administrator access required. Sign in again.',403);
+   const target=(await rows(conn,'SELECT id,role,active,is_default_admin,module_access FROM cms_users WHERE id=? FOR UPDATE',[id]))[0];
    fail(target,'Staff account not found.',404);
    if(legacy)Object.assign(b,{role:target.role,active:target.active?'0':'1',previous_role:target.role,previous_active:String(target.active)});
    fail(!target.is_default_admin||(b.role==='admin'&&b.active==='1'),'The default administrator must remain an active administrator.');
    fail(target.role===b.previous_role&&String(target.active)===b.previous_active,'This account’s access changed. Reload the users page before saving.',409);
    fail(!(target.role==='admin'&&target.active&&(b.role!=='admin'||b.active==='0')&&admins.length<=1),'Keep at least one active administrator.');
-   if(target.role!==b.role||String(target.active)!==b.active){
-    await rows(conn,'UPDATE cms_users SET role=?,active=? WHERE id=?',[b.role,Number(b.active),id]);
+   fail(canManageModuleAccount(actor,target),'You cannot manage this staff account.',403);
+   const previousModules=json(target.module_access);
+   if(Object.hasOwn(b,'previous_modules'))fail(JSON.stringify(previousModules)===b.previous_modules,'This account’s module access changed. Reload the users page.',409);
+   const modules=b.module_selection==='1'?selectedModules(b,actor):previousModules;
+   if(target.is_default_admin)fail(modules===null,'The default administrator must retain full module access.');
+   const moduleChanged=JSON.stringify(previousModules)!==JSON.stringify(modules);
+   if(target.role!==b.role||String(target.active)!==b.active||moduleChanged){
+    await rows(conn,'UPDATE cms_users SET role=?,active=?,module_access=? WHERE id=?',[b.role,Number(b.active),modules==null?null:JSON.stringify(modules),id]);
     await rows(conn,"DELETE FROM cms_sessions WHERE JSON_EXTRACT(data,'$.userId')=?",[id]);
-    await audit(conn,req.user,`access_${target.role}_${target.active}_to_${b.role}_${b.active}`,'user',id,{changes:[{field:'Role',before:staffRoles[target.role],after:staffRoles[b.role]},{field:'Account access',before:target.active?'Active':'Disabled',after:b.active==='1'?'Active':'Disabled'}].filter(change=>change.before!==change.after)});
+    await audit(conn,req.user,`access_${target.role}_${target.active}_to_${b.role}_${b.active}`,'user',id,{changes:[{field:'Role',before:staffRoles[target.role],after:staffRoles[b.role]},{field:'Account access',before:target.active?'Active':'Disabled',after:b.active==='1'?'Active':'Disabled'},{field:'Modules',before:previousModules?.join(', ')??'Role defaults',after:modules?.join(', ')??'Role defaults'}].filter(change=>change.before!==change.after)});
    }
    await conn.commit();
   }catch(error){await conn.rollback();throw error;}finally{conn.release();}

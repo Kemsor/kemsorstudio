@@ -1,0 +1,7 @@
+<%- include('head') %>
+<h1>Admin workspace</h1>
+<% const modules=adminModules.filter(module=>module.key!=='overview'&&hasModule(user,module.key)); %>
+<% if(modules.length){ %>
+ <ul><% for(const module of modules){ %><li><a href="<%= module.href %>"><%= module.label %></a></li><% } %></ul>
+<% }else{ %><p>No modules are assigned to your account.</p><% } %>
+<%- include('foot') %>

@@ -17,7 +17,7 @@ export function showreelClip(item){
   id:`showreel-upload-${item.id}`,
   label:item.title,
   description:item.description,
-  date:item.item_date,
+  postedAt:item.posted_at,
   src:`/media/${item.video_id}/video.mp4`,
   poster:item.image_id?`/media/${item.image_id}`:undefined,
  };

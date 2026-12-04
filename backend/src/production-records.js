@@ -52,6 +52,9 @@ export function productionMetadata(body,previous={}){
  const year=text(body.year,4,'Year');if(year&&!/^[1-9]\d{3}$/.test(year))fail('Use a four-digit production year.');
  const workingTitle=Object.hasOwn(body,'working_title')?text(body.working_title,200,'Working title'):previous.working_title||'';
  const genres=Object.hasOwn(body,'genres')?list(body.genres,'Genres'):previous.genres||[];
+ const rawRuntime=Object.hasOwn(body,'runtime_minutes')?body.runtime_minutes:String(previous.runtime_minutes??'');
+ const runtime=text(rawRuntime,4,'Runtime');
+ if(runtime&&!/^[1-9]\d{0,3}$/.test(runtime))fail('Enter a runtime in whole minutes.');
  const language=text(body.language,200,'Languages');
  const languages=list(language,'Languages');
  const releaseNote=Object.hasOwn(body,'release_note')?text(body.release_note,160,'Public release note'):previous.release_note||'';
@@ -61,7 +64,7 @@ export function productionMetadata(body,previous={}){
   const date=new Date(`${releaseDate}T00:00:00Z`);
   if(Number.isNaN(date.getTime())||date.toISOString().slice(0,10)!==releaseDate)fail('Choose a real calendar release date.');
  }
- return {...epkFields(body,previous),...productionExtensions(body,previous),epk_url:epkUrl,gallery:gallery(body,previous),cast_credits:linkedCredits(body,'cast_credits',previous)||credits(body,'cast_credits',previous),crew_credits:linkedCredits(body,'crew_credits',previous,true)||credits(body,'crew_credits',previous),contributor_credits:linkedCredits(body,'contributor_credits',previous,true)||previous.contributor_credits||[],production_stage:body.production_stage,format:text(body.format,100,'Format'),year,language:languages.join(', '),languages,genres,working_title:workingTitle,release_date:releaseDate,release_note:releaseNote};
+ return {...epkFields(body,previous),...productionExtensions(body,previous),epk_url:epkUrl,gallery:gallery(body,previous),cast_credits:linkedCredits(body,'cast_credits',previous)||credits(body,'cast_credits',previous),crew_credits:linkedCredits(body,'crew_credits',previous,true)||credits(body,'crew_credits',previous),contributor_credits:linkedCredits(body,'contributor_credits',previous,true)||previous.contributor_credits||[],production_stage:body.production_stage,format:text(body.format,100,'Format'),year,language:languages.join(', '),languages,genres,runtime_minutes:runtime?Number(runtime):null,working_title:workingTitle,release_date:releaseDate,release_note:releaseNote};
 }
 // A working title is an internal planning field, never part of the public feed.
 export function publicProductionMetadata(metadata){

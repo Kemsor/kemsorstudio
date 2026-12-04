@@ -1,0 +1,18 @@
+<details class="staff-module-access" <%= account?'':'open' %>>
+ <summary>Module access</summary>
+ <input type="hidden" name="module_selection" value="1">
+ <% if(account){ %><input type="hidden" name="previous_modules" value="<%= typeof account.module_access==='string'?JSON.stringify(JSON.parse(account.module_access)):JSON.stringify(account.module_access) %>"><% } %>
+ <p>Check the sections this user can access. The selected role determines which actions are available.</p>
+ <% const permitted=adminModules.filter(module=>hasModule(user,module.key)); %>
+ <% for(const group of new Set(permitted.map(module=>module.group))){ %>
+  <fieldset>
+   <legend><%= group %></legend>
+   <% for(const module of permitted.filter(module=>module.group===group)){ %>
+    <label class="check" data-module-roles="<%= module.roles.join(' ') %>">
+     <input type="checkbox" name="modules" value="<%= module.key %>" <%= account&&hasModule(account,module.key)?'checked':'' %>>
+     <%= module.label %>
+    </label>
+   <% } %>
+  </fieldset>
+ <% } %>
+</details>

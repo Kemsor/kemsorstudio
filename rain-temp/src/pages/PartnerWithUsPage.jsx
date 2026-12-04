@@ -1,5 +1,6 @@
 import SectionSubmenu from '../SectionSubmenu';
 import {cmsText} from '../siteContent';
+import {useCms} from '../CmsContent';
 import StudioImage from '../StudioImage';
 import PageVisuals from '../VisualChapters';
 import React, {useEffect,useRef,useState} from 'react';
@@ -10,6 +11,8 @@ import './partner-with-us.css';
 
 function RouteList({title,items,ordered=false}){const Tag=ordered?'ol':'ul';return <section className="partner-route-list"><h3>{title}</h3><Tag>{items.map(item=><li key={item}>{item}</li>)}</Tag></section>}
 export default function PartnerWithUsPage(){
+ const {entries}=useCms();
+ const mediaPartners=entries.filter(entry=>entry.type==='media_partner'&&entry.image_url);
  const initial=()=>{const id=new URLSearchParams(location.search).get('route');return partnerRoutes.some(route=>route.id===id)?id:'filmmakers';};
  const [active,setActive]=useState(initial);
  const routeTabs=useRef([]);
@@ -32,6 +35,16 @@ export default function PartnerWithUsPage(){
    <div className="partner-route-grid"><div className="partner-route-copy"><RouteList title={cmsText("PartnerWithUsPage","a6b9a2ad040a16d6","What we offer you")} items={route.offers}/><RouteList title={cmsText("PartnerWithUsPage","6dd74e5cb2f4f252","What to send")} items={route.send}/><RouteList title={cmsText("PartnerWithUsPage","464f1640c107281d","What happens next")} items={route.next} ordered/><aside className="partner-route-note">{route.note}</aside></div><section className="partner-route-form"><h3>{route.formHeading}</h3><p>Send your enquiry through our contact page. Your enquiry type will be selected for you.</p><CTA href={`/contact/?category=${route.category}&via=partnership#project-brief`}>{route.submit}</CTA></section></div>
    </section>
   </section>
+  {mediaPartners.length>0&&<section className="partner-media partner-width" aria-labelledby="partner-media-heading">
+   <h2 id="partner-media-heading">Media partners</h2>
+   <div className="partner-media-grid">{mediaPartners.map(partner=>{
+    const website=partner.metadata?.website_url;
+    const logo=<StudioImage className="partner-media-logo" src={partner.image_url} alt={partner.image_alt||partner.title} loading="lazy" decoding="async"/>;
+    return website?.startsWith('https://')
+     ?<a href={website} key={partner.id} aria-label={partner.title}>{logo}</a>
+     :<div key={partner.id}>{logo}</div>;
+   })}</div>
+  </section>}
   <section className="partner-business-channels partner-width"><h2>{cmsText("PartnerWithUsPage","a68d106b81002f89","Other ways to work together")}</h2><div>{[[cmsText("PartnerWithUsPage","584b423c36148843","Marketing & brand collaboration"),'brand'],[cmsText("PartnerWithUsPage","286f1ef0d1b8610a","Distribution & OTT partnerships"),'distribution'],[cmsText("PartnerWithUsPage","df1f3e0ef4bd2d48","Production partner registration"),'partner_registration'],[cmsText("PartnerWithUsPage","aa7fb42209f721f4","Strategic business partnerships"),'partnerships']].map(([label,category])=><a className="line-link" key={category} href={`/contact/?category=${category}&via=partnership#project-brief`}>{label}</a>)}</div></section>
   <section className="partner-general partner-width"><div><h2>{cmsText("PartnerWithUsPage","2ac6f0c0a291bc48","Not sure which route fits?")}</h2><p>{cmsText("PartnerWithUsPage","9b9607e2402d2fee","Write to us anyway. We’ll point you to the right person.")}</p></div><CTA href="/contact/?via=partnership#project-brief">{cmsText("PartnerWithUsPage","57d106bf5878bc1a","General enquiry")}</CTA></section>
  </div></PageVisuals>;

@@ -4,6 +4,7 @@ import {ProductionCredits,ProductionRights,ProductionMedia,ProductionEvents} fro
 import ProductionGallery from '../ProductionGallery';
 import {CmsText} from '../CmsContent';
 import CmsVideo from '../CmsVideo';
+import {productionDetailFacts} from '../../../shared/production-detail.js';
 import './production-detail.css';
 
 const stageLabels={
@@ -23,39 +24,43 @@ export default function ProductionDetailPage(){
  const status=stageLabels[meta.production_stage];
  const releaseDate=meta.release_date?new Date(`${meta.release_date}T00:00:00Z`):null;
  const release=meta.release_note||(releaseDate&&!Number.isNaN(releaseDate.getTime())?`Release date · ${dateFormat.format(releaseDate)}`:'');
- const facts=[['Genres',meta.genres?.join(', ')],['Languages',meta.language],['Production year',meta.year]].filter(([,value])=>value);
- const hasOverview=Boolean(record.body||meta.rich_text||facts.length);
+ const facts=productionDetailFacts(meta);
+ const hasOverview=Boolean(meta.rich_text||(record.body&&record.body!==record.summary));
  const hasCredits=Boolean(meta.cast_credits?.length||meta.crew_credits?.length||meta.contributor_credits?.length);
  const showVideo=meta.video_url&&!media.some(item=>item.url===meta.video_url);
  const hasMedia=Boolean(media.length||meta.gallery?.length||showVideo);
- const hasVideo=Boolean(showVideo||media.some(item=>['trailer','teaser','behind_the_scenes'].includes(item.type)));
+ const hasTrailer=media.some(item=>item.type==='trailer');
+ const hasVideo=Boolean(showVideo||hasTrailer||media.some(item=>['teaser','behind_the_scenes'].includes(item.type)));
+ const watchLinks=(meta.platform_links||[]).filter(item=>item.kind==='watch'||item.kind==='tickets');
  const hasPress=Boolean(meta.epk_url||meta.epk_structured);
  const hasEvents=Boolean(meta.awards?.length||meta.screenings?.length);
  const hasRights=Boolean(meta.rights_summary||meta.rights_holder||meta.rights_status||meta.rights_territories||meta.platform_links?.length);
- const sections=[hasOverview&&['overview','Overview'],hasCredits&&['credits','Credits'],hasMedia&&['media','Media'],hasEvents&&['events','Awards & screenings'],hasRights&&['availability','Availability'],hasPress&&['press','Press kit']].filter(Boolean);
+ const sections=[record.summary&&hasOverview&&['overview','Overview'],hasCredits&&['credits','Credits'],hasMedia&&['media','Media'],hasEvents&&['events','Awards & screenings'],hasRights&&['availability','Availability'],hasPress&&['press','Press kit']].filter(Boolean);
 
  return <article className="production-feature">
   <header className="pf-hero">
-   {artwork&&<img className="pf-backdrop" src={artwork} alt="" aria-hidden="true" fetchPriority="low"/>}
    <div className="pf-shell">
+    {record.privatePreview&&<p className="pf-preview-label">Private website preview · <a href={`/admin/content/${record.id}`}>Back to editor</a></p>}
     <a className="pf-back" href="/productions/"><ArrowLeft size={17} aria-hidden="true"/> All productions</a>
     <div className={artwork?'pf-hero-grid':'pf-hero-grid pf-hero-text-only'}>
-     <div className="pf-intro">
-      <div className="pf-meta">{meta.format&&<span>{meta.format}</span>}{status&&<span className="pf-status"><span aria-hidden="true"/>{status}</span>}</div>
-      <h1>{record.title}</h1>
-      {record.summary&&<p className="pf-logline">{record.summary}</p>}
-      {release&&<p className="pf-release">{release}</p>}
-      {(hasVideo||hasOverview||hasPress)&&<div className="pf-actions">
-       {hasVideo?<a href="#media"><Play size={16} aria-hidden="true"/> Watch</a>:hasOverview&&<a href="#overview">Explore the film</a>}
-       {hasPress&&<a className="pf-action-secondary" href="#press">Press kit <ArrowUpRight size={16} aria-hidden="true"/></a>}
-      </div>}
-     </div>
      {artwork&&<figure className="pf-artwork">
       <a href={artwork} target="_blank" rel="noopener noreferrer" aria-label={`View full artwork for ${record.title}`}>
        <img src={artwork} alt={poster?.alt||record.image_alt||`Poster for ${record.title}`} fetchPriority="high" decoding="async"/>
        <span className="pf-artwork-open" aria-hidden="true"><ArrowUpRight size={19}/></span>
       </a>
      </figure>}
+     <div className="pf-intro">
+      <div className="pf-meta">{meta.format&&<span>{meta.format}</span>}{status&&<span className="pf-status"><span aria-hidden="true"/>{status}</span>}</div>
+      <h1>{record.title}</h1>
+      {facts.length>0&&<dl className="pf-facts">{facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+      {record.summary?<p className="pf-logline">{record.summary}</p>:hasOverview&&<CmsText richText={meta.rich_text} text={record.body}/>}
+      {release&&<p className="pf-release">{release}</p>}
+      {(hasVideo||watchLinks.length>0||hasPress)&&<div className="pf-actions">
+       {hasVideo&&<a href={hasTrailer?'#production-trailers':'#media'}><Play size={16} aria-hidden="true"/> {hasTrailer?'Watch trailer':'Watch video'}</a>}
+       {watchLinks.map((item,index)=><a key={index} href={item.url} target="_blank" rel="noopener noreferrer">{item.label} <ArrowUpRight size={16} aria-hidden="true"/></a>)}
+       {hasPress&&<a className="pf-action-secondary" href="#press">Press kit <ArrowUpRight size={16} aria-hidden="true"/></a>}
+      </div>}
+     </div>
     </div>
    </div>
   </header>
@@ -63,12 +68,11 @@ export default function ProductionDetailPage(){
    {sections.map(([id,label])=><a key={id} href={`#${id}`}>{label}</a>)}
   </div></nav>}
   {sections.length>0&&<div className="production-detail pf-content">
-   {hasOverview&&<section className="pf-overview" id="overview" aria-labelledby="pf-overview-title">
+   {record.summary&&hasOverview&&<section className="pf-overview" id="overview" aria-labelledby="pf-overview-title">
     <div>
      <h2 id="pf-overview-title">{record.body||meta.rich_text?'Synopsis':'Production details'}</h2>
      <CmsText richText={meta.rich_text} text={record.body}/>
     </div>
-    {facts.length>0&&<dl className="pf-facts">{facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
    </section>}
    {hasCredits&&<div className="pf-section" id="credits"><ProductionCredits metadata={meta}/></div>}
    {hasMedia&&<div className="pf-section" id="media">

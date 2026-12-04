@@ -1,5 +1,6 @@
 import {Router} from 'express';
 import {rows,audit} from './db.js';
+import {canManageModuleAccount,hasModule} from './admin-modules.js';
 import {processFileDeletions} from './retention.js';
 const fail=(ok,message,status=422)=>{if(!ok)throw Object.assign(new Error(message),{status});};
 const administrator=(req,res,next)=>req.user?.role==='admin'?next():next(Object.assign(new Error('Administrator access required.'),{status:403}));
@@ -22,9 +23,11 @@ export function accountDeletionRouter(db){
   fail(req.body.confirm_delete==='delete','Confirm permanent account deletion.');const id=idFrom(req.params.id),conn=await db.getConnection();
   try{
    await conn.beginTransaction();
-   const admins=await rows(conn,"SELECT id FROM cms_users WHERE role='admin' AND active=1 ORDER BY id FOR UPDATE");
-   fail(admins.some(user=>user.id===req.user.id),'Administrator access required. Sign in again.',403);
-   const target=(await rows(conn,'SELECT id,role,active,is_default_admin FROM cms_users WHERE id=? FOR UPDATE',[id]))[0];fail(target,'Staff account not found.',404);
+   const admins=await rows(conn,"SELECT id,role,module_access FROM cms_users WHERE role='admin' AND active=1 ORDER BY id FOR UPDATE");
+   const actor=admins.find(user=>user.id===req.user.id);
+   fail(actor&&hasModule(actor,'users'),'Administrator access required. Sign in again.',403);
+   const target=(await rows(conn,'SELECT id,role,active,is_default_admin,module_access FROM cms_users WHERE id=? FOR UPDATE',[id]))[0];fail(target,'Staff account not found.',404);
+   fail(canManageModuleAccount(actor,target),'You cannot manage this staff account.',403);
    fail(!target.is_default_admin,'The default administrator cannot be deleted.',403);
    fail(target.role===req.body.previous_role&&String(target.active)===req.body.previous_active,'This account’s access changed. Reload the users page before deleting.',409);
    const replacement=id===req.user.id?admins.find(user=>user.id!==id)?.id:req.user.id;
