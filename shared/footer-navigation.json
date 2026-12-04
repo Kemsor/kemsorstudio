@@ -76,5 +76,28 @@
         "href": "/filmdesk/"
       }
     ]
+  },
+  {
+    "id": "partnerships",
+    "title": "Partner With Us",
+    "links": [
+      {
+        "label": "For Filmmakers & Creators",
+        "href": "/partner-with-us/?route=filmmakers#partner-route-panel"
+      },
+      {
+        "label": "For Studios & Platforms",
+        "href": "/partner-with-us/?route=studios#partner-route-panel"
+      },
+      {
+        "label": "For Co-Producers & Financiers",
+        "href": "/partner-with-us/?route=co-producers#partner-route-panel"
+      },
+      {
+        "label": "India Production Services",
+        "page": "india-production-services",
+        "href": "/india-production-services/"
+      }
+    ]
   }
 ]

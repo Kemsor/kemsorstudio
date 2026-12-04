@@ -41,7 +41,8 @@ export default function Footer({ reduced, page = 'home' }) {
   const {email,phone,phoneHref,landline,landlineHref}=getStudioContacts(settings);
   const address = settings.contact_address && !/sample|example/i.test(settings.contact_address) ? settings.contact_address : studioAddress;
   const branding=getSiteModule('branding',{});
-  const orderedGroups=[...groups].sort((a,b)=>['studio','explore','connected','custom'].indexOf(a.id)-['studio','explore','connected','custom'].indexOf(b.id));
+  const groupOrder=['studio','explore','partnerships','connected','custom'];
+  const orderedGroups=[...groups].sort((a,b)=>groupOrder.indexOf(a.id)-groupOrder.indexOf(b.id));
   return <footer id="studio-footer" className="creative-footer footer-grid">
     <div className="footer-grid-layout">
       <div className="footer-grid-brand-column">

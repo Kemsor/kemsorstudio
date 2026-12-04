@@ -6,7 +6,7 @@ html body #top.creative-site .creative-footer.footer-grid{
  background-image:repeating-linear-gradient(20deg,transparent 0 13px,#ffffff14 13px 14px)!important;
  background-size:auto!important;color:var(--ink);border:0;border-radius:0;
 }
-html body #top.creative-site .footer-grid .footer-grid-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(36px,6vw,100px);max-width:1680px;margin-inline:auto}
+html body #top.creative-site .footer-grid .footer-grid-layout{display:grid;grid-template-columns:clamp(240px,21vw,320px) minmax(0,1fr);gap:clamp(32px,4vw,64px);max-width:1680px;margin-inline:auto}
 html body #top.creative-site .footer-grid .footer-grid-brand-column{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:56px;min-height:320px}
 html body #top.creative-site .footer-grid .footer-grid-brand{display:inline-flex;align-items:center;gap:14px;text-decoration:none;color:#fff;font:600 28px/1 Manrope,Inter,sans-serif;letter-spacing:-.045em}
 html body #top.creative-site .footer-grid .footer-grid-brand img{display:block;width:66px;height:66px;object-fit:contain}
@@ -19,6 +19,7 @@ html body #top.creative-site .footer-grid span.footer-social-icon{opacity:.5}
 html body #top.creative-site .footer-grid a.footer-social-icon:hover{background:var(--footer-accent);color:#111}
 html body #top.creative-site .footer-grid .footer-grid-information{min-width:0}
 html body #top.creative-site .footer-grid .footer-grid-navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+html body #top.creative-site .footer-grid .footer-grid-navigation:has(.footer-grid-link-group:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
 html body #top.creative-site .footer-grid .footer-grid-link-group{border-top:1px solid #ffffff29;padding-top:14px;min-width:0}
 html body #top.creative-site .footer-grid h3{margin:0 0 14px;padding:0;border:0;color:#b9b9b9;font:600 12px/1.5 Inter,sans-serif;letter-spacing:.035em}
 html body #top.creative-site .footer-grid .footer-grid-link-group>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
@@ -39,8 +40,9 @@ html body #top.creative-site .footer-grid .cookie-footer-button{display:inline-f
 html body #top.creative-site .footer-grid .footer-grid-tools button:hover{color:var(--footer-accent);background:none}
 html body #top.creative-site .footer-grid :is(a,button):focus-visible{outline:2px solid var(--footer-accent);outline-offset:5px}
 @media(max-width:1000px){
- html body #top.creative-site .footer-grid .footer-grid-layout{grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:32px}
+ html body #top.creative-site .footer-grid .footer-grid-layout{grid-template-columns:clamp(220px,25vw,250px) minmax(0,1fr);gap:32px}
  html body #top.creative-site .footer-grid .footer-grid-navigation{gap:16px}
+ html body #top.creative-site .footer-grid .footer-grid-navigation:has(.footer-grid-link-group:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
  html body #top.creative-site .footer-grid .footer-socials{gap:7px}
  html body #top.creative-site .footer-grid .footer-social-icon{flex-basis:38px;width:38px;height:38px;padding:10px}
 }
@@ -51,8 +53,8 @@ html body #top.creative-site .footer-grid :is(a,button):focus-visible{outline:2p
  html body #top.creative-site .footer-grid .footer-grid-brand{font-size:26px}
  html body #top.creative-site .footer-grid .footer-grid-brand img{width:56px;height:56px}
  html body #top.creative-site .footer-grid .footer-grid-navigation{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px}
- html body #top.creative-site .footer-grid .footer-grid-link-group:last-child{grid-column:1/-1}
- html body #top.creative-site .footer-grid .footer-grid-link-group:last-child>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;width:100%}
+ html body #top.creative-site .footer-grid .footer-grid-link-group:last-child:nth-child(odd){grid-column:1/-1}
+ html body #top.creative-site .footer-grid .footer-grid-link-group:last-child:nth-child(odd)>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;width:100%}
  html body #top.creative-site .footer-grid .footer-grid-contacts{grid-template-columns:1fr;gap:24px;margin-top:24px}
  html body #top.creative-site .footer-grid .footer-grid-baseline{align-items:flex-start;flex-direction:column;gap:12px;margin-top:28px}
 }

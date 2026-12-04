@@ -50,7 +50,7 @@ html body #top.creative-site #main#main.inner-page .produce-related-faq-group {
 }
 
 html body #top.creative-site #main#main.inner-page .produce-hub section:is(.related-services-showcase,.set-related-showcase):has(+ section.produce-questions) {
-  padding-bottom: 0 !important;
+  padding-bottom: clamp(36px, 5vw, 76px) !important;
   border-bottom: 0 !important;
   margin-bottom: 0 !important;
 }

@@ -2,14 +2,12 @@ form {
  --form-validation-ink:#741f30;
  --form-validation-edge:#a84a56;
  --form-validation-fill:#fff1ef;
- --form-required-fill:#f6e4b3;
  --form-required-ink:#5f380b;
 }
 :is(.cms-authenticated,.cms-login) form {
  --form-validation-ink:#8b3141;
  --form-validation-edge:#af5162;
  --form-validation-fill:#fff3f4;
- --form-required-fill:#fff0e6;
  --form-required-ink:#81380c;
 }
 .form-required-key {
@@ -21,35 +19,20 @@ form {
  line-height:1.5;
 }
 .form-required-mark {
- display:inline-grid;
- place-items:center;
- width:1.15em;
- height:1.15em;
+ display:inline-block;
  margin-inline-end:.35em;
  flex:none;
- border-radius:50%;
- background:linear-gradient(var(--form-required-ink),var(--form-required-ink)) center / .1em .56em no-repeat var(--form-required-fill);
+ color:var(--form-required-ink);
  font-size:.85rem;
- vertical-align:middle;
+ font-weight:700;
 }
-.form-required-mark::before,
-.form-required-mark::after {
- content:'';
- grid-area:1/1;
- width:.1em;
- height:.56em;
- border-radius:1px;
- background:var(--form-required-ink);
-}
-.form-required-mark::before { rotate:60deg; }
-.form-required-mark::after { rotate:-60deg; }
+.form-required-mark::before { content:'*'; }
 label.form-required-label {
  position:relative;
- padding-inline-start:1.05rem;
 }
 label.form-required-label > .form-required-mark {
  position:absolute;
- inset-inline-start:0;
+ inset-inline-start:-.8em;
  inset-block-start:.25em;
 }
 .form-validation-summary,

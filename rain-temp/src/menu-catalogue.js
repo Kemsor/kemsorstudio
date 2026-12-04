@@ -29,7 +29,8 @@ export const headerMenu = [
  ]},
 ];
 
-const footerPaths = new Set(footerDefaults.flatMap(group=>group.links.map(link=>link.href)));
+// Keep the older groups' optional link slots stable for saved navigation settings.
+const footerPaths = new Set(footerDefaults.filter(group=>group.id!=='partnerships').flatMap(group=>group.links.map(link=>link.href)));
 const otherFooterPages = available.filter(page=>!footerPaths.has(pageHref(page.key)));
 const footerGroup = page => resources.has(page.key)?'connected':
  ['find-talent','careers','script-to-production','partner-with-us'].includes(page.key)?'explore':'studio';

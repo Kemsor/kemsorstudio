@@ -1,97 +1,137 @@
-/* Simple, level tabs and one warm neutral palette across production stages. */
-html body #top.creative-site:not(.site-page-home) #main.inner-page #production-process .production-journey {
-  margin-top:36px;--journey-gold:#95764a;
-  --scene-bg:#f6f3ed;--scene-ink:#3c352c;--scene-accent:#95764a;--scene-secondary:#ad9673;
-  --scene-soft:#ddd3c2;--scene-light:#eae3d7;--scene-paper:#fdfbf7;--scene-line:#c8b99f;
-  --scene-detail:#d2c5b1;--scene-muted:#928570;--scene-dark:#332d25;
+html body #top.creative-site #main.inner-page #production-process .production-journey {
+ --journey-gold:#a66b2d;
+ --journey-line:#e3d6c4;
+ --journey-marker:44px;
+ --journey-gap:clamp(10px,1.5vw,20px);
+ --scene-ink:#39312a;
+ --scene-accent:#a47743;
+ --scene-light:#eadabe;
+ --scene-soft:#e5d8c5;
+ --scene-paper:#fffbf4;
+ --scene-line:#cbbb9f;
+ --scene-detail:#aa9980;
+ --scene-muted:#c8b8a0;
+ --scene-secondary:#82633e;
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:var(--journey-gap);
+ position:relative;
+ list-style:none;
+ margin:clamp(28px,4vw,52px) 0 0;
+ padding:0;
 }
-html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs {
-  position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:0;
-  margin:0 0 24px;padding:0;border:0;border-bottom:1px solid #d8d0c3;background:transparent;
+.production-journey::before,
+.production-journey::after {
+ content:'';
+ position:absolute;
+ inset:calc(var(--journey-marker) / 2) calc((100% - 4 * var(--journey-gap)) / 10) auto;
+ height:2px;
+ background:var(--journey-line);
 }
-html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs::after {content:none;
+.production-journey::after {
+ background:linear-gradient(90deg,#b38245,#d8ab5f,#a66b2d);
+ transform-origin:left;
 }
-html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs button {
-  --stage-ink:var(--scene-ink);--stage-shade:var(--scene-bg);
-  position:relative;min-width:0;min-height:48px;
-  display:flex;align-items:center;justify-content:center;gap:12px;
-  margin:0;padding:12px 16px;border:0;border-bottom:2px solid transparent;border-radius:0;
-  background:transparent;color:#746b5e;font:500 14px/1.5 Manrope,sans-serif;cursor:pointer;
-  transition:color .2s,border-color .2s;
+.journey-step {
+ position:relative;
+ z-index:1;
+ display:grid;
+ grid-template-rows:auto 1fr;
+ justify-items:center;
+ min-width:0;
+ gap:16px;
 }
-html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs button span {color:inherit;-webkit-text-fill-color:currentColor}
-html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs button[aria-selected=true] {color:var(--scene-ink);border-bottom-color:var(--scene-accent);box-shadow:none}
-html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs button svg {position:absolute;top:18px;right:18px;flex:none;opacity:.6;transition:transform .25s,opacity .25s}
-html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs button[aria-selected=true] svg {opacity:1;transform:none}
-html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs button:focus-visible {outline:2px solid var(--stage-ink);outline-offset:-6px}
-html body #top.creative-site #main.inner-page #production-process .journey-stage-display {
-  overflow:hidden;border-radius:20px;box-shadow:0 12px 34px #233a4a08;
+.journey-marker {
+ display:grid;
+ place-items:center;
+ width:var(--journey-marker);
+ aspect-ratio:1;
+ border:1px solid var(--journey-gold);
+ border-radius:50%;
+ background:#fffaf2;
+ color:#78481d;
+ font-size:.78rem;
+ font-weight:700;
+ font-variant-numeric:tabular-nums;
 }
-html body #top.creative-site #main.inner-page #production-process .journey-stage-panel {
-  position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
-  align-items:center;min-height:310px;outline:0;background:var(--scene-bg);
-  border:1px solid color-mix(in srgb,var(--scene-accent) 18%,transparent);border-radius:20px;
+.journey-card {
+ box-sizing:border-box;
+ width:100%;
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ padding:clamp(12px,1.5vw,22px);
+ background:#f8f5ef;
+ border:1px solid var(--journey-line);
+ border-radius:12px;
 }
-html body #top.creative-site #main.inner-page #production-process .journey-stage-panel[hidden] {display:none}
-html body #top.creative-site #main.inner-page #production-process .journey-stage-panel:focus-visible {outline:2px solid var(--scene-accent);outline-offset:-6px}
-html body #top.creative-site #main.inner-page #production-process .journey-stage-art {
-  grid-column:2;grid-row:1;display:grid;place-items:center;min-width:0;padding:14px 28px;overflow:hidden;
+.journey-stage-art {width:100%; margin-bottom:8px}
+.journey-stage-art svg {display:block;width:100%;height:auto;aspect-ratio:520 / 340}
+html body #top.creative-site #main.inner-page #production-process .journey-card h3 {
+ margin:0;
+ font-size:clamp(18px,1.7vw,23px);
 }
-html body #top.creative-site #main.inner-page #production-process .journey-stage-art>svg {
-  display:block;width:100%;height:auto;max-height:310px;animation:journey-scene-enter .5s ease both;
-}
-html body #top.creative-site #main.inner-page #production-process .journey-art-float {animation:journey-tool-float 3.6s ease-in-out infinite}
-html body #top.creative-site #main.inner-page #production-process .journey-stage-copy {
-  grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;
-  min-width:0;padding:40px clamp(28px,4vw,52px);
-}
-html body #top.creative-site #main.inner-page #production-process .journey-stage-copy h3 {
-  margin:0 0 16px;font-size:var(--inner-type-card)!important;line-height:1.25!important;letter-spacing:-.025em;
-  color:var(--scene-ink)!important;-webkit-text-fill-color:var(--scene-ink)!important;
-}
-html body #top.creative-site #main.inner-page #production-process .journey-stage-copy p {
-  margin:0;max-width:33ch;font-size:16px!important;line-height:1.8!important;
-  color:var(--scene-ink)!important;-webkit-text-fill-color:var(--scene-ink)!important;
+html body #top.creative-site #main.inner-page #production-process .journey-card p {
+ flex:1;
+ margin:8px 0 16px;
+ font-size:14px!important;
+ line-height:1.5;
 }
 html body #top.creative-site #main.inner-page #production-process .journey-explore {
-  display:inline-flex;align-items:center;justify-content:space-between;gap:24px;min-height:48px;
-  margin-top:28px;padding:12px 18px;border:0;border-radius:8px;background:#30251a;text-decoration:none;
-  font-size:14px;font-weight:600;color:#fff6df!important;-webkit-text-fill-color:#fff6df!important;
-  transition:background .25s,box-shadow .25s;
+ display:inline-flex;
+ gap:8px;
+ align-items:center;
+ justify-content:space-between;
+ min-height:44px;
+ padding:4px 10px;
+ background:#edca83;
+ color:#271c10!important;
+ -webkit-text-fill-color:currentColor!important;
+ border-radius:6px;
+ font-size:.8rem;
+ font-weight:700;
+ line-height:1.3;
+ text-decoration:none;
 }
-html body #top.creative-site #main.inner-page #production-process .journey-explore-arrow {display:grid;place-items:center;color:inherit;transition:transform .25s}
-html body #top.creative-site #main.inner-page #production-process .journey-explore :is(span,svg) {color:#fff6df!important;-webkit-text-fill-color:#fff6df!important}
-html body #top.creative-site #main.inner-page #production-process .journey-explore-arrow svg {display:block;width:22px;height:22px}
-html body #top.creative-site #main.inner-page #production-process .journey-explore:is(:hover,:focus-visible) {background:#5b4227;box-shadow:0 5px 16px #30251a1a}
-html body #top.creative-site #main.inner-page #production-process .journey-explore:is(:hover,:focus-visible) .journey-explore-arrow {transform:translate(2px,-2px)}
-html body #top.creative-site #main.inner-page #production-process .journey-explore:focus-visible {outline:2px solid var(--scene-ink);outline-offset:4px}
-@keyframes journey-scene-enter {from{opacity:.4;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes journey-tool-float {50%{translate:0 -6px}}
-@media(max-width:900px){
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs {gap:0}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs button {padding:18px 14px;font-size:14px}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs button svg {display:none}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-art {padding-inline:12px}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-copy {padding:32px 28px}
+.journey-explore svg {flex:none}
+.journey-explore:hover {background:#e3b661}
+.journey-explore:focus-visible {outline:2px solid #78481d;outline-offset:3px}
+.journey-step:focus-within .journey-marker,
+.journey-step:hover .journey-marker {background:#edca83}
+
+@supports (animation-timeline:view()) {
+ @media (min-width:981px) and (prefers-reduced-motion:no-preference) {
+  .production-journey::after {
+   animation:journey-line-grow linear both;
+   animation-timeline:view();
+   animation-range:entry 0% cover 35%;
+  }
+ }
 }
-@media(max-width:650px){
-  html body #top.creative-site #main.inner-page #production-process .production-journey {margin-top:28px}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs {gap:0;margin-bottom:18px}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs button {justify-content:center;padding:16px 3px;font-size:11.5px;letter-spacing:-.02em;border-radius:0}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-panel {grid-template-columns:minmax(0,1fr);min-height:0}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-art {grid-column:1;grid-row:1;padding:8px 16px 0}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-art>svg {max-height:240px}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-copy {grid-column:1;grid-row:2;padding:20px 24px 30px}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-copy h3 {margin-bottom:14px}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-copy p {font-size:15px!important}
-  html body #top.creative-site #main.inner-page #production-process .journey-explore {margin-top:24px}
-}
-@media(prefers-reduced-motion:reduce){
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-art>svg,
-  html body #top.creative-site #main.inner-page #production-process .journey-art-float {animation:none}
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs::after,
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs button,
-  html body #top.creative-site #main.inner-page #production-process .journey-stage-tabs button svg,
-  html body #top.creative-site #main.inner-page #production-process .journey-explore,
-  html body #top.creative-site #main.inner-page #production-process .journey-explore-arrow {transition:none}
+@keyframes journey-line-grow {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+@media (max-width:980px) {
+ html body #top.creative-site #main.inner-page #production-process .production-journey {
+  grid-template-columns:minmax(0,1fr);
+  --journey-marker:36px;
+ }
+ .production-journey::before,.production-journey::after {
+  display:none;
+ }
+ .journey-step {
+  grid-template-columns:var(--journey-marker) minmax(0,1fr);
+  grid-template-rows:auto;
+  align-items:start;
+  gap:12px;
+ }
+ .journey-step:not(:last-child)::before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  inset:calc(var(--journey-marker) / 2) auto calc(-1 * var(--journey-gap) - var(--journey-marker) / 2) calc(var(--journey-marker) / 2);
+  width:2px;
+  background:#d8ab5f;
+ }
+ .journey-card {padding:16px 18px}
+ .journey-stage-art {max-width:180px}
 }
