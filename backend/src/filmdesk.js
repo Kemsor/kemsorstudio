@@ -2,7 +2,7 @@ import {rows,json,settings,audit} from './db.js';
 import {queueTalentReceipt} from './mail.js';
 import {rateLimited} from './security.js';
 import departments from '../../shared/professional-roles.json' with {type:'json'};
-import {filmDeskGoals,filmDeskMaterials,filmDeskTools} from '../../shared/filmdesk.js';
+import {filmDeskGoals,filmDeskMaterials,filmDeskRoles,filmDeskTools,filmDeskVisitorQuestions} from '../../shared/filmdesk.js';
 import {mkdir,writeFile,unlink,copyFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
@@ -15,7 +15,8 @@ export function cleanFilmDeskSetup(value){
  if(value===undefined)return {};
  fail(value&&typeof value==='object'&&!Array.isArray(value),'Complete your FilmDesk setup.');
  const department=filmDeskDepartments.find(item=>item.name===value.department);
- fail(department?.roles.some(role=>role.name===value.professional_role),'Choose a department and its professional role.');
+ const focusedRole=filmDeskRoles.some(item=>item.department===value.department&&item.role===value.professional_role);
+ fail(focusedRole||department?.roles.some(role=>role.name===value.professional_role),'Choose a valid FilmDesk role.');
  const goal=filmDeskGoals.find(item=>item.id===value.objective);fail(goal,'Choose what you want to achieve.');
  fail(filmDeskMaterials.some(item=>item.id===value.material),'Choose your starting material.');
  fail(value.confirmed===true,'Confirm your goals, constraints and assumptions.');
@@ -24,7 +25,54 @@ export function cleanFilmDeskSetup(value){
 }
 const publicProject=project=>{const {script_filename,...rest}=project;return {...rest,plan:json(project.plan),onboarding:project.onboarding?json(project.onboarding):{}};};
 const checkRevision=(project,body,required=false)=>{if(required||body.revision!==undefined)fail(Number(body.revision)===project.revision,'This workspace changed in another tab. Reload before saving or sharing.',409);};
-export function registerFilmDeskRoutes(router,db,{member,administrator}){
+
+function visitorAttachmentName(file,imageKind){
+ if(!file)return null;
+ const extension=path.extname(file.originalname).toLowerCase();
+ const image=imageKind(file)?.[0];
+ const validDocument=(extension==='.pdf'&&file.buffer.subarray(0,5).toString()==='%PDF-')
+  ||(extension==='.docx'&&file.buffer.subarray(0,4).equals(Buffer.from([0x50,0x4b,0x03,0x04])));
+ const validImage=(extension==='.png'&&image==='png')||(['.jpg','.jpeg'].includes(extension)&&image==='jpg');
+ fail(file.size>0&&file.size<=5*1024*1024&&(validDocument||validImage),'Attach a PDF, DOCX, JPG or PNG up to 5 MB.');
+ return path.basename(file.originalname);
+}
+
+async function createVisitorPlan(db,req,res,imageKind){
+ const body=req.body??{};
+ const role=filmDeskRoles.find(item=>item.role===body.role);
+ const goal=filmDeskGoals.find(item=>item.id===body.goal);
+ const material=filmDeskMaterials.find(item=>item.id===body.material);
+ fail(role&&goal&&material,'Choose a role, goal and starting material.');
+ const title=text(body.title,200),brief=text(body.brief,3000),followUp=text(body.followUp,3000);
+ fail(title&&brief,'Enter your project title and brief.');
+ const name=text(body.name,100),email=text(body.email,254).toLowerCase();
+ const organisation=text(body.organisation,150);
+ const rawPhone=text(body.phone,30),phone=rawPhone.replace(/[ ()-]/g,'');
+ fail(name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),'Enter your name and a valid email address.');
+ fail(/^\+[1-9]\d{6,14}$/.test(phone),'Enter a phone number with its country code.');
+ fail(body.consent===true||(req.is('multipart/form-data')&&body.consent==='true'),'Confirm that Kemsor may save your contact details for this request.');
+ const links=['social','additionalSocial','portfolio'].map(key=>text(body[key],500)).filter(Boolean);
+ for(const link of links){
+  const url=URL.canParse(link)?new URL(link):null;
+  fail(url&&['https:','http:'].includes(url.protocol)&&!url.username&&!url.password,'Enter full profile links beginning with https:// or http://.');
+ }
+ fail(!await rateLimited(db,`filmdesk-visitor:${req.ip}`,5,600),'Too many requests. Try again in ten minutes.',429);
+ const attachment=visitorAttachmentName(req.files?.attachment?.[0],imageKind);
+ const roleLabel=role.label||role.role;
+ const message=[`Professional role: ${roleLabel}`,...links.map(link=>`Profile or portfolio: ${link}`)].join('\n');
+ const actions=goal.tools.map(key=>{
+  const [,label,guidance]=filmDeskTools.find(tool=>tool[0]===key);
+  return {label,guidance};
+ });
+ await rows(db,'INSERT INTO cms_enquiries(category,name,email,organisation,subject,message,contact_phone,consent_at,consent_version,source) VALUES(?,?,?,?,?,?,?,UTC_TIMESTAMP(),?,?)',
+  ['creative',name,email,organisation,'FilmDesk visitor plan',message,phone,'filmdesk-contact-v1','/filmdesk/']);
+ return res.set('Cache-Control','no-store').status(201).json({
+  plan:{title,brief,followUp,attachment,questions:filmDeskVisitorQuestions[goal.id],role:roleLabel,goal:goal.label,material:material.label,actions}
+ });
+}
+
+export function registerFilmDeskRoutes(router,db,{member,administrator,imageKind}){
+ router.post('/api/production/visitor-plan',(req,res)=>createVisitorPlan(db,req,res,imageKind));
  const transaction=async(req,work)=>{const conn=await db.getConnection();try{await conn.beginTransaction();fail((await rows(conn,"SELECT id FROM talent_accounts WHERE id=? AND status!='suspended' FOR UPDATE",[req.member.id])).length,'Sign in to continue.',401);const p=(await rows(conn,'SELECT * FROM production_projects WHERE id=? AND account_id=? FOR UPDATE',[req.params.id,req.member.id]))[0];fail(p,'Project not found.',404);const result=await work(conn,p);await conn.commit();return result;}catch(error){await conn.rollback();throw error;}finally{conn.release();}};
  router.get('/api/production/config',member,(_req,res)=>res.json({departments:filmDeskDepartments,assistanceAvailable:false,imdbAvailable:false}));
  router.get('/api/production/projects',member,async(req,res)=>res.json({projects:await rows(db,'SELECT id,title,budget,currency,language,timeline,revision,reviewed_revision,updated_at FROM production_projects WHERE account_id=? ORDER BY id DESC',[req.member.id])}));

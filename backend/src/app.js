@@ -113,7 +113,9 @@ export function createApp(db, options={}) {
   const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:50*1024*1024,files:1,fields:64,fieldSize:70000}}).fields([{name:'image',maxCount:1},{name:'attachment',maxCount:1}]);
   const siteUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:50*1024*1024,files:1,fields:2000,fieldSize:70000}}).fields([{name:'image',maxCount:1},{name:'attachment',maxCount:1}]);
   const kpiUpload=multer({limits:{files:0,fields:100,fieldSize:70000}}).none();
-  app.use((req,res,next)=>req.is('multipart/form-data') ? (req.path==='/admin/site-content/save'?siteUpload:req.path.startsWith('/admin/kpi/')||req.path==='/admin/settings'?kpiUpload:upload)(req,res,next) : next());
+  const visitorUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:16,fieldSize:16000}}).fields([{name:'attachment',maxCount:1}]);
+  app.use('/api/production/visitor-plan',(req,res,next)=>req.is('multipart/form-data')?visitorUpload(req,res,next):next());
+  app.use((req,res,next)=>req.path!=='/api/production/visitor-plan'&&req.is('multipart/form-data') ? (req.path==='/admin/site-content/save'?siteUpload:req.path.startsWith('/admin/kpi/')||req.path==='/admin/settings'?kpiUpload:upload)(req,res,next) : next());
   app.use((req,res,next)=>{const files=Object.values(req.files||{}).flat();const large=files.some(file=>file.size>5*1024*1024&&!(file.fieldname==='image'&&req.path.startsWith('/admin/')));return large?next(Object.assign(new Error('Attachments must be at most 5 MB.'),{status:422})):next()});
   app.use(async(req,res,next)=>{
     if(!['POST','PUT','PATCH','DELETE'].includes(req.method))return next();

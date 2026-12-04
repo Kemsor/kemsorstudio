@@ -2924,3 +2924,45 @@ test('Staff module checkboxes restrict navigation, direct routes and content mut
   await rows(db,'DELETE FROM cms_users WHERE id=?',[account.id]);
  }
 });
+
+test('FilmDesk returns a visitor plan only after recording contact details',async()=>{
+ const guest=request.agent(app);
+ const endpoint='/api/production/visitor-plan';
+ const details={
+  role:'Director',goal:'story',material:'idea',title:'Guest project',brief:'Private visitor brief',followUp:'Private follow-up',
+  name:'Visitor Test',email:'filmdesk-visitor@example.test',phone:'+91 98765 43210',
+  social:'https://www.instagram.com/example',consent:true,
+ };
+ await guest.post(endpoint).send(details).expect(403);
+ const csrf=(await guest.get('/api/csrf').expect(200)).body.token;
+ const submit=body=>guest.post(endpoint).set('X-CSRF-Token',csrf).send(body);
+ const findContact=()=>rows(db,'SELECT * FROM cms_enquiries WHERE email=?',[details.email]);
+ await submit({...details,consent:false}).expect(422);
+ await submit({...details,social:'javascript:alert(1)'}).expect(422);
+ await submit({...details,phone:''}).expect(422);
+ assert.deepEqual(await findContact(),[]);
+ const {body}=await submit(details).expect(201).expect('Cache-Control','no-store');
+ assert.equal(body.plan.title,details.title);
+ assert.equal(body.plan.brief,details.brief);
+ assert.equal(body.plan.followUp,details.followUp);
+ assert.match(body.plan.questions[1],/help developing/);
+ assert.equal(body.plan.actions[0].label,'Story development');
+ assert.doesNotMatch(JSON.stringify(body),/filmdesk-visitor@example|instagram/);
+ const [contact]=await findContact();
+ assert.equal(contact.contact_phone,'+919876543210');
+ assert.equal(contact.source,'/filmdesk/');
+ assert.match(contact.message,/instagram\.com\/example/);
+ assert.doesNotMatch(contact.message,/Private visitor brief|Private follow-up/);
+ const uploadDetails={...details,email:'filmdesk-attachment@example.test'};
+ const upload=()=>{
+  const submission=guest.post(endpoint).set('X-CSRF-Token',csrf);
+  for(const [name,value] of Object.entries(uploadDetails))submission.field(name,String(value));
+  return submission;
+ };
+ await upload().attach('attachment',Buffer.from('invalid'),'treatment.pdf').expect(422);
+ const uploaded=await upload().attach('attachment',Buffer.from('%PDF-1.7\nPrivate supporting material'),'treatment.pdf').expect(201);
+ assert.equal(uploaded.body.plan.attachment,'treatment.pdf');
+ const [withAttachment]=await rows(db,'SELECT attachment_filename,message FROM cms_enquiries WHERE email=?',[uploadDetails.email]);
+ assert.equal(withAttachment.attachment_filename,null);
+ assert.doesNotMatch(withAttachment.message,/treatment.pdf|Private supporting material/);
+});

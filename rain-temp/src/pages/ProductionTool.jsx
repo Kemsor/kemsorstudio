@@ -5,22 +5,20 @@ import {useCms} from '../CmsContent';
 import React,{useEffect,useState} from 'react';
 import {api as liveApi,siteLink,publicPreview,previewMessage} from '../talent-api';
 import {useMember} from '../MemberSession';
-import {filmDeskGoals,filmDeskMaterials,filmDeskTools} from '../../../shared/filmdesk';
+import {filmDeskGoals,filmDeskMaterials,filmDeskRoles,filmDeskTools} from '../../../shared/filmdesk';
 import {loadCompletedExamples,demoApi,demoSettings,demoUser,downloadDemoPlan,downloadDemoScene,draftDemoPlan,exampleBrief} from '../filmdesk-demo';
 import FilmDeskOnboarding from './FilmDeskOnboarding';
+import FilmDeskVisitor from './FilmDeskVisitor';
 import './filmdesk.css';
 
 export default function ProductionTool(){
- const demo=new URLSearchParams(location.search).get('demo')==='1';
- return demo?<FilmDesk demo user={demoUser} settings={demoSettings}/>:<LiveFilmDesk/>;
-}
-
-function LiveFilmDesk(){
  const {settings}=useCms(),{user,loading}=useMember();
- return <FilmDesk user={user} loading={loading} settings={settings}/>;
+ const [visitorSetup,setVisitorSetup]=useState(null);
+ const demo=user&&!visitorSetup&&new URLSearchParams(location.search).get('demo')==='1';
+ return demo?<FilmDesk key="demo" demo user={demoUser} settings={demoSettings}/>:<FilmDesk key="live" user={user} loading={loading} settings={settings} visitorSetup={visitorSetup} onVisitorSignIn={setVisitorSetup}/>;
 }
 
-function FilmDesk({user,loading=false,settings,demo=false}){
+function FilmDesk({user,loading=false,settings,demo=false,visitorSetup,onVisitorSignIn}){
  const api=demo?demoApi:liveApi;
  const previewOnly=publicPreview&&!demo;
  const [useExample,setUseExample]=useState(false);
@@ -58,7 +56,10 @@ function FilmDesk({user,loading=false,settings,demo=false}){
   const sample=await load(id);
   if(demo&&sample.reviewed_revision===sample.revision)setMode('next');
  });};
- const start=(sample=false)=>{if(leave()){setUseExample(sample);setProject(null);setMode('setup');setError('');setMessage('');}};
+ useEffect(()=>{
+  if(user&&visitorSetup)setMode('setup');
+ },[user?.id,visitorSetup]);
+ const start=(sample=false)=>{if(leave()){onVisitorSignIn?.(null);setUseExample(sample);setProject(null);setMode('setup');setError('');setMessage('');}};
  const completedExample=()=>{if(leave())act(async()=>{const id=loadCompletedExamples();const sample=await load(id);await list();setMode(sample.reviewed_revision===sample.revision?'next':'edit');});};
  const attachSample=()=>act(async()=>{await api(`/api/production/projects/${project.id}/sample`,{revision:project.revision});await load(project.id);await list();setMessage('The fictional scene is attached to this browser’s demo workspace.');});
  const generate=()=>{
@@ -81,25 +82,31 @@ function FilmDesk({user,loading=false,settings,demo=false}){
     <strong>Demo mode</strong> · Sample research, rates and availability are fictional. Projects and simulated submissions are saved in this browser.
     <div className="fd-actions"><a className="fd-profile-link" href={siteLink('script-to-production')}>Back to FilmDesk</a></div>
    </aside>:!loading&&<div className="fd-actions fd-banner-actions">
-    <a className="fd-primary" href={`${siteLink('script-to-production')}?demo=1`}>Try the demo <SiteIcon name="arrow" size={18}/></a>
-    {user?<a className="fd-profile-link" href={siteLink('profile')}>My profile <SiteIcon name="arrow" size={16}/></a>:<>
-     <a className="fd-primary" href={siteLink('login')}>Sign in to FilmDesk <SiteIcon name="arrow" size={18}/></a>
-     <a className="fd-profile-link" href={siteLink('join')}>Create an account</a>
-    </>}
+    <a className="fd-primary" href={user?`${siteLink('script-to-production')}?demo=1`:'#fd-visitor-plan'}>{user?'Try the demo':'Start a FilmDesk plan'} <SiteIcon name="arrow" size={18}/></a>
+    {user&&<a className="fd-profile-link" href={siteLink('profile')}>My profile <SiteIcon name="arrow" size={16}/></a>}
    </div>}
    {previewOnly&&<p role="status">{previewMessage}</p>}{error&&<p className="fd-notice fd-error" role="alert">{error}</p>}{message&&<p className="fd-notice" role="status">{message}</p>}
-   {loading?<p role="status">Opening FilmDesk…</p>:!user?<section className="fd-public-guide" aria-labelledby="fd-guide-title">
+   {loading?<p role="status">Opening FilmDesk…</p>:!user?<><FilmDeskVisitor disabled={previewOnly} onSignIn={details=>{
+    const url=new URL(location.href);
+    if(url.searchParams.has('demo')){
+     url.searchParams.delete('demo');
+     history.replaceState(history.state,'',url);
+    }
+    const role=filmDeskRoles.find(item=>item.role===details.role);
+    const goal=filmDeskGoals.find(item=>item.id===details.goal);
+    onVisitorSignIn({title:details.title,onboarding:{department:role?.department,professional_role:role?.role,objective:goal?.id,material:details.material,answers:goal?{[goal.questions[0][0]]:details.brief,material_notes:details.followUp||''}:{}}});
+   }}/><section className="fd-public-guide" aria-labelledby="fd-guide-title">
     <div className="fd-guide-heading">
-     <h2 id="fd-guide-title">How FilmDesk works</h2>
+     <h2 id="fd-guide-title">How FilmDesk workspaces work</h2>
      <p><SiteIcon name="lock" size={17}/> A script is optional. Your work stays private until you choose to share it.</p>
     </div>
     <ol className="fd-public-flow" role="list">
-     <li><SiteIcon name="people"/><h3>Choose your role</h3><p>Start with your department and what you want to achieve.</p></li>
-     <li><SiteIcon name="script"/><h3>Set your brief</h3><p>Bring an idea, a draft, or the material you already have.</p></li>
-     <li><SiteIcon name="film"/><h3>Build your plan</h3><p>Work through the tools that fit your project.</p></li>
-     <li><SiteIcon name="check"/><h3>Review and export</h3><p>Save privately, export, or select material to share with Kemsor.</p></li>
+     <li><span className="fd-public-step" aria-hidden="true">1</span><h3>Choose your role</h3><p>Start with your department and what you want to achieve.</p></li>
+     <li><span className="fd-public-step" aria-hidden="true">2</span><h3>Set your brief</h3><p>Bring an idea, a draft, or the material you already have.</p></li>
+     <li><span className="fd-public-step" aria-hidden="true">3</span><h3>Build your plan</h3><p>Work through the tools that fit your project.</p></li>
+     <li><span className="fd-public-step" aria-hidden="true">4</span><h3>Review and export</h3><p>Save privately, export, or select material to share with Kemsor.</p></li>
     </ol>
-   </section>:<>
+   </section></>:<>
     <div className="fd-project-bar">
      <h2>{demo?"Sample workspaces":"Your workspaces"}</h2>
      <div className="fd-actions">
@@ -121,7 +128,7 @@ function FilmDesk({user,loading=false,settings,demo=false}){
       </button>
      </li>)}
     </ul>}
-    {mode==='setup'?<section className="fd-panel fd-setup-panel"><FilmDeskOnboarding key={project?.id||'new'} initial={project||(useExample?exampleBrief:null)} user={user} onComplete={create} busy={busy} onCancel={()=>{if(leave())setMode(project?'edit':'list');}}/></section>:!project?
+    {mode==='setup'?<section className="fd-panel fd-setup-panel"><FilmDeskOnboarding key={project?.id||'new'} initial={project||(useExample?exampleBrief:visitorSetup)} user={user} onComplete={create} busy={busy} onCancel={()=>{if(leave())setMode(project?'edit':'list');}}/></section>:!project?
      listedUser===user.id && !error && <section className="fd-panel fd-empty">
       <SiteIcon name={projects.length?'film':'script'} size={24}/>
       <h2>{projects.length?'Choose a workspace':'Start a private workspace'}</h2>

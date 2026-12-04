@@ -8,7 +8,6 @@ import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import React from 'react';
 import { TextLink, CTA } from '../PageUI';
-import { CmsEntries, useCms } from '../CmsContent';
 import './about-page.css';
 import './about-lifecycle.css';
 
@@ -59,8 +58,6 @@ const collaborators=cmsData(()=>([
  [cmsText("StudioPages","d6f94e3c283a1b3d","International Collaborators"), '/assets/stills/daylight-valley-production-640.webp'],
 ]));
 export function AboutPage(){
- const {entries}=useCms();
- const hasTeam=entries.some(entry=>entry.type==='team');
  return <div className="studio-about">
   <ManagedHero><section className="inner-hero studio-opening" aria-labelledby="about-title">
    <div className="studio-width"><div className="studio-docket"><a href="/">{cmsText("StudioPages","a58878213c8330b9","KEMSOR STUDIOS")}</a><span>{cmsText("StudioPages","b01d557b09a68d63","ABOUT KEMSOR")}</span></div>
@@ -114,7 +111,6 @@ export function AboutPage(){
    <img className="studio-collaborator-photo" src={image} alt="" width="96" height="56" loading="lazy" decoding="async"/>
   </li>)}</ul></div></section>
 
-  {hasTeam?<section className="studio-section studio-width studio-team" id="leadership" aria-labelledby="about-team-title"><p className="studio-label">{cmsText("StudioPages","a2ad8fc7ff9fe770","07 / LEADERSHIP")}</p><MotionHeading as="h2" id="about-team-title">{cmsText("StudioPages","d201f92e8c654998","The people behind Kemsor.")}</MotionHeading><CmsEntries type="team" compact/></section>:<span id="leadership" className="studio-leadership-anchor" aria-hidden="true"/>}
   <section className="studio-end studio-width inner-closing" id="about-chapter-9"><div><p className="studio-label">{cmsText("StudioPages","5ecfb2ca6ee6b818","YOUR NEXT CHAPTER")}</p><MotionHeading as="h2">{cmsText("StudioPages","b2785272f075b0df","Have a project in mind?")}</MotionHeading></div><CTA href="/contact/">{cmsText("StudioPages","e714d904842a48ec","Start a conversation")}</CTA></section>
  </div>;
 }

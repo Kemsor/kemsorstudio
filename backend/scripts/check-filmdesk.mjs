@@ -31,7 +31,7 @@ try{
  const reject=page.getByRole('button',{name:'Reject optional',exact:true});if(await reject.isVisible())await reject.click();
  for(let index=0;index<filmDeskGoals.length;index++){
   await page.getByRole('button',{name:'New workspace',exact:true}).click();
-  await page.getByLabel('Department',{exact:true}).selectOption('Creative & Executive Leadership (Above-the-Line)');await page.getByLabel('Professional role',{exact:true}).selectOption('Director');await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await page.getByLabel('Professional role',{exact:true}).selectOption({label:'Director'});await page.getByRole('button',{name:'Continue',exact:true}).click();
   await page.getByLabel(filmDeskGoals[index].label,{exact:true}).check();await page.getByRole('button',{name:'Continue',exact:true}).click();
   await page.getByLabel(filmDeskMaterials[index%filmDeskMaterials.length].label,{exact:true}).check();await page.getByRole('button',{name:'Continue',exact:true}).click();
   await page.getByLabel('Workspace title',{exact:true}).fill('FilmDesk fixture '+index);await page.getByLabel(filmDeskGoals[index].questions[0][1],{exact:true}).fill('A response for this goal');await page.getByRole('button',{name:'Continue',exact:true}).click();await page.getByLabel('Constraints to work within',{exact:true}).fill('Test constraints');await page.getByRole('checkbox',{name:/I have checked my goals/}).check();await page.getByRole('button',{name:'Create private workspace',exact:true}).click();

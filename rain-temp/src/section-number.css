@@ -14,6 +14,10 @@
   --related-gold: #965715;
 }
 
+:is(.production-layout, .finance-layout) .related-showcase-count {
+  font-size: clamp(38px, 4.25vw, 66px);
+}
+
 .standard-faq-heading {
   --related-gold: var(--faq-accent);
 }

@@ -114,7 +114,7 @@ export function talentRouter(db,{imageKind}){
   const enquiries=await rows(db,'SELECT e.*,s.name AS sender,a.name AS artist FROM talent_enquiries e JOIN talent_accounts s ON s.id=e.sender_id JOIN talent_accounts a ON a.id=e.artist_id ORDER BY e.id DESC LIMIT 200');
   res.render('member-workspace',{section:'enquiries',enquiries,projects:[]});
  });
- registerFilmDeskRoutes(router,db,{member,administrator});
+ registerFilmDeskRoutes(router,db,{member,administrator,imageKind});
  router.get('/admin/talent/:id',administrator,async(req,res)=>{
   const account=(await rows(db,`SELECT ${fields},email,created_at FROM talent_accounts WHERE id=?`,[req.params.id]))[0];fail(account,'Member not found.',404);res.render('talent-detail',{account});
  });
