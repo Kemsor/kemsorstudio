@@ -58,18 +58,20 @@ html body #top.creative-site #main#main.inner-page .finance-page[data-service-pa
  grid-template-columns:repeat(3,minmax(0,1fr))!important;border:0!important;
 }
 html body #top.creative-site #main#main.inner-page .finance-page[data-service-page="finance"] .finance-service-grid>.finance-service-card{
- position:relative;overflow:hidden;padding:24px!important;gap:14px;
- background:#fdfbf8!important;border:1px solid #e9e0d2!important;border-radius:16px;
- transition:background .25s,border-color .25s,box-shadow .25s;
+ padding:0!important;gap:0;border:0!important;border-radius:0;
+ background:transparent!important;box-shadow:none;
+}
+.finance-service-copy{
+ display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:14px;width:100%;min-width:0;
 }
 html body #top.creative-site #main#main.inner-page .finance-page .finance-service-photo{
- display:block;width:calc(100% + 48px);max-width:none;height:172px;object-fit:cover;
- margin:-24px -24px 6px;flex:none;
+ display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;
+ margin:0;border-radius:0;flex:none;
 }
 html body #top.creative-site #main#main.inner-page .finance-page .finance-service-card :is(p,h3,ul){margin:0!important}
-html body #top.creative-site #main#main.inner-page .finance-page .finance-service-card>p:not(.finance-service-name){font-size:13px!important;line-height:1.75!important}
+html body #top.creative-site #main#main.inner-page .finance-page .finance-service-copy>p:not(.finance-service-name){font-size:13px!important;line-height:1.75!important}
 html body #top.creative-site #main#main.inner-page .finance-page .finance-service-card .finance-service-name{
- color:#8a662d!important;-webkit-text-fill-color:#8a662d!important;font-size:11px!important;font-weight:600;letter-spacing:.04em;
+ color:var(--image-copy-accent)!important;-webkit-text-fill-color:currentColor!important;font-size:11px!important;font-weight:600;letter-spacing:.04em;
 }
 html body #top.creative-site #main#main.inner-page .finance-page :is(.finance-service-card,.finance-audience-card) ul{
  border:0!important;padding:0!important;display:grid;gap:10px;list-style:none;
@@ -83,7 +85,7 @@ html body #top.creative-site #main#main.inner-page .finance-page :is(.finance-se
  border:solid #a67c38;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);background:none;mask:none;
 }
 html body #top.creative-site #main#main.inner-page .finance-page .finance-service-card .line-link{
- margin-top:auto;padding-top:10px;border:0!important;color:#57351f!important;font-size:12px!important;
+ margin-top:auto;padding-top:10px;border:0!important;color:var(--image-copy-accent)!important;-webkit-text-fill-color:currentColor!important;font-size:12px!important;
 }
 html body #top.creative-site #main#main.inner-page .finance-page .finance-audience-grid{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -140,20 +142,18 @@ html body #top.creative-site #main#main.inner-page .finance-page .finance-princi
 html body #top.creative-site #main#main.inner-page .finance-page .finance-principles h3{margin:0 0 10px!important}
 html body #top.creative-site #main#main.inner-page .finance-page .finance-principles p{margin:0!important;font-size:13px!important;line-height:1.75!important}
 @media(hover:hover){
- html body #top.creative-site #main#main.inner-page .finance-page[data-service-page="finance"] :is(.finance-service-card,.finance-audience-card,.finance-steps>li,.finance-principles article):is(:hover,:focus-within){
+ html body #top.creative-site #main#main.inner-page .finance-page[data-service-page="finance"] :is(.finance-audience-card,.finance-steps>li,.finance-principles article):is(:hover,:focus-within){
   background:#f8edcf!important;border-color:#c5a15e!important;box-shadow:0 10px 26px #79551f0d;
  }
 }
 @media(max-width:1000px){
  html body #top.creative-site #main#main.inner-page .finance-page[data-service-page="finance"] .finance-service-grid{grid-template-columns:minmax(0,1fr)!important}
- html body #top.creative-site #main#main.inner-page .finance-page .finance-service-photo{height:220px}
  html body #top.creative-site #main#main.inner-page .finance-page .finance-process-layout{grid-template-columns:1fr}
  html body #top.creative-site #main#main.inner-page .finance-page .finance-process-photo{min-height:260px}
 }
 @media(max-width:650px){
  html body #top.creative-site #main#main.inner-page .finance-page :is(.finance-audience-grid,.finance-steps,.finance-principles.fl-section-content){grid-template-columns:minmax(0,1fr)}
  html body #top.creative-site #main#main.inner-page .finance-page .finance-audience-card{padding:24px!important}
- html body #top.creative-site #main#main.inner-page .finance-page .finance-service-photo{height:180px}
 }
 @media(prefers-reduced-motion:reduce){
  html body #top.creative-site #main#main.inner-page .finance-page :is(.finance-service-card,.finance-audience-card,.finance-steps>li,.finance-principles article){transition:none}

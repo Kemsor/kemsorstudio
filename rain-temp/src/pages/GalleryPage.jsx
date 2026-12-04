@@ -19,18 +19,18 @@ function GalleryCard({item,viewer}){
   viewer.current.open({src:videoUrl,poster:imageUrl,label:item.title},player.current.currentTime);
  };
  return <article className="studio-gallery-card">
-  <header className="studio-gallery-card-details">
-   <h3>{item.title}</h3>
-   <time dateTime={item.item_date}>{date}</time>
-  </header>
   {videoUrl?<div className="studio-gallery-media">
    <video ref={player} src={videoUrl} poster={imageUrl} controls controlsList="nofullscreen" playsInline preload="metadata" aria-label={item.title}/>
    <button type="button" className="studio-gallery-enlarge" aria-label={`Enlarge ${item.title}`} title="Enlarge video" onClick={enlarge}><SiteIcon name="expand" size={16}/></button>
   </div>:video?<div className="studio-gallery-media">
    {photo||<div className="studio-gallery-video-placeholder"><Play size={32} aria-hidden="true"/></div>}
   </div>:item.destination?<a className="studio-gallery-media" href={item.destination} aria-label={`Open ${item.title}`}>{photo}</a>:<div className="studio-gallery-media">{photo}</div>}
-  {item.description&&<p>{item.description}</p>}
-  {destination&&<a className="studio-gallery-watch" href={destination} aria-label={video?`View ${item.title}`:`Visit link for ${item.title}`}>{video?'View':'Visit link'} <ArrowUpRight size={16} aria-hidden="true"/></a>}
+  <div className="studio-gallery-card-details">
+   <h3>{item.title}</h3>
+   <time dateTime={item.item_date}>{date}</time>
+   {item.description&&<p>{item.description}</p>}
+   {destination&&<a className="studio-gallery-watch" href={destination} aria-label={video?`View ${item.title}`:`Visit link for ${item.title}`}>{video?'View':'Visit link'} <ArrowUpRight size={16} aria-hidden="true"/></a>}
+  </div>
  </article>;
 }
 

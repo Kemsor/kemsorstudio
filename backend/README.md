@@ -88,7 +88,7 @@ Run `npm run setup` to apply migration 002 on another environment. No email, bro
 
 ## Talent Network and production workspace (12 October 2026)
 
-The latest `rain-temp` template adds `/find-talent/`, `/join/`, `/login/`, `/profile/` and `/script-to-production/`. Run `npm run setup` in backend to apply migration 003, then start backend on 8100 and Vite on 3007. The original `creative-home` template is unchanged.
+The latest `rain-temp` template adds `/talent-hunt/`, `/join/`, `/login/`, `/profile/` and `/script-to-production/`. Run `npm run setup` in backend to apply migration 003, then start backend on 8100 and Vite on 3007. The original `creative-home` template is unchanged.
 
 Member accounts live in `talent_accounts`, separate from CMS staff. Registration has artist/crew and casting director/producer/director roles; successful login and registration lead to My Profile. Registration currently supports adults only and records processing consent. Email/SMS delivery and self-service password recovery are not configured: KEMSOR checks contact details manually before approval at `/admin/talent`. This is a reviewed profile, not identity verification. Editing a profile or portrait returns it to pending review. Artists separately opt in to public directory listing. Hirer shortlists and messaging require approved, contact-checked accounts; contact emails are excluded from public profiles and enquiries. Photos for unapproved/private profiles are available only to the owner or CMS admin and never publicly cached.
 
@@ -785,7 +785,7 @@ requirements / audition details. Enter one role per line as `Role | Eligibility`
 Publishing status (draft, published, archived) is separate from open/closed
 availability. A production must already be published to publish its casting call.
 
-The public board is `/find-talent/#casting-calls`, powered by the paginated
+The public board is `/talent-hunt/#casting-calls`, powered by the paginated
 `/api/casting-calls` endpoint. Only published calls linked to currently published
 productions appear. Deadlines are inclusive through the selected calendar date
 in India Standard Time, after which availability becomes closed automatically.

@@ -33,7 +33,7 @@ body{-webkit-overflow-scrolling:touch}
   .creative-dropdown a,.creative-nav-backdrop,
   .work-filters button,.directory-tabs button,.directory-filters button,
   .directory-save,.directory-close,.film-viewer-close,.film-sound-toggle,
-  .experience-top,.experience-guide-launch
+  .experience-top
 ){
   transition-duration:var(--motion-base)!important;
   transition-timing-function:var(--motion-ease)!important

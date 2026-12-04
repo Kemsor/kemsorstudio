@@ -46,7 +46,7 @@ const audiences = cmsData(()=>([
   cmsText("PackagingTalentPage","a9a17c5e57b43d15","Writers and producers with a strong script and no package yet"),
   cmsText("PackagingTalentPage","91d43490a7d9bcae","Directors building a project around their vision"),
   cmsText("PackagingTalentPage","33c3f43c5e20d4b2","Producers preparing to approach financiers or platforms"),
-  <>{cmsText("PackagingTalentPage","381f78fd482b9057","Talent looking for serious projects through the ")}<a href="/find-talent/">{cmsText("PackagingTalentPage","849e73a718b36634","Kemsor Talent Network")}</a></>,
+  <>{cmsText("PackagingTalentPage","381f78fd482b9057","Talent looking for serious projects through the ")}<a href="/talent-hunt/">{cmsText("PackagingTalentPage","849e73a718b36634","Kemsor Talent Network")}</a></>,
 ]));
 const questions = cmsData(()=>([
   [cmsText("PackagingTalentPage","8565eed3f1df71cb","Can you guarantee a star will attach?"),cmsText("PackagingTalentPage","484bf4a8e4866847","No. Talent attachments depend on availability and agreement. We prepare the project package, approach suitable people and report the status of each conversation.")],

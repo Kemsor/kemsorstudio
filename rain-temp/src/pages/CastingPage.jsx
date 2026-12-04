@@ -39,7 +39,7 @@ const audiences = cmsData(()=>([
 const related = cmsData(()=>([
   ['01', cmsText("CastingPage","e4a6c48edb51b7f6","Line Production & Production Management"), '/produce/line-production/', '/assets/supplied/editorial/two-people-by-a-pickup.webp', cmsText("CastingPage","70e85f5fa1c1ea83","Explore service")],
   ['02', cmsText("CastingPage","ef190839fc77b9ff","Crew & Equipment"), '/produce/crew-equipment/', '/assets/supplied/editorial/wood-stove-in-a-dark-room.webp', cmsText("CastingPage","ab3efc7e39b0dd35","Explore service")],
-  ['03', cmsText("CastingPage","29e728740e1c0e31","Talent Hunt"), '/find-talent/', '/assets/supplied/editorial/portrait-against-neutral-wall.webp', cmsText("CastingPage","b179c93d4ec09414","Talent Hunt")],
+  ['03', cmsText("CastingPage","29e728740e1c0e31","Talent Hunt"), '/talent-hunt/', '/assets/supplied/editorial/portrait-against-neutral-wall.webp', cmsText("CastingPage","b179c93d4ec09414","Talent Hunt")],
   ['04', cmsText("CastingPage","da69d2347a969531","Talent Network: Join KEMSOR"), '/join/', '/assets/supplied/editorial/performer-against-blue-backdrop.webp', cmsText("CastingPage","1791610155e5c6df","Join KEMSOR")],
 ]));
 const questions = cmsData(()=>([

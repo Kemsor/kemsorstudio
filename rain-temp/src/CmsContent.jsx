@@ -64,15 +64,20 @@ export function CmsEntries({ type, entries: supplied, id, heading, compact = fal
   if (!records.length) return null;
   return <section className={`page-section cms-published ${compact ? 'cms-compact' : ''}`} id={id}>
     {heading && <h2 className="cms-heading">{heading}</h2>}
-    <div className="cms-published-grid">{records.map(entry => <article className="page-card cms-entry" id={`cms-${entry.slug}`} key={entry.id}>
+    <div className="cms-published-grid">{records.map(entry => {
+     const hasImage=Boolean(entry.image_url&&!entry.metadata?.video_url);
+     const Copy=hasImage?'div':React.Fragment;
+     return <article className="page-card cms-entry" id={`cms-${entry.slug}`} key={entry.id}>
       {entry.metadata?.video_url ? <CmsVideo entry={entry}/> : entry.image_url && <StudioImage mediaSlot="CmsContent-1" src={entry.image_url} alt={entry.image_alt || ''} width="1280" height="720" loading="lazy" decoding="async" />}
+      <Copy {...(hasImage?{className:'cms-image-entry-copy'}:{})}>
       {entry.metadata?.category && <p className="page-eyebrow">{entry.metadata.category}</p>}
       <h3>{entry.title}</h3>
       {(entry.metadata?.role || entry.metadata?.location) && <p className="page-eyebrow">{[entry.metadata.role, entry.metadata.location].filter(Boolean).join(' / ')}</p>}
       {entry.summary && <p className="page-lead">{entry.summary}</p>}
       <CmsText text={entry.body} richText={entry.metadata?.rich_text} />
       {type === 'career' && <a className="line-link" href="/contact/#send-enquiry">Send a careers enquiry <SiteIcon name="arrow" size={16} /></a>}
-    </article>)}</div>
+      </Copy>
+    </article>;})}</div>
   </section>;
 }
 export function CmsPageSections({ page }) {

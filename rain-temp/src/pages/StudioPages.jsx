@@ -72,11 +72,18 @@ export function AboutPage(){
   <section className="studio-section studio-width studio-introduction" id="about-chapter-2" aria-labelledby="about-who-title"><div className="studio-introduction-heading" data-reveal><p className="studio-label">{cmsText("StudioPages","66ca26c659762666","01 / WHO WE ARE")}</p><MotionHeading as="h2" id="about-who-title">{cmsText("StudioPages","e02468ec32067e65","A studio with roots, and a production partner for stories of every scale.")}</MotionHeading></div><div data-reveal><figure className="studio-roots-mark"><StudioImage mediaSlot="StudioPages-roots-mark" src="/assets/supplied/kemsor-studios-emblem.jpeg" alt="KEMSOR Studios gold emblem and wordmark" width="1448" height="1086" loading="lazy" decoding="async"/></figure></div><div className="studio-copy" data-reveal><MotionCopy>{cmsText("StudioPages","about-founder-introduction","KEMSOR Studios was founded in 2026 by actor Dev Raturi, who grew up in Kemriya Saur in Tehri Garhwal and went on to appear in more than 20 Chinese films and series. He started KEMSOR to tell stories rooted in Uttarakhand and to create opportunities for local talent. Our first Hindi feature film goes into production in December 2026.")}</MotionCopy><MotionCopy>{cmsText("StudioPages","4a706ff9c9ca1380","Alongside our own slate, we partner with writers, directors, studios and platforms. We take on web series and OTT content, regional cinema, documentaries, short films and international co-productions.")}</MotionCopy><MotionCopy>{cmsText("StudioPages","9c636d642007525f","No two projects share the same creative priorities or production realities, so we begin by understanding both. Then we bring together the planning, people and coordination the work needs, from focused line production on a single shoot to partnership across the full production lifecycle.")}</MotionCopy><TextLink href="/leadership/">{cmsText("StudioPages","about-founder-link","Meet our founder")}</TextLink></div></section>
 
   <section className="studio-journey" id="about-chapter-3" aria-labelledby="about-journey-title"><div className="studio-width"><div className="studio-section-head"><div><p className="studio-label">{cmsText("StudioPages","a4a9caaf3821e2a4","02 / WHAT WE DO")}</p><MotionHeading as="h2" id="about-journey-title">{cmsText("StudioPages","fb9a5be8b2a209c4","From first conversation")}{' '}<br/>{cmsText("StudioPages","a0a537775ac77d8e","to final delivery.")}</MotionHeading></div><MotionCopy>{cmsText("StudioPages","580e0fe65b75a610","Kemsor supports projects at every stage of the production lifecycle. Bring us in at the start, or at the stage where you need us most.")}</MotionCopy></div>
-   <div className="studio-lifecycle-grid">{lifecycle.map(([title,copy],i)=>{const card=lifecycleCards[i];return <a className={`studio-lifecycle-card studio-lifecycle-${card.style}`} href={card.href} key={title}>
+   <div className="studio-lifecycle-grid">{lifecycle.map(([title,copy],i)=>{const card=lifecycleCards[i];
+    const icon=<span className="studio-lifecycle-icon"><SiteIcon name={card.icon} size={25}/></span>;
+    const arrow=<span className="studio-lifecycle-arrow"><SiteIcon name="arrow" size={21}/></span>;
+    return <a className={`studio-lifecycle-card studio-lifecycle-${card.style}`} href={card.href} key={title}>
     {card.image&&<StudioImage mediaSlot="StudioPages-3" src={`/assets/stills/${card.image}.webp`} alt="" loading="lazy" decoding="async" className="studio-lifecycle-image"/>}
-    <span className="studio-lifecycle-icon"><SiteIcon name={card.icon} size={25}/></span>
-    <div className="studio-lifecycle-copy"><h3>{title}</h3><p>{copy}</p></div>
-    <span className="studio-lifecycle-arrow"><SiteIcon name="arrow" size={21}/></span>
+    {!card.image&&icon}
+    <div className="studio-lifecycle-copy">
+      {card.image&&icon}
+      <h3>{title}</h3><p>{copy}</p>
+      {card.image&&arrow}
+    </div>
+    {!card.image&&arrow}
    </a>})}</div>
    <div className="studio-ground"><h3>{cmsText("StudioPages","db1ea2a956df1862","On the ground")}</h3><ul role="list">{ground.map((item,i)=>{
     const details=[

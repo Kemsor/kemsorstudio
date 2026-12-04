@@ -3,7 +3,6 @@
 .site-header .nav-text{display:block;padding:10px 12px;border-radius:7px;font-weight:450;letter-spacing:0;line-height:1.6;color:#d0d0da;white-space:normal}
 .footer-contact-text{display:block;width:fit-content;min-height:38px;padding:6px 0;line-height:1.8;color:#ccc;overflow-wrap:anywhere;max-width:100%}
 .footer-link-text{display:block;min-height:38px;padding:8px 0;color:#ccc;line-height:1.6}
-.guide-answer-text{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 0;color:var(--orange)}
 footer span.button{cursor:default;transform:none;filter:none}
 #root .hero-copy>p{font-size:18px!important;line-height:1.55}
 /* Labels stay on one line and retain their arrow at the shared type size. */

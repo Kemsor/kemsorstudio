@@ -35,8 +35,8 @@ html .creative-site #main .productions-page p{font-size:13px;line-height:1.85;co
 .productions-formats img{width:100%;height:auto;aspect-ratio:1.5;object-fit:cover;display:block;margin-bottom:20px}
 .productions-formats .produce-label{margin-bottom:12px}
 .productions-page article p{margin-top:14px;margin-bottom:20px}
-.productions-page article .line-link{font-size:12px;margin-top:auto;align-self:flex-start}
-.productions-empty button{background:#fff;color:#282828;border:1px solid #ccc;padding:10px 15px;font:inherit;font-size:12px;cursor:pointer}
+.production-card-copy .creative-cta{margin-top:auto;align-self:flex-start}
+.productions-empty button{cursor:pointer}
 .productions-result{margin-top:18px}.productions-empty{padding:60px 25px;text-align:center;background:#f4f4f4;margin-top:20px}.productions-empty>span{font-size:11px;letter-spacing:.15em;color:#777;display:block;margin-bottom:24px}.productions-empty a{text-decoration:underline;text-underline-offset:4px}
 .productions-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px}
 .productions-process{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;padding:0;margin:40px 0 0;gap:24px}.productions-process li{border-top:1px solid #aaa;padding-top:20px}.productions-process a{display:block}.productions-process a>span:first-child{display:block;font-size:12px;color:#777;margin-bottom:28px}.productions-process p{margin-block:14px 24px}.productions-process .line-link{font-size:12px}

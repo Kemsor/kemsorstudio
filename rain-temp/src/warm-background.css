@@ -405,11 +405,12 @@ html body #top.creative-site.site-page-home #main .final-process .text-flow-word
  }
 }
 
-/* Only the Back to top button background changes; its icon keeps its styling. */
+/* Back-to-top gold is also used on image-card headings. */
 @layer warm-surfaces {
+ html body #top.creative-site{--back-to-top-gold:#f0b858;}
  html body #top.creative-site .experience-top-floating,
  html body #top.creative-site .experience-top-floating:hover{
-  background:#f0b858!important;
+  background:var(--back-to-top-gold)!important;
  }
 }
 

@@ -4,10 +4,13 @@ import './pages/produce-process.css';
 
 export function ProduceProcessSteps({steps, columns=steps.length, showNumbers=true}) {
  return <ol className="produce-stage-list" role="list" style={{'--produce-stage-count':columns}}>
-   {steps.map(([step,description],index)=><li key={step}>
-    {showNumbers && <span className="produce-stage-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>}
-    <div className="produce-stage-copy"><h3>{step}</h3><p>{description}</p></div>
-   </li>)}
+   {steps.map(([step,description],index)=>{
+    const number=String(index+1).padStart(2,'0');
+    return <li key={step}>
+     {showNumbers && <span className="produce-stage-number" aria-hidden="true"><span>{number[0]}</span>{number.slice(1)}</span>}
+     <div className="produce-stage-copy"><h3>{step}</h3><p>{description}</p></div>
+    </li>;
+   })}
   </ol>;
 }
 

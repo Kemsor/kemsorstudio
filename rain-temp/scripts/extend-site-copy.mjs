@@ -1,7 +1,7 @@
 import {parse} from '@babel/parser';
 import fs from 'node:fs';import path from 'node:path';import {createHash}from'node:crypto';
 const root=path.resolve(import.meta.dirname,'../src'),cataloguePath=path.resolve(root,'../../shared/site-copy-catalogue.json'),catalogue=JSON.parse(fs.readFileSync(cataloguePath));
-const extras=['Header.jsx','Footer.jsx','JourneyLinks.jsx','PrincipleSteps.jsx','PageUI.jsx','SectionSubmenu.jsx','ExperienceTools.jsx','guideFlows.js','pages/partnerRoutes.js','pages/NewsPage.jsx','pages/SitemapPage.jsx','pages/LegalPage.jsx','../../designer-theme/src/data.js'];
+const extras=['Header.jsx','Footer.jsx','JourneyLinks.jsx','PrincipleSteps.jsx','PageUI.jsx','SectionSubmenu.jsx','ExperienceTools.jsx','pages/partnerRoutes.js','pages/NewsPage.jsx','pages/SitemapPage.jsx','pages/LegalPage.jsx','../../designer-theme/src/data.js'];
 const sources=[...new Set([...Object.values(catalogue).map(g=>g.source),...extras])];
 const forbidden=new Set(['id','key','page','type','name','href','src','poster','image','icon','className','mediaSlot','accept','pattern','role','value','field','options','style','color','colors','background']);
 const technical=/^(?:statuses|categories|filters|images|scenes|icons|routes|partners|teamOptions|intakes|hints|parts|.*Query|.*Fields|.*Options)$/i;

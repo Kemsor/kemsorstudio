@@ -43,9 +43,9 @@ export default function JourneyArtwork({ stage }) {
         </g>
         <g className="journey-art-float"><rect x="312" y="168" width="99" height="74" rx="13" fill="var(--scene-accent)"/><rect x="328" y="155" width="37" height="15" rx="4" fill="var(--scene-ink)"/><path d="m411 188 32-16v66l-32-16" fill="var(--scene-ink)"/><circle cx="355" cy="205" r="24" fill="var(--scene-ink)"/><circle cx="355" cy="205" r="14" stroke="var(--scene-light)" strokeWidth="3"/><path d="m343 242-14 43m40-43 15 43" stroke="var(--scene-ink)" strokeWidth="6" strokeLinecap="round"/></g>
       </>}
-      {stage === 'post' && <>
+      {stage === 'post-production' && <>
         <rect x="90" y="66" width="340" height="221" rx="15" fill="var(--scene-ink)"/>
-        <rect x="102" y="80" width="316" height="127" rx="5" fill="var(--scene-dark)"/>
+        <rect x="102" y="80" width="316" height="127" rx="5" fill="var(--scene-paper)"/>
         <path d="m137 184 64-69 54 50 42-38 88 57" fill="var(--scene-muted)"/><path d="m255 165 42-38 88 57H137l64-69" fill="var(--scene-secondary)" opacity=".6"/>
         <circle cx="339" cy="111" r="15" fill="var(--scene-light)"/>
         <rect x="109" y="220" width="301" height="11" rx="3" fill="var(--scene-muted)"/><rect x="109" y="220" width="76" height="11" rx="3" fill="var(--scene-accent)"/><rect x="191" y="220" width="113" height="11" rx="3" fill="var(--scene-soft)"/>

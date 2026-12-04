@@ -20,7 +20,9 @@ export function cmsDocument(group,value,prefix=''){
  if(value===null||typeof value!=='object'){const overrides=modules[group];return overrides&&Object.hasOwn(overrides,prefix)?overrides[prefix]:value;}
  return new Proxy(value,{get(target,key){if(typeof key==='symbol')return Reflect.get(target,key);const path=prefix?`${prefix}.${key}`:String(key);const current=target[key];return typeof current==='function'?current:cmsDocument(group,current,path);}});
 }
-const currentNavigationHref=href=>typeof href==='string'?href.replace(/^\/services(?:\/index\.html|\/)?(?=[?#]|$)/,'/capabilities/'):href;
+const currentNavigationHref=href=>typeof href==='string'?href
+ .replace(/^\/services(?:\/index\.html|\/)?(?=[?#]|$)/,'/capabilities/')
+ .replace(/^((?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?)\/find-talent(?:\/index\.html|\/)?(?=[?#]|$)/i,'$1/talent-hunt/'):href;
 function insertCustomLinks(entries,prefix,overrides){
  const side=prefix.split('.')[0];
  const custom=overrides[`${side}.customLinks`];
@@ -46,7 +48,7 @@ export function applyNavigation(items,prefix='header',overrides=getSiteModule('n
    if(Object.hasOwn(overrides,`${key}.${name}`))value[name]=overrides[`${key}.${name}`];
   }
   if(value.href)value.href=currentNavigationHref(value.href);
-  if(value.page==='find-talent'&&/^find talent$/i.test(value.label))value.label='Talent Hunt';
+  if(value.page==='talent-hunt'&&/^find talent$/i.test(value.label))value.label='Talent Hunt';
   for(const name of ['groups','links']){
    if(item[name])value[name]=applyNavigation(item[name],`${key}.${name}`,overrides);
   }
@@ -64,7 +66,7 @@ export function currentPageContentKey() {
   const page = document.body.dataset.page;
   const query = new URLSearchParams(location.search);
   if ((page === 'blog' && query.has('post')) ||
-      (page === 'find-talent' && query.has('id')) ||
+      (page === 'talent-hunt' && query.has('id')) ||
       (page === 'legal' && /\/legal\/[^/]+\/?$/.test(location.pathname))) return null;
   return innerPageKey(page);
 }

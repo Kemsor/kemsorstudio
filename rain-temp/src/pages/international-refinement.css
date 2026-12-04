@@ -6,11 +6,9 @@ html body #top.creative-site #main#main.inner-page .international-page .internat
 html body #top.creative-site #main#main.inner-page .international-page .international-directions{
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px;border:0;margin-top:28px;
 }
-html body #top.creative-site #main#main.inner-page .international-page .international-directions>article{
- padding:0!important;background:#fdfbf8!important;border:1px solid #e9e0d2!important;overflow:hidden;border-radius:16px;transition:background .2s,border-color .2s;
-}
-html body #top.creative-site #main#main.inner-page .international-page .international-direction-photo{display:block;width:100%;height:210px;object-fit:cover}
-html body #top.creative-site #main#main.inner-page .international-page .international-direction-body{padding:26px}
+html body #top.creative-site #main#main.inner-page .international-page .international-directions>article{display:flex!important;flex-direction:column;min-width:0;}
+html body #top.creative-site #main#main.inner-page .international-page .international-direction-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:0;object-fit:cover}
+html body #top.creative-site #main#main.inner-page .international-page .international-direction-body{flex:1;width:100%;min-width:0}
 html body #top.creative-site #main#main.inner-page .international-page .international-direction-label{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f2e8d7;color:#89632d;font-size:22px;margin:0 0 16px}
 html body #top.creative-site #main#main.inner-page .international-page :is(.international-directions,.international-crossings,.international-reporting,.finance-steps) h3{margin:0 0 10px!important}
 html body #top.creative-site #main#main.inner-page .international-page :is(.international-directions,.international-crossings,.international-reporting,.finance-steps) p{font-size:13px!important;line-height:1.75!important;margin:0!important;color:#62584c!important;-webkit-text-fill-color:#62584c!important}
@@ -40,7 +38,7 @@ html body #top.creative-site #main#main.inner-page .international-page .internat
 html body #top.creative-site #main#main.inner-page .international-page .international-audiences li{display:flex;align-items:center;gap:16px;padding:22px;border:1px solid #e9e0d2!important;border-radius:14px;background:#fdfbf8;color:#62584c;font-size:13px;line-height:1.75;transition:background .2s,border-color .2s}
 html body #top.creative-site #main#main.inner-page .international-page .international-audiences li::before{content:none}
 @media(hover:hover){
- html body #top.creative-site #main#main.inner-page .international-page :is(.international-directions>article,.international-crossings>article,.international-reporting article,.finance-steps>li,.international-audiences li):is(:hover,:focus-within){background:#f8edcf!important;border-color:#c5a15e!important}
+ html body #top.creative-site #main#main.inner-page .international-page :is(.international-crossings>article,.international-reporting article,.finance-steps>li,.international-audiences li):is(:hover,:focus-within){background:#f8edcf!important;border-color:#c5a15e!important}
 }
 @media(max-width:1000px){
  html body #top.creative-site #main#main.inner-page .international-page .international-communication-layout{grid-template-columns:1fr}
@@ -49,10 +47,9 @@ html body #top.creative-site #main#main.inner-page .international-page .internat
 }
 @media(max-width:650px){
  html body #top.creative-site #main#main.inner-page .international-page :is(.international-directions,.international-crossings,.international-crossings>article,.finance-steps,.international-audiences){grid-template-columns:minmax(0,1fr)!important}
- html body #top.creative-site #main#main.inner-page .international-page .international-direction-photo{height:180px}
  html body #top.creative-site #main#main.inner-page .international-page .international-framework-card{display:block;padding:24px}
  html body #top.creative-site #main#main.inner-page .international-page .international-framework-card>.international-card-icon{margin-bottom:20px}
 }
 @media(prefers-reduced-motion:reduce){
- html body #top.creative-site #main#main.inner-page .international-page :is(.international-directions>article,.international-crossings>article,.international-reporting article,.finance-steps>li,.international-audiences li){transition:none}
+ html body #top.creative-site #main#main.inner-page .international-page :is(.international-crossings>article,.international-reporting article,.finance-steps>li,.international-audiences li){transition:none}
 }

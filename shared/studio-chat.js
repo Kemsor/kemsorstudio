@@ -12,7 +12,7 @@ export const studioTopics = {
   talent: {
     terms: /\b(talent hunt|find talent|hire|find (?:an? |the )?(?:actors?|artists?|cast|crew)|artist profiles?|shortlist\w*)\b/i,
     answer: 'Sign in to Talent Hunt to browse artist profiles and filter by discipline, location and language.',
-    links: [['Talent Hunt', '/find-talent/']],
+    links: [['Talent Hunt', '/talent-hunt/']],
   },
   account: {
     terms: /\b(sign ?up|sign in|log ?in|register|registration|create (?:an? |my )?(?:account|profile)|join (?:kemsor|the network))\b/i,
@@ -92,7 +92,7 @@ export function studioGuideReply(topic) {
   const selected = Object.hasOwn(studioTopics, topic) ? studioTopics[topic] : null;
   const { answer, links } = selected || {
     answer: 'I can help you find your way around KEMSOR. Are you looking for an audition, an artist, production support or the studio’s contact details?',
-    links: [['Casting Calls', '/produce/casting/#casting-calls'], ['Talent Hunt', '/find-talent/'], ['Contact', '/contact/']],
+    links: [['Casting Calls', '/produce/casting/#casting-calls'], ['Talent Hunt', '/talent-hunt/'], ['Contact', '/contact/']],
   };
   return { topic: selected ? topic : '', answer, links };
 }

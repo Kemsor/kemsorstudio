@@ -6,7 +6,7 @@ import {getStudioContacts} from './studioContact.js';
 
 export const headerCta = {label:'Talk to studio',href:'/contact/'};
 const extraPages = [
- {key:'find-talent',label:'Talent Hunt'},
+ {key:'talent-hunt',label:'Talent Hunt'},
  {key:'script-to-production',label:'FilmDesk'},
  {key:'legal',label:'Legal'},
  {key:'privacy-policy',label:'Privacy Policy'},
@@ -33,7 +33,7 @@ export const headerMenu = [
 const footerPaths = new Set(footerDefaults.filter(group=>group.id!=='partnerships').flatMap(group=>group.links.map(link=>link.href)));
 const otherFooterPages = available.filter(page=>!footerPaths.has(pageHref(page.key)));
 const footerGroup = page => resources.has(page.key)?'connected':
- ['find-talent','careers','script-to-production','partner-with-us'].includes(page.key)?'explore':'studio';
+ ['talent-hunt','careers','script-to-production','partner-with-us'].includes(page.key)?'explore':'studio';
 export const footerMenu = footerDefaults.map(group=>{
  const links=[...group.links,...otherFooterPages.filter(page=>footerGroup(page)===group.id).map(optionalLink)];
  if(group.id==='connected')links.push({id:'gallery',label:'Gallery',page:'gallery',href:pageHref('gallery')});

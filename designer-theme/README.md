@@ -22,7 +22,7 @@ npm run preview
 - Moving format strip and interactive About panel.
 - All six services in a switchable, swipeable module with photographic backgrounds.
 - Five expanding production reference cards.
-- Process cards, staggered image wall, partnership links and the main website’s compact footer links, CMS social profiles and Studio Guide.
+- Process cards, staggered image wall, partnership links and the main website’s compact footer links and CMS social profiles.
 - A fixed back-to-top arrow with mobile safe-area positioning and content collision checks.
 - Responsive layouts and reduced-motion support.
 

@@ -1,23 +1,9 @@
-import React, {useEffect, useRef, useState} from 'react';
-import {ArrowUpRight, ArrowRight, X} from 'lucide-react';
+import React, {useEffect, useState} from 'react';
+import {ArrowUpRight} from 'lucide-react';
 import {page} from './data';
 import {socialIcons} from './socialIcons';
-import {guideFlows} from './guideFlows';
 import './footer.css';
 
-function StudioGuide(){
- const dialog=useRef(null),opener=useRef(null);
- const [flow,setFlow]=useState(null);
- const open=event=>{opener.current=event.currentTarget;setFlow(null);dialog.current.showModal()};
- return <><button className="footer-studio-guide" aria-haspopup="dialog" onClick={open}>Studio guide<ArrowUpRight size={16}/></button>
-  <dialog ref={dialog} className="studio-guide-dialog" aria-labelledby="studio-guide-title" onClose={()=>opener.current?.focus({preventScroll:true})} onClick={e=>{if(e.target===e.currentTarget)dialog.current.close()}}>
-   <header><div><p>KEMSOR / YOUR WAY THROUGH</p><h2 id="studio-guide-title">Studio guide</h2></div><button autoFocus aria-label="Close studio guide" onClick={()=>dialog.current.close()}><X size={22}/></button></header>
-   <p>What brings you here? Choose a starting point.</p>
-   <div className="guide-options">{guideFlows.map(item=><button key={item.id} aria-pressed={flow?.id===item.id} onClick={()=>setFlow(item)}>{item.title}<ArrowRight size={16}/></button>)}</div>
-   {flow&&<div className="guide-answer"><p role="status">{flow.text}</p>{flow.links.map(([label,href])=><span className="guide-answer-text" key={href}>{label}<ArrowUpRight size={16}/></span>)}</div>}
-  </dialog>
- </>;
-}
 export default function Footer(){
  const [settings,setSettings]=useState({});
  useEffect(()=>{
@@ -37,7 +23,7 @@ export default function Footer(){
     return <span key={name} role="img" aria-label={name}>{graphic}</span>;
    })}</div></div>
    <div className="footer-contact-details"><h3>Email us</h3><span className="footer-contact-text">{email}</span>{phone&&<span className="footer-contact-text">{phone}</span>}{address&&<p className="footer-address">{address}</p>}</div>
-   <div className="footer-updates"><nav aria-label="Footer navigation"><h3>Updates & information</h3>{[['News','/news/'],['Legal & privacy','/legal/']].map(([label,to])=><span className="footer-link-text" key={to}>{label}</span>)}</nav><StudioGuide/></div>
+   <div className="footer-updates"><nav aria-label="Footer navigation"><h3>Updates & information</h3>{[['News','/news/'],['Legal & privacy','/legal/']].map(([label,to])=><span className="footer-link-text" key={to}>{label}</span>)}</nav></div>
   </div>
   </div>
   <div className="footer-baseline wrap"><span>© {new Date().getFullYear()} {settings.footer_copyright||'Kemsor Studios'}</span></div>

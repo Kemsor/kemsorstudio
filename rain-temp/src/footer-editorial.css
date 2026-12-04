@@ -51,7 +51,6 @@ html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.foot
  display:inline-flex;align-items:center;min-height:40px;padding:8px 0;font:400 13px/1.6 Inter,sans-serif;color:#c5c5c5;text-decoration:none;
 }
 html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-link-group a:is(:hover,:focus-visible){color:#fff;text-decoration:underline;text-underline-offset:5px}
-html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-guide-slot{margin:0;flex:none}
 @media(max-width:1100px){
  html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-invitation{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px 48px}
  html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-invitation h2{font-size:52px}
@@ -66,7 +65,6 @@ html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.foot
  html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-studio-column{grid-row:2/4;gap:26px}
  html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-contact-column{grid-column:2;grid-row:2;gap:24px}
  html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-directory{grid-column:2;grid-row:3;gap:20px}
- html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-directory .experience-guide-launch{padding-inline:12px;gap:10px}
 }
 @media(max-width:600px){
  html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-network .footer-socials{
@@ -178,7 +176,6 @@ html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.foot
 html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-contact-column{grid-column:5/9;grid-row:2}
 html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-directory{grid-column:9/-1;grid-row:2;display:grid;grid-template-columns:1fr auto;align-items:start;gap:20px}
 html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference :is(.footer-info-block,.footer-link-group) h3{text-transform:uppercase;font:600 11px/1.5 Inter,sans-serif;letter-spacing:0;margin-bottom:24px}
-html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-guide-slot{padding:0}
 @media(max-width:1000px){
  html body #top.creative-site .creative-footer.footer-jumbo.footer-editorial.footer-reference .footer-directory{display:flex}
 }

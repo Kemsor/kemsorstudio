@@ -65,7 +65,7 @@ export default function Footer({ reduced, page = 'home' }) {
       </div>
     </div>
     <div className="footer-grid-baseline">
-      <div className="footer-grid-tools"><div id="footer-guide-slot" className="footer-guide-slot"/><button type="button" className="cookie-footer-button" onClick={openPreferences}>{cmsText('Footer','bdc267b775d4971d','Cookie preferences')}</button></div>
+      <div className="footer-grid-tools"><button type="button" className="cookie-footer-button" onClick={openPreferences}>{cmsText('Footer','bdc267b775d4971d','Cookie preferences')}</button></div>
     </div>
     {reduced&&<span className="sr-only">{cmsText('Footer','c66ed758780a0707','Your reduced motion preference is respected.')}</span>}
   </footer>;

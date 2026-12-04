@@ -2,7 +2,7 @@ import pages from './content-pages.json' with {type:'json'};
 
 export const editableInnerPages = [
   ...pages.filter(page => page.key !== 'home'),
-  {key:'find-talent',label:'Talent Hunt'},
+  {key:'talent-hunt',label:'Talent Hunt'},
   {key:'sitemap',label:'Sitemap'},
   {key:'legal',label:'Legal Centre'},
   {key:'privacy-policy',label:'Privacy Policy'},

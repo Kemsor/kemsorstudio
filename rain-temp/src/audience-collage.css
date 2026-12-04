@@ -5,7 +5,7 @@ html body #top.creative-site #main#main.inner-page section.audience-collage {
   margin-left: calc(50% - 50vw) !important;
   padding: clamp(56px, 5.5vw, 84px) var(--produce-band-gutter, max(24px, calc((100vw - 1320px) / 2))) clamp(52px, 5vw, 76px) !important;
   color: #23180e !important;
-  background: #ececec !important;
+  background: #fff !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -105,16 +105,15 @@ html body #top.creative-site #main#main.inner-page .audience-collage h2 {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background: #fff8e8;
   filter: drop-shadow(8px 13px 18px rgba(70, 39, 13, .16));
 }
 
 .audience-collage-photo img {
   position: absolute;
   display: block;
-  inset: 4px;
-  width: calc(100% - 8px);
-  height: calc(100% - 8px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   border: 0 !important;
   border-radius: 0 !important;
@@ -147,31 +146,38 @@ html body #top.creative-site #main#main.inner-page .audience-collage h2 {
 }
 
 .audience-collage-list {
+  --audience-divider-gap:clamp(16px, 2vw, 28px);
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
+  gap: var(--audience-divider-gap);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgba(75, 45, 19, .45);
 }
 
 html body #top.creative-site #main#main.inner-page .audience-collage-list > li {
+  position: relative;
   display: grid !important;
   grid-template-columns: auto 1fr;
   gap: 13px;
   min-width: 0;
-  padding: 22px 22px 0 !important;
+  padding: 0 !important;
   color: #23180e !important;
   background: transparent !important;
   border: 0 !important;
-  border-left: 1px solid rgba(75, 45, 19, .3) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
 
-html body #top.creative-site #main#main.inner-page .audience-collage-list > li:first-child { padding-left: 0 !important; border-left: 0 !important; }
+.audience-collage-list > li + li::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--audience-divider-gap) / -2);
+  width: 1px;
+  background: rgba(75, 45, 19, .3);
+}
 .audience-collage-list > li > span { padding-top: 4px; color: #70431d; font-size: 11px; font-weight: 750; letter-spacing: .14em; }
 html body #top.creative-site #main#main.inner-page .audience-collage-list h3 { margin: 0 !important; color: #23180e !important; font-size: clamp(17px, 1.25vw, 21px) !important; line-height: 1.25 !important; -webkit-text-fill-color: #23180e !important; }
 html body #top.creative-site #main#main.inner-page .audience-collage-list p { margin: 8px 0 0 !important; color: #543821 !important; font-size: 13px !important; line-height: 1.55 !important; -webkit-text-fill-color: #543821 !important; }
@@ -183,7 +189,7 @@ html body #top.creative-site #main#main.inner-page .audience-collage-list p { ma
   html body #top.creative-site #main#main.inner-page .audience-collage h2 { width: auto !important; }
   .audience-collage-eyebrow { white-space: normal; }
   .audience-collage-list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
-  html body #top.creative-site #main#main.inner-page .audience-collage-list > li:nth-child(odd) { padding-left: 0 !important; border-left: 0 !important; }
+  .audience-collage-list > li + li:where(:nth-child(odd))::before { content: none; }
 }
 
 @media (max-width: 700px) {
@@ -195,5 +201,11 @@ html body #top.creative-site #main#main.inner-page .audience-collage-list p { ma
   html body #top.creative-site #main#main.inner-page .audience-collage h2 { width: auto !important; }
   .audience-collage-art { min-height: 360px; }
   .audience-collage-list { grid-template-columns: 1fr; margin-top: 0; }
-  html body #top.creative-site #main#main.inner-page .audience-collage-list > li { padding: 20px 0 !important; border-left: 0 !important; border-bottom: 1px solid rgba(75, 45, 19, .25) !important; }
+  .audience-collage-list > li + li::before {
+    content: "";
+    inset: -14px 0 auto;
+    width: auto;
+    height: 1px;
+    background: rgba(75, 45, 19, .25);
+  }
 }

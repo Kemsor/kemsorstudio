@@ -5,7 +5,7 @@ import ProductionJourney from '../ProductionJourney';
 import FaqPanel from '../FaqPanel';
 import {cmsText,cmsData} from '../siteContent';
 import {pageHref} from '../pageInfo';
-import {ArrowRight,Film,Clapperboard} from 'lucide-react';
+import {Film,Clapperboard} from 'lucide-react';
 import CmsVideo from '../CmsVideo';
 import React, { useEffect, useState } from 'react';
 import StudioImage from '../StudioImage';
@@ -54,7 +54,7 @@ function SlateProduction({entry}) {
    <h3><a href={href}>{entry.title}</a></h3>
    {details&&<p className="production-card-meta">{details}</p>}
    {entry.summary&&<p>{entry.summary}</p>}
-   <a className="line-link" href={href}>View production <ArrowRight size={16} aria-hidden="true"/></a>
+   <CTA href={href}>View production</CTA>
   </div>
  </article>;
 }
@@ -80,7 +80,7 @@ function Slate() {
    </label>
   </div>
   <p className="productions-result" role="status">{projects.length ? `${visible.length} ${visible.length===1?'production':'productions'}` : 'Slate announcements coming soon'}</p>
-  {!visible.length?<div className="productions-empty"><Film size={38} strokeWidth={1} aria-hidden="true"/><span aria-hidden="true">{cmsText("ProductionsPage","c69429d84c2fd9fe","THE NEXT CHAPTER")}</span><h3>{projects.length?'No productions match these filters.':'Our first titles will be announced here.'}</h3>{projects.length?<button type="button" onClick={()=>{setStatus('all');setFormat('all');}}>{cmsText("ProductionsPage","9545b58186824cf0","Clear filters")}</button>:<p>{cmsText("ProductionsPage","5ffcd0243b457bd7","Follow the ")}<a href="/news/">{cmsText("ProductionsPage","0ff5a4d198db2236","News")}</a>{cmsText("ProductionsPage","581b5cf6b4308e0e"," for slate news.")}</p>}</div>:<div className="productions-cards">{visible.map(entry=><SlateProduction key={entry.id} entry={entry}/>)}</div>}
+  {!visible.length?<div className="productions-empty"><Film size={38} strokeWidth={1} aria-hidden="true"/><span aria-hidden="true">{cmsText("ProductionsPage","c69429d84c2fd9fe","THE NEXT CHAPTER")}</span><h3>{projects.length?'No productions match these filters.':'Our first titles will be announced here.'}</h3>{projects.length?<button type="button" className="creative-cta" onClick={()=>{setStatus('all');setFormat('all');}}>{cmsText("ProductionsPage","9545b58186824cf0","Clear filters")}</button>:<p>{cmsText("ProductionsPage","5ffcd0243b457bd7","Follow the ")}<a href="/news/">{cmsText("ProductionsPage","0ff5a4d198db2236","News")}</a>{cmsText("ProductionsPage","581b5cf6b4308e0e"," for slate news.")}</p>}</div>:<div className="productions-cards">{visible.map(entry=><SlateProduction key={entry.id} entry={entry}/>)}</div>}
  </section>;
 }
 export function ProductionsPage() {
@@ -96,9 +96,9 @@ export function ProductionsPage() {
   <section className="productions-section productions-intro"><div><p className="produce-label">{cmsText("ProductionsPage","bd11edd4f17ba50f","ABOUT OUR PRODUCTIONS")}</p><MotionHeading as="h2">{cmsText("ProductionsPage","d804b6f4b74a5103","How we work on a production")}</MotionHeading></div><div><p>{cmsText("ProductionsPage","2cd1b6a0eb76d06b","KEMSOR Studios works across script development, finance planning, production, post-production and release. We can manage a project across these stages or support the work already in place.")}</p><p>{cmsText("ProductionsPage","d3a20b0e54546506","Based in Dehradun, we bring creative and production planning together. The team tracks the budget, schedule and responsibilities from the first draft through to release.")}</p></div></section>
   <section className="productions-section" id="what-we-make"><div className="productions-section-heading"><div><p className="produce-label">{cmsText("ProductionsPage","523c9e7c392e55de","01 / THE FORMATS")}</p><MotionHeading as="h2">{cmsText("ProductionsPage","3f114a56087f2dbc","One studio.")}<br/>{cmsText("ProductionsPage","60d2542784d6aecb","Many ways to tell a story.")}</MotionHeading></div><p>{cmsText("ProductionsPage","c43a472945f5f41b","Different formats. The same commitment to the story, the craft and the people who make it.")}</p></div><ProductionFormatsRail formats={formats} formatLabel={cmsText("ProductionsPage","f2b3323fdeceabce","THE FORMAT")} exploreLabel={cmsText("ProductionsPage","8903bf2186384f4f","Explore ")}/></section>
   <Slate/>
-  <section className="productions-section productions-process-section" id="production-process"><p className="produce-label">{cmsText("ProductionsPage","e96c1a8028cb4205","HOW EVERY PRODUCTION IS MADE")}</p><MotionHeading as="h2">{cmsText("ProductionsPage","4d612b1b633cb12b","From first draft to final release")}</MotionHeading><ProductionJourney steps={steps} exploreLabel={cmsText("ProductionsPage","649d3ed0d562d77c","Explore ")}/></section>
+  <section className="productions-section productions-process-section" id="production-process"><p className="produce-label">{cmsText("ProductionsPage","e96c1a8028cb4205","HOW EVERY PRODUCTION IS MADE")}</p><MotionHeading as="h2">{cmsText("ProductionsPage","4d612b1b633cb12b","From first draft to final release")}</MotionHeading><ProductionJourney steps={steps}/></section>
   <section data-managed-faq className="productions-section productions-questions"><FaqPanel heading={<> <div><p className="produce-label">{cmsText("ProductionsPage","3de8b1dd7a1ccacd","FAQ")}</p><MotionHeading as="h2">{cmsText("ProductionsPage","0ad372f62e30f5e1","Frequently asked questions")}</MotionHeading></div> </>}> <div className="standard-faq-list">{questions.map(([question,answer])=><details key={question}><summary>{question}<span aria-hidden="true"><SiteIcon name="chevron" size={16}/></span></summary><p>{answer}</p></details>)}</div> </FaqPanel></section>
-  <section className="productions-section productions-closing inner-closing"><p className="produce-label">{cmsText("ProductionsPage","5a8cc783ffa25409","YOUR NEXT PRODUCTION")}</p><div><MotionHeading as="h2">{cmsText("ProductionsPage","9132042134ac18bd","The next story")}<br/>{cmsText("ProductionsPage","95514401e8751dda","could be yours.")}</MotionHeading><div><p>{cmsText("ProductionsPage","143a87208a185a57","Tell us about your film or series. We reply to every enquiry within 5 working days.")}</p><div className="productions-actions"><CTA href="/contact/?category=creative#project-brief">{cmsText("ProductionsPage","cb7b92432f6660b4","Start a Project")}</CTA><TextLink href="/partner-with-us/">{cmsText("ProductionsPage","2c0d5d16e965b24c","Partner With Us")}</TextLink></div></div></div></section>
+  <section className="productions-section productions-closing inner-closing"><p className="produce-label">{cmsText("ProductionsPage","5a8cc783ffa25409","YOUR NEXT PRODUCTION")}</p><div><MotionHeading as="h2">{cmsText("ProductionsPage","9132042134ac18bd","The next story")}<br/>{cmsText("ProductionsPage","95514401e8751dda","could be yours.")}</MotionHeading><div><p>{cmsText("ProductionsPage","143a87208a185a57","Tell us about your film or series. We reply to every enquiry within 5 working days.")}</p><div className="productions-actions"><CTA href="/contact/?category=creative#project-brief">{cmsText("ProductionsPage","cb7b92432f6660b4","Start a Project")}</CTA><CTA href="/partner-with-us/">{cmsText("ProductionsPage","2c0d5d16e965b24c","Partner With Us")}</CTA></div></div></div></section>
  </div>;
 }
 export default ProductionsPage;

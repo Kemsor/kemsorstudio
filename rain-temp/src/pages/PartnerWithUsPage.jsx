@@ -5,7 +5,6 @@ import StudioImage from '../StudioImage';
 import PageVisuals from '../VisualChapters';
 import React, {useEffect,useRef,useState} from 'react';
 import {CTA} from '../PageUI';
-import SiteIcon from '../SiteIcon';
 import {partnerRoutes} from './partnerRoutes';
 import './partner-with-us.css';
 
@@ -26,10 +25,10 @@ export default function PartnerWithUsPage(){
   <SectionSubmenu section="studio" page="partner-with-us"/>
   <section className="partner-route-picker partner-width" aria-labelledby="partner-route-label">
    <p className="partner-page-eyebrow" id="partner-route-label">{cmsText("PartnerWithUsPage","0270484c5651c92a","CHOOSE YOUR ROUTE")}</p>
-   <div className="partner-connected-tabs" role="tablist" aria-label="Choose your partnership route">{partnerRoutes.map((item,index)=><button ref={node=>{routeTabs.current[index]=node}} key={item.id} id={`partner-tab-${item.id}`} type="button" role="tab" className="partner-route-tab" aria-selected={active===item.id} tabIndex={active===item.id?0:-1} aria-controls="partner-route-panel" onClick={()=>choose(item.id)} onKeyDown={event=>selectTabWithKey(event,index)}>{item.tag.replace(/^For /,'')}<SiteIcon name={active===item.id?'check':'arrow-right'} size={17}/></button>)}</div>
+   <div className="partner-connected-tabs" role="tablist" aria-label="Choose your partnership route">{partnerRoutes.map((item,index)=><button ref={node=>{routeTabs.current[index]=node}} key={item.id} id={`partner-tab-${item.id}`} type="button" role="tab" className="partner-route-tab" aria-selected={active===item.id} tabIndex={active===item.id?0:-1} aria-controls="partner-route-panel" onClick={()=>choose(item.id)} onKeyDown={event=>selectTabWithKey(event,index)}>{item.tag.replace(/^For /,'')}</button>)}</div>
    <section id="partner-route-panel" role="tabpanel" tabIndex={0} className="partner-connected-panel" aria-labelledby={`partner-tab-${active}`} key={active}>
     <div className="partner-selected-intro">
-     <div className="partner-selected-card"><StudioImage mediaSlot="PartnerWithUsPage-1" src={`/assets/stills/${['work-period-camera','work-camera-crew','financing-co-production','daylight-valley-production'][selectedIndex]}-640.webp`} alt="" width="640" height="360" loading="lazy" decoding="async"/><strong>{route.card}</strong><p>{route.line}</p></div>
+     <div className="partner-selected-card"><StudioImage mediaSlot="PartnerWithUsPage-1" src={`/assets/stills/${['work-period-camera','work-camera-crew','financing-co-production','daylight-valley-production'][selectedIndex]}-640.webp`} alt="" width="640" height="360" loading="lazy" decoding="async"/><div className="partner-selected-copy"><strong>{route.card}</strong><p>{route.line}</p></div></div>
      <div className="partner-route-heading"><p className="partner-page-eyebrow">{route.tag}</p><h2 id="partner-route-heading">{route.heading}</h2><p>{route.intro}</p></div>
     </div>
    <div className="partner-route-grid"><div className="partner-route-copy"><RouteList title={cmsText("PartnerWithUsPage","a6b9a2ad040a16d6","What we offer you")} items={route.offers}/><RouteList title={cmsText("PartnerWithUsPage","6dd74e5cb2f4f252","What to send")} items={route.send}/><RouteList title={cmsText("PartnerWithUsPage","464f1640c107281d","What happens next")} items={route.next} ordered/><aside className="partner-route-note">{route.note}</aside></div><section className="partner-route-form"><h3>{route.formHeading}</h3><p>Send your enquiry through our contact page. Your enquiry type will be selected for you.</p><CTA href={`/contact/?category=${route.category}&via=partnership#project-brief`}>{route.submit}</CTA></section></div>

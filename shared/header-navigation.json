@@ -2,8 +2,8 @@
   {
     "id": "talent",
     "label": "Talent Hunt",
-    "page": "find-talent",
-    "href": "/find-talent/"
+    "page": "talent-hunt",
+    "href": "/talent-hunt/"
   },
   {
     "id": "studio",

@@ -74,7 +74,6 @@ html body #top.creative-site:not(.site-page-home) #main#main.inner-page :is(
  .page-hero-image,
  .fl-hero-image,
  .produce-hero-light .produce-hero-image,
- .india-story-split:not(.india-image-first)>.india-editorial-image .india-editorial-image-window,
  .india-hero-visual,
  .studio-frame-location
 ){
@@ -89,7 +88,6 @@ html body #top.creative-site:not(.site-page-home) #main#main.inner-page :is(
  .page-hero-image,
  .fl-hero-image,
  .produce-hero-light .produce-hero-image,
- .india-story-split:not(.india-image-first)>.india-editorial-image .india-editorial-image-window,
  .india-hero-visual,
  .studio-frame-location
 )::before{
@@ -114,9 +112,7 @@ html body #top.creative-site:not(.site-page-home) #main#main.inner-page :is(
  .visual-image-left>.visual-chapter-image>div,
  .service-chapter:not(.is-reversed)>.page-image,
  .ep-hero-photo .ep-image-window,
- .leadership-page .leadership-portrait,
  .production-detail-grid>figure:first-child,
- .india-story-split.india-image-first>.india-editorial-image .india-editorial-image-window,
  .studio-frame-main
 ){
  position:relative!important;
@@ -129,9 +125,7 @@ html body #top.creative-site:not(.site-page-home) #main#main.inner-page :is(
  .visual-image-left>.visual-chapter-image>div,
  .service-chapter:not(.is-reversed)>.page-image,
  .ep-hero-photo .ep-image-window,
- .leadership-page .leadership-portrait,
  .production-detail-grid>figure:first-child,
- .india-story-split.india-image-first>.india-editorial-image .india-editorial-image-window,
  .studio-frame-main
 )::before{
  content:''!important;

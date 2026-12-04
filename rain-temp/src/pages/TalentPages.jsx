@@ -18,7 +18,7 @@ import PasswordInput from '../PasswordInput';
 import './auth-refinement.css';
 import './talent-profile-refinement.css';
 const link=siteLink;
-const directoryPath=link('find-talent');
+const directoryPath=link('talent-hunt');
 function directoryDestination(id){
  return /^[1-9]\d{0,9}$/.test(id||'')?`${directoryPath}?id=${id}`:directoryPath;
 }
@@ -61,7 +61,7 @@ function AuthShell({joining,type,children}){
  return <><ManagedHero title={title} description={account?.description} image={heroImage} usePageSettings={false}/>
  <section className={`auth-page auth-page-single ${joining?'auth-register':'auth-login'}`}>
   <div className="auth-panel">
-   <a className="auth-back" href={link('find-talent')}>Back to Talent Hunt</a>
+   <a className="auth-back" href={link('talent-hunt')}>Back to Talent Hunt</a>
    <h2>{account ? (joining?'Create your account':'Sign in') : 'Choose your account type'}</h2>
    {publicPreview&&<p className="talent-notice" role="status">{previewMessage}</p>}
    {joining ? (!account&&<ul className="registration-links">
@@ -247,7 +247,7 @@ function TalentDirectoryPage(){
  const openProfile=person=>location.assign(directoryDestination(person.id));
  return <div className="talent-directory directory-workspace directory-discovery">
   <ManagedHero title="Talent Hunt" description="Search by discipline, location and language." image="/assets/stills/find-talent-team-1920.webp" usePageSettings={false}/>
-  <PageBreadcrumbs page="find-talent"/>
+  <PageBreadcrumbs page="talent-hunt"/>
   <section className="directory-content" id="talent-results">
    <form className="directory-filters" onSubmit={event=>{event.preventDefault();search();}}>
     <Field label="Search talent" name="q" placeholder="Name or skill…" value={filters.q} onChange={event=>setFilters({...filters,q:event.target.value})}/>

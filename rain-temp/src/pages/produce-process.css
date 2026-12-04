@@ -1,9 +1,16 @@
 html body #top.creative-site #main#main.inner-page :is(.production-layout #produce-process,.services-overview #production-process,.artist-media-page #artist-process){
  background:#181614!important;
- border-bottom:1px solid #5a472c!important;
+
  padding-block:clamp(48px,6vw,86px)!important;
  scroll-margin-top:110px;
 }
+html body #top.creative-site #main#main.inner-page :is(
+ .production-layout #produce-process:not(:has(+ .pl-section>.pl-width>.audience-collage)),
+ .services-overview #production-process,.artist-media-page #artist-process
+) {
+ border-bottom:1px solid #5a472c!important;
+}
+
 html body #top.creative-site #main#main.inner-page .production-layout #produce-process{
  width:100vw!important;
  max-width:none!important;
@@ -179,8 +186,14 @@ html body #top.creative-site #main#main.inner-page .produce-stage-timeline :is(.
  justify-self: center;
  align-self: start;
  transform: none;
- color: color-mix(in srgb, var(--stage-gold) 21%, transparent);
+ color:#000;
+ -webkit-text-fill-color:currentColor;
  font-size: clamp(88px, 11vw, 160px);
+}
+
+.produce-stage-timeline .produce-stage-number>span {
+ color:var(--back-to-top-gold);
+ -webkit-text-fill-color:currentColor;
 }
 
 .produce-stage-timeline li:nth-child(even) .produce-stage-copy {
@@ -207,17 +220,22 @@ html body #top.creative-site #main#main.inner-page .produce-stage-timeline :is(.
   animation-name: produce-timeline-glow-down;
  }
  .produce-stage-timeline .produce-stage-list > li {
-  grid-template: auto / minmax(0, 1fr);
+  grid-template: auto / minmax(0, 1fr) auto;
+  gap:12px;
   min-height: 105px;
   align-items: center;
  }
  .produce-stage-timeline .produce-stage-list > li::before {
   left: -23px;
  }
- .produce-stage-timeline .produce-stage-list li .produce-stage-copy,
- .produce-stage-timeline .produce-stage-list li .produce-stage-number {
+ .produce-stage-timeline .produce-stage-list li .produce-stage-copy {
   grid-area: 1 / 1;
   align-self: center;
+ }
+ .produce-stage-timeline .produce-stage-list li .produce-stage-number {
+  grid-area: 1 / 2;
+  align-self: center;
+  font-size:clamp(34px,7vw,52px);
  }
  .produce-stage-timeline .produce-stage-copy {
   max-width: none;

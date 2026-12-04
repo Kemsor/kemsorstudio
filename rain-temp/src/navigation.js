@@ -1,7 +1,7 @@
 const pageHref = page => `/${page}/`;
 const link = (label, page, anchor) => ({ label, href: `${pageHref(page)}${anchor ? `#${anchor}` : ''}` });
 export const navigation = [
- {id:'talent',label:'Talent Hunt',page:'find-talent',href:pageHref('find-talent')},
+ {id:'talent',label:'Talent Hunt',page:'talent-hunt',href:pageHref('talent-hunt')},
   { id: 'studio', label: 'Studio', page: 'about', groups: [{ links: [link('About Kemsor','about'),link('Leadership','leadership'),link('How We Work','how-we-work'),link('Partner With Us','partner-with-us'),link('Careers','careers'),link('Gallery','gallery')] }] },
   { id: 'capabilities', label: 'Capabilities', page: 'services', groups: [
     { title:'01 Develop', links:[link('Develop: Overview','develop'),link('Story & Script Development','develop/story-script'),link('Packaging & Talent Attachment','develop/packaging-talent'),link('Budgeting & Scheduling','develop/budgeting-scheduling')] },

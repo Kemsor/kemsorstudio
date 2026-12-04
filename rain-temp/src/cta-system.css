@@ -94,11 +94,11 @@ html body #top.creative-site a:not(.header-script-tool):not(.creative-cta):not(.
 html body #top.creative-site:not(.site-page-home){
  --cta-gradient:var(--header-cta-bg);--cta-gradient-hover:var(--header-cta-bg);--cta-ink:#171109;
 }
-html body #top.creative-site:not(.site-page-home) #main#main.inner-page :is(.creative-cta,.talent-button,.auth-register-button,.tool-start,.enquiry-success-another,.partner-submit,.journey-explore,.directory-join),
-html body #top.creative-site:not(.site-page-home) #main#main.inner-page :is(.creative-cta,.talent-button,.auth-register-button,.tool-start,.enquiry-success-another,.partner-submit,.journey-explore,.directory-join):is(:hover,:focus-visible){
+html body #top.creative-site:not(.site-page-home) #main#main.inner-page :is(.creative-cta,.talent-button,.auth-register-button,.tool-start,.enquiry-success-another,.partner-submit,.directory-join),
+html body #top.creative-site:not(.site-page-home) #main#main.inner-page :is(.creative-cta,.talent-button,.auth-register-button,.tool-start,.enquiry-success-another,.partner-submit,.directory-join):is(:hover,:focus-visible){
  background:var(--header-cta-bg)!important;color:#171109!important;-webkit-text-fill-color:#171109!important;filter:none;
 }
-html body #top.creative-site:not(.site-page-home) #main#main.inner-page :is(.creative-cta,.journey-explore,.directory-join) :is(span,svg){
+html body #top.creative-site:not(.site-page-home) #main#main.inner-page :is(.creative-cta,.directory-join) :is(span,svg){
  color:#171109!important;-webkit-text-fill-color:#171109!important;
 }
 html body #top.creative-site:not(.site-page-home) #main#main.inner-page .creative-cta.cta-white::after{content:none!important}

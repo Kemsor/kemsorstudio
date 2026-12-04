@@ -93,7 +93,7 @@ const routes={
  'feature-films':lazy(()=>import('./pages/FeatureFilmsPage')),
  'india-production-services':lazy(()=>import('./pages/IndiaProductionServicesPage')),
  'how-we-work':lazy(()=>import('./pages/HowWeWorkPage')),
- 'find-talent':lazy(()=>import('./pages/TalentPages').then(m=>({default:m.FindTalentPage}))),
+ 'talent-hunt':lazy(()=>import('./pages/TalentPages').then(m=>({default:m.FindTalentPage}))),
  'join':memberAccess('JoinPage'),
  'join-artist':memberAccess('JoinPage','artist'),
  'join-director':memberAccess('JoinPage','director'),

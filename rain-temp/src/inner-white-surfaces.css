@@ -99,3 +99,164 @@ html body #top.creative-site #main.inner-page #about-chapter-4 .studio-format-li
 @media(max-width:650px){
  html body #top.creative-site #main.inner-page #about-chapter-4 .studio-format-list article{grid-template-columns:28px minmax(0,1fr);gap:12px 18px}
 }
+
+/* Image-led cards have separate media and copy surfaces. */
+html body #top.creative-site #main#main.inner-page {
+ --image-copy-gap:clamp(16px,2vw,24px);
+ --image-copy-bg:#000;
+ --image-copy-shadow:0 12px 24px -6px #0007,0 3px 8px #0004;
+ --image-copy-ink:#fff4e4;
+ --image-copy-heading:var(--back-to-top-gold);
+ --image-copy-accent:#f0c47d;
+}
+html body #top.creative-site #main#main.inner-page :is(
+ .svc-card,.production-format-slide,.production-card,.journey-card,.produce-service,
+ .artist-media-card:has(>.artist-media-card-image),.newsroom-news-card:has(img),
+ .directory-discovery .directory-card,.cms-entry:has(>img),
+ .studio-collaborators>li:has(>img),
+ .structuring-formats>article,.coproduction-roles>article,.international-directions>article,.release-roads>article,
+ .leadership-portrait,.leadership-board-profile:has(img),.line-production-planning,.make-format-image
+) {
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ padding:0!important;
+ overflow:visible!important;
+}
+html body #top.creative-site #main#main.inner-page :is(
+ .production-formats-rail,.production-format-photo,.production-card-artwork,.production-card-poster,
+ .produce-service-image,.leadership-board-portrait,.india-editorial-image-window,
+ .structuring-delivery-layout>figure,.coproduction-brief-layout>figure,.international-communication-layout>figure,
+ .finance-gap-photo,.finance-process-photo,.distribution-window-intro>figure,.festival-awards-intro>figure,
+ .newsroom-card-story,.directory-card-image,.directory-open-image,.studio-gallery-media,.showreel-card-screen
+),
+html body #top.creative-site #main#main.inner-page :is(
+ .svc-card,.production-format-slide,.production-card,.artist-media-card,
+ .produce-service,.structuring-formats,.coproduction-roles,.international-directions,.release-roads,
+ .leadership-portrait,.line-production-planning,.make-format-image,.india-editorial-image,
+ .newsroom-news-card,.directory-card,.cms-entry,.studio-gallery-card,.partner-selected-card,.studio-collaborators
+) img {
+ border-radius:0!important;
+}
+html body #top.creative-site #main#main.inner-page :is(
+ .svc-card-content,.production-format-copy,.production-card-copy,.journey-copy,.finance-service-copy,
+ .produce-service-body,.related-showcase-card-copy,.set-related-card-copy,
+ .studio-lifecycle-card:has(>.studio-lifecycle-image)>.studio-lifecycle-copy,
+ .structuring-formats>article>div,.coproduction-roles>article>div,.international-direction-body,.release-road-copy,
+ .leadership-board-profile:has(img)>div,
+ :is(.leadership-portrait,.line-production-planning,.make-format-image,.india-editorial-image)>figcaption,
+ .artist-media-card:has(>.artist-media-card-image)>.artist-media-card-copy,
+ .newsroom-news-card:has(img) .newsroom-card-copy,.directory-discovery .directory-card-info,
+ .engagement-ground-content,.partner-selected-copy,.cms-image-entry-copy,
+ .studio-gallery-card-details,.showreel-card figcaption
+) {
+ --inner-heading-ink:var(--image-copy-ink);
+ --inner-heading-accent:var(--image-copy-accent);
+ background:var(--image-copy-bg)!important;
+ box-shadow:var(--image-copy-shadow)!important;
+ color:var(--image-copy-ink)!important;
+ padding:clamp(16px,2vw,24px)!important;
+ margin-block-start:var(--image-copy-gap);
+
+ & :is(p,strong,time,summary,dt,dd,li,.directory-location,.directory-tags span,.directory-card-foot span,figcaption span){
+  color:var(--image-copy-ink)!important;
+  -webkit-text-fill-color:currentColor!important;
+ }
+
+ & :is(h2,h3,h4) {
+  color:var(--image-copy-heading)!important;
+  -webkit-text-fill-color:currentColor!important;
+ }
+
+ & :is(h2,h3,h4) :is(a,button,span) {
+  color:inherit!important;
+  -webkit-text-fill-color:currentColor!important;
+ }
+
+ &.partner-selected-copy>strong,
+ &:is(.showreel-card figcaption)>strong {
+  color:var(--image-copy-heading)!important;
+  -webkit-text-fill-color:currentColor!important;
+ }
+}
+html body #top.creative-site #main#main.inner-page :is(
+ .svc-card-content,.artist-media-card-copy,.directory-card-info,.cms-image-entry-copy,.studio-gallery-card-details
+) :is(.svc-link,.artist-media-quote,.directory-card-foot button,.line-link,.studio-gallery-watch),
+html body #top.creative-site #main#main.inner-page .engagement-ground-content :is(.call-sheet-unit,.call-sheet-best) {
+ color:var(--image-copy-accent)!important;
+ -webkit-text-fill-color:currentColor!important;
+}
+html body #top.creative-site #main#main.inner-page :is(.production-formats-rail,.svc-cards) {
+ padding-block-end:30px!important;
+}
+html body #top.creative-site #main#main.inner-page .journey-copy {
+ display:flex;
+ flex:1;
+ flex-direction:column;
+ align-items:flex-start;
+ width:100%;
+ min-width:0;
+}
+html body #top.creative-site #main#main.inner-page .newsroom-news-card:has(img)>.newsroom-story-link {
+ margin:12px 0 0;
+}
+html body #top.creative-site #main#main.inner-page :is(
+ .cms-entry>img,.partner-selected-card>img,.journey-stage-art,
+ .related-showcase-grid figure,.set-related-grid figure
+) {
+ margin-block-end:0!important;
+}
+html body #top.creative-site #main#main.inner-page .directory-discovery .directory-card-image {
+ border-bottom:0;
+}
+
+html body #top.creative-site #main#main.inner-page :is(
+ .produce-service-body,.related-showcase-card-copy,.set-related-card-copy
+) :is(.produce-card-link,.line-production-related-link) {
+ color:var(--image-copy-accent)!important;
+ -webkit-text-fill-color:currentColor!important;
+}
+
+html body #top.creative-site #main#main.inner-page :is(
+ .leadership-portrait,.line-production-planning
+),
+html body #top.creative-site #main#main.inner-page :is(
+ .line-production-planning>img,.india-editorial-image,.india-editorial-image-window
+) {
+ clip-path:none!important;
+ filter:none!important;
+}
+html body #top.creative-site #main#main.inner-page :is(
+ .leadership-portrait,.line-production-planning,.india-editorial-image-window
+)::before {
+ content:none!important;
+}
+html body #top.creative-site #main#main.inner-page :is(
+ .leadership-portrait,.line-production-planning,.make-format-image,.india-editorial-image
+)>figcaption>span,
+html body #top.creative-site #main#main.inner-page .release-road-copy .line-link {
+ color:var(--image-copy-accent)!important;
+ -webkit-text-fill-color:currentColor!important;
+}
+
+/* Keep audience sections clear of the section dividers, including their layout wrappers. */
+html body #top.creative-site #main#main.inner-page :is(
+ section#who-its-for,section:has(> .pl-width > .audience-collage)
+) {
+ background:#fff!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+html body #top.creative-site #main#main.inner-page section:has(
+ + section#who-its-for,
+ + section > .pl-width > .audience-collage,
+ + section.audience-collage
+) {
+ border-block-end:0!important;
+}
+html body #top.creative-site #main#main.inner-page section#who-its-for :is(ul,ol,li) {
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+}

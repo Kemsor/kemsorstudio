@@ -27,7 +27,9 @@ html body #top.creative-site #main.inner-page .inner-page-banner {
 }
 .inner-page-banner-media::after {
   content:"";
-  background:linear-gradient(180deg,#10131a24,#10131ad9);
+  background:
+    linear-gradient(to top,rgb(10 8 6 / 80%),rgb(10 8 6 / 48%) 58%,rgb(10 8 6 / 18%)),
+    linear-gradient(110deg,rgb(18 12 6 / 55%),transparent 68%,rgb(176 122 40 / 18%));
 }
 html body #top.creative-site #main.inner-page .inner-page-banner-media img {
   display:block;
@@ -36,10 +38,20 @@ html body #top.creative-site #main.inner-page .inner-page-banner-media img {
   object-fit:cover;
 }
 .inner-page-banner-copy {
+  position:relative;
   width:calc(100% - var(--inner-content-gutter,24px) * 2);
   max-width:var(--inner-content-width,1280px);
   margin-inline:auto;
   text-align:start;
+}
+.inner-page-banner-copy::before {
+  content:"";
+  position:absolute;
+  inset-block:0;
+  inset-inline-start:calc(-1 * clamp(12px,1.5vw,22px));
+  width:clamp(5px,.45vw,7px);
+  background:#d3a33e;
+  pointer-events:none;
 }
 html body #top.creative-site #main#main.inner-page .inner-page-banner h1 {
   max-width:26ch;

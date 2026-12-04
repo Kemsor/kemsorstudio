@@ -38,11 +38,9 @@ html body #top.creative-site #main#main.inner-page .structuring-page #cash-flow 
 html body #top.creative-site #main#main.inner-page .structuring-page .structuring-formats{
  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px;background:none!important;border:0!important;margin-top:28px;
 }
-html body #top.creative-site #main#main.inner-page .structuring-page .structuring-formats>article{
- display:block!important;padding:0!important;background:#fdfbf8!important;overflow:hidden;border:1px solid #e9e0d2!important;border-radius:14px!important;transition:background .2s,border-color .2s;
-}
-html body #top.creative-site #main#main.inner-page .structuring-page .structuring-format-photo{display:block;width:100%;height:150px;object-fit:cover}
-html body #top.creative-site #main#main.inner-page .structuring-page .structuring-formats>article>div{padding:22px}
+html body #top.creative-site #main#main.inner-page .structuring-page .structuring-formats>article{display:flex!important;flex-direction:column;min-width:0;}
+html body #top.creative-site #main#main.inner-page .structuring-page .structuring-format-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:0;object-fit:cover}
+html body #top.creative-site #main#main.inner-page .structuring-page .structuring-formats>article>div{flex:1;width:100%;min-width:0}
 html body #top.creative-site #main#main.inner-page .structuring-page .structuring-formats h3{color:#57351f!important;-webkit-text-fill-color:#57351f!important}
 html body #top.creative-site #main#main.inner-page .structuring-page .structuring-delivery-layout{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:28px;align-items:stretch}
 html body #top.creative-site #main#main.inner-page .structuring-page .structuring-delivery-layout figure{position:relative;min-height:340px;margin:0;overflow:hidden;border-radius:16px}
@@ -61,7 +59,7 @@ html body #top.creative-site #main#main.inner-page .structuring-page .finance-st
 html body #top.creative-site #main#main.inner-page .structuring-page .finance-steps>li::before{content:none!important}
 html body #top.creative-site #main#main.inner-page .structuring-page .finance-steps h3{margin:14px 0 0!important}
 @media(hover:hover){
- html body #top.creative-site #main#main.inner-page .structuring-page :is(.structuring-rows>article,.structuring-formats>article,.structuring-mistakes>li,.finance-steps>li):is(:hover,:focus-within){background:#f8edcf!important;border-color:#c5a15e!important}
+ html body #top.creative-site #main#main.inner-page .structuring-page :is(.structuring-rows>article,.structuring-mistakes>li,.finance-steps>li):is(:hover,:focus-within){background:#f8edcf!important;border-color:#c5a15e!important}
 }
 @media(max-width:1000px){
  html body #top.creative-site #main#main.inner-page .structuring-page :is(.structuring-section-intro,.structuring-delivery-layout){grid-template-columns:1fr;gap:24px}
