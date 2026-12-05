@@ -354,7 +354,7 @@ html body #top.creative-site #main.inner-page .uttarakhand-page :is(.uttarakhand
 }
 
 html body #top.creative-site #main.inner-page .uttarakhand-page .uttarakhand-services {
-  background: #0f2d3b !important;
+  background: #7a6c5b !important;
 }
 
 .uttarakhand-service-list {
@@ -508,7 +508,6 @@ html body #top.creative-site #main.inner-page .uttarakhand-subsidy {
 }
 
 html body #top.creative-site #main#main.inner-page .uttarakhand-page .uttarakhand-faq.standard-faq-simple {
-  --closing-surface: #fff;
   --faq-text: var(--uttarakhand-ink);
   --faq-muted: var(--uttarakhand-muted);
   --faq-line: var(--uttarakhand-line);

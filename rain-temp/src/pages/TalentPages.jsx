@@ -9,7 +9,6 @@ import React,{useEffect,useState} from 'react';
 import {api,siteLink,publicPreview,previewMessage} from '../talent-api';
 import '../talent.css';
 import {useMember} from '../MemberSession';
-import {defaultHeroImages} from '../default-hero-images';
 import './talent-directory.css';
 import './talent-discovery.css';
 import './workspace-light.css';
@@ -44,8 +43,8 @@ function Portrait({person}){
   : <div className="talent-initial" aria-hidden="true">{person.name?.slice(0,1)}</div>;
 }
 const accountTypes = {
- artist: {label:'Artist', role:'artist', description:'Manage your portfolio and casting opportunities.'},
- director: {label:'Director', role:'hirer', description:'For directors, casting teams, producers and other film professionals.'},
+ artist: {label:'Artist', role:'artist'},
+ director: {label:'Director', role:'hirer'},
 };
 const directorDepartment=departments.find(department=>department.roles.some(role=>role.name==='Director'));
 
@@ -56,13 +55,10 @@ function AuthShell({joining,type,children}){
  const account=accountTypes[type];
  const action=joining?'registration':'login';
  const title=account?`${account.label} ${action}`:joining?'Join the talent network':'Member login';
- const heroKey=joining?'join':'login';
- const heroImage=defaultHeroImages[`${heroKey}-${type}`]||defaultHeroImages[heroKey];
- return <><ManagedHero title={title} description={account?.description} image={heroImage} usePageSettings={false}/>
- <section className={`auth-page auth-page-single ${joining?'auth-register':'auth-login'}`}>
+ return <section className={`auth-page auth-page-single ${joining?'auth-register':'auth-login'}`} aria-labelledby="auth-title">
   <div className="auth-panel">
    <a className="auth-back" href={link('talent-hunt')}>Back to Talent Hunt</a>
-   <h2>{account ? (joining?'Create your account':'Sign in') : 'Choose your account type'}</h2>
+   <h1 id="auth-title">{title}</h1>
    {publicPreview&&<p className="talent-notice" role="status">{previewMessage}</p>}
    {joining ? (!account&&<ul className="registration-links">
     {Object.entries(accountTypes).map(([key,option])=><li key={key}><a href={authLink(`join/${key}`)}>{option.label} registration</a></li>)}
@@ -71,7 +67,7 @@ function AuthShell({joining,type,children}){
    </nav>}
    {children}
   </div>
- </section></>;
+ </section>;
 }
 function ProfessionalFields({initialDepartment='',initialRole=''}){
  const [department,setDepartment]=useState(initialDepartment),[specialty,setSpecialty]=useState(initialRole);

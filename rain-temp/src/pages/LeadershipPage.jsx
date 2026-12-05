@@ -1,11 +1,12 @@
 import SectionSubmenu from '../SectionSubmenu';
-import ManagedHero from '../ManagedHero';
+import {InnerPageBanner} from '../ManagedHero';
 import PageBreadcrumbs from '../PageBreadcrumbs';
 import React from 'react';
 import {ArrowRight,Award,Quote,Clapperboard,Film,Video} from 'lucide-react';
 import {CmsText,useCms} from '../CmsContent';
 import StudioImage from '../StudioImage';
-import {cmsDocument} from '../siteContent';
+import {cmsDocument,getSiteModule} from '../siteContent';
+import {removeTrailingTitlePeriods} from '../hero-title';
 import defaults from '../../../shared/leadership-content.json';
 import './leadership-page.css';
 import './leadership-refinement.css';
@@ -14,9 +15,13 @@ export default function LeadershipPage(){
  const {entries}=useCms();
  const board=entries.filter(entry=>entry.type==='team'&&entry.metadata?.board_member===true);
  const suppliedPortrait=content.portrait===defaults.portrait;
+ const {title}=getSiteModule('hero:leadership',{});
+ const heading=removeTrailingTitlePeriods(typeof title==='string'&&title ? title : content.pageTitle);
  return <div className="leadership-page">
-  <ManagedHero title={content.pageTitle} description={content.tagline}
-    breadcrumb={<PageBreadcrumbs page="leadership" label={content.pageTitle}/>}/>
+  <InnerPageBanner className="leadership-banner" headingId="leadership-title"
+    breadcrumb={<PageBreadcrumbs page="leadership" label={content.pageTitle}/>}>
+   <h1 id="leadership-title">{heading}</h1>
+  </InnerPageBanner>
   <SectionSubmenu section="studio" page="leadership"/>
   <div className="leadership-width">
    <section className="leadership-profile" aria-labelledby="founder-name">
