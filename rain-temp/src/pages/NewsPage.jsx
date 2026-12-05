@@ -8,6 +8,8 @@ import {TextLink} from '../PageUI';
 import {CmsText,useCms} from '../CmsContent';
 import {getStudioContacts} from '../studioContact';
 import NewsAlertsForm from '../NewsAlertsForm';
+import ManagedHero from '../ManagedHero';
+import PageBreadcrumbs from '../PageBreadcrumbs';
 import './news-page.css';
 import './newsroom-content.css';
 
@@ -17,7 +19,6 @@ const clean=value=>String(value||'').toLowerCase().replace(/[^a-z]/g,'');
 const categoriesOf=entry=>[...new Set(blogCategoryNames(entry.metadata).map(name=>/^pressreleases?$/.test(clean(name))?'Press Release':name))];
 const categoryOf=entry=>categoriesOf(entry).join(' · ')||'News';
 const date=value=>{if(!value)return '';const time=new Date(value.includes('T')?value:value.replace(' ','T')+'Z');return Number.isNaN(time.getTime())?'':new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:cmsText("NewsPage","dc472cff8d8e6ed9","Asia/Kolkata")}).format(time);};
-const newsUrl = import.meta.env.BASE_URL + 'news/';
 const storyHref = story => studioNewsHref(story.slug, import.meta.env.BASE_URL);
 const sectionAnchors = new Set(['latest','slate-tracker','get-alerts']);
 const publishedNews = entries => entries.filter(entry=>entry.type==='news')
@@ -47,25 +48,24 @@ export function NewsArticlePage() {
  if (!story) return null;
  const {metadata} = story;
  const photo = metadata.article_photo_url;
- return <div className="news-article-page">
-  <a className="news-article-back" href={newsUrl}><span aria-hidden="true">←</span> Back to News</a>
-  <div className="news-article-layout">
-   <article className="news-article" data-story={story.slug}>
-    <header>
+ return <>
+  <ManagedHero title={story.title} description={story.summary} usePageSettings={false}
+   image={story.image_url ? <StudioImage className="news-article-image" data-story={story.slug} src={story.image_url} alt={story.image_alt || ''}/> : undefined}
+   breadcrumb={<PageBreadcrumbs parentPage="news" label={story.title}/>}/>
+  <div className="news-article-page">
+   <div className="news-article-layout">
+    <article className="news-article" data-story={story.slug}>
      <p className="newsroom-story-meta">{categoryOf(story)}{story.published_at && <> · <time dateTime={story.published_at}>{date(story.published_at)}</time></>}</p>
-     <h1>{story.title}</h1>
-     {story.summary && <p className="news-story-summary">{story.summary}</p>}
-    </header>
-    {story.image_url && <StudioImage className="news-article-banner" src={story.image_url} alt={story.image_alt || ''} fetchPriority="high"/>}
-    <div className="news-article-body">
-     <CmsText text={story.body} richText={metadata.rich_text}/>
-     {typeof photo==='string' && /^\/media\/\d+$/.test(photo) && <figure className="news-story-photo"><StudioImage src={photo} alt={metadata.article_photo_alt || ''} loading="lazy"/></figure>}
-     {metadata.pdf_url && <a className="line-link" href={metadata.pdf_url} target="_blank" rel="noopener noreferrer">{cmsText("NewsPage","052e6db4727e5920","Download PDF")}</a>}
-    </div>
-   </article>
-   <RelatedNews story={story} entries={entries} connected={connected}/>
+     <div className="news-article-body">
+      <CmsText text={story.body} richText={metadata.rich_text}/>
+      {typeof photo==='string' && /^\/media\/\d+$/.test(photo) && <figure className="news-story-photo"><StudioImage src={photo} alt={metadata.article_photo_alt || ''} loading="lazy"/></figure>}
+      {metadata.pdf_url && <a className="line-link" href={metadata.pdf_url} target="_blank" rel="noopener noreferrer">{cmsText("NewsPage","052e6db4727e5920","Download PDF")}</a>}
+     </div>
+    </article>
+    <RelatedNews story={story} entries={entries} connected={connected}/>
+   </div>
   </div>
- </div>;
+ </>;
 }
 export function NewsPage() {
  const {entries,settings,connected}=useCms();
@@ -88,6 +88,7 @@ export function NewsPage() {
  return <div className="newsroom-content-page">
   <div className="newsroom-editorial newsroom-shell">
    <header className="newsroom-masthead">
+    <PageBreadcrumbs page="news"/>
     <div>
      <h1>News</h1>
      <p>{cmsText("NewsPage","50124190bcda2e88","Announcements and production updates from KEMSOR Studios.")}</p>

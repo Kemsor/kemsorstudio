@@ -4,6 +4,7 @@ import {useCms} from '../CmsContent';
 import {fetchShowreels,legacyShowreels,showreelClip} from '../showreels';
 import SiteIcon from '../SiteIcon';
 import StudioClipViewer from '../StudioClipViewer';
+import ManagedHero from '../ManagedHero';
 import './showreel-page.css';
 
 const postedAtFormat=new Intl.DateTimeFormat('en-IN',{
@@ -58,10 +59,9 @@ export default function ShowreelPage(){
   setPage(next);
   document.getElementById('showreel-library-title')?.focus();
  };
- return <div className="showreel-library">
-  <header className="showreel-library-header">
-   <h1 id="showreel-library-title" tabIndex={-1}>Kemsor Showreel</h1>
-  </header>
+ return <>
+  <ManagedHero heading={<h1 id="showreel-library-title" tabIndex={-1}>Kemsor Showreel</h1>}/>
+  <div className="showreel-library">
   {error?<div role="alert"><p>Could not load the showreels.</p><button type="button" onClick={()=>{setError(false);setRetry(retry+1);}}>Try again</button></div>
    :!result?<p role="status">Loading showreels…</p>
    :!clips.length?<p role="status">No showreels are currently published.</p>
@@ -72,5 +72,6 @@ export default function ShowreelPage(){
    <span>Page {page}</span>
    <button type="button" disabled={!result.hasMore} onClick={()=>changePage(page+1)}>Next</button>
   </nav>}
- </div>;
+  </div>
+ </>;
 }

@@ -39,16 +39,8 @@ html body #top.creative-site #main.inner-page .studio-introduction #about-who-ti
  font-size:clamp(26px,3.1vw,43px)!important;
 }
 
-/* Give the existing studio portrait and opening copy a distinct scale. */
-html body #top.creative-site #main#main.inner-page .studio-about .inner-page-banner {
-  min-height: clamp(18rem, 33vw, 33rem);
-}
 .studio-about .inner-page-banner-media::after {
-  background: linear-gradient(180deg, #2019131a, #201913b8), linear-gradient(90deg, #20191354, transparent 75%);
-}
-html body #top.creative-site #main#main.inner-page .studio-about .inner-page-banner h1 {
-  max-width: 24ch;
-  font-size: clamp(2rem, 4vw, 3.75rem) !important;
+  background: linear-gradient(180deg, #2019131a, #201913e6), linear-gradient(90deg, #20191354, transparent 75%);
 }
 .studio-introduction .studio-copy { max-width: 63ch; }
 

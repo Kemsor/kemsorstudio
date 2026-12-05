@@ -30,9 +30,9 @@ export default function SitemapPage(){
   <ManagedHero
    title={`${cmsText("SitemapPage","18c381d77aee0894","Every story starts")} ${cmsText("SitemapPage","c561d6b1dc802ca1","somewhere.")}`}
    description={cmsText("SitemapPage","143679fba8d1daa7","Browse KEMSOR’s studio pages, productions, services and contact information.")}
+   breadcrumb={<PageBreadcrumbs page="sitemap"><nav className="sitemap-breadcrumb" aria-label="Breadcrumb"><a href="/">{cmsText("SitemapPage","81c8f5452458841b","KEMSOR Studios")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("SitemapPage","e25ab3f12f51d26b","Sitemap")}</span></nav></PageBreadcrumbs>}
   />
   <div className="sitemap-page">
-  <PageBreadcrumbs page="sitemap"><nav className="sitemap-breadcrumb" aria-label="Breadcrumb"><a href="/">{cmsText("SitemapPage","81c8f5452458841b","KEMSOR Studios")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("SitemapPage","e25ab3f12f51d26b","Sitemap")}</span></nav></PageBreadcrumbs>
   <section className="sitemap-directory" aria-labelledby="sitemap-directory-title">
    <div className="sitemap-tools"><div><p className="sitemap-eyebrow">{cmsText("SitemapPage","cdab283e80ca97a5","THE COMPLETE PICTURE")}</p><h2 id="sitemap-directory-title">{cmsText("SitemapPage","830898ef792f0200","Explore the website")}</h2></div><div className="sitemap-search"><Search size={19} aria-hidden="true"/><label className="sitemap-sr-only" htmlFor="sitemap-search">{cmsText("SitemapPage","53a2954559648f7f","Search pages and sections")}</label><input id="sitemap-search" type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Find a page or section…" autoComplete="off"/>{query&&<button type="button" onClick={()=>setQuery('')}>{cmsText("SitemapPage","21156b2fde2d2432","Clear")}</button>}</div></div>
    <nav className="sitemap-jumps" aria-label="Sitemap sections">{visible.map(group=><a key={group.id} href={`#${group.id}`}>{group.title}<ArrowRight size={13} aria-hidden="true"/></a>)}</nav>

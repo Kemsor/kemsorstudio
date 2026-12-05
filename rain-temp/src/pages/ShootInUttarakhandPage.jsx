@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import FaqPanel from '../FaqPanel';
-import PageBreadcrumbs from '../PageBreadcrumbs';
+import {InnerPageBanner} from '../ManagedHero';
 import PhotoGalleryViewer from '../PhotoGalleryViewer';
 import SiteIcon from '../SiteIcon';
 import StudioImage from '../StudioImage';
@@ -101,15 +101,27 @@ function ShootActions() {
   </div>;
 }
 
-function LocationPhoto({name, sizes}) {
-  return <figure className={`uttarakhand-photo uttarakhand-photo--${name}`}>
-    <StudioImage
-      src={`${photoPath}${name}-1120.webp`}
-      srcSet={`${photoPath}${name}-640.webp 640w, ${photoPath}${name}-1120.webp 1120w`}
-      sizes={sizes}
-      alt={photos[name].alt}
-    />
-    <figcaption>{photos[name].caption}</figcaption>
+function LocationPhoto({name, sizes, children}) {
+  const {alt, caption} = photos[name];
+  const photoClass = `uttarakhand-photo uttarakhand-photo--${name}`;
+  const image = <StudioImage
+    src={`${photoPath}${name}-1120.webp`}
+    srcSet={`${photoPath}${name}-640.webp 640w, ${photoPath}${name}-1120.webp 1120w`}
+    sizes={sizes}
+    alt={alt}
+  />;
+
+  if (!children) return <figure className={photoClass}>
+    {image}
+    <figcaption>{caption}</figcaption>
+  </figure>;
+
+  return <figure className="uttarakhand-location">
+    <div className={photoClass}>{image}</div>
+    <figcaption className="uttarakhand-gallery-copy">
+      <span className="uttarakhand-photo-label">{caption}</span>
+      {children}
+    </figcaption>
   </figure>;
 }
 
@@ -141,45 +153,42 @@ function MoreLocationPhotos() {
 export default function ShootInUttarakhandPage() {
   const hero = getSiteModule(`hero:${page}`, {});
   return <div className="uttarakhand-page">
-    <section className="inner-page-banner uttarakhand-hero" aria-labelledby="uttarakhand-title">
-      <figure className="inner-page-banner-media">
-        <StudioImage
+    <InnerPageBanner className="uttarakhand-hero" headingId="uttarakhand-title" media={
+      <StudioImage
           src={hero.image || `${photoPath}foothill-lake-1280.webp`}
           srcSet={hero.image ? undefined : `${photoPath}foothill-lake-768.webp 768w, ${photoPath}foothill-lake-1280.webp 1280w, ${photoPath}foothill-lake-2070.webp 2070w`}
           alt={hero.image ? hero.imageAlt || '' : 'A lake winding between forested foothills and distant mountain ridges'}
           sizes="100vw"
           fetchPriority="high"
-        />
-      </figure>
-      <div className="inner-page-banner-copy">
-        <h1 id="uttarakhand-title">{hero.title || cmsText("ShootInUttarakhandPage","hero-title","Film Shooting in Uttarakhand · Line Production & Fixer Services")}</h1>
-        <p className="uttarakhand-display">{cmsText("ShootInUttarakhandPage","4a6208963d1a335e","The Himalaya, ready for your camera.")}</p>
-        <p className="uttarakhand-lead">{hero.description || cmsText("ShootInUttarakhandPage","hero-description",heroDescription)}</p>
-        <ShootActions/>
-      </div>
-    </section>
+      />
+    }>
+      <h1 id="uttarakhand-title">{hero.title || cmsText("ShootInUttarakhandPage","hero-title","Film Shooting in Uttarakhand · Line Production & Fixer Services")}</h1>
+      <p className="uttarakhand-display inner-page-banner-title">{cmsText("ShootInUttarakhandPage","4a6208963d1a335e","The Himalaya, ready for your camera.")}</p>
+      <p className="uttarakhand-lead">{hero.description || cmsText("ShootInUttarakhandPage","hero-description",heroDescription)}</p>
+      <ShootActions/>
+    </InnerPageBanner>
     <div className="uttarakhand-trust">
       <ul className="uttarakhand-width" aria-label="Production at a glance">
-        {trust.map((item, index) => <li key={item}><SiteIcon name={['globe', 'location', 'script', 'people'][index]} size={19}/>{item}</li>)}
+        {trust.map((item, index) => <li key={item}>
+          <SiteIcon name={['globe', 'location', 'script', 'people'][index]} size={19}/>
+          <span>{item}</span>
+        </li>)}
       </ul>
     </div>
 
     <section className="uttarakhand-width uttarakhand-locations" aria-labelledby="uttarakhand-locations">
-      <PageBreadcrumbs page={page}/>
       <div className="uttarakhand-section-heading">
         <h2 id="uttarakhand-locations">{cmsText("ShootInUttarakhandPage","fadbfd7e0665850a","Shooting locations in Uttarakhand")}</h2>
         <p>{cmsText("ShootInUttarakhandPage","809c688f1a4414fd","Four landscapes, one production base. Every location here sits within a day of Dehradun.")}</p>
       </div>
       <div className="uttarakhand-gallery">
-        {locations.map(([title, places, description], index) => <article key={title}>
-          <LocationPhoto name={['himalayan-summits', 'ganga-temples', 'hill-town-lake', 'jim-corbett'][index]}
-            sizes="(max-width: 540px) calc(100vw - 40px), (max-width: 1300px) 45vw, 590px"/>
-          <div className="uttarakhand-gallery-copy">
-            <h3>{title}</h3>
-            <p className="uttarakhand-places">{places}</p>
-            <p>{description}</p>
-          </div>
-        </article>)}
+        {locations.map(([title, places, description], index) => <LocationPhoto key={title}
+          name={['himalayan-summits', 'ganga-temples', 'hill-town-lake', 'jim-corbett'][index]}
+          sizes="(max-width: 540px) calc(100vw - 40px), (max-width: 1300px) 45vw, 590px">
+          <h3>{title}</h3>
+          <p className="uttarakhand-places">{places}</p>
+          <p>{description}</p>
+        </LocationPhoto>)}
       </div>
       <MoreLocationPhotos/>
     </section>

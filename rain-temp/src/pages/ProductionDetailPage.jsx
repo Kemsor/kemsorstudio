@@ -1,5 +1,7 @@
 import React from 'react';
-import {ArrowLeft,ArrowUpRight,Play} from 'lucide-react';
+import {ArrowUpRight,Play} from 'lucide-react';
+import {InnerPageBanner} from '../ManagedHero';
+import PageBreadcrumbs from '../PageBreadcrumbs';
 import {ProductionCredits,ProductionRights,ProductionMedia,ProductionEvents} from '../ProductionExtras';
 import ProductionGallery from '../ProductionGallery';
 import {CmsText} from '../CmsContent';
@@ -38,20 +40,13 @@ export default function ProductionDetailPage(){
  const sections=[record.summary&&hasOverview&&['overview','Overview'],hasCredits&&['credits','Credits'],hasMedia&&['media','Media'],hasEvents&&['events','Awards & screenings'],hasRights&&['availability','Availability'],hasPress&&['press','Press kit']].filter(Boolean);
 
  return <article className="production-feature">
-  <header className="pf-hero">
-   <div className="pf-shell">
+  <InnerPageBanner className="pf-hero" headingId="production-title"
+   breadcrumb={<PageBreadcrumbs parentPage="productions" label={record.title}/>}>
     {record.privatePreview&&<p className="pf-preview-label">Private website preview · <a href={`/admin/content/${record.id}`}>Back to editor</a></p>}
-    <a className="pf-back" href="/productions/"><ArrowLeft size={17} aria-hidden="true"/> All productions</a>
     <div className={artwork?'pf-hero-grid':'pf-hero-grid pf-hero-text-only'}>
-     {artwork&&<figure className="pf-artwork">
-      <a href={artwork} target="_blank" rel="noopener noreferrer" aria-label={`View full artwork for ${record.title}`}>
-       <img src={artwork} alt={poster?.alt||record.image_alt||`Poster for ${record.title}`} fetchPriority="high" decoding="async"/>
-       <span className="pf-artwork-open" aria-hidden="true"><ArrowUpRight size={19}/></span>
-      </a>
-     </figure>}
      <div className="pf-intro">
       <div className="pf-meta">{meta.format&&<span>{meta.format}</span>}{status&&<span className="pf-status"><span aria-hidden="true"/>{status}</span>}</div>
-      <h1>{record.title}</h1>
+      <h1 id="production-title">{record.title}</h1>
       {facts.length>0&&<dl className="pf-facts">{facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
       {record.summary?<p className="pf-logline">{record.summary}</p>:hasOverview&&<CmsText richText={meta.rich_text} text={record.body}/>}
       {release&&<p className="pf-release">{release}</p>}
@@ -61,9 +56,14 @@ export default function ProductionDetailPage(){
        {hasPress&&<a className="pf-action-secondary" href="#press">Press kit <ArrowUpRight size={16} aria-hidden="true"/></a>}
       </div>}
      </div>
+     {artwork&&<figure className="pf-artwork">
+      <a href={artwork} target="_blank" rel="noopener noreferrer" aria-label={`View full artwork for ${record.title}`}>
+       <img src={artwork} alt={poster?.alt||record.image_alt||`Poster for ${record.title}`} fetchPriority="high" decoding="async"/>
+       <span className="pf-artwork-open" aria-hidden="true"><ArrowUpRight size={19}/></span>
+      </a>
+     </figure>}
     </div>
-   </div>
-  </header>
+  </InnerPageBanner>
   {sections.length>1&&<nav className="pf-section-nav" aria-label="Production sections"><div className="pf-shell">
    {sections.map(([id,label])=><a key={id} href={`#${id}`}>{label}</a>)}
   </div></nav>}

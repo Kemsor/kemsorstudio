@@ -29,10 +29,8 @@ export function EditorialHero({page='studio',heading,title,accent,description,im
   const backdrop=typeof image==='string'
     ?<StudioImage mediaSlot="EditorialPage-1" src={image} alt={alt||''} fetchPriority="high" decoding="async"/>
     :image;
-  return <>
-    <ManagedHero heading={heading} title={accent&&typeof title==='string'&&title.endsWith(',')?`${title} ${accent}`:title} description={description} image={backdrop} id={id}/>
-    <PageBreadcrumbs page={page}>{breadcrumb}</PageBreadcrumbs>
-  </>;
+  return <ManagedHero heading={heading} title={accent&&typeof title==='string'&&title.endsWith(',')?`${title} ${accent}`:title} description={description} image={backdrop} id={id}
+    breadcrumb={<PageBreadcrumbs page={page}>{breadcrumb}</PageBreadcrumbs>}/>;
 }
 
 function ServiceAccordion({ list }) {

@@ -15,8 +15,8 @@ export default function LeadershipPage(){
  const board=entries.filter(entry=>entry.type==='team'&&entry.metadata?.board_member===true);
  const suppliedPortrait=content.portrait===defaults.portrait;
  return <div className="leadership-page">
-  <ManagedHero title={content.pageTitle} description={content.tagline}/>
-  <PageBreadcrumbs page="leadership"><nav className="leadership-breadcrumb" aria-label="Breadcrumb"><a href="/">KEMSOR Studios</a><span aria-hidden="true">/</span><a href="/about/">Studio</a><span aria-hidden="true">/</span><span aria-current="page">{content.pageTitle}</span></nav></PageBreadcrumbs>
+  <ManagedHero title={content.pageTitle} description={content.tagline}
+    breadcrumb={<PageBreadcrumbs page="leadership" label={content.pageTitle}/>}/>
   <SectionSubmenu section="studio" page="leadership"/>
   <div className="leadership-width">
    <section className="leadership-profile" aria-labelledby="founder-name">

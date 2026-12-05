@@ -22,8 +22,9 @@ export default function PageVisuals({page,children}){
  const root=Children.only(children);
  const childrenList=Children.toArray(root.props.children);
  const breadcrumb=childrenList.find(node=>isValidElement(node)&&node.props['aria-label']==='Breadcrumb');
- const arranged=childrenList.filter(node=>node!==breadcrumb).flatMap(node=>
+ const arranged=childrenList.filter(node=>node!==breadcrumb).map(node=>
   isValidElement(node)&&classes(node).split(/\s/).includes('inner-hero')
-   ? [<ManagedHero key="managed-hero">{node}</ManagedHero>,<PageBreadcrumbs key="page-breadcrumbs" page={page}>{breadcrumb}</PageBreadcrumbs>] : [node]);
+   ? <ManagedHero key="managed-hero" breadcrumb={<PageBreadcrumbs page={page}>{breadcrumb}</PageBreadcrumbs>}>{node}</ManagedHero>
+   : node);
  return walk(cloneElement(root,{className:`${classes(root)} service-page-layout`,'data-service-page':page},arranged));
 }

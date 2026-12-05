@@ -1,14 +1,7 @@
-html body #top.creative-site.site-page-services #main#main.inner-page{padding-top:0!important}
 .services-overview{--svc-dark:#151210;--svc-gold:#e8b969;--svc-paper:#f7f3eb;--svc-line:#dcd3c5;--svc-ink:#211c17;--svc-gutter:clamp(20px,4.5vw,64px);--svc-section-space:clamp(32px,4.5vw,64px);color:var(--svc-ink);background:var(--svc-paper)}
 .svc-shell{max-width:1440px;margin-inline:auto;padding-inline:var(--svc-gutter);width:100%;box-sizing:border-box}
 .services-overview :is([id]){scroll-margin-top:105px}
-.svc-hero{--inner-type-page:clamp(42px,6.8vw,104px);position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(420px,43vw,620px);padding-block:calc(var(--site-header-height,88px) + var(--svc-section-space)) var(--svc-section-space);background:var(--svc-dark)}
-.svc-hero-image,.svc-hero::after{position:absolute;inset:0;height:100%;width:100%;z-index:-2}
-.svc-hero-image{object-fit:cover;object-position:60% 44%}
-.svc-hero::after{content:"";z-index:-1;background:linear-gradient(90deg,#120f0def 6%,#120f0dd9 30%,#120f0d70 67%,#120f0d32),linear-gradient(0deg,#120f0dd9,transparent 57%)}
-.svc-hero-copy{max-width:660px}
-html body #top.creative-site #main .services-overview .svc-hero h1{margin:0!important;color:#fff7e9!important;-webkit-text-fill-color:#fff7e9!important;letter-spacing:-.065em!important;text-wrap:balance;overflow-wrap:anywhere}
-html body #top.creative-site #main .services-overview .svc-hero p{color:#f3e7d8!important;font-size:clamp(16px,2vw,21px)!important;line-height:1.6;max-width:44ch;margin:22px 0 0}
+.svc-hero-image{object-position:60% 44%}
 .svc-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .svc-button{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:11px 16px;border:1px solid var(--svc-gold);border-radius:6px;background:var(--svc-gold);color:#21180e;font-weight:700;font-size:14px;text-decoration:none}
 .svc-button:hover{background:#f4d296}
@@ -69,7 +62,6 @@ html body #top.creative-site.site-page-services #main#main.inner-page .svc-conta
 }
 @media(max-width:640px){
  .svc-hero-image{object-position:63% center}
- .svc-hero::after{background:linear-gradient(90deg,#120f0ded,#120f0d7c),linear-gradient(0deg,#120f0de8,transparent)}
  .svc-cards{--svc-card-gap:14px;grid-auto-columns:88%}
 }
 @media(prefers-reduced-motion:reduce){

@@ -3,6 +3,7 @@ import {ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Plus} f
 import {cmsText,cmsData,getSiteModule} from '../siteContent';
 import StudioImage from '../StudioImage';
 import ProduceProcess from '../ProduceProcess';
+import {InnerPageBanner} from '../ManagedHero';
 import './services-page.css';
 
 const chapters = cmsData(()=>([
@@ -202,19 +203,16 @@ export function ServicesPage(){
  const heroImage=hero.image||defaultHeroImage;
  const heroAlt=hero.imageAlt??(hero.image?'':'Sunlit stone colonnade on a city street');
  return <div className="services-overview">
-  <section className="svc-hero" aria-labelledby="services-title">
+  <InnerPageBanner className="svc-hero" headingId="services-title" media={
    <StudioImage className="svc-hero-image" src={heroImage} alt={heroAlt} altOverride={hero.image?heroAlt:undefined} fetchPriority="high" sizes="100vw"/>
-   <div className="svc-shell svc-hero-inner">
-    <div className="svc-hero-copy">
-     <h1 id="services-title">{hero.title||'Capabilities'}</h1>
-     <p>{hero.description||cmsText("ServicesPage","d4f6a4c09e605d72","Financing, locations, casting, crew, production and post. Practical support for the decisions and details that make a shoot work.")}</p>
-     <div className="svc-actions">
-      <a className="svc-button" href="#capabilities">Explore capabilities <ArrowDown size={17} aria-hidden="true"/></a>
-      <a className="svc-button svc-button-outline" href={projectBrief}>Start a project <ArrowUpRight size={17} aria-hidden="true"/></a>
-     </div>
-    </div>
+  }>
+   <h1 id="services-title">{hero.title||'Capabilities'}</h1>
+   <p>{hero.description||cmsText("ServicesPage","d4f6a4c09e605d72","Financing, locations, casting, crew, production and post. Practical support for the decisions and details that make a shoot work.")}</p>
+   <div className="svc-actions">
+    <a className="svc-button" href="#capabilities">Explore capabilities <ArrowDown size={17} aria-hidden="true"/></a>
+    <a className="svc-button svc-button-outline" href={projectBrief}>Start a project <ArrowUpRight size={17} aria-hidden="true"/></a>
    </div>
-  </section>
+  </InnerPageBanner>
 
   <div className="svc-shell svc-content">
    <section id="capabilities" aria-labelledby="capabilities-title">

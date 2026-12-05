@@ -1,4 +1,3 @@
-import PageBreadcrumbs from '../PageBreadcrumbs';
 import SiteIcon from '../SiteIcon';
 import ManagedHero from '../ManagedHero';
 import {useCms} from '../CmsContent';
@@ -76,7 +75,6 @@ function FilmDesk({user,loading=false,settings,demo=false,visitorSetup,onVisitor
  const goal=filmDeskGoals.find(item=>item.id===project?.onboarding?.objective),tool=filmDeskTools.find(([key])=>key===active),reviewed=project&&project.reviewed_revision===project.revision&&!dirty,nonempty=filmDeskTools.filter(([key])=>project?.plan?.[key]?.trim());
  return <div className={user ? "filmdesk-page fd-member" : "filmdesk-page"}>
   <ManagedHero title={demo?"FilmDesk demo":"FilmDesk"} description={demo?"Build a production plan with a fictional brief, then review, export and simulate a studio submission.":"Develop your story, organise the work across departments, and review what’s ready to share."} image="/assets/supplied/page-refresh/creative-project-planning-960.webp" id="fd-title"/>
-  <PageBreadcrumbs page="script-to-production"/>
   <div className="fd-main">
    {demo?<aside className="fd-notice">
     <strong>Demo mode</strong> · Sample research, rates and availability are fictional. Projects and simulated submissions are saved in this browser.

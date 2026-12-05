@@ -1,4 +1,5 @@
-import React, {Children, cloneElement, isValidElement} from 'react';
+import React, {Children, cloneElement, isValidElement, useId} from 'react';
+import PageBreadcrumbs from './PageBreadcrumbs';
 import StudioImage from './StudioImage';
 import {defaultHeroImages} from './default-hero-images';
 import {currentPageContentKey,getSiteModule} from './siteContent';
@@ -40,14 +41,24 @@ function resolveAsset(url) {
   return base!=='/'&&url.startsWith('/')&&!url.startsWith(base)?base+url.slice(1):url;
 }
 
-export default function ManagedHero({children, heading, title, description, image, id, usePageSettings=true}) {
+export function InnerPageBanner({headingId, className, media, breadcrumb, children}) {
+  return <section className={className ? `inner-page-banner ${className}` : 'inner-page-banner'} aria-labelledby={headingId}>
+    {media&&<div className="inner-page-banner-media">{media}</div>}
+    <div className="inner-page-banner-copy">{children}</div>
+    {breadcrumb ?? <PageBreadcrumbs page={document.body.dataset.page}/>}
+  </section>;
+}
+
+export default function ManagedHero({children, heading, title, description, image, id, breadcrumb, usePageSettings=true}) {
+  const fallbackId=useId();
   const source=children?Children.only(children):null;
   const authored=source?authoredBanner(source):{};
   const pageKey=usePageSettings?currentPageContentKey():null;
   const settings=pageKey?getSiteModule(`hero:${pageKey}`,{}):{};
   const titleText=removeTrailingTitlePeriods(copyText(settings.title||title||mainHeading(heading||authored.heading))).replace(/\s+/g,' ');
   const descriptionText=copyText(settings.description||description||authored.description).replace(/\s+/g,' ').trim();
-  const headingId=id||heading?.props.id||authored.heading?.props.id;
+  const authoredHeading=heading||authored.heading;
+  const headingId=id||authoredHeading?.props?.id||fallbackId;
   const backdrop=image||authored.image||defaultHeroImages[pageKey];
   const media=settings.image
     ?<img src={resolveAsset(settings.image)} alt={settings.imageAlt||''} fetchPriority="high"/>
@@ -55,11 +66,8 @@ export default function ManagedHero({children, heading, title, description, imag
       ?<StudioImage src={backdrop} alt="" fetchPriority="high" sizes="100vw"/>
       :isValidElement(backdrop)?cloneElement(backdrop,{sizes:'100vw',fetchPriority:'high'}):null;
 
-  return <section className="inner-page-banner" aria-labelledby={headingId}>
-    {media&&<div className="inner-page-banner-media">{media}</div>}
-    <div className="inner-page-banner-copy">
-      <h1 id={headingId}>{titleText}</h1>
-      {descriptionText&&<p>{descriptionText}</p>}
-    </div>
-  </section>;
+  return <InnerPageBanner headingId={headingId} media={media} breadcrumb={breadcrumb}>
+    <h1 id={headingId} tabIndex={authoredHeading?.props?.tabIndex}>{titleText}</h1>
+    {descriptionText&&<p>{descriptionText}</p>}
+  </InnerPageBanner>;
 }

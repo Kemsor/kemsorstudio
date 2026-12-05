@@ -1,4 +1,4 @@
-import ManagedHero from '../ManagedHero';
+import ManagedHero, {InnerPageBanner} from '../ManagedHero';
 import CastingCalls from '../CastingCalls';
 import PageBreadcrumbs from '../PageBreadcrumbs';
 import StudioImage from '../StudioImage';
@@ -135,8 +135,9 @@ export function FindTalentPage(){
  if(loading)return <p className="talent-section" role="status">Checking your session…</p>;
  if(!user){
   const next=directoryDestination(id);
-  return <section className="talent-gate" aria-labelledby="talent-gate-title">
-   <div className="talent-gate-panel">
+  return <InnerPageBanner headingId="talent-gate-title" media={
+   <StudioImage src="/assets/stills/find-talent-team-1920.webp" alt="" fetchPriority="high" sizes="100vw"/>
+  }>
     <h1 id="talent-gate-title">Talent Hunt</h1>
     <p>Log in or create an account to browse artists, search by craft and view profiles.</p>
     {publicPreview&&<p role="status">{previewMessage}</p>}
@@ -144,8 +145,7 @@ export function FindTalentPage(){
      <a className="talent-button" href={authLink('login',next)}>Log in</a>
      <a className="talent-gate-signup" href={authLink('join',next)}>Sign up</a>
     </div>
-   </div>
-  </section>;
+  </InnerPageBanner>;
  }
  return id?<TalentProfilePage key={id} id={id}/>:<TalentDirectoryPage/>;
 }
@@ -185,7 +185,8 @@ function TalentProfilePage({id}){
   }catch(error){setError(error.message);}finally{setBusy(false);}
  }
  return <>
-  <ManagedHero title={person?.name||'Talent profile'} description={person?.profession} usePageSettings={false}/>
+  <ManagedHero title={person?.name||'Talent profile'} description={person?.profession} usePageSettings={false}
+    breadcrumb={<PageBreadcrumbs label={person?.name||'Talent profile'} parentPage="talent-hunt"/>}/>
   <div className="talent-directory directory-workspace talent-profile-page">
    <header className="directory-heading">
     <div><a className="talent-profile-back" href={directoryPath}><SiteIcon name="arrow-left" size={16}/>Back to Talent Hunt</a></div>
@@ -247,7 +248,6 @@ function TalentDirectoryPage(){
  const openProfile=person=>location.assign(directoryDestination(person.id));
  return <div className="talent-directory directory-workspace directory-discovery">
   <ManagedHero title="Talent Hunt" description="Search by discipline, location and language." image="/assets/stills/find-talent-team-1920.webp" usePageSettings={false}/>
-  <PageBreadcrumbs page="talent-hunt"/>
   <section className="directory-content" id="talent-results">
    <form className="directory-filters" onSubmit={event=>{event.preventDefault();search();}}>
     <Field label="Search talent" name="q" placeholder="Name or skill…" value={filters.q} onChange={event=>setFilters({...filters,q:event.target.value})}/>

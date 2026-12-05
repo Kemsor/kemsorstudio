@@ -2,6 +2,8 @@ import React,{useEffect,useState} from 'react';
 import CastingApplicationForm from '../CastingApplicationForm';
 import {CastingPostedAt,castingApplicationStatus,formatCastingDate} from '../CastingCalls';
 import {CTA,TextLink} from '../PageUI';
+import ManagedHero from '../ManagedHero';
+import PageBreadcrumbs from '../PageBreadcrumbs';
 import '../casting-calls.css';
 
 export default function CastingCallPage(){
@@ -31,12 +33,13 @@ export default function CastingCallPage(){
   const frame=requestAnimationFrame(()=>document.getElementById('apply')?.scrollIntoView({block:'start'}));
   return ()=>cancelAnimationFrame(frame);
  },[canApply]);
- return <div className="casting-detail">
+ return <>
+  {call&&!error&&<ManagedHero title={call.title} description={call.summary} usePageSettings={false}
+   breadcrumb={<PageBreadcrumbs label={call.title} parentPage="casting"/>}/>}
+  <div className="casting-detail">
   <TextLink href="/produce/casting/#casting-calls">Back to casting calls</TextLink>
   {error?<h1>{error}</h1>:!call?<p role="status">Loading casting call…</p>:<>
    <header className="casting-detail-header">
-    <h1>{call.title}</h1>
-    <p>{call.summary}</p>
     <dl>
      <div><dt>Location</dt><dd>{call.location}</dd></div>
      {call.published_at&&<div><dt>Posted</dt><dd><CastingPostedAt value={call.published_at}/></dd></div>}
@@ -65,5 +68,6 @@ export default function CastingCallPage(){
     {!settings?<p role="status">Loading application form…</p>:settings.unavailable?<p role="alert">The application form could not load. Please refresh to try again.</p>:<CastingApplicationForm call={call} settings={settings}/>}
    </section>}
   </>}
- </div>;
+  </div>
+ </>;
 }

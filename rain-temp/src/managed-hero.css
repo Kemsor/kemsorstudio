@@ -2,20 +2,32 @@ html body #top.creative-site #main#main.inner-page:has(.inner-page-banner) {
   padding-top:var(--inner-nav-bottom,var(--site-header-height,72px)) !important;
   padding-inline:0;
 }
-html body #top.creative-site #main.inner-page .inner-page-banner {
-  --inner-type-page:min(34px, calc(max(2rem, 4vw) - 12px));
+html body #top.creative-site #main#main.inner-page .inner-page-banner {
+  --inner-banner-title-size:clamp(2.65rem,5vw,4.6rem);
   position:relative;
   isolation:isolate;
   display:grid;
-  align-items:end;
+  grid-template-rows:1fr auto;
+  gap:18px;
+  align-items:center;
   width:100%;
   max-width:none;
-  min-height:clamp(18rem,27vw,26rem);
+  min-height:clamp(28rem,44vw,40rem);
   margin:0;
-  padding:3rem 0 clamp(1.75rem,3.2vw,3rem);
+  padding:clamp(42px,6vw,86px) 0 22px;
   overflow:hidden;
   background-color:#1d2027!important;
   color:#fffaf0;
+}
+html body #top.creative-site #main#main.inner-page .inner-page-banner > .page-breadcrumb-row {
+  padding-block:0;
+}
+html body #top.creative-site #main#main.inner-page .inner-page-banner .page-breadcrumb-row > nav[aria-label="Breadcrumb"] > a {
+  color:#f3cf8a!important;
+}
+html body #top.creative-site #main#main.inner-page .inner-page-banner .page-breadcrumb-row > nav[aria-label="Breadcrumb"] > span {
+  color:#fffaf0!important;
+  overflow-wrap:anywhere;
 }
 .inner-page-banner-media,.inner-page-banner-media::after {
   position:absolute;
@@ -53,15 +65,20 @@ html body #top.creative-site #main.inner-page .inner-page-banner-media img {
   background:#d3a33e;
   pointer-events:none;
 }
-html body #top.creative-site #main#main.inner-page .inner-page-banner h1 {
+html body #top.creative-site #main#main.inner-page .inner-page-banner :is(h1,.inner-page-banner-title) {
   max-width:26ch;
   margin:0;
   color:#fffaf0!important;
   -webkit-text-fill-color:#fffaf0!important;
+  font-family:Manrope,Inter,sans-serif!important;
+  font-size:var(--inner-banner-title-size)!important;
+  font-weight:600!important;
+  letter-spacing:-.05em!important;
   line-height:1.08!important;
   text-wrap:balance;
+  overflow-wrap:anywhere;
 }
-html body #top.creative-site #main#main.inner-page .inner-page-banner p {
+html body #top.creative-site #main#main.inner-page .inner-page-banner p:where(:not(.inner-page-banner-title)) {
   max-width:60ch;
   margin:1rem 0 0;
   color:#fffaf0!important;
@@ -70,10 +87,12 @@ html body #top.creative-site #main#main.inner-page .inner-page-banner p {
   line-height:1.55!important;
   text-wrap:pretty;
 }
-@media(max-width:600px) {
-  html body #top.creative-site #main.inner-page .inner-page-banner {
-    min-height:15rem;
-    padding-block:2rem 1.75rem;
+@media(max-width:720px) {
+  html body #top.creative-site #main#main.inner-page .inner-page-banner {
+    --inner-banner-title-size:clamp(2rem,8.8vw,3.75rem);
+    min-height:clamp(21rem,56svh,29rem);
+    align-items:end;
+    padding-block:32px 16px;
   }
 }
 

@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,Play} from 'lucide-react';
 import SiteIcon from '../SiteIcon';
 import StudioClipViewer from '../StudioClipViewer';
+import ManagedHero from '../ManagedHero';
 import './gallery-page.css';
 
 const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
@@ -60,9 +61,10 @@ export default function GalleryPage(){
   if(!groups.has(itemYear))groups.set(itemYear,[]);
   groups.get(itemYear).push(item);
  }
- return <div className="studio-gallery">
+ return <>
+  <ManagedHero title="Gallery" description="Photos and videos from Kemsor Studios."/>
+  <div className="studio-gallery">
   <header className="studio-gallery-heading">
-   <div><h1>Gallery</h1><p>Photos and videos from Kemsor Studios.</p></div>
    <div className="studio-gallery-filters">
     <label>Media type
      <select value={kind} onChange={event=>changeFilter(setKind,event.target.value)}>
@@ -90,5 +92,6 @@ export default function GalleryPage(){
    <span>Page {page}</span>
    <button type="button" disabled={!result.hasMore} onClick={()=>changePage(page+1)}>Next</button>
   </nav>}
- </div>;
+  </div>
+ </>;
 }

@@ -3,15 +3,6 @@
  margin-inline:auto;
  padding:clamp(38px,6vw,90px) clamp(18px,5vw,72px);
 }
-.showreel-library-header {
- margin-bottom:clamp(24px,4vw,48px);
- padding-bottom:20px;
- border-bottom:1px solid #e6ddce;
-}
-html body #top.creative-site #main .showreel-library-header h1 {
- margin:0;
- font-size:clamp(2rem,4vw,3.5rem);
-}
 .showreel-library-grid {
  display:grid;
  grid-template-columns:repeat(4,minmax(0,1fr));
