@@ -15,6 +15,8 @@ test('Unified hosting serves website pages while preserving API and admin routes
   await writeFile(path.join(directory,'news/index.html'),'<h1>News</h1>');
   await mkdir(path.join(directory,'capabilities'));
   await writeFile(path.join(directory,'capabilities/index.html'),'<h1>Capabilities</h1>');
+  await mkdir(path.join(directory,'shoot-in-uttarakhand'));
+  await writeFile(path.join(directory,'shoot-in-uttarakhand/index.html'),'<h1>Shoot in Uttarakhand</h1>');
   await mkdir(path.join(directory,'api'));
   await writeFile(path.join(directory,'api/site'), 'must not shadow the API');
   const app=express();app.use(website(directory));
@@ -26,6 +28,11 @@ test('Unified hosting serves website pages while preserving API and admin routes
   for(const route of ['/services','/services/','/services/index.html']){
    await request(app).get(route+'?ref=footer').expect(301).expect('Location','/capabilities/?ref=footer');
    await request(app).head(route).expect(301).expect('Location','/capabilities/');
+  }
+  await request(app).get('/shoot-in-uttarakhand/').expect(200,'<h1>Shoot in Uttarakhand</h1>');
+  for(const route of ['/india-production-services','/india-production-services/','/india-production-services/index.html']){
+   await request(app).get(route+'?ref=footer').expect(301).expect('Location','/shoot-in-uttarakhand/?ref=footer');
+   await request(app).head(route).expect(301).expect('Location','/shoot-in-uttarakhand/');
   }
   await request(app).get('/api/site').expect(200,{entries:[]});
   await request(app).get('/admin/login').expect(200,'CMS login');

@@ -38,11 +38,11 @@ const related = cmsData(()=>([
   ['01', cmsText("LocationsLogisticsPage","6a6d8f2a98804bb9","Shooting & On-Location Production"), '/produce/shooting-on-location/', '/assets/supplied/editorial/hens-outside-a-barn.webp'],
   ['02', cmsText("LocationsLogisticsPage","473ea134a63e8d81","Line Production & Production Management"), '/produce/line-production/', '/assets/supplied/editorial/people-in-a-shop-doorway.webp'],
   ['03', cmsText("LocationsLogisticsPage","9657efe42372005e","Set & Production Design"), '/produce/set-production-design/', '/assets/supplied/editorial/red-staircase-with-white-rail.webp'],
-  ['04', cmsText("LocationsLogisticsPage","6f87d6eac13b14b4","India Production Services"), '/india-production-services/', '/assets/supplied/editorial/ferris-wheel-through-branches.webp'],
+  ['04', cmsText("LocationsLogisticsPage","6f87d6eac13b14b4","Shoot in Uttarakhand"), '/shoot-in-uttarakhand/', '/assets/supplied/editorial/ferris-wheel-through-branches.webp'],
 ]));
 const questions = cmsData(()=>([
   [cmsText("LocationsLogisticsPage","2d714eb498ea85f0","Can you scout before we finalise the budget?"), cmsText("LocationsLogisticsPage","54caf2ee96e4607d","Yes. Early scouting helps shape a budget and schedule grounded in production realities.")],
-  [cmsText("LocationsLogisticsPage","204881734bd28604","Do you support international productions filming in India?"), cmsText("LocationsLogisticsPage","22fe08eaf5e8a593","Yes. Our India Production Services cover locations and logistics for visiting productions.")],
+  [cmsText("LocationsLogisticsPage","204881734bd28604","Do you support international productions filming in India?"), cmsText("LocationsLogisticsPage","22fe08eaf5e8a593","Yes. Our Uttarakhand production team handles locations and logistics for visiting productions.")],
   [cmsText("LocationsLogisticsPage","c07146e9b891f826","Can you manage locations we have already found?"), cmsText("LocationsLogisticsPage","dd594c63c26bcd32","Yes. We can take on agreements, permissions coordination and shoot-day management for locations you’ve chosen.")],
 ]));
 function Label({ children, end }) {

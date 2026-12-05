@@ -197,61 +197,6 @@
       "alt": "A room displaying a collection of film posters"
     }
   },
-  "/india-production-services/|IndiaProductionServicesPage-2|/assets/stills/daylight-valley-production": {
-    "id": "c08c36067c343ba4",
-    "page": "/india-production-services/",
-    "slot": "IndiaProductionServicesPage-2",
-    "original": "/assets/stills/daylight-valley-production",
-    "value": {
-      "src": "/assets/supplied/production-slate.webp",
-      "srcSet": "",
-      "alt": "Production slate on an interior set"
-    }
-  },
-  "/india-production-services/|IndiaProductionServicesPage-1|/assets/stills/daylight-snow-production": {
-    "id": "9436e8119e7294f0",
-    "page": "/india-production-services/",
-    "slot": "IndiaProductionServicesPage-1",
-    "original": "/assets/stills/daylight-snow-production",
-    "value": {
-      "src": "/assets/stills/daylight-snow-production-960.webp",
-      "srcSet": "/assets/stills/daylight-snow-production-640.webp 640w, /assets/stills/daylight-snow-production-960.webp 960w, /assets/stills/daylight-snow-production-1600.webp 1600w",
-      "alt": "Illustrative film production in a snow-covered Indian mountain landscape"
-    }
-  },
-  "/india-production-services/|IndiaProductionServicesPage-1|/assets/stills/development-packaging": {
-    "id": "6b9504c5f0266bf5",
-    "page": "/india-production-services/",
-    "slot": "IndiaProductionServicesPage-1",
-    "original": "/assets/stills/development-packaging",
-    "value": {
-      "src": "/assets/stills/development-packaging-960.webp",
-      "srcSet": "/assets/stills/development-packaging-640.webp 640w, /assets/stills/development-packaging-960.webp 960w, /assets/stills/development-packaging-1600.webp 1600w",
-      "alt": "Illustrative creative development and production planning scene"
-    }
-  },
-  "/india-production-services/|IndiaProductionServicesPage-1|/assets/stills/work-camera-crew": {
-    "id": "b57a29559d9db9eb",
-    "page": "/india-production-services/",
-    "slot": "IndiaProductionServicesPage-1",
-    "original": "/assets/stills/work-camera-crew",
-    "value": {
-      "src": "/assets/supplied/supplied-film-still.webp",
-      "srcSet": "",
-      "alt": "Camera operators working together on a studio set"
-    }
-  },
-  "/india-production-services/|IndiaProductionServicesPage-1|/assets/stills/daylight-park-production": {
-    "id": "beec7f8c8ca8afda",
-    "page": "/india-production-services/",
-    "slot": "IndiaProductionServicesPage-1",
-    "original": "/assets/stills/daylight-park-production",
-    "value": {
-      "src": "/assets/stills/daylight-park-production-960.webp",
-      "srcSet": "/assets/stills/daylight-park-production-640.webp 640w, /assets/stills/daylight-park-production-960.webp 960w, /assets/stills/daylight-park-production-1600.webp 1600w",
-      "alt": "Illustrative crew filming on location in a green outdoor setting"
-    }
-  },
   "/how-we-work/|VisualChapters-how-we-work-1|/assets/stills/work-camera-crew": {
     "id": "87600fbd782baaff",
     "page": "/how-we-work/",

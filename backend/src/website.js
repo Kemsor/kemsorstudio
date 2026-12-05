@@ -26,6 +26,7 @@ export function website(directory=websiteDirectory,db) {
       const query=req.originalUrl.includes('?')?req.originalUrl.slice(req.originalUrl.indexOf('?')):'';
       if(/^\/post(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(301,`/post-production/${query}`);
       if(/^\/services(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(301,`/capabilities/${query}`);
+      if(/^\/india-production-services(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(301,`/shoot-in-uttarakhand/${query}`);
       const legacy=req.path.match(/^\/(projects|blog|press-media|press-release|script-to-production|latest-openings)(?:\/|\/index\.html)?$/);
       if(legacy?.[1]==='latest-openings')return res.redirect(301,`/careers/${query}#openings`);
       if(legacy)return res.redirect(301,`/${legacy[1]==='projects'?'productions':['blog','press-media','press-release'].includes(legacy[1])?'news':'filmdesk'}/${query}`);

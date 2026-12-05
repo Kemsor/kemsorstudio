@@ -6,7 +6,7 @@ export const sitePages = [...new Map(Object.entries(pageInfo).filter(([key]) => 
  key, label: info.label, href: pageHref(key), indexable: !noIndexPages.has(key),
 }])).values()];
 const groups = [
- ['Studio', ['home','about','leadership','how-we-work','partner-with-us','india-production-services','careers','contact']],
+ ['Studio', ['home','about','leadership','how-we-work','partner-with-us','shoot-in-uttarakhand','careers','contact']],
  ['Productions & formats', ['productions','what-we-make','feature-films','series-ott','documentaries','short-films']],
  ['Capabilities · Develop', ['services','develop','story-script','packaging-talent','budgeting-scheduling']],
  ['Capabilities · Finance', ['finance','finance-structuring','co-production','international-co-productions']],

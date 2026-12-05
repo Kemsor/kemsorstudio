@@ -66,7 +66,7 @@ const chapters = cmsData(()=>([
       [cmsText("ServicesPage","ba79e7478a79838c","Crew & equipment management"), cmsText("ServicesPage","f715e16f5a0576cc","Assemble and coordinate crew, equipment and vendors around the production approach. Share the technical requirements and the team already attached.")],
       [cmsText("ServicesPage","94c192440fb1a265","Shooting & on-location production"), cmsText("ServicesPage","cffe96bbb39e78ff","Support the shoot on location, with the people and logistics aligned to the current production plan.")],
     ],
-    link: [cmsText("ServicesPage","080ce0d7bfdcc5b2","Plan a shoot in India"), '/india-production-services/'],
+    link: [cmsText("ServicesPage","080ce0d7bfdcc5b2","Plan a shoot in Uttarakhand"), '/shoot-in-uttarakhand/'],
   },
   {
     id: 'capability-design',
@@ -230,7 +230,7 @@ export function ServicesPage(){
     <div className="svc-india-copy">
      <h2 id="india-support-title">India Production Services</h2>
      <p>{cmsText("ServicesPage","d1ab299680b4b713","Locations, casting coordination, crew and equipment, logistics and line production. Outline your intended locations in India, shooting dates and production requirements so the scope of support can be discussed.")}</p>
-     <a className="svc-button" href="/india-production-services/">Explore support in India <ArrowUpRight size={17} aria-hidden="true"/></a>
+     <a className="svc-button" href="/shoot-in-uttarakhand/">Explore shooting in Uttarakhand <ArrowUpRight size={17} aria-hidden="true"/></a>
     </div>
    </section>
 

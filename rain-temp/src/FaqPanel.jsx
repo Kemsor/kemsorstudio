@@ -16,7 +16,7 @@ export function ManagedPageFaq({page}) {
  </section>;
 }
 
-export default function FaqPanel({heading,children}) {
+export default function FaqPanel({heading,children,showImage=true}) {
  const {items} = getSiteModule(`faq:${currentPageContentKey()}`, {});
  if (items?.length === 0) return null;
  let content = children;
@@ -35,7 +35,7 @@ export default function FaqPanel({heading,children}) {
   })}</div>;
  }
  return <div className="standard-faq-panel">
-  <figure className="standard-faq-image"><StudioImage mediaSlot="FaqPanel-1" src="/assets/stills/faq-film-studio.webp" alt="Frequently asked questions, with film studio lighting and camera equipment" width="1200" height="800" loading="lazy" decoding="async"/></figure>
+  {showImage&&<figure className="standard-faq-image"><StudioImage mediaSlot="FaqPanel-1" src="/assets/stills/faq-film-studio.webp" alt="Frequently asked questions, with film studio lighting and camera equipment" width="1200" height="800" loading="lazy" decoding="async"/></figure>}
   <div className="standard-faq-content"><div className="standard-faq-heading">{heading}</div>{content}</div>
  </div>;
 }

@@ -91,7 +91,7 @@ const routes={
  'series-ott':lazy(()=>import('./pages/SeriesOttPage')),
  'short-films':lazy(()=>import('./pages/ShortFilmsPage')),
  'feature-films':lazy(()=>import('./pages/FeatureFilmsPage')),
- 'india-production-services':lazy(()=>import('./pages/IndiaProductionServicesPage')),
+ 'shoot-in-uttarakhand':lazy(()=>import('./pages/ShootInUttarakhandPage')),
  'how-we-work':lazy(()=>import('./pages/HowWeWorkPage')),
  'talent-hunt':lazy(()=>import('./pages/TalentPages').then(m=>({default:m.FindTalentPage}))),
  'join':memberAccess('JoinPage'),

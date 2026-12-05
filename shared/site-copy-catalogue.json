@@ -2255,8 +2255,8 @@
       },
       {
         "key": "28fd260a08a522dd",
-        "label": "related: India Production Services",
-        "default": "India Production Services",
+        "label": "Shoot in Uttarakhand",
+        "default": "Shoot in Uttarakhand",
         "type": "text"
       },
       {
@@ -7835,786 +7835,6 @@
       }
     ]
   },
-  "IndiaProductionServicesPage": {
-    "label": "India Production Services",
-    "source": "pages/IndiaProductionServicesPage.jsx",
-    "fields": [
-      {
-        "key": "b0c286155305ec83",
-        "label": "benefits: Range of locations",
-        "default": "Range of locations",
-        "type": "text"
-      },
-      {
-        "key": "4e1c93d8fa8665f6",
-        "label": "benefits: Many looks from one production base, which can simplify travel and planning",
-        "default": "Many looks from one production base, which can simplify travel and planning",
-        "type": "text"
-      },
-      {
-        "key": "9582f42e3315909b",
-        "label": "benefits: Experienced crews",
-        "default": "Experienced crews",
-        "type": "text"
-      },
-      {
-        "key": "a7b091f65f8ae100",
-        "label": "benefits: Departments staffed by people who work on features, series and documentarie",
-        "default": "Departments staffed by people who work on features, series and documentaries",
-        "type": "text"
-      },
-      {
-        "key": "e5d169418973186e",
-        "label": "benefits: Depth of talent",
-        "default": "Depth of talent",
-        "type": "text"
-      },
-      {
-        "key": "f24df7ea0ebb1f9c",
-        "label": "benefits: Lead and supporting cast, specialist performers and background artists",
-        "default": "Lead and supporting cast, specialist performers and background artists",
-        "type": "text"
-      },
-      {
-        "key": "b92c31cae5f0aacf",
-        "label": "benefits: Craft and build",
-        "default": "Craft and build",
-        "type": "text"
-      },
-      {
-        "key": "b38237dfe488c289",
-        "label": "benefits: Set construction, costume, props and art teams with real depth",
-        "default": "Set construction, costume, props and art teams with real depth",
-        "type": "text"
-      },
-      {
-        "key": "579840b47a236848",
-        "label": "benefits: Value",
-        "default": "Value",
-        "type": "text"
-      },
-      {
-        "key": "8ee4601cf5f13a64",
-        "label": "benefits: Strong production value for the budget, when the shoot is planned well",
-        "default": "Strong production value for the budget, when the shoot is planned well",
-        "type": "text"
-      },
-      {
-        "key": "5e8d0d1afd7fca35",
-        "label": "services: Line production",
-        "default": "Line production",
-        "type": "text"
-      },
-      {
-        "key": "eacce8bb6e76e64c",
-        "label": "services: Day-to-day management of the shoot in India, covering budget, schedule, peo",
-        "default": "Day-to-day management of the shoot in India, covering budget, schedule, people and problem-solving",
-        "type": "text"
-      },
-      {
-        "key": "9f38678bf9d93f5e",
-        "label": "services: Locations",
-        "default": "Locations",
-        "type": "text"
-      },
-      {
-        "key": "bd0cfcce2758ea5b",
-        "label": "services: Scouting, recces, location agreements and on-the-day location management",
-        "default": "Scouting, recces, location agreements and on-the-day location management",
-        "type": "text"
-      },
-      {
-        "key": "689d61706e999165",
-        "label": "services: Permissions",
-        "default": "Permissions",
-        "type": "text"
-      },
-      {
-        "key": "45476309796a4915",
-        "label": "services: Coordinating the permissions a shoot needs with location owners and the rel",
-        "default": "Coordinating the permissions a shoot needs with location owners and the relevant authorities",
-        "type": "text"
-      },
-      {
-        "key": "069aaf1bcbf6f683",
-        "label": "services: Crew",
-        "default": "Crew",
-        "type": "text"
-      },
-      {
-        "key": "78b71995769aa8f8",
-        "label": "services: Experienced local crew across departments, working alongside your heads of ",
-        "default": "Experienced local crew across departments, working alongside your heads of department",
-        "type": "text"
-      },
-      {
-        "key": "94e3c0380ce8c6aa",
-        "label": "services: Equipment",
-        "default": "Equipment",
-        "type": "text"
-      },
-      {
-        "key": "bc106e37e1858dcf",
-        "label": "services: Camera, lighting, grip and sound packages sourced to your specification",
-        "default": "Camera, lighting, grip and sound packages sourced to your specification",
-        "type": "text"
-      },
-      {
-        "key": "94bdb74e918f1034",
-        "label": "services: Casting & talent",
-        "default": "Casting & talent",
-        "type": "text"
-      },
-      {
-        "key": "c25be0a841fd305d",
-        "label": "services: Local cast, specialist performers and background artists, coordinated throu",
-        "default": "Local cast, specialist performers and background artists, coordinated through the Kemsor Talent Network",
-        "type": "text"
-      },
-      {
-        "key": "36cd9ef1da6039ff",
-        "label": "services: Logistics",
-        "default": "Logistics",
-        "type": "text"
-      },
-      {
-        "key": "00ffd9a079dae489",
-        "label": "services: Travel within India, accommodation, transport, catering and unit facilities",
-        "default": "Travel within India, accommodation, transport, catering and unit facilities",
-        "type": "text"
-      },
-      {
-        "key": "652ad996cf5608fa",
-        "label": "services: Production design",
-        "default": "Production design",
-        "type": "text"
-      },
-      {
-        "key": "f939bc7a7554e4ec",
-        "label": "services: Set builds, art department, props and location dressing",
-        "default": "Set builds, art department, props and location dressing",
-        "type": "text"
-      },
-      {
-        "key": "b592b990724d93ab",
-        "label": "services: Budgets & cost reports",
-        "default": "Budgets & cost reports",
-        "type": "text"
-      },
-      {
-        "key": "135deb888a3583ec",
-        "label": "services: Budgets and regular cost reports in the currency and format you agree with ",
-        "default": "Budgets and regular cost reports in the currency and format you agree with us",
-        "type": "text"
-      },
-      {
-        "key": "c3fed38b08cf5df7",
-        "label": "services: Post & delivery",
-        "default": "Post & delivery",
-        "type": "text"
-      },
-      {
-        "key": "2904a52ef91d8b18",
-        "label": "services: Post-production supervision and deliverables, if you want to finish here to",
-        "default": "Post-production supervision and deliverables, if you want to finish here too",
-        "type": "text"
-      },
-      {
-        "key": "d3e2e8c701e398f7",
-        "label": "steps: Brief",
-        "default": "Brief",
-        "type": "text"
-      },
-      {
-        "key": "9ba22d056d111286",
-        "label": "steps: Tell us about the story, the locations you have in mind, your dates, and yo",
-        "default": "Tell us about the story, the locations you have in mind, your dates, and your budget range. We come back with honest feedback on what is possible.",
-        "type": "text"
-      },
-      {
-        "key": "f3a0afa2440d5cdf",
-        "label": "steps: Recce & plan",
-        "default": "Recce & plan",
-        "type": "text"
-      },
-      {
-        "key": "6b8991dcf4959792",
-        "label": "steps: We scout options, share photos and practical notes, and recce with your dir",
-        "default": "We scout options, share photos and practical notes, and recce with your director and heads of department when you’re ready.",
-        "type": "text"
-      },
-      {
-        "key": "eed182a8f5e6ca86",
-        "label": "steps: Budget & schedule",
-        "default": "Budget & schedule",
-        "type": "text"
-      },
-      {
-        "key": "dd9edf3430047f3a",
-        "label": "steps: A detailed budget and shooting schedule built for India, with every assumpt",
-        "default": "A detailed budget and shooting schedule built for India, with every assumption written down.",
-        "type": "text"
-      },
-      {
-        "key": "9bbd6bfff665d68f",
-        "label": "steps: Permissions & prep",
-        "default": "Permissions & prep",
-        "type": "text"
-      },
-      {
-        "key": "5962e9cac051c978",
-        "label": "steps: Permissions, crew, equipment, cast, travel and accommodation confirmed and ",
-        "default": "Permissions, crew, equipment, cast, travel and accommodation confirmed and tracked against the schedule.",
-        "type": "text"
-      },
-      {
-        "key": "5838bd1dff95cde2",
-        "label": "steps: The shoot",
-        "default": "The shoot",
-        "type": "text"
-      },
-      {
-        "key": "e640f29073451cfc",
-        "label": "steps: We run the production on the ground, with daily reports so you always know ",
-        "default": "We run the production on the ground, with daily reports so you always know where things stand.",
-        "type": "text"
-      },
-      {
-        "key": "4c660816e871e80a",
-        "label": "steps: Wrap & handover",
-        "default": "Wrap & handover",
-        "type": "text"
-      },
-      {
-        "key": "0f1f106d6f49f1a2",
-        "label": "steps: Locations returned properly, accounts closed, and footage, records and pape",
-        "default": "Locations returned properly, accounts closed, and footage, records and paperwork handed over in order.",
-        "type": "text"
-      },
-      {
-        "key": "5ddce5fa2d41ec91",
-        "label": "international: One point of contact",
-        "default": "One point of contact",
-        "type": "text"
-      },
-      {
-        "key": "aa12fcf3299986c1",
-        "label": "international: A named Kemsor lead who knows your production inside out.",
-        "default": "A named Kemsor lead who knows your production inside out.",
-        "type": "text"
-      },
-      {
-        "key": "e460d29cbcf32fdf",
-        "label": "international: Your reporting format",
-        "default": "Your reporting format",
-        "type": "text"
-      },
-      {
-        "key": "a2035127fbd23c38",
-        "label": "international: Budgets and cost reports in the currency and structure your financiers expe",
-        "default": "Budgets and cost reports in the currency and structure your financiers expect.",
-        "type": "text"
-      },
-      {
-        "key": "cfceffa277c454d2",
-        "label": "international: Time zones planned for",
-        "default": "Time zones planned for",
-        "type": "text"
-      },
-      {
-        "key": "ed9c09fd6f939a86",
-        "label": "international: A reporting schedule agreed at the start so decisions reach you in time, wh",
-        "default": "A reporting schedule agreed at the start so decisions reach you in time, wherever you are.",
-        "type": "text"
-      },
-      {
-        "key": "7026975b392545c8",
-        "label": "international: Clear communication on set",
-        "default": "Clear communication on set",
-        "type": "text"
-      },
-      {
-        "key": "b09e48afd6f1e900",
-        "label": "international: Our team works in English and bridges local languages with crew, cast and c",
-        "default": "Our team works in English and bridges local languages with crew, cast and communities.",
-        "type": "text"
-      },
-      {
-        "key": "1e95182335530185",
-        "label": "formats: Feature films",
-        "default": "Feature films",
-        "type": "text"
-      },
-      {
-        "key": "0545718cb64d27e2",
-        "label": "formats: Full shoots or specific blocks, from a single location to multi-city schedu",
-        "default": "Full shoots or specific blocks, from a single location to multi-city schedules",
-        "type": "text"
-      },
-      {
-        "key": "5031fdf0fb63bcc0",
-        "label": "formats: Series & OTT",
-        "default": "Series & OTT",
-        "type": "text"
-      },
-      {
-        "key": "74cc368661372adc",
-        "label": "formats: Episodic shoots with consistent crews and schedules across blocks",
-        "default": "Episodic shoots with consistent crews and schedules across blocks",
-        "type": "text"
-      },
-      {
-        "key": "d7e293f94174d1df",
-        "label": "formats: Documentaries",
-        "default": "Documentaries",
-        "type": "text"
-      },
-      {
-        "key": "6e01739ce084137a",
-        "label": "formats: Small, mobile units, access planning and sensitive work with communities",
-        "default": "Small, mobile units, access planning and sensitive work with communities",
-        "type": "text"
-      },
-      {
-        "key": "d616f3006d9d350e",
-        "label": "formats: Short films",
-        "default": "Short films",
-        "type": "text"
-      },
-      {
-        "key": "aaca3591788fcaac",
-        "label": "formats: Compact, efficient shoots that make every day count",
-        "default": "Compact, efficient shoots that make every day count",
-        "type": "text"
-      },
-      {
-        "key": "8a463057a7bbbd2f",
-        "label": "formats: International co-productions",
-        "default": "International co-productions",
-        "type": "text"
-      },
-      {
-        "key": "2ff7960b533fd081",
-        "label": "formats: A local production partner for the India part of the project",
-        "default": "A local production partner for the India part of the project",
-        "type": "text"
-      },
-      {
-        "key": "bd71d55e1ea196a2",
-        "label": "questions: How far ahead should we start planning?",
-        "default": "How far ahead should we start planning?",
-        "type": "text"
-      },
-      {
-        "key": "d16097bcac51d539",
-        "label": "questions: As early as you can. Permissions, locations, and key crew all take time to ",
-        "default": "As early as you can. Permissions, locations, and key crew all take time to secure, and earlier planning gives you more choice. If your timeline is short, tell us anyway, and we’ll be honest about what is realistic.",
-        "type": "text"
-      },
-      {
-        "key": "d31178403137c5e9",
-        "label": "questions: Can you handle just one part of our shoot?",
-        "default": "Can you handle just one part of our shoot?",
-        "type": "text"
-      },
-      {
-        "key": "0d5cc29d8d9e1264",
-        "label": "questions: Yes. Many productions use us for locations, crew, or line production only. ",
-        "default": "Yes. Many productions use us for locations, crew, or line production only. We fit around your team.",
-        "type": "text"
-      },
-      {
-        "key": "2defcf64fa0d71a5",
-        "label": "questions: Will we work with one person or many?",
-        "default": "Will we work with one person or many?",
-        "type": "text"
-      },
-      {
-        "key": "c8e6f1c39676826a",
-        "label": "questions: You will have one named Kemsor lead, supported by department heads as the s",
-        "default": "You will have one named Kemsor lead, supported by department heads as the shoot needs them.",
-        "type": "text"
-      },
-      {
-        "key": "2b2e72b23548a1e0",
-        "label": "questions: How will costs be reported?",
-        "default": "How will costs be reported?",
-        "type": "text"
-      },
-      {
-        "key": "ab162a03a1bd558f",
-        "label": "questions: In the currency and format we agree on at the start, with regular cost repo",
-        "default": "In the currency and format we agree on at the start, with regular cost reports during preparation and the shoot.",
-        "type": "text"
-      },
-      {
-        "key": "14e57b12cdd3a1ed",
-        "label": "questions: Can Kemsor co-produce, not just service the shoot?",
-        "default": "Can Kemsor co-produce, not just service the shoot?",
-        "type": "text"
-      },
-      {
-        "key": "7a1dac99af234c4a",
-        "label": "Yes, depending on the project. See",
-        "default": "Yes, depending on the project. See ",
-        "type": "text"
-      },
-      {
-        "key": "9986318c82cf87c1",
-        "label": "questions: Do you help with incentives and visas?",
-        "default": "Do you help with incentives and visas?",
-        "type": "text"
-      },
-      {
-        "key": "99ea01317fe83010",
-        "label": "questions: We prepare the production documentation those processes need. Eligibility a",
-        "default": "We prepare the production documentation those processes need. Eligibility and individual visa routes are confirmed by your advisors and the relevant authorities.",
-        "type": "text"
-      },
-      {
-        "key": "475d85a9e90c5200",
-        "label": "Co-Production",
-        "default": "Co-Production",
-        "type": "text"
-      },
-      {
-        "key": "8828c3964e4442e9",
-        "label": "and",
-        "default": " and ",
-        "type": "text"
-      },
-      {
-        "key": "69d47d707b333cb3",
-        "label": "International Co-Productions",
-        "default": "International Co-Productions",
-        "type": "text"
-      },
-      {
-        "key": "88257d10b41881be",
-        "label": "/ INDIA",
-        "default": " / INDIA",
-        "type": "text"
-      },
-      {
-        "key": "37e2ec31b3f5f91f",
-        "label": "ILLUSTRATIVE VISUAL",
-        "default": "ILLUSTRATIVE VISUAL",
-        "type": "text"
-      },
-      {
-        "key": "b5072bfdf63df855",
-        "label": "KEMSOR STUDIOS",
-        "default": "KEMSOR STUDIOS",
-        "type": "text"
-      },
-      {
-        "key": "8afdd981d5deca23",
-        "label": "INDIA PRODUCTION SERVICES",
-        "default": "INDIA PRODUCTION SERVICES",
-        "type": "text"
-      },
-      {
-        "key": "9105c24212ec0e60",
-        "label": "INDIA PRODUCTION SERVICES",
-        "default": "INDIA PRODUCTION SERVICES",
-        "type": "text"
-      },
-      {
-        "key": "3e2038878e5d41ab",
-        "label": "Filming in India?",
-        "default": "Filming in India? ",
-        "type": "text"
-      },
-      {
-        "key": "c961787424dada37",
-        "label": "Work with people who know the ground.",
-        "default": "Work with people who know the ground.",
-        "type": "text"
-      },
-      {
-        "key": "a816a31eb5edf6a9",
-        "label": "India offers deserts and snowlines, coastlines and megacities, palaces and village la",
-        "default": "India offers deserts and snowlines, coastlines and megacities, palaces and village lanes. Kemsor plans, staffs and runs your shoot here so you can focus on the work.",
-        "type": "text"
-      },
-      {
-        "key": "e3f9280b3a77399b",
-        "label": "Plan a shoot in India",
-        "default": "Plan a shoot in India",
-        "type": "text"
-      },
-      {
-        "key": "a126a41195987786",
-        "label": "See what we handle",
-        "default": "See what we handle",
-        "type": "text"
-      },
-      {
-        "key": "6dd0b26f8becc7ce",
-        "label": "VISUAL STUDY / SUPPLIED ARTWORK",
-        "default": "VISUAL STUDY / SUPPLIED ARTWORK",
-        "type": "text"
-      },
-      {
-        "key": "8797b8fe0fe5e874",
-        "label": "WHY INDIA",
-        "default": "WHY INDIA",
-        "type": "text"
-      },
-      {
-        "key": "16b5991ddf10953a",
-        "label": "One country.",
-        "default": "One country. ",
-        "type": "text"
-      },
-      {
-        "key": "bbc27cfb6a64b748",
-        "label": "Almost every backdrop.",
-        "default": "Almost every backdrop.",
-        "type": "text"
-      },
-      {
-        "key": "4ab7c2c00ef25960",
-        "label": "India offers high mountains and open desert, tropical coast and dense forest, histori",
-        "default": "India offers high mountains and open desert, tropical coast and dense forest, historic architecture and busy cities. We help you find locations that suit the story and plan the travel between them.",
-        "type": "text"
-      },
-      {
-        "key": "7d38dac04f7aaec0",
-        "label": "India also has one of the world’s most active film industries, working across many la",
-        "default": "India also has one of the world’s most active film industries, working across many languages and regions. That means experienced crews, skilled craftspeople and a deep pool of acting talent, in more places than most visiting productions expect.",
-        "type": "text"
-      },
-      {
-        "key": "8a62d5d3c88d550a",
-        "label": "caption: MANY LANDSCAPES. ONE PRODUCTION BASE.",
-        "default": "MANY LANDSCAPES. ONE PRODUCTION BASE.",
-        "type": "text"
-      },
-      {
-        "key": "a7e725d017aa3373",
-        "label": "THE HONEST PART",
-        "default": "THE HONEST PART",
-        "type": "text"
-      },
-      {
-        "key": "8e131ae96aa1b70c",
-        "label": "caption: THE WORK STARTS BEFORE THE FIRST SHOT.",
-        "default": "THE WORK STARTS BEFORE THE FIRST SHOT.",
-        "type": "text"
-      },
-      {
-        "key": "b5eb1d681597bcba",
-        "label": "India",
-        "default": "India ",
-        "type": "text"
-      },
-      {
-        "key": "e2f9113387d1b199",
-        "label": "rewards preparation.",
-        "default": "rewards preparation.",
-        "type": "text"
-      },
-      {
-        "key": "be1182c0f50f23a8",
-        "label": "Filming here is very rewarding, but it is not something to improvise. Distances are l",
-        "default": "Filming here is very rewarding, but it is not something to improvise. Distances are large, permissions involve more than one authority, languages change from region to region, and the way a set runs can differ from what an international team is used to.",
-        "type": "text"
-      },
-      {
-        "key": "345a7d20f33fb29a",
-        "label": "A good local partner closes that gap. We understand what international productions ex",
-        "default": "A good local partner closes that gap. We understand what international productions expect: clear budgets, reliable schedules, safe sets, and regular reporting, and we understand how things work on the ground here. Our job is to make those two worlds fit together.",
-        "type": "text"
-      },
-      {
-        "key": "24a45363331ad81c",
-        "label": "WHAT WE HANDLE",
-        "default": "WHAT WE HANDLE",
-        "type": "text"
-      },
-      {
-        "key": "8562f16ea5fbc258",
-        "label": "Everything between your plan and",
-        "default": "Everything between your plan and ",
-        "type": "text"
-      },
-      {
-        "key": "b18ea7229d3f2237",
-        "label": "your first shot.",
-        "default": "your first shot.",
-        "type": "text"
-      },
-      {
-        "key": "809a4cfe05bb572c",
-        "label": "Use us for the whole shoot or only the parts you need. Scope is shaped to the project",
-        "default": "Use us for the whole shoot or only the parts you need. Scope is shaped to the project, never imposed as a fixed package.",
-        "type": "text"
-      },
-      {
-        "key": "07206ba59d8fb225",
-        "label": "Need a partner on the project itself? See",
-        "default": "Need a partner on the project itself? See ",
-        "type": "text"
-      },
-      {
-        "key": "e5b300cfa699e020",
-        "label": "HOW IT WORKS",
-        "default": "HOW IT WORKS",
-        "type": "text"
-      },
-      {
-        "key": "df9e60ba8206f857",
-        "label": "From first email",
-        "default": "From first email ",
-        "type": "text"
-      },
-      {
-        "key": "78bad5526b6ac562",
-        "label": "to final wrap.",
-        "default": "to final wrap.",
-        "type": "text"
-      },
-      {
-        "key": "881597dd89e4403e",
-        "label": "WORKING ACROSS BORDERS",
-        "default": "WORKING ACROSS BORDERS",
-        "type": "text"
-      },
-      {
-        "key": "3a903ec61cc70516",
-        "label": "Far from home, but",
-        "default": "Far from home, but ",
-        "type": "text"
-      },
-      {
-        "key": "8d0cebf5b2c4f985",
-        "label": "never out of the loop.",
-        "default": "never out of the loop.",
-        "type": "text"
-      },
-      {
-        "key": "1e8b8f51c847904a",
-        "label": "International standards: safe sets, fair working hours and clear documentation throug",
-        "default": "International standards: safe sets, fair working hours and clear documentation throughout.",
-        "type": "text"
-      },
-      {
-        "key": "6410e4545a305d89",
-        "label": "caption: LOCAL KNOWLEDGE. A SHARED WAY OF WORKING.",
-        "default": "LOCAL KNOWLEDGE. A SHARED WAY OF WORKING.",
-        "type": "text"
-      },
-      {
-        "key": "cc9a135f86b88b7a",
-        "label": "FORMATS",
-        "default": "FORMATS",
-        "type": "text"
-      },
-      {
-        "key": "e9a5ad53958dd25f",
-        "label": "Built for the way you’re making it.",
-        "default": "Built for the way you’re making it.",
-        "type": "text"
-      },
-      {
-        "key": "f800b7db982aa7bb",
-        "label": "HOW WE FILM",
-        "default": "HOW WE FILM",
-        "type": "text"
-      },
-      {
-        "key": "f0bec129557e710d",
-        "label": "caption: GOOD PRODUCTIONS LEAVE GOOD RELATIONSHIPS.",
-        "default": "GOOD PRODUCTIONS LEAVE GOOD RELATIONSHIPS.",
-        "type": "text"
-      },
-      {
-        "key": "82e45220169b00b4",
-        "label": "We film",
-        "default": "We film ",
-        "type": "text"
-      },
-      {
-        "key": "e621ad085d3dab1b",
-        "label": "as guests.",
-        "default": "as guests.",
-        "type": "text"
-      },
-      {
-        "key": "8bafc7e40de568cb",
-        "label": "Every location belongs to a family, a community or a city. We speak to people before ",
-        "default": "Every location belongs to a family, a community or a city. We speak to people before the cameras arrive, keep our promises and leave places as we found them.",
-        "type": "text"
-      },
-      {
-        "key": "2d6566b865bbd5bc",
-        "label": "INCENTIVES & PAPERWORK",
-        "default": "INCENTIVES & PAPERWORK",
-        "type": "text"
-      },
-      {
-        "key": "60fcbcdfba4e4768",
-        "label": "The fine print, handled carefully.",
-        "default": "The fine print, handled carefully.",
-        "type": "text"
-      },
-      {
-        "key": "2a631772075fd7dc",
-        "label": "India offers national and state-level support for some productions filming here. Whet",
-        "default": "India offers national and state-level support for some productions filming here. Whether a project qualifies depends on its details and the rules in force at the time. We prepare the production information that applications need, and work alongside your legal and financial advisors, who confirm eligibility with the relevant authorities.",
-        "type": "text"
-      },
-      {
-        "key": "b6da89215846c73f",
-        "label": "The same applies to visas and other formal requirements for visiting cast and crew: w",
-        "default": "The same applies to visas and other formal requirements for visiting cast and crew: we provide the production documentation, and your advisors confirm the right route for each person.",
-        "type": "text"
-      },
-      {
-        "key": "7c58a64618825f38",
-        "label": "QUESTIONS",
-        "default": "QUESTIONS",
-        "type": "text"
-      },
-      {
-        "key": "d334cc3d9b1e13a5",
-        "label": "Before you book the flights.",
-        "default": "Before you book the flights.",
-        "type": "text"
-      },
-      {
-        "key": "a1896c78dab97432",
-        "label": "Tell us where the story",
-        "default": "Tell us where the story ",
-        "type": "text"
-      },
-      {
-        "key": "6936956288409969",
-        "label": "needs to go.",
-        "default": "needs to go.",
-        "type": "text"
-      },
-      {
-        "key": "e2eb1694ec6fe756",
-        "label": "Share the script, the locations you’re imagining and your dates. We’ll come back with",
-        "default": "Share the script, the locations you’re imagining and your dates. We’ll come back with a clear, honest view of how to make it happen in India.",
-        "type": "text"
-      },
-      {
-        "key": "449fcedeb488a22a",
-        "label": "Plan a shoot in India",
-        "default": "Plan a shoot in India",
-        "type": "text"
-      },
-      {
-        "key": "2fb315b0630513c0",
-        "label": "Talk to the studio",
-        "default": "Talk to the studio",
-        "type": "text"
-      }
-    ]
-  },
   "InternationalCoProductionsPage": {
     "label": "International Co Productions",
     "source": "pages/InternationalCoProductionsPage.jsx",
@@ -8933,8 +8153,8 @@
       },
       {
         "key": "38b35cd27981764e",
-        "label": "Filming in India? See India Production Services",
-        "default": "Filming in India? See India Production Services",
+        "label": "Planning a shoot in Uttarakhand?",
+        "default": "Planning a shoot in Uttarakhand?",
         "type": "text"
       },
       {
@@ -9329,8 +8549,8 @@
       },
       {
         "key": "b2d53ec273cb829d",
-        "label": "related: India Production Services",
-        "default": "India Production Services",
+        "label": "Shoot in Uttarakhand",
+        "default": "Shoot in Uttarakhand",
         "type": "text"
       },
       {
@@ -9755,8 +8975,8 @@
       },
       {
         "key": "6f87d6eac13b14b4",
-        "label": "related: India Production Services",
-        "default": "India Production Services",
+        "label": "Shoot in Uttarakhand",
+        "default": "Shoot in Uttarakhand",
         "type": "text"
       },
       {
@@ -12227,20 +11447,20 @@
       },
       {
         "key": "8d6c260c33a26204",
-        "label": "related: INDIA",
-        "default": "INDIA",
+        "label": "UTTARAKHAND",
+        "default": "UTTARAKHAND",
         "type": "text"
       },
       {
         "key": "e024d0c3c348eaae",
-        "label": "related: India",
-        "default": "India",
+        "label": "Shoot in",
+        "default": "Shoot in",
         "type": "text"
       },
       {
         "key": "4e2fa0d8505eb60f",
-        "label": "related: Production Services",
-        "default": "Production Services",
+        "label": "Uttarakhand",
+        "default": "Uttarakhand",
         "type": "text"
       },
       {
@@ -14519,8 +13739,8 @@
       },
       {
         "key": "080ce0d7bfdcc5b2",
-        "label": "chapters: Plan a shoot in India",
-        "default": "Plan a shoot in India",
+        "label": "Plan a shoot in Uttarakhand",
+        "default": "Plan a shoot in Uttarakhand",
         "type": "text"
       },
       {
@@ -19427,14 +18647,14 @@
       },
       {
         "key": "1d8be3e5c7c3cadd",
-        "label": "I’m filming in India",
-        "default": "I’m filming in India",
+        "label": "I’m filming in Uttarakhand",
+        "default": "I’m filming in Uttarakhand",
         "type": "text"
       },
       {
         "key": "6e5dd1e5ef7e673e",
-        "label": "Plan your India shoot",
-        "default": "Plan your India shoot",
+        "label": "Plan your Uttarakhand shoot",
+        "default": "Plan your Uttarakhand shoot",
         "type": "text"
       }
     ]
@@ -21467,8 +20687,8 @@
       },
       {
         "key": "c990754a78439819",
-        "label": "India Production Services",
-        "default": "India Production Services",
+        "label": "Shoot in Uttarakhand",
+        "default": "Shoot in Uttarakhand",
         "type": "text"
       },
       {
@@ -21583,6 +20803,396 @@
         "key": "63fb112b5d57beed",
         "label": "05 GLOBAL SLATE",
         "default": "05 GLOBAL SLATE",
+        "type": "text"
+      }
+    ]
+  },
+  "ShootInUttarakhandPage": {
+    "label": "Shoot in Uttarakhand",
+    "source": "pages/ShootInUttarakhandPage.jsx",
+    "fields": [
+      {
+        "key": "hero-title",
+        "label": "Hero title",
+        "default": "Film Shooting in Uttarakhand · Line Production & Fixer Services",
+        "type": "text"
+      },
+      {
+        "key": "hero-description",
+        "label": "Hero description",
+        "default": "Snow peaks, sacred rivers, colonial hill towns and tiger forest, an hour's flight from Delhi. Kemsor is your line producer and fixer in Uttarakhand, India: one team for permits, locations, cast, crew and logistics, run to international standards.",
+        "type": "text"
+      },
+      {
+        "key": "43e9ce4fe7b8586b",
+        "label": "trust: 1 hour from Delhi",
+        "default": "1 hour from Delhi",
+        "type": "text"
+      },
+      {
+        "key": "51719ab050a80846",
+        "label": "trust: Four landscapes, one base",
+        "default": "Four landscapes, one base",
+        "type": "text"
+      },
+      {
+        "key": "0dbf98193df6ecc9",
+        "label": "trust: Permits filed in parallel",
+        "default": "Permits filed in parallel",
+        "type": "text"
+      },
+      {
+        "key": "e6725f8a8c6c9ad5",
+        "label": "trust: One producer, daily reports",
+        "default": "One producer, daily reports",
+        "type": "text"
+      },
+      {
+        "key": "8470ba2f80440154",
+        "label": "services: Permits & fixing",
+        "default": "Permits & fixing",
+        "type": "text"
+      },
+      {
+        "key": "f5924f70478c86dd",
+        "label": "services: Shooting permission through the state's single window, plus forest, distric",
+        "default": "Shooting permission through the state's single window, plus forest, district, temple and drone clearances, filed in parallel.",
+        "type": "text"
+      },
+      {
+        "key": "3ef72be2e1677ab1",
+        "label": "services: Location scouting & recce",
+        "default": "Location scouting & recce",
+        "type": "text"
+      },
+      {
+        "key": "8cba3e5392995919",
+        "label": "services: Drive times, sun paths and a backup for every hill location.",
+        "default": "Drive times, sun paths and a backup for every hill location.",
+        "type": "text"
+      },
+      {
+        "key": "189a20be1f725058",
+        "label": "services: Casting",
+        "default": "Casting",
+        "type": "text"
+      },
+      {
+        "key": "64ce3173125e7a7e",
+        "label": "services: Local Garhwali and Kumaoni faces through the Kemsor Talent Network, with le",
+        "default": "Local Garhwali and Kumaoni faces through the Kemsor Talent Network, with leads from Mumbai.",
+        "type": "text"
+      },
+      {
+        "key": "b955408c36cf7a11",
+        "label": "services: Crew & equipment",
+        "default": "Crew & equipment",
+        "type": "text"
+      },
+      {
+        "key": "5cc7a6333ff82c06",
+        "label": "services: Local crew alongside your heads of department, with camera, grip and power ",
+        "default": "Local crew alongside your heads of department, with camera, grip and power built for hill roads.",
+        "type": "text"
+      },
+      {
+        "key": "f1c58b8f54731793",
+        "label": "services: Logistics",
+        "default": "Logistics",
+        "type": "text"
+      },
+      {
+        "key": "e71653a5266eb4ad",
+        "label": "services: 4x4 unit moves, hotels, catering at altitude and medical cover.",
+        "default": "4x4 unit moves, hotels, catering at altitude and medical cover.",
+        "type": "text"
+      },
+      {
+        "key": "2386de0a4e86ae15",
+        "label": "services: Budgets & reporting",
+        "default": "Budgets & reporting",
+        "type": "text"
+      },
+      {
+        "key": "3c1fd92db661d2ce",
+        "label": "services: Every assumption written down, with daily reports and costs in your currenc",
+        "default": "Every assumption written down, with daily reports and costs in your currency.",
+        "type": "text"
+      },
+      {
+        "key": "39e54a250a0b5d46",
+        "label": "locations: The High Himalaya",
+        "default": "The High Himalaya",
+        "type": "text"
+      },
+      {
+        "key": "1e82ac718b3be231",
+        "label": "locations: Auli, Chopta, Harsil",
+        "default": "Auli, Chopta, Harsil",
+        "type": "text"
+      },
+      {
+        "key": "634788d4ea775c33",
+        "label": "locations: Snowfields, alpine meadows and 7,000-metre peaks.",
+        "default": "Snowfields, alpine meadows and 7,000-metre peaks.",
+        "type": "text"
+      },
+      {
+        "key": "ce72fcda79429f27",
+        "label": "locations: The Sacred Ganga",
+        "default": "The Sacred Ganga",
+        "type": "text"
+      },
+      {
+        "key": "fb2018de840c0ff2",
+        "label": "locations: Rishikesh, Haridwar",
+        "default": "Rishikesh, Haridwar",
+        "type": "text"
+      },
+      {
+        "key": "45bc8f8eab71c0d2",
+        "label": "locations: Ghats, ashrams, rapids and the evening aarti.",
+        "default": "Ghats, ashrams, rapids and the evening aarti.",
+        "type": "text"
+      },
+      {
+        "key": "ba535d05f8831d4d",
+        "label": "locations: The Hill Towns",
+        "default": "The Hill Towns",
+        "type": "text"
+      },
+      {
+        "key": "a86a18b33e4c3daa",
+        "label": "locations: Mussoorie, Landour, Nainital",
+        "default": "Mussoorie, Landour, Nainital",
+        "type": "text"
+      },
+      {
+        "key": "91e1602be4fb1b25",
+        "label": "locations: Colonial streets, lakes and mountain mist.",
+        "default": "Colonial streets, lakes and mountain mist.",
+        "type": "text"
+      },
+      {
+        "key": "3ee472b64f246dbc",
+        "label": "locations: Tiger Country",
+        "default": "Tiger Country",
+        "type": "text"
+      },
+      {
+        "key": "a27b3015abed3c45",
+        "label": "locations: Jim Corbett",
+        "default": "Jim Corbett",
+        "type": "text"
+      },
+      {
+        "key": "d3523a139d195fc1",
+        "label": "locations: Sal forest and grassland in India's oldest national park.",
+        "default": "Sal forest and grassland in India's oldest national park.",
+        "type": "text"
+      },
+      {
+        "key": "a49ad69b18979041",
+        "label": "reasons: One accountable producer",
+        "default": "One accountable producer",
+        "type": "text"
+      },
+      {
+        "key": "d9437b1bc32ea681",
+        "label": "reasons: The same Kemsor lead runs your shoot from first email to wrap, with no hand",
+        "default": "The same Kemsor lead runs your shoot from first email to wrap, with no hand-offs.",
+        "type": "text"
+      },
+      {
+        "key": "6fb7d7a525c9333f",
+        "label": "reasons: Honest numbers",
+        "default": "Honest numbers",
+        "type": "text"
+      },
+      {
+        "key": "f86b0cf854801362",
+        "label": "reasons: Budgets come with their assumptions written down. If something won't work, ",
+        "default": "Budgets come with their assumptions written down. If something won't work, we say so early.",
+        "type": "text"
+      },
+      {
+        "key": "c4bf5cd17d482061",
+        "label": "reasons: Mountain-ready schedules",
+        "default": "Mountain-ready schedules",
+        "type": "text"
+      },
+      {
+        "key": "d527ff44167ccd55",
+        "label": "reasons: Weather windows, buffer days and backup locations are built in from day one",
+        "default": "Weather windows, buffer days and backup locations are built in from day one.",
+        "type": "text"
+      },
+      {
+        "key": "67dd7974b586cd4c",
+        "label": "reasons: Shoot here, finish here",
+        "default": "Shoot here, finish here",
+        "type": "text"
+      },
+      {
+        "key": "d65450828c3fa6ab",
+        "label": "Post-production",
+        "default": "Post-production",
+        "type": "text"
+      },
+      {
+        "key": "78d26c3d7240b16f",
+        "label": "and",
+        "default": " and ",
+        "type": "text"
+      },
+      {
+        "key": "81c5ff05e378ae1d",
+        "label": "co-production",
+        "default": "co-production",
+        "type": "text"
+      },
+      {
+        "key": "71f2b236b82a53dc",
+        "label": "in India are available when the project needs them.",
+        "default": " in India are available when the project needs them.",
+        "type": "text"
+      },
+      {
+        "key": "dda9a3f487fb12f3",
+        "label": "seasons: March to June",
+        "default": "March to June",
+        "type": "text"
+      },
+      {
+        "key": "2287f4eb954cd38b",
+        "label": "seasons: Prime window: clear skies and rhododendron bloom",
+        "default": "Prime window: clear skies and rhododendron bloom",
+        "type": "text"
+      },
+      {
+        "key": "3be209683af3977f",
+        "label": "seasons: July to September",
+        "default": "July to September",
+        "type": "text"
+      },
+      {
+        "key": "35ffb977366e0217",
+        "label": "seasons: Monsoon green, with buffer days for road closures",
+        "default": "Monsoon green, with buffer days for road closures",
+        "type": "text"
+      },
+      {
+        "key": "621566822bb1f3dc",
+        "label": "seasons: October to November",
+        "default": "October to November",
+        "type": "text"
+      },
+      {
+        "key": "d5a43a240a54f190",
+        "label": "seasons: Prime window: the clearest Himalayan views",
+        "default": "Prime window: the clearest Himalayan views",
+        "type": "text"
+      },
+      {
+        "key": "7b3a1860190ff808",
+        "label": "seasons: December to February",
+        "default": "December to February",
+        "type": "text"
+      },
+      {
+        "key": "1180e142a13434f0",
+        "label": "seasons: Snow in Auli and Munsiyari, with short days",
+        "default": "Snow in Auli and Munsiyari, with short days",
+        "type": "text"
+      },
+      {
+        "key": "e88b1db789cf5214",
+        "label": "Plan your Uttarakhand shoot",
+        "default": "Plan your Uttarakhand shoot",
+        "type": "text"
+      },
+      {
+        "key": "ead313916faf0039",
+        "label": "Talk to the studio",
+        "default": "Talk to the studio",
+        "type": "text"
+      },
+      {
+        "key": "4a6208963d1a335e",
+        "label": "The Himalaya, ready for your camera.",
+        "default": "The Himalaya, ready for your camera.",
+        "type": "text"
+      },
+      {
+        "key": "e7fc65efbe6957c8",
+        "label": "Line production & fixer services in Uttarakhand",
+        "default": "Line production & fixer services in Uttarakhand",
+        "type": "text"
+      },
+      {
+        "key": "fadbfd7e0665850a",
+        "label": "Shooting locations in Uttarakhand",
+        "default": "Shooting locations in Uttarakhand",
+        "type": "text"
+      },
+      {
+        "key": "809c688f1a4414fd",
+        "label": "Four landscapes, one production base. Every location here sits within a day of Dehrad",
+        "default": "Four landscapes, one production base. Every location here sits within a day of Dehradun.",
+        "type": "text"
+      },
+      {
+        "key": "625df167286bd0eb",
+        "label": "Why international producers choose Kemsor",
+        "default": "Why international producers choose Kemsor",
+        "type": "text"
+      },
+      {
+        "key": "ff574041f13d00f3",
+        "label": "When to shoot",
+        "default": "When to shoot",
+        "type": "text"
+      },
+      {
+        "key": "58a9f1809f22cfcd",
+        "label": "Season",
+        "default": "Season",
+        "type": "text"
+      },
+      {
+        "key": "c917d9868f53b1c1",
+        "label": "What to expect",
+        "default": "What to expect",
+        "type": "text"
+      },
+      {
+        "key": "d1a9512f32d3565c",
+        "label": "Uttarakhand film subsidy",
+        "default": "Uttarakhand film subsidy",
+        "type": "text"
+      },
+      {
+        "key": "83ae6e260589b64f",
+        "label": "The state film policy offers subsidies for eligible films, series and foreign product",
+        "default": "The state film policy offers subsidies for eligible films, series and foreign productions shot in Uttarakhand. We prepare the production paperwork, and your advisors confirm eligibility.",
+        "type": "text"
+      },
+      {
+        "key": "be0de402d8205943",
+        "label": "Frequently asked questions",
+        "default": "Frequently asked questions",
+        "type": "text"
+      },
+      {
+        "key": "4e924138d155abab",
+        "label": "Bring your story to the Himalaya.",
+        "default": "Bring your story to the Himalaya.",
+        "type": "text"
+      },
+      {
+        "key": "39ce916dede840fa",
+        "label": "Send the script and your dates. We'll reply with locations, a permit plan and an hone",
+        "default": "Send the script and your dates. We'll reply with locations, a permit plan and an honest schedule.",
         "type": "text"
       }
     ]

@@ -1,0 +1,620 @@
+.uttarakhand-page {
+  --uttarakhand-cream: #f2e8d7;
+  --uttarakhand-ivory: #fbf4e7;
+  --uttarakhand-black: #090909;
+  --uttarakhand-studio: #251c12;
+  --uttarakhand-ink: #171109;
+  --uttarakhand-muted: #554b3b;
+  --uttarakhand-line: #dfd3c0;
+  --uttarakhand-gold: #e5b765;
+  --uttarakhand-bronze: #85511e;
+  --uttarakhand-heading-size: clamp(1.65rem, 3.1vw, 2.65rem);
+  --uttarakhand-space: var(--inner-section-space, clamp(36px, 5vw, 64px));
+  --inner-heading-ink: var(--uttarakhand-ink);
+  --inner-heading-accent: var(--uttarakhand-bronze);
+  background: #fff;
+  color: var(--uttarakhand-ink);
+}
+
+/* The shared heading layers set important defaults for inner pages. */
+@layer section-heading-size {
+  #top.creative-site #main .uttarakhand-page h2 {
+    font-size: var(--uttarakhand-heading-size) !important;
+  }
+}
+
+.uttarakhand-width {
+  width: calc(100% - var(--inner-content-gutter, 24px) * 2);
+  max-width: var(--inner-content-width, 1200px);
+  margin-inline: auto;
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-page .uttarakhand-hero {
+  width: 100%;
+  min-height: clamp(28rem, 44vw, 40rem);
+  align-items: center;
+  padding-block: clamp(42px, 6vw, 86px);
+  background-color: var(--uttarakhand-black) !important;
+}
+
+.uttarakhand-hero .inner-page-banner-media {
+  margin: 0;
+}
+
+.uttarakhand-hero .inner-page-banner-media img {
+  object-position: center 54%;
+}
+
+.uttarakhand-hero .inner-page-banner-media::after {
+  background:
+    linear-gradient(90deg, rgb(9 9 9 / 94%), rgb(9 9 9 / 71%) 28%, rgb(9 9 9 / 25%) 60%, transparent 86%),
+    linear-gradient(0deg, rgb(9 9 9 / 64%), transparent 38%);
+}
+
+.uttarakhand-hero .inner-page-banner-copy::before {
+  content: none;
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-page .uttarakhand-hero h1 {
+  max-width: 68ch;
+  font-size: clamp(.69rem, 1vw, .82rem) !important;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.5 !important;
+  letter-spacing: .1em !important;
+  text-wrap: pretty;
+  color: var(--uttarakhand-gold) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-hero .uttarakhand-display {
+  max-width: 11.6em;
+  margin-top: 12px;
+  font: 700 clamp(2.65rem, 5vw, 4.6rem)/1.04 Manrope, Inter, sans-serif !important;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-hero .uttarakhand-lead {
+  max-width: 52ch;
+  margin-top: 18px;
+  line-height: 1.6 !important;
+}
+
+.uttarakhand-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 22px;
+}
+
+.uttarakhand-actions .creative-cta {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+
+html body #top.creative-site #main.inner-page .uttarakhand-page .uttarakhand-actions .line-link {
+  color: #fff7e8 !important;
+  -webkit-text-fill-color: currentColor !important;
+  border-color: #e5b7658c;
+}
+
+.uttarakhand-trust {
+  background: linear-gradient(90deg, #462523 0%, #cb9b51 21%, #f6e27a 45%, #f6f2c0 50%, #f6e27a 55%, #cb9b51 79%, #462523 100%);
+  border-bottom: 1px solid var(--uttarakhand-line);
+}
+
+.uttarakhand-trust ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin-block: 0;
+  padding: 10px 0;
+  list-style: none;
+}
+
+html body #top.creative-site #main.inner-page .uttarakhand-trust li {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 9px;
+  padding: 6px 10px;
+  color: var(--uttarakhand-black) !important;
+  font-size: .88rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.uttarakhand-trust .site-icon {
+  flex: 0 0 auto;
+  color: currentColor;
+}
+
+.uttarakhand-locations {
+  padding-bottom: var(--uttarakhand-space);
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-locations .page-breadcrumb-row {
+  width: 100% !important;
+  padding-block: 16px 0;
+}
+
+.uttarakhand-section-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr);
+  align-items: end;
+  gap: 16px 42px;
+  margin-block: clamp(20px, 2.6vw, 36px) clamp(16px, 2vw, 24px);
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-page :is(h2, .uttarakhand-gallery-copy h3) {
+  margin: 0;
+  color: var(--inner-heading-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  letter-spacing: -.035em !important;
+  line-height: 1.16 !important;
+  text-wrap: pretty;
+}
+
+html body #top.creative-site #main.inner-page .uttarakhand-page :is(.uttarakhand-locations, .uttarakhand-producers, .uttarakhand-planning-grid > section:first-child, .uttarakhand-seasons, .uttarakhand-seasons :is(thead, tbody, tr, th, td)) {
+  background: transparent !important;
+}
+
+.uttarakhand-section-heading p {
+  max-width: 40ch;
+  margin: 0 0 2px;
+  color: var(--uttarakhand-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.uttarakhand-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 1.65vw, 24px);
+}
+
+.uttarakhand-gallery article {
+  min-width: 0;
+  border: 1px solid var(--uttarakhand-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.uttarakhand-photo {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  background: var(--uttarakhand-studio);
+}
+
+.uttarakhand-gallery .uttarakhand-photo {
+  aspect-ratio: 2 / 1;
+}
+
+.uttarakhand-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.uttarakhand-photo--himalayan-summits img {
+  object-position: center 60%;
+}
+
+.uttarakhand-photo--jim-corbett img {
+  object-position: center 68%;
+}
+
+.uttarakhand-photo figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 22px 14px 10px;
+  background: linear-gradient(transparent, rgb(9 9 9 / 88%));
+  color: var(--uttarakhand-ivory);
+  font-size: .76rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.uttarakhand-gallery-copy {
+  padding: clamp(14px, 1.6vw, 20px);
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-page .uttarakhand-gallery-copy h3 {
+  font-size: clamp(1.2rem, 2vw, 1.55rem) !important;
+}
+
+.uttarakhand-gallery-copy p {
+  margin: 7px 0 0;
+  color: var(--uttarakhand-muted);
+  line-height: 1.55;
+}
+
+html body #top.creative-site #main.inner-page .uttarakhand-gallery-copy .uttarakhand-places {
+  color: var(--uttarakhand-bronze) !important;
+  font-size: .85rem;
+  font-weight: 750;
+}
+
+.uttarakhand-more-photos {
+  margin-top: clamp(24px, 3.8vw, 48px);
+  padding-top: clamp(16px, 2.5vw, 28px);
+  border-top: 1px solid var(--uttarakhand-line);
+}
+
+.uttarakhand-photo-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-photo-heading h3 {
+  margin: 0;
+  color: var(--uttarakhand-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-size: clamp(1.15rem, 2vw, 1.55rem) !important;
+}
+
+.uttarakhand-photo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 5px 12px;
+  border: 1px solid #c9a76b;
+  border-radius: 999px;
+  background: var(--uttarakhand-ivory);
+  color: var(--uttarakhand-ink);
+  font-size: .82rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.uttarakhand-photo-toggle[aria-expanded=true] .site-icon {
+  rotate: 180deg;
+}
+
+.uttarakhand-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: clamp(90px, 13vw, 180px);
+  gap: clamp(6px, 1vw, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uttarakhand-photo-grid li:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.uttarakhand-photo-grid[data-expanded=true] li:last-child {
+  grid-column: span 2;
+}
+
+.uttarakhand-photo-grid button {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: var(--uttarakhand-studio);
+  cursor: zoom-in;
+}
+
+.uttarakhand-photo-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.uttarakhand-photo-grid button span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: auto 8px 8px auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #090909c9;
+  color: var(--uttarakhand-ivory);
+}
+
+.uttarakhand-photo-grid button:is(:hover, :focus-visible) span {
+  background: var(--uttarakhand-gold);
+  color: var(--uttarakhand-black);
+}
+
+.uttarakhand-more-photos button:focus-visible {
+  outline: 2px solid var(--uttarakhand-bronze);
+  outline-offset: 2px;
+}
+
+html body #top.creative-site #main.inner-page .uttarakhand-page :is(.uttarakhand-services, .uttarakhand-closing) {
+  --inner-heading-ink: var(--uttarakhand-ivory);
+  color: var(--uttarakhand-ivory);
+  padding-block: var(--uttarakhand-space);
+}
+
+html body #top.creative-site #main.inner-page .uttarakhand-page .uttarakhand-services {
+  background: #694824 !important;
+}
+
+.uttarakhand-service-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(18px, 3vw, 40px);
+  margin: clamp(16px, 2.8vw, 32px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uttarakhand-service-list li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 12px;
+  align-content: start;
+  align-items: center;
+  padding-block: 15px;
+  border-top: 1px solid #e5b76540;
+}
+
+.uttarakhand-service-list .site-icon {
+  color: var(--uttarakhand-gold);
+  width: 20px;
+  height: 20px;
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-page .uttarakhand-service-list h3 {
+  margin: 0;
+  color: var(--uttarakhand-ivory) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-size: 1.05rem !important;
+}
+
+html body #top.creative-site #main.inner-page .uttarakhand-page :is(.uttarakhand-service-list, .uttarakhand-closing) p {
+  margin: 6px 0 0;
+  color: #e7d8c3 !important;
+  line-height: 1.55;
+}
+
+.uttarakhand-service-list p {
+  grid-column: 2;
+}
+
+.uttarakhand-producers {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  align-items: stretch;
+  gap: clamp(22px, 4.2vw, 58px);
+  padding-block: var(--uttarakhand-space);
+}
+
+.uttarakhand-producers .uttarakhand-photo {
+  min-height: 340px;
+  border-radius: 6px;
+}
+
+.uttarakhand-producers .uttarakhand-photo img {
+  position: absolute;
+  inset: 0;
+  object-position: 50% 60%;
+}
+
+.uttarakhand-producer-copy dl {
+  margin: 18px 0 0;
+}
+
+.uttarakhand-producer-copy dl div {
+  padding-block: 10px;
+  border-top: 1px solid var(--uttarakhand-line);
+}
+
+.uttarakhand-producer-copy dl div:last-child {
+  padding-bottom: 0;
+}
+
+.uttarakhand-producer-copy dt {
+  font-weight: 800;
+}
+
+.uttarakhand-producer-copy dd {
+  margin: 4px 0 0;
+  color: var(--uttarakhand-muted);
+  line-height: 1.6;
+}
+
+.uttarakhand-producer-copy dd a {
+  color: var(--uttarakhand-bronze);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.uttarakhand-planning {
+  padding-block: var(--uttarakhand-space);
+  background: var(--uttarakhand-cream);
+}
+
+.uttarakhand-planning-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 4.5vw, 60px);
+}
+
+.uttarakhand-seasons {
+  width: 100%;
+  margin-top: 12px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: .93rem;
+  line-height: 1.55;
+}
+
+.uttarakhand-seasons :is(th, td) {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid var(--uttarakhand-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.uttarakhand-seasons th:first-child {
+  width: 39%;
+}
+
+.uttarakhand-seasons thead th {
+  color: var(--uttarakhand-bronze);
+  font-size: .78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+html body #top.creative-site #main.inner-page .uttarakhand-subsidy {
+  --uttarakhand-heading-size: clamp(1.45rem, 2.5vw, 2rem);
+  display: grid;
+  gap: 10px;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--uttarakhand-line);
+  border-radius: 6px;
+  background: var(--uttarakhand-ivory) !important;
+}
+
+.uttarakhand-subsidy .site-icon {
+  color: var(--uttarakhand-bronze);
+}
+
+.uttarakhand-subsidy p {
+  margin: 0;
+  color: var(--uttarakhand-muted);
+  line-height: 1.7;
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-page .uttarakhand-faq.standard-faq-simple {
+  --closing-surface: #fff;
+  --faq-text: var(--uttarakhand-ink);
+  --faq-muted: var(--uttarakhand-muted);
+  --faq-line: var(--uttarakhand-line);
+  --faq-accent: var(--uttarakhand-bronze);
+  width: 100% !important;
+  margin-inline: 0 !important;
+  padding: var(--uttarakhand-space) max(var(--inner-content-gutter), calc((100% - var(--inner-content-width)) / 2)) !important;
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-faq.standard-faq-simple .standard-faq-heading {
+  margin-bottom: 18px !important;
+}
+
+html body #top.creative-site #main#main.inner-page .uttarakhand-faq.standard-faq-simple .standard-faq-list summary {
+  padding-block: 16px !important;
+}
+
+html body #top.creative-site #main.inner-page .uttarakhand-page .uttarakhand-closing {
+  background: var(--uttarakhand-black) !important;
+}
+
+.uttarakhand-closing .uttarakhand-width {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px 32px;
+}
+
+html body #top.creative-site #main.inner-page .uttarakhand-page .uttarakhand-closing p {
+  max-width: 50ch;
+  margin: 10px 0 0;
+}
+
+.uttarakhand-closing .uttarakhand-actions {
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  .uttarakhand-trust ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+  }
+
+  .uttarakhand-service-list,
+  .uttarakhand-planning-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .uttarakhand-producers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .uttarakhand-producers .uttarakhand-photo {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 720px) {
+  html body #top.creative-site #main#main.inner-page .uttarakhand-page .uttarakhand-hero {
+    --uttarakhand-hero-photo-height: clamp(215px, 64vw, 370px);
+    min-height: 0;
+    padding-block: clamp(116px, 32vw, 190px) 32px;
+  }
+
+  html body #top.creative-site #main.inner-page .uttarakhand-hero .inner-page-banner-media img {
+    height: var(--uttarakhand-hero-photo-height);
+    object-position: 51% 66%;
+  }
+
+  .uttarakhand-hero .inner-page-banner-media::after {
+    bottom: auto;
+    height: var(--uttarakhand-hero-photo-height);
+    background: linear-gradient(0deg, var(--uttarakhand-black), rgb(9 9 9 / 84%) 40%, rgb(9 9 9 / 22%) 74%, transparent);
+  }
+
+  html body #top.creative-site #main#main.inner-page .uttarakhand-hero .uttarakhand-display {
+    max-width: min(11.6em, 100%);
+    font-size: clamp(2rem, 8.8vw, 3.75rem) !important;
+  }
+
+  html body #top.creative-site #main#main.inner-page .uttarakhand-hero .uttarakhand-lead {
+    margin-top: 14px;
+  }
+
+  .uttarakhand-section-heading,
+  .uttarakhand-planning-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .uttarakhand-gallery .uttarakhand-photo {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 540px) {
+  .uttarakhand-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: clamp(86px, 30vw, 160px);
+  }
+
+  .uttarakhand-gallery,
+  .uttarakhand-service-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .uttarakhand-actions {
+    gap: 6px 16px;
+    margin-top: 16px;
+  }
+}

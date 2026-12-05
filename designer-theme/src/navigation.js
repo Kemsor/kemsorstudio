@@ -11,6 +11,6 @@ export const navigation = [
     { title:'05 Release', links:[link('Overview','release'),link('Distribution & Release Support','release/distribution-release-support'),link('Festival & Awards Strategy','release/festival-awards-strategy')] },
     { title:'What We Make', links:[link('What We Make: Overview','what-we-make'),link('Feature Films','what-we-make/feature-films'),link('Series & OTT','what-we-make/series-ott'),link('Documentaries','what-we-make/documentaries'),link('Short Films','what-we-make/short-films')] },
   ] },
-  { id:'india', label:'India Production Services', page:'india-production-services', href:pageHref('india-production-services') },
+  { id:'india', label:'Shoot in Uttarakhand', page:'shoot-in-uttarakhand', href:pageHref('shoot-in-uttarakhand') },
   { id:'productions', label:'Productions', page:'projects', groups:[{links:[link('All Productions','projects','project-showcase')]}] },
 ];

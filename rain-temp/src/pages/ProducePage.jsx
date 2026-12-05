@@ -37,7 +37,7 @@ const related = cmsData(()=>([
   ['01', cmsText("ProducePage","8da7220f53d82b00","Develop"), cmsText("ProducePage","acae1d6c4d10301c","Development & Packaging"), '/develop/', '/assets/supplied/editorial/silhouettes-through-a-window.webp'],
   ['02', cmsText("ProducePage","ddd634cf96227a1e","Finance"), cmsText("ProducePage","07b63afc5d105a0f","Financing & Investment Coordination"), '/finance/', '/assets/supplied/editorial/spiral-staircase-in-gold.webp'],
   ['04', cmsText("ProducePage","ea3af587752df832","Post"), cmsText("ProducePage","b3389d80b3340742","Production Supervision"), '/capabilities/#capability-post', '/assets/supplied/editorial/opera-house-facade.webp'],
-  [cmsText("ProducePage","8d6c260c33a26204","INDIA"), cmsText("ProducePage","e024d0c3c348eaae","India"), cmsText("ProducePage","4e2fa0d8505eb60f","Production Services"), '/india-production-services/', '/assets/supplied/editorial/red-mushroom-in-forest.webp'],
+  [cmsText("ProducePage","8d6c260c33a26204","UTTARAKHAND"), cmsText("ProducePage","e024d0c3c348eaae","Shoot in"), cmsText("ProducePage","4e2fa0d8505eb60f","Uttarakhand"), '/shoot-in-uttarakhand/', '/assets/supplied/editorial/red-mushroom-in-forest.webp'],
 ]));
 const questions = cmsData(()=>([
   [cmsText("ProducePage","cfa3a3f5ab5c217c","Can we use just one of these services?"), cmsText("ProducePage","759863e24015826e","Yes. Scope is shaped to the project, never imposed as a fixed package. Bring us in for a single service, a single shoot, or the full production.")],

@@ -32,7 +32,7 @@ const services = cmsData(()=>([
 const serviceVisuals = [
  ['development-packaging','Creative planning and project development'],
  ['financing-co-production','Film financing and co-production planning'],
- ['india-production-services','Production collaboration on location in India'],
+ ['shoot-in-uttarakhand','Production collaboration on location in India'],
 ];
 const creatorBenefits = cmsData(()=>([
   cmsText("FinancePage","2bdc11ed0ae625cb","Shape the script and creative package into a project ready to pitch"),

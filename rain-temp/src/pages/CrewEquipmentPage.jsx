@@ -38,7 +38,7 @@ const related = cmsData(()=>([
   ['01', cmsText("CrewEquipmentPage","38e1fff40257eb91","Line Production & Production Management"), '/produce/line-production/', '/assets/supplied/editorial/hands-adjusting-jacket.webp'],
   ['02', cmsText("CrewEquipmentPage","6a50ee0eee4bdebc","Shooting & On-Location Production"), '/produce/shooting-on-location/', '/assets/supplied/editorial/cyclist-on-a-dirt-trail.webp'],
   ['03', cmsText("CrewEquipmentPage","4362ac2eef9f07b6","Casting & Talent Coordination"), '/produce/casting/', '/assets/supplied/editorial/seated-performer-in-white.webp'],
-  ['04', cmsText("CrewEquipmentPage","28fd260a08a522dd","India Production Services"), '/india-production-services/', '/assets/supplied/editorial/illuminated-spire-at-night.webp'],
+  ['04', cmsText("CrewEquipmentPage","28fd260a08a522dd","Shoot in Uttarakhand"), '/shoot-in-uttarakhand/', '/assets/supplied/editorial/illuminated-spire-at-night.webp'],
 ]));
 const questions = cmsData(()=>([
   [cmsText("CrewEquipmentPage","f39acc8c95799e98","Can you crew just one department?"), cmsText("CrewEquipmentPage","c880debf03564c56","Yes. We can provide a full crew or specific roles to suit the project.")],

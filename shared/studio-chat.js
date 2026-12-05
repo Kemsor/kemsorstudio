@@ -21,8 +21,8 @@ export const studioTopics = {
   },
   india: {
     terms: /\b(shoot(?:ing)? in india|india production|line production|film permits?|(?:filming|shooting) locations?|location scouting|international productions?)\b/i,
-    answer: 'India Production Services covers locations, permits, crew and local production support.',
-    links: [['India Production Services', '/india-production-services/']],
+    answer: 'Kemsor supports shoots in Uttarakhand with locations, permits, crew and local production services.',
+    links: [['Shoot in Uttarakhand', '/shoot-in-uttarakhand/']],
   },
   finance: {
     terms: /\b(financ(?:e|ing|ial)|fund(?:ing|raise)?|invest(?:ors?|ment)?|co[- ]productions?)\b/i,

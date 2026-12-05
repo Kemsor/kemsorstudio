@@ -11,7 +11,7 @@ export const navigation = [
     { title:'05 Release', links:[link('Overview','release'),link('Distribution & Release Support','release/distribution-release-support'),link('Festival & Awards Strategy','release/festival-awards-strategy')] },
     { title:'Artist & Digital Media', links:[link('Artist & Digital Media Studio','artist-digital-media-studio')] },
   ] },
-  { id:'india', label:'India Production Services', page:'india-production-services', href:pageHref('india-production-services') },
+  { id:'india', label:'Shoot in Uttarakhand', page:'shoot-in-uttarakhand', href:pageHref('shoot-in-uttarakhand') },
   { id:'productions', label:'Productions', page:'productions', href:pageHref('productions') },
   { id:'newsroom', label:'News', page:'news', href:pageHref('news') },
 ];

@@ -21,14 +21,17 @@ export function cmsDocument(group,value,prefix=''){
  return new Proxy(value,{get(target,key){if(typeof key==='symbol')return Reflect.get(target,key);const path=prefix?`${prefix}.${key}`:String(key);const current=target[key];return typeof current==='function'?current:cmsDocument(group,current,path);}});
 }
 const currentNavigationHref=href=>typeof href==='string'?href
+ .replace(/^((?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?)\/india-production-services(?:\/index\.html|\/)?(?=[?#]|$)/i,'$1/shoot-in-uttarakhand/')
  .replace(/^\/services(?:\/index\.html|\/)?(?=[?#]|$)/,'/capabilities/')
  .replace(/^((?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?)\/find-talent(?:\/index\.html|\/)?(?=[?#]|$)/i,'$1/talent-hunt/'):href;
+const currentNavigationLabel=(label,href)=>typeof href==='string'&&/\/shoot-in-uttarakhand\/(?:[?#]|$)/i.test(href)&&/^india production services$/i.test(label)
+ ?'Shoot in Uttarakhand':label;
 function insertCustomLinks(entries,prefix,overrides){
  const side=prefix.split('.')[0];
  const custom=overrides[`${side}.customLinks`];
  if(!Array.isArray(custom))return entries;
  const links=custom.flatMap((link,index)=>(link.placement||defaultMenuPlacement(side))===prefix
-  ?[{id:`custom-${index}`,label:link.label,href:currentNavigationHref(link.href),position:link.position}]:[]);
+  ?[{id:`custom-${index}`,label:currentNavigationLabel(link.label,currentNavigationHref(link.href)),href:currentNavigationHref(link.href),position:link.position}]:[]);
  const legacy=links.filter(link=>typeof link.position==='number')
   .map(link=>({...link,_position:link.position}));
  const sorted=[...entries,...legacy].sort((a,b)=>a._position-b._position);
@@ -47,7 +50,10 @@ export function applyNavigation(items,prefix='header',overrides=getSiteModule('n
   for(const name of ['label','title','href']){
    if(Object.hasOwn(overrides,`${key}.${name}`))value[name]=overrides[`${key}.${name}`];
   }
-  if(value.href)value.href=currentNavigationHref(value.href);
+  if(value.href){
+   value.href=currentNavigationHref(value.href);
+   value.label=currentNavigationLabel(value.label,value.href);
+  }
   if(value.page==='talent-hunt'&&/^find talent$/i.test(value.label))value.label='Talent Hunt';
   for(const name of ['groups','links']){
    if(item[name])value[name]=applyNavigation(item[name],`${key}.${name}`,overrides);

@@ -6,7 +6,7 @@ const routes = [
  {theme:'idea',icon:'script',title:'I have a script or idea',action:'FilmDesk',href:'/filmdesk/'},
  {theme:'production',icon:'film',title:'I need a production partner',action:'Production services',href:'#services'},
  {theme:'partnership',icon:'partnership',title:'I’m a financier or platform',action:'Business & Partnerships',href:'/contact/?category=financing#project-brief'},
- {theme:'india',icon:'location',title:'I’m filming in India',action:'India Production Services',href:'/india-production-services/'},
+ {theme:'india',icon:'location',title:'I’m filming in Uttarakhand',action:'Shoot in Uttarakhand',href:'/shoot-in-uttarakhand/'},
 ];
 export default function JourneyRouter(){
  return <nav id="journey" className="journey-router" aria-label="Where are you in the journey?">

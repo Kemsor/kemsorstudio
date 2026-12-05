@@ -189,32 +189,6 @@
       "A script or strong treatment is enough to start. A first budget can be built early and refined as the project develops."
     ]
   ],
-  "india-production-services": [
-    [
-      "How far ahead should we start planning?",
-      "As early as you can. Permissions, locations, and key crew all take time to secure, and earlier planning gives you more choice. If your timeline is short, tell us anyway, and we’ll be honest about what is realistic."
-    ],
-    [
-      "Can you handle just one part of our shoot?",
-      "Yes. Many productions use us for locations, crew, or line production only. We fit around your team."
-    ],
-    [
-      "Will we work with one person or many?",
-      "You will have one named Kemsor lead, supported by department heads as the shoot needs them."
-    ],
-    [
-      "How will costs be reported?",
-      "In the currency and format we agree on at the start, with regular cost reports during preparation and the shoot."
-    ],
-    [
-      "Can Kemsor co-produce, not just service the shoot?",
-      "Yes, depending on the project. See ."
-    ],
-    [
-      "Do you help with incentives and visas?",
-      "We prepare the production documentation those processes need. Eligibility and individual visa routes are confirmed by your advisors and the relevant authorities."
-    ]
-  ],
   "international-co-productions": [
     [
       "Do you handle official treaty co-production applications?",
@@ -481,6 +455,24 @@
     [
       "Who owns the photos and videos?",
       "You can use them for your portfolio, social media, and promotion. Commercial and paid-ad use is agreed in your quote."
+    ]
+  ],
+  "shoot-in-uttarakhand": [
+    [
+      "How do we get shooting permission in Uttarakhand?",
+      "You apply online through the Uttarakhand Film Development Council's single window. We file it, along with any forest, district or temple clearances. Allow two to three weeks."
+    ],
+    [
+      "Can we fly drones?",
+      "Yes, with registration and the right local permissions. Some border and protected areas are no-fly zones, so we check every location before the recce."
+    ],
+    [
+      "Can you combine Uttarakhand with other parts of India?",
+      "Yes. One team runs multi-state schedules, from Delhi and Rajasthan to the Himalaya."
+    ],
+    [
+      "Do you help with visas for our cast and crew?",
+      "We supply the production documents, and your advisors confirm each person's visa route."
     ]
   ]
 }

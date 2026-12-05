@@ -14,7 +14,7 @@ export const maxPageFaqs = 30;
 export const pagesWithAuthoredFaqs = [
   'budgeting-scheduling', 'casting', 'co-production', 'crew-equipment',
   'develop', 'distribution-release', 'documentaries', 'feature-films',
-  'festival-awards', 'finance', 'finance-structuring', 'india-production-services',
+  'festival-awards', 'finance', 'finance-structuring', 'shoot-in-uttarakhand',
   'international-co-productions', 'line-production', 'locations-logistics', 'packaging-talent',
   'post-production', 'produce', 'productions', 'release',
   'series-ott', 'set-production-design', 'shooting-on-location', 'short-films',
