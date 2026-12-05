@@ -508,10 +508,11 @@ html body #top.creative-site #main.inner-page .uttarakhand-subsidy {
 }
 
 html body #top.creative-site #main#main.inner-page .uttarakhand-page .uttarakhand-faq.standard-faq-simple {
-  --faq-text: var(--uttarakhand-ink);
-  --faq-muted: var(--uttarakhand-muted);
-  --faq-line: var(--uttarakhand-line);
-  --faq-accent: var(--uttarakhand-bronze);
+  --closing-surface: var(--uttarakhand-studio);
+  --faq-text: var(--uttarakhand-ivory);
+  --faq-muted: var(--uttarakhand-cream);
+  --faq-line: color-mix(in srgb, var(--uttarakhand-gold) 28%, transparent);
+  --faq-accent: var(--uttarakhand-gold);
   width: 100% !important;
   margin-inline: 0 !important;
   padding: var(--uttarakhand-space) max(var(--inner-content-gutter), calc((100% - var(--inner-content-width)) / 2)) !important;
