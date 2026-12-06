@@ -35,7 +35,7 @@ export function managedFields(kind,body) {
  fail(kind==='hero','Unknown content area.');
  const duration=Number(body.duration),startAt=Number(body.startAt||0);fail(Number.isFinite(duration)&&duration>=3&&duration<=30,'Slide duration must be between 3 and 30 seconds.');fail(Number.isFinite(startAt)&&startAt>=0&&startAt<=3600,'Use a valid start time.');
  const buttonLabel=text(body.buttonLabel,80),buttonHref=managedUrl(body.buttonHref);fail(Boolean(buttonLabel)===Boolean(buttonHref),'Provide both button text and its destination.');
- return {label:text(body.label,100,true),src:managedUrl(body.src,{video:true,required:true}),poster:managedUrl(body.poster,{required:true}),posterSrcSet:'',duration,startAt,position:position(body.position),title:text(body.title,200),description:text(body.description,2000),eyebrow:text(body.eyebrow,100),buttonLabel,buttonHref};
+ return {label:text(body.label,100,true),src:managedUrl(body.src,{video:true}),poster:managedUrl(body.poster,{required:true}),posterSrcSet:'',duration,startAt,position:position(body.position),title:text(body.title,200),description:text(body.description,2000),eyebrow:text(body.eyebrow,100),buttonLabel,buttonHref};
 }
 function position(value) {const result=Number(value||1);fail(Number.isInteger(result)&&result>=1&&result<=1000,'Order must be between 1 and 1000.');return result;}
 export async function seedManagedContent(db) {

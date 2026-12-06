@@ -4,7 +4,7 @@ import { Router } from 'express';
 import {tableView} from './admin-tables.js';
 import { rows, json, audit, settings } from './db.js';
 import {queueTalentReceipt} from './mail.js';
-import { hashPassword, verifyPassword, rateLimited, token } from './security.js';
+import { digest, hashPassword, verifyPassword, rateLimited, token } from './security.js';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
@@ -15,9 +15,23 @@ const fields='id,name,role,status,department,specialty,city,profession,languages
 const publicFields='id,name,city,profession,languages,skills,bio,credits,availability,showreel,image_id';
 const save=req=>new Promise((resolve,reject)=>req.session.save(e=>e?reject(e):resolve()));
 const renew=req=>new Promise((resolve,reject)=>req.session.regenerate(e=>e?reject(e):resolve()));
+async function queueVerification(conn,account,next){
+ const code=token(),hash=digest(code);
+ const url=new URL(account.role==='artist'?'/join/artist/':'/join/director/',process.env.WEBSITE_URL||(process.env.NODE_ENV==='production'?'https://kemsorstudio.com':'http://127.0.0.1:3007'));
+ if(typeof next==='string'&&/^\/talent-hunt\/(?:\?id=[1-9]\d{0,9})?$/.test(next))url.searchParams.set('next',next);
+ url.hash=`verify=${code}`;
+ const updated=await rows(conn,`UPDATE talent_accounts SET email_verification_hash=?,email_verification_expires_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY)
+  WHERE id=? AND email_verified_at IS NULL AND status<>'suspended'
+  AND (email_verification_expires_at IS NULL OR email_verification_expires_at<=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1439 MINUTE))`,[hash,account.id]);
+ if(!updated.affectedRows)return;
+ const message=`Hello ${account.name.replace(/\s+/g,' ')},\n\nConfirm your email within 24 hours to sign in to the Kemsor Talent Network.\n\n${url.href}\n\nKemsor Studios`;
+ await rows(conn,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,talent_account_id,available_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())',[
+  `TALENT-VERIFY-${account.id}-${hash.slice(0,16)}`,account.email,'Verify your Kemsor Talent Network email',message,account.id,
+ ]);
+}
 export function talentRouter(db,{imageKind}){
  const router=Router();
- router.use(async(req,res,next)=>{try{req.member=req.session.memberId?(await rows(db,`SELECT ${fields},email FROM talent_accounts WHERE id=? AND status!='suspended'`,[req.session.memberId]))[0]:null;next();}catch(e){next(e);}});
+ router.use(async(req,res,next)=>{try{req.member=req.session.memberId?(await rows(db,`SELECT ${fields},email FROM talent_accounts WHERE id=? AND status!='suspended' AND email_verified_at IS NOT NULL`,[req.session.memberId]))[0]:null;next();}catch(e){next(e);}});
  const member=(req,res,next)=>req.member?next():next(Object.assign(new Error('Sign in to continue.'),{status:401}));
  const hirer=(req,res,next)=>req.member?.role==='hirer'&&req.member.status==='approved'&&req.member.contact_checked?next():next(Object.assign(new Error('An approved hirer account with checked contact details is required.'),{status:403}));
  router.get('/api/talent/session',(req,res)=>res.json({user:req.member||null,analysisAvailable:false}));
@@ -34,24 +48,36 @@ export function talentRouter(db,{imageKind}){
   let id;
   try{
    await connection.beginTransaction();
-   id=(await rows(connection,'INSERT INTO talent_accounts(name,email,password_hash,role,department,specialty,profession) VALUES(?,?,?,?,?,?,?)',[name,email,passwordHash,b.role,department,specialty,specialty])).insertId;
-   const greeting=name.replace(/\s+/g,' ');
-   const message=`Hello ${greeting},\n\nThanks for joining the Kemsor Talent Network. Your registration is complete and your profile is awaiting review.\n\nYou can sign in and complete or update your profile while the studio reviews it.\n\nKemsor Studios`;
-   await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,talent_account_id,available_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())',[
-    `TALENT-${id}`,email,'Welcome to the Kemsor Talent Network',message,id,
-   ]);
+   id=(await rows(connection,'INSERT INTO talent_accounts(name,email,password_hash,role,department,specialty,profession,email_verified_at) VALUES(?,?,?,?,?,?,?,NULL)',[name,email,passwordHash,b.role,department,specialty,specialty])).insertId;
+   await queueVerification(connection,{id,name,email,role:b.role},b.next);
    await audit(connection,null,'register','talent',id);
    await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
-  await renew(req);req.session.memberId=id;req.session.csrf=token();await save(req);res.status(201).json({ok:true});
+  if(req.session.memberId){delete req.session.memberId;await save(req);}
+  res.status(201).json({ok:true});
+ });
+ router.post('/api/talent/verify-email',async(req,res)=>{
+  fail(!(await rateLimited(db,`talent-verify:${req.ip}`,25,900)),'Too many attempts. Try again in 15 minutes.',429);
+  const code=value(req.body.token,64);
+  fail(/^[a-f0-9]{64}$/.test(code),'This verification link is invalid or expired.');
+  const result=await rows(db,`UPDATE talent_accounts SET email_verified_at=CURRENT_TIMESTAMP,email_verification_hash=NULL,email_verification_expires_at=NULL
+   WHERE email_verification_hash=? AND email_verification_expires_at>UTC_TIMESTAMP() AND email_verified_at IS NULL AND status<>'suspended'`,[digest(code)]);
+  fail(result.affectedRows===1,'This verification link is invalid or expired. Try signing in to request a fresh link.');
+  res.json({ok:true});
  });
  router.post('/api/talent/login',async(req,res)=>{
   const email=value(req.body.email,254).toLowerCase();fail(!(await rateLimited(db,`talent-login:${req.ip}`,25,900))&&!(await rateLimited(db,`talent-email:${email}`,10,900)),'Too many attempts. Try again in 15 minutes.',429);
   const role=req.body.role;
   fail(role===undefined||['artist','hirer'].includes(role),'Choose Artist or Director sign-in.');
-  const user=(await rows(db,'SELECT id,password_hash,status,role FROM talent_accounts WHERE email=?',[email]))[0];const valid=await verifyPassword(value(req.body.password,200),user?.password_hash||await hashPassword('invalid-account-dummy'));
+  const user=(await rows(db,'SELECT id,name,email,password_hash,status,role,email_verified_at FROM talent_accounts WHERE email=?',[email]))[0];const valid=await verifyPassword(value(req.body.password,200),user?.password_hash||await hashPassword('invalid-account-dummy'));
   const message=role?'Sign-in failed. Check your email, password and account type.':'Email or password is incorrect.';
   fail(user&&valid&&user.status!=='suspended'&&(role===undefined||user.role===role),message,401);
+  if(!user.email_verified_at){
+   const conn=await db.getConnection();
+   try{await conn.beginTransaction();await queueVerification(conn,user,req.body.next);await conn.commit();}
+   catch(error){await conn.rollback();throw error;}finally{conn.release();}
+   fail(false,'Verify your email before signing in. Check your inbox for the latest verification link.',403);
+  }
   await audit(db,null,'member_login','talent',user.id);await renew(req);req.session.memberId=user.id;req.session.csrf=token();await save(req);res.json({ok:true});
  });
  router.post('/api/talent/logout',member,async(req,res)=>{await audit(db,null,'member_logout','talent',req.member.id);delete req.session.memberId;req.session.csrf=token();await save(req);res.json({ok:true});});

@@ -1,4 +1,6 @@
-import React, {Children, cloneElement, isValidElement, useId} from 'react';
+import React, {Children, cloneElement, isValidElement, useId, useState} from 'react';
+import {useCookieConsent} from './CookieConsent';
+import {useReducedMotion} from './useMotion';
 import PageBreadcrumbs from './PageBreadcrumbs';
 import StudioImage from './StudioImage';
 import {defaultHeroImages} from './default-hero-images';
@@ -41,9 +43,23 @@ function resolveAsset(url) {
   return base!=='/'&&url.startsWith('/')&&!url.startsWith(base)?base+url.slice(1):url;
 }
 
-export function InnerPageBanner({headingId, className, media, breadcrumb, children}) {
+function BannerVideo({src}) {
+  const [playing,setPlaying]=useState(false);
+  const reduced=useReducedMotion();
+  const {preferences}=useCookieConsent();
+  const url=new URL(src,location.href);
+  if(reduced||navigator.connection?.saveData||(url.origin!==location.origin&&!preferences?.externalMedia))return null;
+  return <video src={src} muted autoPlay loop playsInline aria-hidden="true" preload="none"
+    data-playing={playing} onPlaying={()=>setPlaying(true)} onError={()=>setPlaying(false)}/>;
+}
+
+export function InnerPageBanner({headingId, className, media, video, breadcrumb, children}) {
+  const videoSrc=video&&resolveAsset(video);
   return <section className={className ? `inner-page-banner ${className}` : 'inner-page-banner'} aria-labelledby={headingId}>
-    {media&&<div className="inner-page-banner-media">{media}</div>}
+    {(media||videoSrc)&&<div className="inner-page-banner-media">
+      {media}
+      {videoSrc&&<BannerVideo key={videoSrc} src={videoSrc}/>}
+    </div>}
     <div className="inner-page-banner-copy">{children}</div>
     {breadcrumb ?? <PageBreadcrumbs page={document.body.dataset.page}/>}
   </section>;
@@ -66,7 +82,7 @@ export default function ManagedHero({children, heading, title, description, imag
       ?<StudioImage src={backdrop} alt="" fetchPriority="high" sizes="100vw"/>
       :isValidElement(backdrop)?cloneElement(backdrop,{sizes:'100vw',fetchPriority:'high'}):null;
 
-  return <InnerPageBanner headingId={headingId} media={media} breadcrumb={breadcrumb}>
+  return <InnerPageBanner headingId={headingId} media={media} video={settings.video} breadcrumb={breadcrumb}>
     <h1 id={headingId} tabIndex={authoredHeading?.props?.tabIndex}>{titleText}</h1>
     {descriptionText&&<p>{descriptionText}</p>}
   </InnerPageBanner>;

@@ -9,6 +9,7 @@ import React,{useEffect,useState} from 'react';
 import {api,siteLink,publicPreview,previewMessage} from '../talent-api';
 import '../talent.css';
 import {useMember} from '../MemberSession';
+import {getSiteModule} from '../siteContent';
 import './talent-directory.css';
 import './talent-discovery.css';
 import './workspace-light.css';
@@ -48,13 +49,13 @@ const accountTypes = {
 };
 const directorDepartment=departments.find(department=>department.roles.some(role=>role.name==='Director'));
 
-function AuthShell({joining,type,children}){
+function AuthShell({joining,type,verifying,children}){
  const {user,loading}=useMember();
- useEffect(()=>{if(user)location.replace(memberDestination());},[user]);
- if(loading||user)return <p className="talent-section" role="status">Opening your workspace…</p>;
+ useEffect(()=>{if(user&&!verifying)location.replace(memberDestination());},[user,verifying]);
+ if(loading||(user&&!verifying))return <p className="talent-section" role="status">Opening your workspace…</p>;
  const account=accountTypes[type];
  const action=joining?'registration':'login';
- const title=account?`${account.label} ${action}`:joining?'Join the talent network':'Member login';
+ const title=verifying?'Verify your email':account?`${account.label} ${action}`:joining?'Join the talent network':'Member login';
  return <section className={`auth-page auth-page-single ${joining?'auth-register':'auth-login'}`} aria-labelledby="auth-title">
   <div className="auth-panel">
    <a className="auth-back" href={link('talent-hunt')}>Back to Talent Hunt</a>
@@ -78,18 +79,40 @@ export function JoinPage({type}){
  const legacyProfessional=!type&&new URLSearchParams(location.search).get('type')==='professional';
  const selectedType=legacyProfessional?'director':type;
  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [verificationCode]=useState(()=>new URLSearchParams(location.hash.slice(1)).get('verify'));
+ const [registered,setRegistered]=useState(false),[verified,setVerified]=useState(false);
+ const signIn=authLink(selectedType?`login/${selectedType}`:'login');
+ async function confirmEmail(event){
+  event.preventDefault();
+  setBusy(true);
+  setError('');
+  try{
+   await api('/api/talent/verify-email',{token:verificationCode});
+   history.replaceState(history.state,'',location.pathname+location.search);
+   setVerified(true);
+  }catch(error){setError(error.message);}finally{setBusy(false);}
+ }
  async function submit(event){
   event.preventDefault();
   setBusy(true);
   setError('');
   const data=formObject(event.currentTarget);
   try{
-   await api('/api/talent/register',{...data,role:accountTypes[selectedType].role,consent:data.consent==='on',adult:data.adult==='on'});
-   location.assign(memberDestination());
-  }catch(error){setError(error.message);setBusy(false);}
+   await api('/api/talent/register',{...data,role:accountTypes[selectedType].role,consent:data.consent==='on',adult:data.adult==='on',next:readReturnPath()});
+   setRegistered(true);
+  }catch(error){setError(error.message);}finally{setBusy(false);}
  }
- return <AuthShell joining type={selectedType}>
-  {selectedType?<form className="talent-form" onSubmit={submit}>
+ return <AuthShell joining type={selectedType} verifying={verificationCode!==null}>
+  {verificationCode!==null ? verified
+   ? <p role="status">Email verified. <a href={signIn}>Sign in</a> to open your account.</p>
+   : <form className="talent-form" onSubmit={confirmEmail}>
+     <Notice error={error}/>
+     <button className="talent-button" disabled={busy||publicPreview}>{busy?'Verifying…':'Confirm email'}</button>
+     <p>Need a new link? <a href={signIn}>Sign in to request one</a>.</p>
+    </form>
+   : registered
+   ? <p role="status">Check your email for a verification link. Once you confirm your email, <a href={signIn}>sign in</a>.</p>
+   : selectedType?<form className="talent-form" onSubmit={submit}>
    {selectedType==='director'&&<ProfessionalFields initialDepartment={legacyProfessional?'':directorDepartment.name} initialRole={legacyProfessional?'':'Director'}/>}
    <Field label="Full name" name="name" placeholder="Your full name" autoComplete="name" required maxLength={100}/>
    <Field label="Email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required maxLength={254}/>
@@ -110,7 +133,7 @@ export function LoginPage({type}){
   setBusy(true);
   setError('');
   try{
-   await api('/api/talent/login',{...formObject(event.currentTarget),role:accountTypes[type].role});
+   await api('/api/talent/login',{...formObject(event.currentTarget),role:accountTypes[type].role,next:readReturnPath()});
    location.assign(memberDestination());
   }catch(error){setError(error.message);setBusy(false);}
  }
@@ -131,11 +154,12 @@ export function FindTalentPage(){
  if(loading)return <p className="talent-section" role="status">Checking your session…</p>;
  if(!user){
   const next=directoryDestination(id);
-  return <InnerPageBanner headingId="talent-gate-title" media={
-   <StudioImage src="/assets/stills/find-talent-team-1920.webp" alt="" fetchPriority="high" sizes="100vw"/>
+  const hero=getSiteModule('hero:talent-hunt',{});
+  return <InnerPageBanner headingId="talent-gate-title" video={hero.video} media={
+   <StudioImage src={hero.image||'/assets/stills/find-talent-team-1920.webp'} alt={hero.imageAlt||''} fetchPriority="high" sizes="100vw"/>
   }>
-    <h1 id="talent-gate-title">Talent Hunt</h1>
-    <p>Log in or create an account to browse artists, search by craft and view profiles.</p>
+    <h1 id="talent-gate-title">{hero.title||'Talent Hunt'}</h1>
+    <p>{hero.description||'Log in or create an account to browse artists, search by craft and view profiles.'}</p>
     {publicPreview&&<p role="status">{previewMessage}</p>}
     <div className="talent-gate-actions">
      <a className="talent-button" href={authLink('login',next)}>Log in</a>
@@ -243,7 +267,7 @@ function TalentDirectoryPage(){
  function reset(){setFilters(emptyFilters);search(emptyFilters);}
  const openProfile=person=>location.assign(directoryDestination(person.id));
  return <div className="talent-directory directory-workspace directory-discovery">
-  <ManagedHero title="Talent Hunt" description="Search by discipline, location and language." image="/assets/stills/find-talent-team-1920.webp" usePageSettings={false}/>
+  <ManagedHero title="Talent Hunt" description="Search by discipline, location and language." image="/assets/stills/find-talent-team-1920.webp"/>
   <section className="directory-content" id="talent-results">
    <form className="directory-filters" onSubmit={event=>{event.preventDefault();search();}}>
     <Field label="Search talent" name="q" placeholder="Name or skill…" value={filters.q} onChange={event=>setFilters({...filters,q:event.target.value})}/>

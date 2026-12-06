@@ -54,6 +54,15 @@ export function brandedEmail({section,title,body,details=[],detailsLabel='REFERE
 }
 
 export function confirmationHtml({reference,body}){
+ if(/^TALENT-VERIFY-\d+-[a-f0-9]{16}$/.test(reference||'')){
+  const paragraphs=splitBody(body);
+  const href=safeEmailUrl(paragraphs.at(-1),url=>/^\/join\/(artist|director)\/$/.test(url.pathname)&&/^#verify=[a-f0-9]{64}$/.test(url.hash));
+  return brandedEmail({
+   title:'Verify your email',section:'TALENT NETWORK REGISTRATION',
+   body:href?paragraphs.slice(0,-1).join('\n\n'):body,
+   action:href?{label:'Verify your email',href}:undefined,
+  });
+ }
  if(!/^(KEM|APP|TALENT)-\d+$/.test(reference||''))return undefined;
  const application=reference.startsWith('APP-');
  const registration=reference.startsWith('TALENT-');

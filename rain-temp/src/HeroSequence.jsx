@@ -16,7 +16,7 @@ const localAsset=value=>value?.startsWith('/')&&!value.startsWith('//')&&!(impor
 export default function HeroSequence(props) {
  const {heroSlides}=useCms();
  const {preferences,openPreferences}=useCookieConsent();
- const slides=Array.isArray(heroSlides)?heroSlides.slice(-2):originalSlides.slice(-2);
+ const slides=Array.isArray(heroSlides)?heroSlides:originalSlides;
  const external=value=>value&&new URL(value,location.origin).origin!==location.origin;
  const films=slides.map(record=>{
   const slide=resolveBundledHeroSlide(record,localAsset);
@@ -131,7 +131,7 @@ function HeroPlayback({ motionPaused = false, reduced = false,films,openPreferen
     return () => { cancelled = true; videos.current.forEach(film => film?.pause()); };
   }, [active, outgoing, playing, failed]);
   useEffect(() => {
-    if (!playing || !ready[active] || failed[active]) return;
+    if (!playing || films.length<2 || (films[active].src && !ready[active] && !failed[active])) return;
     const timer = setTimeout(advance, (films[active].duration||5)*1000);
     return () => clearTimeout(timer);
   }, [advance, active, playing, failed, ready, films]);

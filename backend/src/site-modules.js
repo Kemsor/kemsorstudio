@@ -113,14 +113,17 @@ const leadershipFields=[];
 function leadershipControls(value,path=[]){if(typeof value==='string'){const key=path.join('.');const label=path[0]==='paragraphs'?`Biography paragraph ${Number(path[1])+1}`:path[0]==='screenWork'?`Screen credit ${Number(path[1])+1}`:path[0]==='honours'?`Honour ${Number(path[1])+1}`:({pageTitle:'Page title',eyebrow:'Section heading',name:'Name',role:'Role',portrait:'Portrait image',portraitAlt:'Portrait description',tagline:'Introduction',quote:'Founder quote',workHeading:'Screen work heading',honoursHeading:'Honours heading'}[key]||key);leadershipFields.push({key,label,type:key==='portrait'?'image':'text',default:value});}else for(const [key,item]of Object.entries(value))leadershipControls(item,[...path,key]);}
 leadershipControls(leadership);modules.set('leadership',{label:'Leadership · Dev Raturi',area:'Studio pages',fields:leadershipFields});
 const heroFields = [
- {key:'image',label:'Hero image',type:'image',default:''},
+ {key:'image',label:'Hero image or video poster',type:'image',default:''},
  {key:'imageAlt',label:'Image description',type:'text',default:''},
+ {key:'video',label:'Hero video (MP4, optional)',type:'video',default:''},
  {key:'title',label:'Title',type:'text',default:''},
  {key:'description',label:'Description',type:'text',default:''},
 ];
 for (const page of editableInnerPages) {
  const settings={label:page.label,adminOnly:true,href:pageHref(page.key)};
- modules.set(`hero:${page.key}`,{...settings,area:'Hero section',fields:heroFields});
+ if(page.key!=='press-media')modules.set(`hero:${page.key}`,{
+  ...settings,area:'Hero section',fields:page.key==='leadership'?heroFields.filter(field=>field.key==='title'):heroFields,
+ });
  modules.set(`faq:${page.key}`,{...settings,area:'FAQs',fields:[],faq:faqDefaults[page.key]||[],faqLimit:maxPageFaqs});
 }
 

@@ -153,7 +153,7 @@ function MoreLocationPhotos() {
 export default function ShootInUttarakhandPage() {
   const hero = getSiteModule(`hero:${page}`, {});
   return <div className="uttarakhand-page">
-    <InnerPageBanner className="uttarakhand-hero" headingId="uttarakhand-title" media={
+    <InnerPageBanner className="uttarakhand-hero" headingId="uttarakhand-title" video={hero.video} media={
       <StudioImage
           src={hero.image || `${photoPath}foothill-lake-1280.webp`}
           srcSet={hero.image ? undefined : `${photoPath}foothill-lake-768.webp 768w, ${photoPath}foothill-lake-1280.webp 1280w, ${photoPath}foothill-lake-2070.webp 2070w`}

@@ -203,7 +203,7 @@ export function ServicesPage(){
  const heroImage=hero.image||defaultHeroImage;
  const heroAlt=hero.imageAlt??(hero.image?'':'Sunlit stone colonnade on a city street');
  return <div className="services-overview">
-  <InnerPageBanner className="svc-hero" headingId="services-title" media={
+  <InnerPageBanner className="svc-hero" headingId="services-title" video={hero.video} media={
    <StudioImage className="svc-hero-image" src={heroImage} alt={heroAlt} altOverride={hero.image?heroAlt:undefined} fetchPriority="high" sizes="100vw"/>
   }>
    <h1 id="services-title">{hero.title||'Capabilities'}</h1>

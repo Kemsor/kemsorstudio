@@ -38,6 +38,14 @@ async function checkFormEmail(reference,recipient){
   return messages[0];
  }finally{await connection.rollback();connection.release();}
 }
+async function verifyRegisteredMember(agent,email,password='A-long-member-password'){
+ const [mail]=await rows(db,'SELECT body,receipt_key FROM cms_email_outbox WHERE recipient=? AND receipt_key LIKE "TALENT-VERIFY-%" ORDER BY id DESC LIMIT 1',[email]);
+ const token=mail.body.match(/#verify=([a-f0-9]{64})/)[1];
+ let csrf=(await agent.get('/api/csrf')).body.token;
+ await agent.post('/api/talent/verify-email').set('X-CSRF-Token',csrf).send({token}).expect(200);
+ csrf=(await agent.get('/api/csrf')).body.token;
+ await agent.post('/api/talent/login').set('X-CSRF-Token',csrf).send({email,password}).expect(200);
+}
 // Sequential workflow tests load the latest save version; conflict tests below submit explicit stale/missing versions.
 async function withContentVersion(payload){
  if(!payload?.id||Object.hasOwn(payload,'revision'))return payload;
@@ -75,7 +83,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -446,8 +454,8 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  const artist=request.agent(app),hirer=request.agent(app),other=request.agent(app);
  await post(artist,'/api/talent/register',{name:'Test Artist',email:'artist@example.test',password:'A-long-member-password',role:'admin',adult:true,consent:true}).then(r=>assert.equal(r.status,422));
  for(const [a,role,email]of [[artist,'artist','artist@example.test'],[hirer,'hirer','hirer@example.test'],[other,'hirer','other@example.test']])await post(a,'/api/talent/register',{name:`Test ${role}`,email,password:'A-long-member-password',role,...(role==='hirer'?{department:'Creative & Executive Leadership (Above-the-Line)',specialty:'Director'}:{}),adult:true,consent:true}).then(r=>assert.equal(r.status,201));
+ for(const [agent,email] of [[artist,'artist@example.test'],[hirer,'hirer@example.test'],[other,'other@example.test']])await verifyRegisteredMember(agent,email);
  const a=(await artist.get('/api/talent/session')).body.user,h=(await hirer.get('/api/talent/session')).body.user;
- for(const account of [a,h])await checkFormEmail(`TALENT-${account.id}`,account.email);
  assert.equal(h.department,'Creative & Executive Leadership (Above-the-Line)');assert.equal(h.specialty,'Director');assert.equal(h.profession,'Director');
  await post(request.agent(app),'/api/talent/register',{name:'Invalid professional',email:'invalid-role@example.test',password:'A-long-member-password',role:'hirer',department:'Camera Department',specialty:'Producer',adult:true,consent:true}).then(r=>assert.equal(r.status,422));
  await post(hirer,'/api/talent/profile',{name:h.name,department:'Camera Department',specialty:'Producer'}).then(r=>assert.equal(r.status,422));
@@ -1216,6 +1224,23 @@ test('Separate media uploads persist before content save and support MP4 range p
  const clip=await admin.post('/admin/media/upload').set('Accept','application/json').field('_csrf',csrf).field('kind','video').field('alt','Hero clip').attach('image',video,{filename:'clip.mp4',contentType:'video/mp4'}).expect(201);
  assert.match(clip.body.url,/\/video\.mp4$/);
  await request(app).get(clip.body.url).set('Range','bytes=0-99').expect(206).expect('Content-Type',/video\/mp4/);
+ const heroKey='hero:how-we-work';
+ const heroValues={_csrf:csrf,module_key:heroKey,'value:image':uploaded.body.url,'value:imageAlt':'Uploaded hero poster','value:video':clip.body.url};
+ await admin.get('/admin/site-content/edit?key=hero%3Ahow-we-work').expect(200).then(response=>assert.match(response.text,/name="value:video"/));
+ await admin.post('/admin/site-content/save').type('form').send({...heroValues,revision:0,action:'draft'}).expect(302);
+ assert.equal((await request(app).get('/api/site')).body.siteModules[heroKey],undefined);
+ await admin.post('/admin/site-content/save').type('form').send({...heroValues,revision:1,action:'publish'}).expect(302);
+ assert.deepEqual((await request(app).get('/api/site')).body.siteModules[heroKey],{image:uploaded.body.url,imageAlt:'Uploaded hero poster',video:clip.body.url});
+ await admin.post('/admin/site-content/save').type('form').send({...heroValues,'value:video':'',revision:2,action:'publish'}).expect(302);
+ assert.equal((await request(app).get('/api/site')).body.siteModules[heroKey].video,undefined);
+
+ const slide={_csrf:csrf,slug:'uploaded-hero-fixture',label:'Uploaded hero',poster:uploaded.body.url,src:'',duration:5,position:1};
+ await admin.post('/admin/manage/hero/save').type('form').send({...slide,action:'publish'}).expect(302);
+ const published=(await request(app).get('/api/site')).body.heroSlides.find(item=>item.slug===slide.slug);
+ assert.equal(published.poster,uploaded.body.url);
+ assert.equal(published.src,'');
+ await admin.post('/admin/manage/hero/save').type('form').send({...slide,id:published.id,revision:1,src:clip.body.url,action:'publish'}).expect(302);
+ assert.equal((await request(app).get('/api/site')).body.heroSlides.find(item=>item.id===published.id).src,clip.body.url);
  await admin.post('/admin/news/save').type('form').send(await withContentVersion({_csrf:csrf,type:'news',title:'Video is not a banner',status:'draft',image_id:clip.body.id})).expect(422);
  const form=await admin.get('/admin/content/new?type=news').expect(200);assert.ok(!form.text.includes(`value="${clip.body.id}"`));assert.match(form.text,/media-upload\.js/);
 });
@@ -2735,6 +2760,8 @@ test('FilmDesk follows role/goal/material setup, private review, exports and exp
  const owner=request.agent(app),outsider=request.agent(app);
  await post(owner,'/api/talent/register',{name:'FilmDesk Owner',email:'filmdesk-owner@example.test',password:'A-long-member-password',role:'artist',adult:true,consent:true}).then(r=>assert.equal(r.status,201));
  await post(outsider,'/api/talent/register',{name:'Other Desk',email:'filmdesk-other@example.test',password:'A-long-member-password',role:'artist',adult:true,consent:true}).then(r=>assert.equal(r.status,201));
+ await verifyRegisteredMember(owner,'filmdesk-owner@example.test');
+ await verifyRegisteredMember(outsider,'filmdesk-other@example.test');
  const department='Creative & Executive Leadership (Above-the-Line)';
  const onboarding={department,professional_role:'Director',objective:'story',material:'scratch',answers:{story_seed:'A journey through the hills',audience:'Festival viewers',development_need:'A treatment'},constraints:'Small cast',assumptions:'All dates provisional',confirmed:true};
  await post(owner,'/api/production/projects',{title:'Invalid role',onboarding:{...onboarding,professional_role:'Imaginary role'}}).then(r=>assert.equal(r.status,422));

@@ -1,5 +1,5 @@
 .call-sheet-page{background:#fff;color:#242424;--sheet-line:#24242426;--sheet-accent:#6a6a6a}
-.call-sheet-page .inner-page-banner-media img {
+.call-sheet-page .inner-page-banner-media :is(img,video) {
   object-position: center 26%;
 }
 
