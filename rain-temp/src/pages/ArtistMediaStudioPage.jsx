@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {EditorialHero} from '../EditorialPage';
 import {CTA, TextLink} from '../PageUI';
 import FaqPanel from '../FaqPanel';
@@ -65,10 +65,29 @@ export default function ArtistMediaStudioPage() {
   const {entries} = useCms();
   const [purpose, setPurpose] = useState('');
   const [filter, setFilter] = useState('All');
+  const enquiryDialog = useRef(null);
+  const openEnquiry = () => {
+    const dialog = enquiryDialog.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  };
+  useEffect(() => {
+    const openFromHash = () => {
+      if (location.hash === '#send-enquiry') openEnquiry();
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, []);
+  const handleEnquiryLink = event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!event.target.closest('a[href="#send-enquiry"]')) return;
+    event.preventDefault();
+    openEnquiry();
+  };
   const sections = entries.filter(entry => entry.type === 'page' && entry.metadata?.page === 'artist-digital-media-studio');
   const work = sections.filter(workFormat);
   const visibleWork = work.filter(entry => filter === 'All' || workFormat(entry) === filter);
-  return <div className="artist-media-page">
+  return <div className="artist-media-page" onClick={handleEnquiryLink}>
     <EditorialHero page="artist-digital-media-studio" id="artist-studio-title" eyebrow="STUDIO · ARTIST & DIGITAL MEDIA"
       title="Artist & Digital Media Studio." accent="Shot like cinema. Cut for the feed."
       description="Portfolios, photoshoots, reels and podcasts made by Kemsor’s film crew. We plan every shoot around what you need it to do next, whether that’s a casting call, a release, or a growing audience."
@@ -93,7 +112,7 @@ export default function ArtistMediaStudioPage() {
           <summary>What you get</summary>
           <ul>{service.includes.map(item=><li key={item}>{item}</li>)}</ul>
         </details>
-        <a className="artist-media-quote" href="#send-enquiry" onClick={()=>setPurpose(service.purpose)} aria-label={`Get a quote for ${service.title}`}>Get a quote</a>
+        <a className="artist-media-quote" href="#send-enquiry" aria-haspopup="dialog" onClick={()=>setPurpose(service.purpose)} aria-label={`Get a quote for ${service.title}`}>Get a quote</a>
         </div>
       </article>)}</div>
     </section>
@@ -134,10 +153,20 @@ export default function ArtistMediaStudioPage() {
         <div className="artist-media-contact-copy">
           <h2 id="artist-contact">Know what it’s for? Let’s shoot it.</h2>
           <p>Tell us about the shoot and where you want it to take you. We’ll come back within one working day with a plan and a quote.</p>
+          <CTA href="#send-enquiry">Start a conversation</CTA>
         </div>
-        <EnquiryForm standalone sectionId={null} showHeading={false} initialCategory="creative" initialSubject="Artist & Digital Media Studio"
-          artistBrief={{purposes, purpose, setPurpose}}/>
       </div>
     </section>
+    <dialog ref={enquiryDialog} className="artist-enquiry-dialog" aria-labelledby="artist-enquiry-title" data-lenis-prevent
+      onClick={event => {
+        if (event.target === event.currentTarget) enquiryDialog.current.close();
+      }}>
+      <header className="artist-enquiry-dialog-header">
+        <h2 id="artist-enquiry-title">Tell us about your shoot</h2>
+        <button type="button" aria-label="Close enquiry" onClick={()=>enquiryDialog.current.close()} autoFocus>×</button>
+      </header>
+      <EnquiryForm standalone sectionId={null} showHeading={false} initialCategory="creative" initialSubject="Artist & Digital Media Studio"
+        artistBrief={{purposes, purpose, setPurpose}}/>
+    </dialog>
   </div>;
 }

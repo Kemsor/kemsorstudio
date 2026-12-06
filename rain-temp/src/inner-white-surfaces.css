@@ -103,7 +103,7 @@ html body #top.creative-site #main.inner-page #about-chapter-4 .studio-format-li
 /* Image-led cards have separate media and copy surfaces. */
 html body #top.creative-site #main#main.inner-page {
  --image-copy-gap:clamp(16px,2vw,24px);
- --image-copy-bg:#000;
+ --image-copy-bg:#2c271c;
  --image-copy-shadow:0 12px 24px -6px #0007,0 3px 8px #0004;
  --image-copy-ink:#fff4e4;
  --image-copy-heading:var(--back-to-top-gold);

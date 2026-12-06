@@ -141,7 +141,7 @@ html body #top.creative-site #main#main.inner-page .artist-media-page .artist-me
 .artist-media-contact-panel { max-width: 820px; margin-inline: auto; }
 .artist-media-contact-copy {
   padding: clamp(20px, 3vw, 34px);
-  border-radius: 18px 18px 0 0;
+  border-radius: 18px;
   background: radial-gradient(ellipse at top right,#7a552e66,transparent 65%),#24201d;
 }
 .artist-media-contact-copy p { max-width: 64ch; }
@@ -149,13 +149,50 @@ html body #top.creative-site #main#main.inner-page .artist-media-contact-copy :i
   color: #fff7ec!important;
   -webkit-text-fill-color: #fff7ec!important;
 }
-.artist-media-contact .partner-enquiry-page { width: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; }
-html body #top.creative-site #main#main.inner-page .artist-media-contact .partner-enquiry-page { background: transparent!important; }
-html body #top.creative-site #main#main.inner-page .artist-media-contact .cms-enquiry-form {
+.artist-media-contact-copy .creative-cta { margin-top: 18px; }
+.artist-enquiry-dialog {
+  width: min(720px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--artist-rule);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--artist-ink, #24201d);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.artist-enquiry-dialog::backdrop { background: rgb(15 10 7 / 72%); }
+.artist-enquiry-dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px clamp(18px, 3vw, 36px);
+  background: #fff;
+  border-bottom: 1px solid var(--artist-rule);
+}
+.artist-enquiry-dialog-header h2 { margin: 0; }
+.artist-enquiry-dialog-header button {
+  flex: 0 0 44px;
+  height: 44px;
+  border: 1px solid var(--artist-rule);
+  border-radius: 50%;
+  background: #fff;
+  color: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.artist-enquiry-dialog .partner-enquiry-page { width: 100%; min-height: 0; margin: 0; padding: 0; }
+html body #top.creative-site #main#main.inner-page .artist-enquiry-dialog .cms-enquiry-form {
   box-sizing: border-box;
   padding: clamp(18px, 3vw, 36px);
-  border: 1px solid var(--artist-rule);
-  border-radius: 0 0 18px 18px;
+  border: 0;
+  border-radius: 0;
 }
 .artist-media-contact #send-enquiry { scroll-margin-top: calc(var(--site-header-height, 72px) + 24px); }
 .artist-media-page :is(a,button,summary):focus-visible { outline: 2px solid var(--artist-accent); outline-offset: 4px; }
