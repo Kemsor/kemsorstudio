@@ -8,10 +8,10 @@
  <input type="hidden" name="_csrf" value="<%= csrf %>">
  <% if(record.id){ %><input type="hidden" name="id" value="<%= record.id %>"><input type="hidden" name="revision" value="<%= record.revision %>"><% } %>
  <div class="field-grid">
-  <label>Title <% if(showreel){ %><span class="muted">(optional)</span><% } %><input name="title" value="<%= record.title||'' %>" maxlength="200"<% if(!showreel){ %> required<% } %>></label>
+  <label>Title <% if(showreel){ %><span class="muted">(optional)</span><% } %><input name="title" value="<%= record.title||'' %>" maxlength="200"<% if(!showreel){ %> required<% } %> placeholder="Enter the gallery item title"></label>
   <% if(!showreel){ %><label>Gallery date<input type="date" name="item_date" value="<%= record.item_date %>" required></label><% } %>
-  <label class="wide">Short description <span class="muted">(optional)</span><textarea name="description" maxlength="600" rows="3"><%= record.description||'' %></textarea></label>
-  <% if(!showreel){ %><label class="wide">Destination URL <span class="muted">(optional for uploads)</span><input name="destination" inputmode="url" maxlength="1500" value="<%= record.destination||'' %>">
+  <label class="wide">Short description <span class="muted">(optional)</span><textarea name="description" maxlength="600" rows="3" placeholder="Write a short description"><%= record.description||'' %></textarea></label>
+  <% if(!showreel){ %><label class="wide">Destination URL <span class="muted">(optional for uploads)</span><input name="destination" inputmode="url" maxlength="1500" value="<%= record.destination||'' %>" placeholder="e.g. /gallery/ or https://example.com/">
    <small>Clicking a linked photo opens this URL. For a video, the View button opens this URL or the uploaded MP4.</small>
   </label><% } %>
  </div>

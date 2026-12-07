@@ -86,7 +86,7 @@ const initializeMediaUploads=form=>{
   const alt=provided?form.querySelector('[data-banner-alt]'):null;
   const description=alt||descriptionField||document.createElement('input');
   const collectionVideo=kind==='video'&&target.hasAttribute('data-collection-video');
-  if(!alt&&!descriptionField){description.type='text';description.maxLength=300;const label=document.createElement('label');label.textContent=kind==='video'?(collectionVideo?'Video description (optional)':'Video description'):kind==='document'?'Document title':kind==='captions'?'Subtitle description':'Image description (optional)';label.append(description);box.append(label);}
+  if(!alt&&!descriptionField){description.type='text';description.maxLength=300;description.placeholder=({video:'Describe the video',document:'Enter the document title',captions:'e.g. English subtitles'})[kind]||'Describe the image';const label=document.createElement('label');label.textContent=kind==='video'?(collectionVideo?'Video description (optional)':'Video description'):kind==='document'?'Document title':kind==='captions'?'Subtitle description':'Image description (optional)';label.append(description);box.append(label);}
   const upload=document.createElement('button');upload.type='button';upload.className='quiet';upload.textContent=kind==='video'?'Upload video':kind==='captions'?'Upload subtitles':kind==='document'?'Upload PDF':'Upload image';upload.disabled=true;
   const cancel=document.createElement('button');cancel.type='button';cancel.className='quiet';cancel.textContent='Cancel selection';cancel.hidden=true;
   const progress=window.createAdminUploadProgress();

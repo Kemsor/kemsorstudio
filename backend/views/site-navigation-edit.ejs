@@ -14,7 +14,7 @@
       <h2 id="menu-cta-title">Header CTA</h2>
       <div class="menu-editor-cta">
         <% module.fields.filter(field=>field.key.startsWith('header.cta.')).forEach(field=>{ %>
-          <label><%= field.label %><input name="value:<%= field.key %>" value="<%= valueFor(field) %>" maxlength="<%= field.type==='text'?80:1500 %>" required></label>
+          <label><%= field.label %><input name="value:<%= field.key %>" value="<%= valueFor(field) %>" maxlength="<%= field.type==='text'?80:1500 %>" required placeholder="<%= field.type==='text'?'Enter the menu label':'Enter a site path or URL' %>"></label>
         <% }); %>
       </div>
     </section>
@@ -37,7 +37,7 @@
       <% }); %>
     </div>
     <template><%- include('site-navigation-link',{link:{label:'',href:'',placement:defaultPlacement,position:'last'}}) %></template>
-    <button type="button" class="quiet" data-menu-add>Add page link</button>
+    <button type="button" class="admin-create-cta" data-menu-add>Add a page link</button>
   </section>
 
   <% if(sectionId==='footer'){ %>

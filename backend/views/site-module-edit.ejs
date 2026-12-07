@@ -13,10 +13,10 @@
   .find(candidate=>candidate!==field.key&&module.fields.some(other=>other.key===candidate&&other.type==='text'));
 %><div class="wide site-content-field" data-site-search-item data-field-type="<%= field.type %>" data-section="<%= field.section || '' %>"><label><%= field.label %>
 <% if(field.type==='boolean'){ %><input type="checkbox" name="value:<%= field.key %>" <%= value?'checked':'' %>>
-<% }else if(field.type==='number'){ %><input type="number" name="value:<%= field.key %>" min="1" max="1000" value="<%= value %>">
-<% }else if(key.startsWith('seo:')&&field.key==='title'){ %><input name="value:<%= field.key %>" maxlength="<%= field.maxLength %>" value="<%= value %>" placeholder="<%= field.placeholder %>">
-<% }else if(field.type==='text'){ %><textarea name="value:<%= field.key %>" maxlength="<%= field.maxLength||12000 %>" rows="<%= field.key==='description'&&key.startsWith('seo:')?3:value.length>160?4:2 %>"<% if(field.placeholder){ %> placeholder="<%= field.placeholder %>"<% } %>><%= value %></textarea>
-<% }else{ %><input name="value:<%= field.key %>" value="<%= value %>" maxlength="1500" <%- field.type==='image'?'data-image-url':field.type==='video'?'data-content-video':field.type==='captions'?'data-caption-upload':'' %><% if(descriptionKey){ %> data-image-description-field="value:<%= descriptionKey %>"<% } %>>
+<% }else if(field.type==='number'){ %><input type="number" name="value:<%= field.key %>" min="1" max="1000" value="<%= value %>" placeholder="e.g. 1">
+<% }else if(key.startsWith('seo:')&&field.key==='title'){ %><input name="value:<%= field.key %>" maxlength="<%= field.maxLength %>" value="<%= value %>" placeholder="<%= field.placeholder || field.label %>">
+<% }else if(field.type==='text'){ %><textarea name="value:<%= field.key %>" maxlength="<%= field.maxLength||12000 %>" rows="<%= field.key==='description'&&key.startsWith('seo:')?3:value.length>160?4:2 %>" placeholder="<%= field.placeholder || field.label %>"><%= value %></textarea>
+<% }else{ %><input name="value:<%= field.key %>" value="<%= value %>" maxlength="1500" <%- field.type==='image'?'data-image-url':field.type==='video'?'data-content-video':field.type==='captions'?'data-caption-upload':'' %><% if(descriptionKey){ %> data-image-description-field="value:<%= descriptionKey %>"<% } %> placeholder="<%= field.placeholder || ({image:'Enter an image URL',video:'Enter a direct video URL',captions:'Enter a WebVTT URL'}[field.type] || 'Enter a URL or site path') %>">
 <% } %></label><% if(field.type==='image'&&value){ %><img class="media-upload-preview" src="<%= value %>" alt="Current image"><% } %></div><% }); %></div>
 <% if(module.faq){ %><%- include('site-module-faq-fields') %><% } %>
 <%- include('site-module-editor-actions') %></form>

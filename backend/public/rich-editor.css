@@ -1,5 +1,14 @@
 html[data-admin-theme] body.cms-authenticated #main .rich-editor{border:1px solid var(--studio-line);border-radius:10px;background:var(--studio-panel);overflow:hidden;margin-top:8px}
 html[data-admin-theme] body.cms-authenticated #main .rich-editor:focus-within{border-color:var(--studio-accent);box-shadow:0 0 0 2px var(--studio-accent-soft)}
+html[data-admin-theme] body.cms-authenticated #main .rich-editor-surface[data-empty=true][data-placeholder]::before {
+  content:attr(data-placeholder);
+  position:absolute;
+  color:var(--studio-muted);
+  pointer-events:none;
+}
+html[data-admin-theme] body.cms-authenticated #main .rich-editor-surface {
+  position:relative;
+}
 html[data-admin-theme] body.cms-authenticated #main .rich-editor-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid var(--studio-line);background:var(--studio-raised)}
 html[data-admin-theme] body.cms-authenticated #main .rich-editor-toolbar :is(button,select){width:auto;min-height:34px;margin:0;padding:5px 9px;border:1px solid var(--studio-line);border-radius:6px;background:var(--studio-panel);color:var(--studio-ink);font:500 12px/1.4 Inter,Arial,sans-serif;box-shadow:none}
 html[data-admin-theme] body.cms-authenticated #main .rich-editor-toolbar button:hover{border-color:var(--studio-accent);color:var(--studio-accent);background:var(--studio-accent-soft)}

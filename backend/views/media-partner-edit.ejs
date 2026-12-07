@@ -8,14 +8,14 @@
     <section class="panel media-partner-card" aria-labelledby="partner-details-title">
       <h2 id="partner-details-title">Partner details</h2>
       <label>Partner name
-        <input name="title" value="<%= entry.title || '' %>" required maxlength="200">
+        <input name="title" value="<%= entry.title || '' %>" required maxlength="200" placeholder="Enter the partner name">
       </label>
       <label>Website URL (optional)
         <input type="url" name="website_url" value="<%= entry.metadata.website_url || '' %>" maxlength="1500" placeholder="https://example.com">
         <small>Links the partner logo on the Partner With Us page.</small>
       </label>
       <label>Summary
-        <textarea name="summary" rows="3" maxlength="2000"><%= entry.summary || '' %></textarea>
+        <textarea name="summary" rows="3" maxlength="2000" placeholder="Write a short summary"><%= entry.summary || '' %></textarea>
       </label>
       <details class="media-partner-extra" <%= entry.body?'open':'' %>>
         <summary>Additional details</summary>
@@ -23,16 +23,16 @@
           <input data-auto-slug data-existing-slug="<%= entry.slug || '' %>" value="<%= entry.slug || '' %>" readonly placeholder="Generated from the partner name">
         </label>
         <label>Category / label
-          <input name="category" value="<%= entry.metadata.category || '' %>" maxlength="200">
+          <input name="category" value="<%= entry.metadata.category || '' %>" maxlength="200" placeholder="e.g. Production partner">
         </label>
         <label>Role / job title
-          <input name="role" value="<%= entry.metadata.role || '' %>" maxlength="200">
+          <input name="role" value="<%= entry.metadata.role || '' %>" maxlength="200" placeholder="Enter the role or credit">
         </label>
         <label>Location
-          <input name="location" value="<%= entry.metadata.location || '' %>" maxlength="200">
+          <input name="location" value="<%= entry.metadata.location || '' %>" maxlength="200" placeholder="e.g. Dehradun, Uttarakhand">
         </label>
         <label>Content
-          <textarea data-rich-editor data-editor-label="Content" data-rich-document="<%= entry.metadata.rich_text?JSON.stringify(entry.metadata.rich_text):'' %>" name="body" rows="6" maxlength="60000"><%= entry.body || '' %></textarea>
+          <textarea data-rich-editor data-editor-label="Content" data-rich-document="<%= entry.metadata.rich_text?JSON.stringify(entry.metadata.rich_text):'' %>" name="body" rows="6" maxlength="60000" placeholder="Describe the partnership"><%= entry.body || '' %></textarea>
         </label>
       </details>
     </section>

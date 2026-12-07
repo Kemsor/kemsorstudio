@@ -4,6 +4,7 @@ import { Router } from 'express';
 import {tableView} from './admin-tables.js';
 import { rows, json, audit, settings } from './db.js';
 import {queueTalentReceipt} from './mail.js';
+import {defaultSiteUrl} from '../../rain-temp/src/seo.js';
 import { digest, hashPassword, verifyPassword, rateLimited, token } from './security.js';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -17,7 +18,10 @@ const save=req=>new Promise((resolve,reject)=>req.session.save(e=>e?reject(e):re
 const renew=req=>new Promise((resolve,reject)=>req.session.regenerate(e=>e?reject(e):resolve()));
 async function queueVerification(conn,account,next){
  const code=token(),hash=digest(code);
- const url=new URL(account.role==='artist'?'/join/artist/':'/join/director/',process.env.WEBSITE_URL||(process.env.NODE_ENV==='production'?'https://kemsorstudio.com':'http://127.0.0.1:3007'));
+ const fallback=process.env.NODE_ENV==='production'?defaultSiteUrl:'http://127.0.0.1:3007';
+ const configured=new URL(process.env.WEBSITE_URL||fallback);
+ const origin=configured.hostname==='app.kemsorstudio.com'?defaultSiteUrl:configured.origin;
+ const url=new URL(account.role==='artist'?'/join/artist/':'/join/director/',origin);
  if(typeof next==='string'&&/^\/talent-hunt\/(?:\?id=[1-9]\d{0,9})?$/.test(next))url.searchParams.set('next',next);
  url.hash=`verify=${code}`;
  const updated=await rows(conn,`UPDATE talent_accounts SET email_verification_hash=?,email_verification_expires_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY)

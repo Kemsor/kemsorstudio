@@ -1,26 +1,132 @@
-.structuring-intro{margin-top:26px;max-width:780px}
-.structuring-rows{margin-top:32px}
-.structuring-rows article{display:grid;grid-template-columns:.8fr 1fr 1.2fr;gap:24px;padding:26px 0;border-top:1px solid var(--line)}
-.structuring-rows article:last-child{border-bottom:1px solid var(--line)}
-html .creative-site #main .structuring-page .structuring-small{display:block;font-size:11px;line-height:1.6;letter-spacing:.08em;font-weight:500;color:#636363;margin:0 0 10px}
-.structuring-formats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px;border:1px solid var(--line);gap:1px;background:var(--line)}
-.structuring-formats article{padding:28px;background:#ffffff}
-.structuring-formats article:nth-child(2),.structuring-formats article:nth-child(3){background:#fff}
-.structuring-formats p{margin-top:18px}
-.structuring-mistakes{list-style:none;padding:0;margin:32px 0 0}
-.structuring-mistakes li{display:flex;gap:26px;padding:24px 0;border-top:1px solid var(--line)}
-.structuring-mistakes li>span{padding-top:6px;flex:none}
-.structuring-mistakes p{margin-top:12px}
-.structuring-production-link{margin-top:32px}
-@media(max-width:900px){.structuring-rows article{grid-template-columns:1fr 1fr}.structuring-rows article>div:first-child{grid-column:1/-1}}
-@media(max-width:600px){.structuring-rows article{grid-template-columns:1fr;gap:20px}.structuring-rows article>div:first-child{grid-column:auto}.structuring-formats{grid-template-columns:1fr}.structuring-formats article{padding:24px}.structuring-formats article:nth-child(odd){background:#fff}.structuring-formats article:nth-child(even){background:#ffffff}}
+html body #top.creative-site #main#main.inner-page .structuring-page {
+  --structuring-rule: #d9c8ad;
+  --structuring-accent: #825624;
+  --structuring-gap: clamp(22px, 4vw, 52px);
+}
 
-/* Give each format a complete reading surface inside the finance chapter. */
-html body #top.creative-site #main.inner-page #structure-by-format{padding:clamp(28px,4vw,56px)!important}
-html body #top.creative-site #main.inner-page #structure-by-format .structuring-formats{grid-template-columns:minmax(0,1fr);gap:14px;padding:0;border:0;border-radius:0;background:transparent!important}
-html body #top.creative-site #main.inner-page #structure-by-format .structuring-formats article{display:block;min-width:0;padding:24px 26px;border:1px solid #b9945c30;border-left:3px solid #bd914d;border-radius:0 14px 14px 0;background:#fff!important;transition:border-color .25s ease,box-shadow .25s ease}
-html body #top.creative-site #main.inner-page #structure-by-format .structuring-formats h3{margin:0;word-break:normal;overflow-wrap:normal;color:#28252b!important;-webkit-text-fill-color:#28252b!important}
-html body #top.creative-site #main.inner-page #structure-by-format .structuring-formats p{margin:10px 0 0;max-width:62ch;line-height:1.75;color:#56505b!important;-webkit-text-fill-color:#56505b!important}
-@media(hover:hover){html body #top.creative-site #main.inner-page #structure-by-format .structuring-formats article:hover{border-color:#bd914d;box-shadow:0 8px 24px #6947180a}}
-@media(max-width:600px){html body #top.creative-site #main.inner-page #structure-by-format .structuring-formats article{padding:20px}}
-@media(prefers-reduced-motion:reduce){html body #top.creative-site #main.inner-page #structure-by-format .structuring-formats article{transition:none}}
+html body #top.creative-site #main#main.inner-page .structuring-page .fl-section:not(.inner-closing) {
+  padding-inline: 0!important;
+  border: 0!important;
+}
+
+html body #top.creative-site #main#main.inner-page .structuring-page .fl-section-content:not(.produce-work, .inner-closing) {
+  padding: 0!important;
+  min-width: 0;
+}
+
+html body #top.creative-site #main#main.inner-page .structuring-page .fl-section-content:not(.produce-work, .inner-closing) > h2 {
+  max-width: none;
+  margin-bottom: 24px!important;
+}
+
+.structuring-page :is(.structuring-section-intro, .structuring-delivery-layout) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--structuring-gap);
+  align-items: start;
+}
+
+.structuring-page .structuring-section-intro {
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.structuring-page .structuring-delivery-layout {
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+}
+
+html .creative-site #main .structuring-page .structuring-section-intro h2 { margin: 0 0 18px; }
+html .creative-site #main .structuring-page .structuring-intro { max-width: 60ch; margin: 0; }
+
+.structuring-page :is(.structuring-section-intro, .structuring-delivery-layout) figure { margin: 0; }
+
+.structuring-page :is(.structuring-section-intro, .structuring-delivery-layout) figure img,
+.structuring-page .structuring-format-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.structuring-page .structuring-section-intro:has(> figure:empty) { grid-template-columns: minmax(0, 1fr); }
+.structuring-page .structuring-section-intro > figure:empty { display: none; }
+
+html .creative-site #main.inner-page .structuring-page :is(.structuring-rows, .structuring-formats) > article {
+  background: transparent!important;
+}
+
+.structuring-page :is(.structuring-rows > article, .structuring-formats > article, .structuring-deliverables > div, .structuring-mistakes > li) {
+  border-top: 1px solid var(--structuring-rule);
+}
+
+.structuring-page .structuring-rows > article {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 12px clamp(16px, 3vw, 42px);
+  padding-block: 18px;
+}
+
+.structuring-page .structuring-question-title,
+.structuring-page .structuring-mistakes > li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.structuring-page :is(.structuring-number, .structuring-mistake-icon) { color: var(--structuring-accent); }
+.structuring-page .structuring-number { font: 650 .75rem/1.6 Inter, sans-serif; }
+
+html .creative-site #main .structuring-page :is(.structuring-rows, .structuring-formats, .structuring-mistakes) h3 {
+  margin: 0 0 6px;
+}
+
+html .creative-site #main .structuring-page :is(.structuring-rows, .structuring-formats, .structuring-mistakes) p,
+html .creative-site #main .structuring-page .structuring-deliverables dd {
+  margin: 0;
+  line-height: 1.7;
+}
+
+html body #top.creative-site #main.inner-page .structuring-page .structuring-small {
+  margin: 0 0 4px;
+  color: var(--structuring-accent)!important;
+  font: 650 .69rem/1.5 Inter, sans-serif;
+  letter-spacing: .06em;
+}
+
+.structuring-page .structuring-formats > article {
+  display: grid;
+  grid-template-columns: minmax(0, .62fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--structuring-gap);
+  padding-block: 20px;
+}
+
+.structuring-page .structuring-format-photo { aspect-ratio: 2.2 / 1; }
+.structuring-page .structuring-formats > article > div { max-width: 60ch; }
+
+.structuring-page :is(.structuring-deliverables, .structuring-mistakes) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.structuring-page .structuring-deliverables > div { padding-block: 12px; }
+.structuring-page .structuring-deliverables dt { font-weight: 650; margin-bottom: 3px; }
+.structuring-page .structuring-mistakes > li { padding-block: 16px; }
+.structuring-page .structuring-production-link { margin-top: 22px; }
+
+@media (max-width: 760px) {
+  .structuring-page :is(.structuring-section-intro, .structuring-delivery-layout) { grid-template-columns: minmax(0, 1fr); }
+  .structuring-page .structuring-rows > article { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .structuring-page .structuring-question-title { grid-column: 1 / -1; }
+}
+
+@media (max-width: 540px) {
+  .structuring-page :is(.structuring-rows > article, .structuring-formats > article) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .structuring-page .structuring-rows > article > div:not(.structuring-question-title) { padding-inline-start: 36px; }
+}

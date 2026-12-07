@@ -45,30 +45,6 @@ html body #top.creative-site #main.inner-page .service-page-layout[data-service-
 html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance"] .finance-service-grid>.finance-service-card dd { color:#53504b!important;-webkit-text-fill-color:#53504b!important; }
 html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance"] .finance-comparison { border:1px solid #ddcfb7;border-radius:12px;overflow:auto;background:#fff; }
 html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance"] .finance-comparison thead { background:#eee3cf; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance-structuring"] .structuring-rows { display:block;border:1px solid #e5ddcf;border-radius:12px;overflow:hidden; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance-structuring"] .structuring-rows>article { display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)!important;gap:24px;min-width:0; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance-structuring"] .structuring-rows>article { padding:26px!important;border-bottom:1px solid #e5ddcf;background:#faf8f4; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance-structuring"] .structuring-formats { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px;min-width:0; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance-structuring"] .structuring-formats>article { min-width:0;box-sizing:border-box;padding:28px!important;background:#faf8f4!important;border:1px solid #e5ddcf!important;border-radius:12px;display:block!important; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance-structuring"] .structuring-formats>article h3,
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance-structuring"] .structuring-formats>article dt { color:#282018!important;-webkit-text-fill-color:#282018!important;margin-top:0; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance-structuring"] .structuring-formats>article p,
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance-structuring"] .structuring-formats>article dd { color:#53504b!important;-webkit-text-fill-color:#53504b!important; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="co-production"] .coproduction-roles { display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:24px;min-width:0; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="co-production"] .coproduction-roles>article { min-width:0;box-sizing:border-box;padding:28px!important;background:#faf8f4!important;border:1px solid #e5ddcf!important;border-radius:12px;display:block; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="co-production"] .coproduction-roles>article h3,
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="co-production"] .coproduction-roles>article dt { color:#282018!important;-webkit-text-fill-color:#282018!important;margin-top:0; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="co-production"] .coproduction-roles>article p,
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="co-production"] .coproduction-roles>article dd { color:#53504b!important;-webkit-text-fill-color:#53504b!important; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="co-production"] .coproduction-roles>article:nth-child(2) { background:#f0e4cd!important; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="co-production"] .coproduction-brief { padding:32px;border:1px solid #e5ddcf;border-top:4px solid #b88c43;border-radius:0 0 12px 12px;background:#faf8f4; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="international-co-productions"] .international-directions { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:32px;min-width:0; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="international-co-productions"] .international-directions>article { min-width:0;box-sizing:border-box;padding:28px!important;background:#faf8f4!important;border:1px solid #e5ddcf!important;border-radius:12px; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="international-co-productions"] .international-directions>article h3,
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="international-co-productions"] .international-directions>article dt { color:#282018!important;-webkit-text-fill-color:#282018!important;margin-top:0; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="international-co-productions"] .international-directions>article p,
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="international-co-productions"] .international-directions>article dd { color:#53504b!important;-webkit-text-fill-color:#53504b!important; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="international-co-productions"] .international-directions>article:nth-child(2) { background:#eee5d5!important; }
 html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="international-co-productions"] .international-reporting { border-top:3px solid #b98c42;padding-top:28px; }
 
 /* Produce: image catalogue, operations desk, casting brief, location register, technical plan, design board, shoot log. */
@@ -188,10 +164,6 @@ html body #top.creative-site #main.inner-page .service-page-layout[data-service-
 html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="budgeting-scheduling"] .budgeting-scenarios { grid-template-columns:minmax(0,1fr)!important; }
 html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="budgeting-scheduling"] .budgeting-costs>article { grid-template-columns:minmax(0,1fr)!important; }
 html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance"] .finance-service-grid { grid-template-columns:minmax(0,1fr)!important; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance-structuring"] .structuring-rows>article { grid-template-columns:minmax(0,1fr)!important; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="finance-structuring"] .structuring-formats { grid-template-columns:minmax(0,1fr)!important; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="co-production"] .coproduction-roles { grid-template-columns:minmax(0,1fr)!important; }
-html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="international-co-productions"] .international-directions { grid-template-columns:minmax(0,1fr)!important; }
 html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="produce"] .produce-service-grid { grid-template-columns:minmax(0,1fr)!important; }
 html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="line-production"] .line-production-scope { grid-template-columns:minmax(0,1fr)!important; }
 html body #top.creative-site #main.inner-page .service-page-layout[data-service-page="line-production"] .line-production-steps { grid-template-columns:minmax(0,1fr)!important; }

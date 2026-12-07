@@ -1,7 +1,7 @@
 <%- include('head') %>
 <div class="heading-row">
  <h1><%= collectionTitle %></h1>
- <div class="button-row"><a class="button quiet" href="<%= publicPath %>"><%= showreel?'View public showreels':'View public gallery' %></a><a class="button" href="<%= adminPath %>/new"><%= showreel?'Add showreel':'Add gallery item' %></a></div>
+ <div class="button-row"><a class="button quiet" href="<%= publicPath %>"><%= showreel?'View public showreels':'View public gallery' %></a><a class="button admin-create-cta" href="<%= adminPath %>/new"><%= showreel?'Add a showreel':'Add a gallery item' %></a></div>
 </div>
 <% if(showreel){ %><p>The five most recently added published showreels appear on the homepage. All published showreels appear on the public showreel page.</p><% } %>
 <form method="get" class="filters">

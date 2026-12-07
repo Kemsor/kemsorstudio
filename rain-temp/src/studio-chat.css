@@ -35,8 +35,8 @@
 .studio-chat-panel {
   display:grid;
   grid-template-rows:auto minmax(0,1fr) auto;
-  width:min(370px,calc(100vw - 32px));
-  max-height:min(510px,calc(100dvh - 100px));
+  width:min(420px,calc(100vw - 32px));
+  height:min(760px,84dvh,calc(100dvh - 104px - env(safe-area-inset-bottom,0px)));
   overflow:hidden;
   border:1px solid #b98d52;
   border-radius:14px;
@@ -88,6 +88,7 @@
 }
 .studio-chat-question {align-self:end;background:#3a291d;color:#fff7e9}
 .studio-chat-answer ul {display:grid;gap:5px;padding:0;margin:8px 0 0;list-style:none}
+.studio-chat-answer p {white-space:pre-line}
 .studio-chat-answer a {display:inline-flex;align-items:center;gap:5px;color:#754418;text-decoration:underline;text-underline-offset:3px}
 .studio-chat-suggestions {display:grid;justify-items:start;gap:7px}
 .studio-chat-suggestions button {
@@ -109,6 +110,9 @@
 .studio-chat :is(a,button):focus-visible {outline:2px solid #b68142;outline-offset:3px}
 @media(max-width:760px) {
   .studio-chat {bottom:calc(12px + env(safe-area-inset-bottom,0px));inset-inline-start:8px}
-  .studio-chat-panel {width:min(370px,calc(100vw - 16px))}
+  .studio-chat-panel {
+    width:min(420px,calc(100vw - 16px));
+    height:min(84dvh,calc(100dvh - 88px - env(safe-area-inset-bottom,0px)));
+  }
   .site-page-home .studio-chat-launch {gap:6px;padding-inline:10px;font-size:.75rem}
 }

@@ -150,8 +150,12 @@ html[data-admin-theme] body #main :is(.table-view-controls,.table-bulk-form) sel
  background-position:right 12px center!important;
 }
 html[data-admin-theme] body #main .table-view-controls select{width:100px}
-html[data-admin-theme] body #main :is(.table-view-controls,.table-view-actions,.table-bulk-form) button{
- box-sizing:border-box;height:34px;min-height:34px;padding-block:5px;line-height:22px;
+html[data-admin-theme] body #main :is(.table-view-controls,.table-view-actions,.table-bulk-form) button,
+html[data-admin-theme] body #main form.filters > :is(button,.button,.admin-standard-action),
+html[data-admin-theme] body #main form.filters .filter-actions > :is(button,.button,.admin-standard-action){
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+ box-sizing:border-box;width:auto;height:auto;min-height:34px;min-width:68px;max-width:100%;
+ margin:0;padding:5px 12px;font-size:12px;line-height:22px;text-align:center;text-decoration:none;
 }
 html[data-admin-theme] body #main :is(.table-view-controls,.table-bulk-form) label{margin:0;align-items:center}
 
@@ -165,7 +169,13 @@ html[data-admin-theme] body #main .filters select[size="1"]:not([multiple]){
 html[data-admin-theme] body #main .filters select:not([multiple]){padding-inline-end:36px!important;background-position:right 12px center!important}
 html[data-admin-theme] body #main .filters{align-items:flex-end;gap:12px}
 html[data-admin-theme] body #main .filters label{gap:6px;margin:0;font-weight:500}
-html[data-admin-theme] body #main .filters button{width:auto;min-height:34px;height:34px;padding-block:5px;line-height:22px;flex-shrink:0}
+html[data-admin-theme] body #main form.filters .filter-actions{
+ display:flex;flex:0 0 auto;align-items:center;flex-wrap:wrap;gap:8px;max-width:100%;
+}
+@media(max-width:540px){
+ html[data-admin-theme] body #main form.filters > label{flex-basis:100%}
+ html[data-admin-theme] body #main .table-view-controls{flex-wrap:wrap}
+}
 html[data-admin-theme] body #main .table-view-actions button[data-load-table-view]:disabled{background:#fff;background-image:none;border-color:#d1d5db;color:#777;opacity:1}
 html[data-admin-theme] body #main :is(select option,select optgroup){background:#fff;color:#1f2937}
 html[data-admin-theme] body #main input[type=file]::file-selector-button{background:#fff;border-color:#cbd5e1;color:#1f2937}

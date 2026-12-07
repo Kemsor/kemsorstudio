@@ -9,6 +9,11 @@ for(const textarea of document.querySelectorAll('textarea[data-rich-editor]')) {
  const toolbar=document.createElement('div');toolbar.className='rich-editor-toolbar';toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label','Text formatting');
  const surface=document.createElement('div');surface.className='rich-editor-surface';surface.contentEditable='true';surface.setAttribute('role','textbox');surface.setAttribute('aria-multiline','true');surface.setAttribute('aria-label',textarea.dataset.editorLabel||'Content');surface.spellcheck=true;surface.innerHTML=richTextHtml(initial);
  const preview=document.createElement('div');preview.className='rich-editor-preview';preview.hidden=true;
+ if(textarea.placeholder){
+  surface.dataset.placeholder=textarea.placeholder;
+  surface.setAttribute('aria-placeholder',textarea.placeholder);
+ }
+ surface.dataset.empty=String(!textarea.value.trim());
  const hidden=document.createElement('input');hidden.type='hidden';hidden.name='rich_text';hidden.value=JSON.stringify(initial);
  const feedback=document.createElement('p');feedback.className='rich-editor-feedback';feedback.setAttribute('role','status');
  let range=null,previewing=false;
@@ -39,6 +44,7 @@ for(const textarea of document.querySelectorAll('textarea[data-rich-editor]')) {
    const document=collect(),encoded=JSON.stringify(document),plain=richTextPlain(document);
    const changed=hidden.value!==encoded||textarea.value!==plain;
    hidden.value=encoded;textarea.value=plain;textarea.setCustomValidity('');feedback.textContent='';
+   surface.dataset.empty=String(!plain.trim());
    if(previewing)preview.innerHTML=richTextHtml(document);
    if(changed)textarea.dispatchEvent(new Event('input',{bubbles:true}));return true;
   }catch(error){feedback.textContent=error.message;textarea.setCustomValidity(error.message);return false;}

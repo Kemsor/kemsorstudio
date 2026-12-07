@@ -1,9 +1,9 @@
 <fieldset class="panel" data-casting-role>
  <legend>Role</legend>
  <div class="field-grid">
-  <label class="wide">Role name<input name="role_name" maxlength="160" required value="<%= role.name||'' %>"></label>
+  <label class="wide">Role name<input name="role_name" maxlength="160" required value="<%= role.name||'' %>" placeholder="e.g. Lead detective"></label>
   <label>Playing age<input name="role_playing_age" maxlength="80" placeholder="e.g. 45–55" value="<%= role.playing_age||'' %>"></label>
-  <label>Character gender<input name="role_character_gender" maxlength="80" value="<%= role.character_gender||'' %>"></label>
+  <label>Character gender<input name="role_character_gender" maxlength="80" value="<%= role.character_gender||'' %>" placeholder="e.g. Any gender"></label>
   <label class="wide">Language or accent<input name="role_language" maxlength="160" placeholder="e.g. Haryanvi" value="<%= role.language||'' %>"></label>
   <label class="wide">Additional details<textarea name="role_eligibility" maxlength="500" rows="2" placeholder="Number of performers, relevant skills, or character notes"><%= role.eligibility||'' %></textarea></label>
  </div>

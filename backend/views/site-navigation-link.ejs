@@ -3,7 +3,7 @@
    const position=link.position??'last'; %>
 <div class="menu-custom-link" data-menu-link>
   <label>Page name
-    <input name="menu_link_label" value="<%= link.label %>" maxlength="100" required>
+    <input name="menu_link_label" value="<%= link.label %>" maxlength="100" required placeholder="e.g. Contact the studio">
   </label>
   <label>Website path
     <input name="menu_link_href" value="<%= link.href %>" placeholder="/example/" maxlength="500" required>

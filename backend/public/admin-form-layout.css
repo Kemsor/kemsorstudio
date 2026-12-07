@@ -4,6 +4,7 @@ html[data-admin-theme] #main {
   --admin-field-padding:clamp(.875rem,1.6vw,1.25rem);
   --admin-form-gap:clamp(.85rem,1.5vw,1.25rem);
   --admin-form-section-gap:clamp(1.25rem,2vw,2rem);
+  --admin-control-radius:.75rem;
 }
 html[data-admin-theme] body #main :is(form.panel,.panel:has(> form:only-child),form fieldset) {
   min-inline-size:0;
@@ -20,8 +21,12 @@ html[data-admin-theme] body #main form.panel > :not([hidden], input[type=hidden]
 html[data-admin-theme] body #main form.panel fieldset > details + .check {
   margin-block-start:var(--admin-form-gap);
 }
-html[data-admin-theme] body #main form .field-grid {
+html[data-admin-theme] body #main form :is(.field-grid,.kpi-form) {
   gap:var(--admin-form-gap);
+  align-items:start;
+}
+html[data-admin-theme] body #main form :is(.field-grid,.kpi-form) > * {
+  min-inline-size:0;
 }
 html[data-admin-theme] body #main .site-module-editor .site-content-field {
   min-width:0;
@@ -67,7 +72,6 @@ html[data-admin-theme] body #main .site-content-field[data-field-type=boolean] i
 }
 html[data-admin-theme] body #main .site-content-field textarea {
   min-height:4.75rem!important;
-  border-radius:.75rem!important;
 }
 html[data-admin-theme] body #main form :is(.media-upload-stage,[data-faq-row]) {
   min-width:0;
@@ -87,7 +91,6 @@ html[data-admin-theme] body #main form input[type=file]:not([hidden]) {
   height:auto!important;
   min-height:44px!important;
   padding:.45rem .6rem!important;
-  border-radius:.625rem!important;
 }
 html[data-admin-theme] body #main form input[type=file]:not([hidden])::file-selector-button {
   padding:.5rem .75rem!important;
@@ -99,6 +102,17 @@ html[data-admin-theme] body #main form :is(.form-actions,.site-editor-actions) {
   flex-wrap:wrap;
   align-items:center;
   gap:.65rem;
+}
+html[data-admin-theme] body #main form :is(.form-actions,.site-editor-actions) > :is(button,.button):not([hidden]) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  min-height:44px;
+  max-width:100%;
+  margin:0;
+  text-align:center;
+  white-space:normal;
 }
 html[data-admin-theme] body #main form.panel > :is(.form-actions,button.admin-save) {
   margin-block-start:var(--admin-form-section-gap);
@@ -135,19 +149,22 @@ html[data-admin-theme] body #main .row-delete button {
 }
 
 /* Main editor fields use the same surface, rhythm and focus treatment. */
+html[data-admin-theme] body.cms-authenticated #main
+ :where(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=submit],[type=button],[type=reset],[type=image]),select,textarea) {
+ border-radius:var(--admin-control-radius)!important;
+}
 html[data-admin-theme] body.cms-authenticated #main form
- :where(input:is(:not([type]),[type=text],[type=email],[type=url],[type=tel],[type=password],[type=number],[type=date],[type=datetime-local],[type=time]),select,textarea):not(:where(td *,.filters *,.table-view-controls *,.table-bulk-form *,[aria-invalid=true],:disabled,[readonly])) {
+ :where(input:is(:not([type]),[type=text],[type=search],[type=email],[type=url],[type=tel],[type=password],[type=number],[type=date],[type=datetime-local],[type=time]),select,textarea):not(:where(td *,.filters *,.table-view-controls *,.table-bulk-form *,[aria-invalid=true],:disabled,[readonly])) {
  --control-border:#a79d8f;
  --control-ink:#292522;
  --control-muted:#696057;
  --control-accent:#936327;
  border-color:var(--control-border)!important;
- border-radius:.5rem!important;
  background-color:#fff!important;
  box-shadow:none!important;
 }
 html[data-admin-theme] body.cms-authenticated #main form
- :where(input:is(:not([type]),[type=text],[type=email],[type=url],[type=tel],[type=password],[type=number],[type=date],[type=datetime-local],[type=time]),select,textarea):not(:where(td *,.filters *,.table-view-controls *,.table-bulk-form *,[aria-invalid=true],:disabled,[readonly])):focus {
+ :where(input:is(:not([type]),[type=text],[type=search],[type=email],[type=url],[type=tel],[type=password],[type=number],[type=date],[type=datetime-local],[type=time]),select,textarea):not(:where(td *,.filters *,.table-view-controls *,.table-bulk-form *,[aria-invalid=true],:disabled,[readonly])):focus {
  border-color:var(--control-accent)!important;
  outline:2px solid var(--control-accent)!important;
  outline-offset:2px;
@@ -161,4 +178,36 @@ html[data-admin-theme] body.cms-authenticated #main form :is(input[type=checkbox
 }
 @media(forced-colors:active) {
  html[data-admin-theme] body.cms-authenticated #main form :is(input,select,textarea):focus {outline-color:Highlight!important}
+}
+
+/* Match the public site's primary CTA on actions that add an item. */
+html[data-admin-theme] body.cms-authenticated #main .admin-create-cta {
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:.5rem;
+ min-height:44px;
+ max-width:100%;
+ padding:.55rem 1rem;
+ border:1px solid transparent;
+ border-radius:999px!important;
+ background:#e5b765!important;
+ color:#171109!important;
+ box-shadow:none!important;
+ font-weight:600;
+ line-height:1.35;
+ text-align:center;
+ text-decoration:none;
+ white-space:normal;
+}
+html[data-admin-theme] body.cms-authenticated #main .admin-create-cta:hover:not(:disabled) {
+ background:#edc581!important;
+}
+html[data-admin-theme] body.cms-authenticated #main .admin-create-cta:focus-visible {
+ outline:2px solid #936327;
+ outline-offset:3px;
+}
+html[data-admin-theme] body.cms-authenticated #main .admin-create-cta:disabled {
+ opacity:.55;
+ cursor:not-allowed;
 }

@@ -46,6 +46,7 @@
    ];
    const type={date_of_birth:'date',phone:'tel',whatsapp:'tel',email:'email',height_cm:'number',weight_kg:'number'};
    const help={date_of_birth:'Age is calculated from this date.',audition_links:'Paste up to five share links, one per line.'};
+   const fieldHints={name:'Enter the applicant’s full name',nationality:'e.g. Indian',location:'e.g. Dehradun',phone:'e.g. +91 98765 43210',whatsapp:'e.g. +91 98765 43210',email:'name@example.com',height_cm:'e.g. 170',weight_kg:'e.g. 65',eye_colour:'e.g. Brown',hair_colour:'e.g. Black'};
    const value=key=>typeof values[key]==='string'?values[key]:'';
   %>
   <% groups.forEach(([label,keys])=>{ %>
@@ -57,7 +58,7 @@
        <div class="casting-language-field">
         <label for="casting-<%= key %>"><%= field.label %></label>
         <ul class="casting-language-tags" aria-label="<%= field.label %> selected"></ul>
-        <input id="casting-<%= key %>" name="<%= key %>" value="<%= value(key) %>" maxlength="<%= field.max %>" aria-describedby="casting-<%= key %>-help" data-casting-language-input data-required-label required>
+        <input id="casting-<%= key %>" name="<%= key %>" value="<%= value(key) %>" maxlength="<%= field.max %>" aria-describedby="casting-<%= key %>-help" data-casting-language-input data-required-label required placeholder="e.g. Hindi">
         <small id="casting-<%= key %>-help">Press comma or Enter to add each language.</small>
        </div>
       <% }else{ %>
@@ -76,9 +77,9 @@
          <% }) %>
         </select>
        <% }else if(['address','experience','audition_links'].includes(key)){ %>
-        <textarea name="<%= key %>" rows="<%= key==='experience'?4:2 %>" maxlength="<%= field?.max||8000 %>" <%= field?'required':'' %>><%= value(key) %></textarea>
+        <textarea name="<%= key %>" rows="<%= key==='experience'?4:2 %>" maxlength="<%= field?.max||8000 %>" <%= field?'required':'' %> placeholder="<%= key==='address'?'Enter the full address':key==='experience'?'Describe relevant audition or acting experience':'Paste one share link per line' %>"><%= value(key) %></textarea>
        <% }else{ %>
-        <input name="<%= key %>" type="<%= type[key]||'text' %>" value="<%= value(key) %>" maxlength="<%= field.max %>" <%- type[key]==='number'?'min="0.01" step="0.01"':'' %><% if(type[key]==='tel'){ %> data-phone-format="international"<% } %><% if(key!=='whatsapp'){ %> required<% } %>>
+        <input name="<%= key %>" type="<%= type[key]||'text' %>" value="<%= value(key) %>" maxlength="<%= field.max %>" <%- type[key]==='number'?'min="0.01" step="0.01"':'' %><% if(type[key]==='tel'){ %> data-phone-format="international"<% } %><% if(key!=='whatsapp'){ %> required<% } %><% if(type[key]!=='date'){ %> placeholder="<%= fieldHints[key] %>"<% } %>>
        <% } %>
        <% if(help[key]){ %><small><%= help[key] %></small><% } %>
       </label>
@@ -90,7 +91,7 @@
   <fieldset>
    <legend>Signature and consent</legend>
    <label>Applicant’s signature
-    <input name="signature" maxlength="<%= fields.signature.max %>" value="<%= value('signature') %>" required>
+    <input name="signature" maxlength="<%= fields.signature.max %>" value="<%= value('signature') %>" required placeholder="Applicant’s full name as signed">
     <small>Enter the name as signed by the applicant on their form.</small>
    </label>
    <details><summary>Casting application terms</summary><p class="pre-line"><%= terms.terms %></p></details>

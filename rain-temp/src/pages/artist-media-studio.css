@@ -34,6 +34,7 @@ html .creative-site #main .artist-media-page :is(.artist-media-intro,.artist-med
   gap: clamp(18px, 2.5vw, 30px);
   margin-top: 22px;
 }
+#artist-shoot-options .artist-media-services { align-items: start; }
 .artist-media-services .artist-media-card {
   display: flex;
   flex-direction: column;

@@ -3,7 +3,7 @@ import { ArrowUpRight, MessageCircle, Send, X } from 'lucide-react';
 import { studioGuideReply, studioGuideTopic } from '../../shared/studio-chat.js';
 import './studio-chat.css';
 
-const suggestions = ['How do I apply for an audition?', 'Where can I find artists?', 'Can you help me shoot in India?'];
+const suggestions = ['How do I apply for an audition?', 'Where should I send my project brief?', 'Which form should I use?'];
 const siteHref = href => import.meta.env.BASE_URL + href.slice(1);
 
 async function getReply(question, previousTopic, signal) {
@@ -81,8 +81,8 @@ export default function StudioChat({ visible }) {
         <h2 id="studio-chat-title">Ask KEMSOR</h2>
         <button type="button" aria-label="Close studio chat" onClick={close}><X size={20} aria-hidden="true"/></button>
       </header>
-      <div className="studio-chat-log" role="log" aria-label="Chat messages" ref={log}>
-        <p className="studio-chat-answer">What are you looking for? I can point you to the right place on the KEMSOR website.</p>
+      <div className="studio-chat-log" role="log" aria-label="Chat messages" ref={log} data-lenis-prevent>
+        <p className="studio-chat-answer">Ask me about KEMSOR’s services, auditions, careers, FilmDesk or which form to use.</p>
         {!messages.length && <div className="studio-chat-suggestions">
           {suggestions.map(text => <button type="button" key={text} onClick={() => ask(text)}>{text}</button>)}
         </div>}
@@ -97,7 +97,7 @@ export default function StudioChat({ visible }) {
         {busy && <p className="studio-chat-status" role="status">Finding the right page…</p>}
       </div>
       <form className="studio-chat-form" onSubmit={event => { event.preventDefault(); ask(question); }}>
-        <input ref={input} type="text" aria-label="Your question" placeholder="Ask about casting, services or more" value={question} maxLength="400" onChange={event => setQuestion(event.target.value)} />
+        <input ref={input} type="text" aria-label="Your question" placeholder="Ask about KEMSOR…" value={question} maxLength="400" onChange={event => setQuestion(event.target.value)} />
         <button type="submit" aria-label="Send question" disabled={busy || !question.trim()}><Send size={18} aria-hidden="true"/></button>
       </form>
     </section>}

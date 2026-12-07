@@ -21,11 +21,11 @@
     </div>
     <div class="image-placement-fields">
       <label>Image URL
-        <input name="value:<%= field.key %>" value="<%= image %>" maxlength="1500" data-image-url>
+        <input name="value:<%= field.key %>" value="<%= image %>" maxlength="1500" data-image-url placeholder="Enter an image URL">
       </label>
       <% if(description){ %>
         <label>Alt text (optional)
-          <textarea name="value:<%= description.key %>" rows="2" maxlength="12000" data-placement-description><%= valueFor(description) %></textarea>
+          <textarea name="value:<%= description.key %>" rows="2" maxlength="12000" data-placement-description placeholder="Describe the image"><%= valueFor(description) %></textarea>
         </label>
       <% } %>
       <div class="button-row image-placement-actions">

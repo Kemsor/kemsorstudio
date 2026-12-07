@@ -42,7 +42,7 @@ html .creative-site #main.inner-page :is(
  .produce-service-image,.make-sheet-photo,.make-format-image,
  .story-sample-paper,.story-formats,.budgeting-schedule,
  .budgeting-stripboard>span,.budgeting-stripboard>div,
- .structuring-formats,.coproduction-benefits
+ .coproduction-benefits
 ){background:#fff!important}
 html .creative-site #main.inner-page .budgeting-stripboard :is(span,div){color:#282828!important}
 html .creative-site #main.inner-page :is(.studio-method,.ep-process,.fl-closing,.pl-closing,.produce-closing,.make-coproduction){--ink:#282828!important;--muted:#5f5f5f!important;--line:#28282829!important}
@@ -114,7 +114,7 @@ html body #top.creative-site #main#main.inner-page :is(
  .artist-media-card:has(>.artist-media-card-image),.newsroom-news-card:has(img),
  .directory-discovery .directory-card,.cms-entry:has(>img),
  .studio-collaborators>li:has(>img),
- .structuring-formats>article,.coproduction-roles>article,.international-directions>article,.release-roads>article,
+ .release-roads>article,
  .leadership-portrait,.leadership-board-profile:has(img),.line-production-planning,.make-format-image
 ) {
  border:0!important;
@@ -133,7 +133,7 @@ html body #top.creative-site #main#main.inner-page :is(
 ),
 html body #top.creative-site #main#main.inner-page :is(
  .svc-card,.production-format-slide,.production-card,.artist-media-card,
- .produce-service,.structuring-formats,.coproduction-roles,.international-directions,.release-roads,
+ .produce-service,.release-roads,
  .leadership-portrait,.line-production-planning,.make-format-image,.india-editorial-image,
  .newsroom-news-card,.directory-card,.cms-entry,.studio-gallery-card,.partner-selected-card,.studio-collaborators
 ) img {
@@ -143,7 +143,7 @@ html body #top.creative-site #main#main.inner-page :is(
  .svc-card-content,.production-format-copy,.production-card-copy,.journey-copy,.finance-service-copy,
  .produce-service-body,.related-showcase-card-copy,.set-related-card-copy,
  .studio-lifecycle-card:has(>.studio-lifecycle-image)>.studio-lifecycle-copy,
- .structuring-formats>article>div,.coproduction-roles>article>div,.international-direction-body,.release-road-copy,
+ .release-road-copy,
  .leadership-board-profile:has(img)>div,
  :is(.leadership-portrait,.line-production-planning,.make-format-image,.india-editorial-image)>figcaption,
  .artist-media-card:has(>.artist-media-card-image)>.artist-media-card-copy,

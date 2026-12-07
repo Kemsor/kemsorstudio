@@ -5,13 +5,13 @@ export function dashboardShortcuts(user){
   ['Review new enquiries','enquiries','/admin/enquiries?section=all&status=new'],
   ['Review pending profiles','review','/admin/talent?status=pending'],
   ['Review career applications','career','/admin/applications?status=new'],
-  ['New blog story','blog','/admin/content/new?type=blog'],
+  ['Add a news post','news','/admin/content/new?type=news',true],
   ['Upload media','media','/admin/media'],
  ];
  if(canEdit(user))return [
-  ['New blog story','blog','/admin/content/new?type=blog'],
+  ['Manage news posts','news','/admin/content?type=news'],
   ['Review drafts','review','/admin/content?type=all&status=draft'],
-  ['Studio announcement','news','/admin/content/new?type=news'],
+  ['Add a news post','news','/admin/content/new?type=news',true],
   ['Upload media','media','/admin/media'],
  ];
  return canEnquire(user)?[

@@ -1,26 +1,163 @@
-.coproduction-intro{margin-top:26px;max-width:780px}
-html .creative-site #main .co-production-page .coproduction-small{display:block;font-size:11px;line-height:1.6;letter-spacing:.08em;font-weight:500;color:#636363;margin:0 0 14px}
-.coproduction-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px;border:1px solid var(--line);gap:1px;background:var(--line)}
-.coproduction-benefits article{padding:28px;background:#ffffff}
-.coproduction-benefits article:nth-child(2),.coproduction-benefits article:nth-child(3){background:#fff}
-.coproduction-benefits p{margin-top:18px}
-.coproduction-brief{margin-top:32px;padding:28px 32px;background:#fff;border:1px solid var(--line);border-top:3px solid #a8a8a8;box-shadow:7px 7px 0 #d2d2d233}
-.coproduction-document-heading{display:flex;justify-content:space-between;gap:20px;font-size:11px;letter-spacing:.06em;color:#636363;padding-bottom:22px}
-.coproduction-brief ol{margin:0;padding:0;list-style:none}
-.coproduction-brief ol>li{display:flex;gap:24px;border-top:1px solid var(--line);padding:20px 0}
-.coproduction-brief ol>li:last-child{padding-bottom:0}
-.coproduction-brief ol>li>span{flex:none;padding-top:4px}
-.coproduction-brief h3{font-family:Manrope,sans-serif;font-size:20px;font-weight:500;line-height:1.4}
-.coproduction-brief p{margin:9px 0 0;line-height:1.7;color:var(--muted)}
-.coproduction-roles{margin-top:32px}
-.coproduction-roles article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:22px;border-top:1px solid var(--line);padding:26px 0}
-.coproduction-roles article>span{padding-top:6px}
-.coproduction-production-link{margin-top:32px}
-.coproduction-audiences{list-style:none;padding:0;margin:28px 0 0;counter-reset:audience}
-.coproduction-audiences li{counter-increment:audience;padding:20px 0;display:flex;gap:24px;border-top:1px solid var(--line);line-height:1.7}
-.coproduction-audiences li::before{content:'0' counter(audience);color:#636363;font-size:12px;padding-top:4px}
-.co-production-page .produce-faqs p a{text-decoration:underline;text-underline-offset:4px}
-@media(max-width:700px){.coproduction-roles article{grid-template-columns:minmax(0,1fr);gap:12px}.coproduction-roles article>p{grid-column:1}}
-@media(max-width:600px){.coproduction-benefits{grid-template-columns:1fr}.coproduction-benefits article{padding:24px}.coproduction-benefits article:nth-child(odd){background:#fff}.coproduction-benefits article:nth-child(even){background:#ffffff}.coproduction-brief{padding:24px 20px}.coproduction-brief ol>li{gap:18px}.coproduction-brief h3{font-size:19px}}
+html body #top.creative-site #main#main.inner-page .co-production-page {
+  --coproduction-rule: #d9c8ad;
+  --coproduction-accent: #825624;
+  --coproduction-text: #51483e;
+  --coproduction-gap: clamp(24px, 4vw, 56px);
+}
 
-.coproduction-roles article>h3{min-width:0;word-break:normal;overflow-wrap:normal}
+html body #top.creative-site #main#main.inner-page .co-production-page .fl-section:not(.inner-closing) {
+  padding-inline: 0!important;
+  border: 0!important;
+}
+
+html body #top.creative-site #main#main.inner-page .co-production-page .fl-section-content:not(.produce-work, .inner-closing) {
+  padding: 0!important;
+  min-width: 0;
+}
+
+html body #top.creative-site #main#main.inner-page .co-production-page .fl-section-content:not(.produce-work, .inner-closing) > h2 {
+  max-width: none;
+  margin: 0 0 24px!important;
+}
+
+.co-production-page .coproduction-intro {
+  max-width: 72ch;
+  margin: 0 0 28px;
+}
+
+.co-production-page :is(.coproduction-benefit-layout, .coproduction-brief-layout) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: var(--coproduction-gap);
+  align-items: start;
+}
+
+.co-production-page .coproduction-benefit-visual {
+  display: grid;
+  gap: 24px;
+}
+
+html .creative-site #main .co-production-page .coproduction-benefit-visual h2 { margin: 0; }
+.co-production-page :is(.coproduction-benefit-visual, .coproduction-brief-layout) > figure { margin: 0; }
+
+.co-production-page :is(.coproduction-benefit-visual, .coproduction-brief-layout) > figure img,
+.co-production-page .coproduction-role-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.co-production-page .coproduction-benefits article {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+.co-production-page .coproduction-benefits article > p { grid-column: 2; }
+.co-production-page .coproduction-card-icon { color: var(--coproduction-accent); line-height: 0; }
+
+.co-production-page :is(.coproduction-alignment, .coproduction-brief ol, .coproduction-roles, .coproduction-audiences) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.co-production-page :is(.coproduction-benefits > article, .coproduction-alignment > div, .coproduction-brief li, .coproduction-roles > article, .coproduction-audiences > li) {
+  padding-block: 18px;
+  border-top: 1px solid var(--coproduction-rule);
+}
+
+html .creative-site #main.inner-page .co-production-page :is(.coproduction-benefits, .coproduction-benefits > article, .coproduction-roles > article) {
+  background: transparent!important;
+}
+
+html .creative-site #main .co-production-page :is(.coproduction-benefits, .coproduction-brief, .coproduction-roles) h3 {
+  margin: 0 0 6px;
+}
+
+html .creative-site #main .co-production-page :is(.coproduction-benefits, .coproduction-brief, .coproduction-roles) p,
+html .creative-site #main .co-production-page .coproduction-alignment dd {
+  margin: 0;
+  color: var(--coproduction-text);
+  line-height: 1.7;
+}
+
+.co-production-page .coproduction-alignment > div {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.2fr);
+  gap: 8px 32px;
+}
+
+.co-production-page .coproduction-alignment dt {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 650;
+}
+
+.co-production-page .coproduction-number {
+  color: var(--coproduction-accent);
+  font: 650 .75rem/1.4 Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.co-production-page .coproduction-document-heading {
+  margin-bottom: 10px;
+  color: var(--coproduction-accent);
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .06em;
+}
+
+.co-production-page .coproduction-brief li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 10px;
+  padding-block: 12px;
+}
+
+.co-production-page .coproduction-brief .coproduction-number { padding-top: 4px; }
+
+.co-production-page .coproduction-roles > article {
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--coproduction-gap);
+  padding-block: 24px;
+}
+
+.co-production-page .coproduction-roles > article > div { max-width: 55ch; }
+.co-production-page .coproduction-role-photo { aspect-ratio: 2 / 1; }
+.co-production-page .coproduction-roles > article:nth-child(2) img { object-position: center 22%; }
+
+.co-production-page .coproduction-production-link { margin-top: 26px; }
+
+.co-production-page .coproduction-audiences {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--coproduction-gap);
+}
+
+.co-production-page .coproduction-audiences li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .co-production-page :is(.coproduction-benefit-layout, .coproduction-brief-layout, .coproduction-audiences, .coproduction-alignment > div) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html .creative-site #main .co-production-page .coproduction-alignment dd { margin-inline-start: calc(2rem + 10px); }
+}
+
+@media (max-width: 540px) {
+  .co-production-page .coproduction-roles > article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}

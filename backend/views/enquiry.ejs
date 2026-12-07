@@ -62,7 +62,7 @@
         </label>
         <%- include('workflow-fields',{record:enquiry}) %>
         <label>Tags<input name="tags" maxlength="500" value="<%= enquiry.tags || '' %>" placeholder="Comma-separated labels"></label>
-        <label class="enquiry-full-field">Source<input name="source" maxlength="200" value="<%= enquiry.source || 'website' %>"></label>
+        <label class="enquiry-full-field">Source<input name="source" maxlength="200" value="<%= enquiry.source || 'website' %>" placeholder="e.g. Website or referral"></label>
         <label class="enquiry-full-field">Internal follow-up note<textarea name="note" rows="4" maxlength="4000" placeholder="Add a note for the studio team"></textarea></label>
       </div>
       <div class="form-actions"><button class="admin-save">Save follow-up</button></div>

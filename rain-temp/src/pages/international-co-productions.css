@@ -1,22 +1,124 @@
-.international-directions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px;border:1px solid var(--line)}
-.international-directions article{padding:30px;background:#fff}
-.international-directions article+article{border-left:1px solid var(--line);background:#d2d2d222}
-.international-direction-label{display:flex;justify-content:space-between;align-items:center;color:#616161;margin-bottom:22px;font-size:12px}
-.international-direction-label span+span{font-size:32px;line-height:1;transition:transform .3s}
-.international-directions article:hover .international-direction-label span+span{transform:translateX(6px)}
-.international-directions article+article:hover .international-direction-label span+span{transform:translateX(-6px)}
-html .creative-site #main .international-page .international-small-label{font-size:11px;line-height:1.6;letter-spacing:.08em;color:#636363;font-weight:500;margin:22px 0 8px}
-.international-crossings{margin-top:32px}
-.international-crossings article{display:grid;grid-template-columns:.7fr 1fr 1.2fr;gap:24px;padding:26px 0;border-top:1px solid var(--line)}
-.international-crossings article:last-child{border-bottom:1px solid var(--line)}
-html .creative-site #main .international-crossings .international-small-label{margin:0 0 10px;display:block}
-.international-intro{margin-top:26px;max-width:800px}
-.international-reporting{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px}
-.international-reporting article{border-top:2px solid #9a9a9a;padding-top:22px}
-.international-reporting p{margin-top:12px}
-.international-audiences{list-style:none;padding:0;margin:28px 0 0;counter-reset:audience}
-.international-audiences li{counter-increment:audience;padding:20px 0;display:flex;gap:24px;border-top:1px solid var(--line);line-height:1.7}
-.international-audiences li::before{content:'0' counter(audience);color:#636363;font-size:12px;padding-top:4px}
-@media(max-width:900px){.international-crossings article{grid-template-columns:1fr 1fr}.international-crossings article>div:first-child{grid-column:1/-1}.international-reporting{grid-template-columns:1fr;gap:24px}}
-@media(max-width:600px){.international-directions{grid-template-columns:1fr}.international-directions article{padding:24px}.international-directions article+article{border-left:0;border-top:1px solid var(--line)}.international-crossings article{grid-template-columns:1fr;gap:20px}.international-crossings article>div:first-child{grid-column:auto}}
-@media(prefers-reduced-motion:reduce){.international-direction-label span+span{transition:none;transform:none!important}}
+html body #top.creative-site #main#main.inner-page .international-page {
+  --international-rule: #d9c8ad;
+  --international-accent: #825624;
+  --international-gap: clamp(24px, 4vw, 54px);
+}
+
+html body #top.creative-site #main#main.inner-page .international-page .fl-section:not(.inner-closing) {
+  padding-inline: 0!important;
+  border: 0!important;
+}
+
+html body #top.creative-site #main#main.inner-page .international-page .fl-section-content:not(.produce-work, .inner-closing) {
+  padding: 0!important;
+  min-width: 0;
+}
+
+html body #top.creative-site #main#main.inner-page .international-page .fl-section-content:not(.produce-work, .inner-closing) > h2 {
+  max-width: none;
+  margin: 0 0 24px!important;
+}
+
+.international-page .international-intro {
+  max-width: 72ch;
+  margin: 0 0 28px;
+}
+
+.international-page :is(.international-directions, .international-communication-layout, .international-audiences) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--international-gap);
+  align-items: start;
+}
+
+html .creative-site #main.inner-page .international-page :is(.international-directions, .international-crossings, .international-reporting) > article {
+  background: transparent!important;
+}
+
+.international-page .international-communication-layout figure { margin: 0; }
+
+.international-page :is(.international-direction-photo, .international-communication-layout img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.international-page .international-communication-layout img { object-position: center 30%; }
+.international-page .international-direction-body { padding-block: 18px 0; }
+
+html .creative-site #main .international-page :is(.international-directions, .international-crossings, .international-reporting) h3 {
+  margin: 0 0 6px;
+}
+
+html .creative-site #main .international-page :is(.international-directions, .international-crossings, .international-reporting) p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+html body #top.creative-site #main.inner-page .international-page .international-small-label {
+  margin: 0 0 4px;
+  color: var(--international-accent)!important;
+  font: 650 .69rem/1.5 Inter, sans-serif;
+  letter-spacing: .06em;
+}
+
+html body #top.creative-site #main.inner-page .international-page .international-direction-body .international-small-label {
+  margin-top: 14px;
+}
+
+html .creative-site #main.inner-page .international-page .international-direction-arrow {
+  color: var(--international-accent)!important;
+  margin-inline-start: .3em;
+}
+
+.international-page :is(.international-crossings > article, .international-reporting > article, .international-framework-note, .international-audiences > li) {
+  border-top: 1px solid var(--international-rule);
+  padding-block: 18px;
+}
+
+.international-page .international-crossings > article {
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 10px clamp(18px, 3vw, 40px);
+}
+
+.international-page :is(.international-crossing-title, .international-reporting > article, .international-framework-note, .international-audiences > li) {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.international-page .international-icon { color: var(--international-accent); line-height: 0; }
+
+html .creative-site #main .international-page .international-framework-note h2 { margin: 0 0 14px; }
+.international-page .international-framework-note .international-intro { margin: 0; }
+
+.international-page .international-audiences {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  row-gap: 0;
+}
+
+@media (max-width: 760px) {
+  .international-page :is(.international-communication-layout, .international-audiences) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .international-page .international-crossings > article {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .international-page .international-crossing-title { grid-column: 1 / -1; }
+}
+
+@media (max-width: 540px) {
+  .international-page :is(.international-directions, .international-crossings > article) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .international-page .international-crossings > article > div:not(.international-crossing-title) { padding-inline-start: 38px; }
+}

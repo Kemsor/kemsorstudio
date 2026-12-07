@@ -7,8 +7,8 @@
 <label>Action<select name="action" aria-label="Action"><option value="">All actions</option><% actions.forEach(action=>{ %><option value="<%= action %>" <%= filters.action===action?'selected':'' %>><%= action.replaceAll('_',' ') %></option><% }) %></select></label>
 <label>Module<select name="module" aria-label="Module"><option value="">All modules</option><% modules.forEach(module=>{ %><option value="<%= module %>" <%= filters.module===module?'selected':'' %>><%= module.replaceAll('_',' ') %></option><% }) %></select></label>
 <label>From<input type="date" name="from" value="<%= filters.from %>"></label><label>To<input type="date" name="to" value="<%= filters.to %>"></label>
-<label>Rows<select name="per_page" aria-label="Rows"><% [25,50,100].forEach(value=>{ %><option value="<%= value %>" <%= table.limit===value?'selected':'' %>><%= value %></option><% }) %></select></label>
-<button class="admin-standard-action">Apply filters</button><a class="button quiet" href="/admin/audit">Clear filters</a>
+<label>Rows<select name="per_page" aria-label="Rows"><% [25,50,100].forEach(value=>{ %><option value="<%= value %>" <%= table.limit===value?'selected':'' %>><%= value %></option><% }) %></select></label><div class="filter-actions">
+<button class="admin-standard-action">Apply filters</button><a class="button quiet" href="/admin/audit">Clear filters</a></div>
 </form>
 <p role="status"><%= table.total %> matching <%= table.total===1?'event':'events' %>.</p>
 <% if(Object.values(filters).some(Boolean)){ %><nav class="admin-active-filters" aria-label="Active activity filters"><% Object.entries(filters).filter(([,value])=>value).forEach(([key,value])=>{ const labels={q:'Search',actor:'Staff member',action:'Action',module:'Module',from:'From',to:'To'}; const display=key==='actor'?(staff.find(person=>String(person.id)===value)?.name||(value==='system'?'No recorded staff member':value)):value; %><a href="<%= table.link({[key]:'',p:1}) %>" aria-label="Remove <%= labels[key] %> filter: <%= display %>"><%= labels[key] %>: <%= display %> ×</a><% }) %></nav><% } %>

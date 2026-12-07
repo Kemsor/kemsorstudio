@@ -414,7 +414,7 @@ test('Login throttles repeated invalid passwords',async()=>{
  await guest.post('/admin/login').type('form').send({_csrf:token,email:'absent@test.local',password:'wrong'}).expect(429);
 });
 test('Dashboard cards and notification routes respect each role',async()=>{
- const adminDashboard=await admin.get('/admin').expect(200);assert.match(adminDashboard.text,/Manage your studio/);assert.match(adminDashboard.text,/Recent content/);
+ const adminDashboard=await admin.get('/admin').expect(200);assert.match(adminDashboard.text,/<h1>Studio dashboard<\/h1>/);assert.match(adminDashboard.text,/Recent content/);assert.match(adminDashboard.text,/Add a news post/);
  const editorDashboard=await editor.get('/admin').expect(200);assert.doesNotMatch(editorDashboard.text,/Latest conversations/);
  const managerDashboard=await manager.get('/admin').expect(200);assert.doesNotMatch(managerDashboard.text,/Recent content/);
  await admin.get('/admin/notifications').expect(200);await editor.get('/admin/notifications').expect(200);await manager.get('/admin/notifications').expect(200);
@@ -453,7 +453,20 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  async function post(agent,url,data){const csrf=(await agent.get('/api/csrf')).body.token;return agent.post(url).set('X-CSRF-Token',csrf).send(data);}
  const artist=request.agent(app),hirer=request.agent(app),other=request.agent(app);
  await post(artist,'/api/talent/register',{name:'Test Artist',email:'artist@example.test',password:'A-long-member-password',role:'admin',adult:true,consent:true}).then(r=>assert.equal(r.status,422));
- for(const [a,role,email]of [[artist,'artist','artist@example.test'],[hirer,'hirer','hirer@example.test'],[other,'hirer','other@example.test']])await post(a,'/api/talent/register',{name:`Test ${role}`,email,password:'A-long-member-password',role,...(role==='hirer'?{department:'Creative & Executive Leadership (Above-the-Line)',specialty:'Director'}:{}),adult:true,consent:true}).then(r=>assert.equal(r.status,201));
+ const originalWebsiteUrl=process.env.WEBSITE_URL;
+ try{
+  process.env.WEBSITE_URL='https://app.kemsorstudio.com';
+  for(const [a,role,email]of [[artist,'artist','artist@example.test'],[hirer,'hirer','hirer@example.test'],[other,'hirer','other@example.test']]){
+   await post(a,'/api/talent/register',{name:`Test ${role}`,email,password:'A-long-member-password',role,...(role==='hirer'?{department:'Creative & Executive Leadership (Above-the-Line)',specialty:'Director'}:{}),adult:true,consent:true}).then(r=>assert.equal(r.status,201));
+   const [mail]=await rows(db,'SELECT body FROM cms_email_outbox WHERE recipient=? AND receipt_key LIKE "TALENT-VERIFY-%"',[email]);
+   const url=new URL(mail.body.split('\n').find(line=>line.includes('#verify=')));
+   assert.equal(url.origin,'https://kemsorstudio.com');
+   assert.equal(url.pathname,role==='artist'?'/join/artist/':'/join/director/');
+  }
+ }finally{
+  if(originalWebsiteUrl===undefined)delete process.env.WEBSITE_URL;
+  else process.env.WEBSITE_URL=originalWebsiteUrl;
+ }
  for(const [agent,email] of [[artist,'artist@example.test'],[hirer,'hirer@example.test'],[other,'other@example.test']])await verifyRegisteredMember(agent,email);
  const a=(await artist.get('/api/talent/session')).body.user,h=(await hirer.get('/api/talent/session')).body.user;
  assert.equal(h.department,'Creative & Executive Leadership (Above-the-Line)');assert.equal(h.specialty,'Director');assert.equal(h.profession,'Director');
@@ -1598,7 +1611,7 @@ test('Header and footer navigation open and save independently',async()=>{
   assert.equal(updated[optional.key],true);
   assert.equal(updated['header.0.position'],50);
   assert.equal(updated['header.cta.label'],'Contact the studio');
-  assert.match(header,/Add page link/);
+  assert.match(header,/Add a page link/);
   const custom={...form,revision:3,menu_custom_links:'1',
    menu_link_label:'New page',menu_link_href:'/new-page/',
    menu_link_placement:'header.1.groups.0.links',menu_link_position:'after:0'};
@@ -2260,7 +2273,7 @@ test('Guests can apply during the casting date range and staff can review their 
   await apply().expect(409);
   const newApplication='/admin/casting-applications/new';
   await admin.get(`/admin/casting-applications?call=${call}`).expect(200).then(r=>assert.ok(r.text.includes(`${newApplication}?call=${call}`)));
-  await editor.get('/admin/casting-applications').expect(200).then(r=>assert.doesNotMatch(r.text,/Add application/));
+  await editor.get('/admin/casting-applications').expect(200).then(r=>assert.doesNotMatch(r.text,/Add a casting application/));
   await editor.get(newApplication).expect(403);
   await admin.get(newApplication).expect(200).then(r=>assert.match(r.text,/Choose a casting call/));
   await admin.get(`${newApplication}?call=${call}`).expect(200).then(r=>{
@@ -2816,7 +2829,7 @@ test('FilmDesk follows role/goal/material setup, private review, exports and exp
 test('An admin can create a press release category and publish a press note through News',async()=>{
  const form=await admin.get('/admin/content/new?type=news').expect(200);
  assert.match(form.text,/Create news post/);
- assert.match(form.text,/Create category/);
+ assert.match(form.text,/Add a news category/);
  assert.doesNotMatch(form.text,/Issue press release/);
  const {body:{category}}=await admin.post('/admin/news-categories').type('form').send({_csrf:csrfAdmin,name:'Press Release'}).expect(201);
  const headline='Official studio press note fixture';
