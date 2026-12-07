@@ -3220,5 +3220,11 @@
     "srcSet": "/assets/optimized/4c75b3840cc93f2b-480.webp 480w, /assets/optimized/4c75b3840cc93f2b-800.webp 800w, /assets/optimized/4c75b3840cc93f2b-1280.webp 1280w",
     "width": 1280,
     "height": 719
+  },
+  "/assets/supplied/uttarakhand-story-poster.jpeg": {
+    "src": "/assets/optimized/e1510e23aa03d4c9-800.webp",
+    "srcSet": "/assets/optimized/e1510e23aa03d4c9-480.webp 480w, /assets/optimized/e1510e23aa03d4c9-800.webp 800w, /assets/optimized/e1510e23aa03d4c9-1066.webp 1066w",
+    "width": 1066,
+    "height": 1600
   }
 }

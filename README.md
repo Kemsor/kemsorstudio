@@ -151,7 +151,7 @@ sitemap directory. CMS page title/description overrides synchronise browser and
 sharing tags after the CMS feed loads; initial HTML metadata comes from the build.
 Changing the initial HTML metadata requires a rebuild.
 
-The default canonical origin is `https://app.kemsorstudio.com`. Set `SITE_URL`
+The default canonical origin is `https://kemsorstudio.com`. Set `SITE_URL`
 (or `VITE_SITE_URL`) in the frontend build environment to change the origin;
 canonicals, structured data, social-image URLs, sitemap and robots references use
 the same value. Vite's `--base` supplies a hosting subdirectory when needed.

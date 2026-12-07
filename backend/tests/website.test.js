@@ -70,3 +70,28 @@ test('Public missing pages use the themed document with a genuine 404 status',as
   await request(app).get('/admin/login').expect(200,'CMS login');
  }finally{await rm(directory,{recursive:true,force:true});}
 });
+
+test('Contact preloads the published hero image when it replaces the default',async()=>{
+ const directory=await mkdtemp(path.join(tmpdir(),'kemsor-contact-'));
+ try{
+  await writeFile(path.join(directory,'index.html'),'<h1>Studio</h1>');
+  await mkdir(path.join(directory,'contact'));
+  await writeFile(path.join(directory,'contact/index.html'),'<head><title>Contact</title><link rel="canonical" href="https://kemsorstudio.com/contact/"><link rel="preload" as="image" imagesrcset="/assets/contact.webp 800w" data-contact-hero-preload="default"></head>');
+  const modules={'seo:contact':{title:'Studio enquiries'}};
+  const db={execute:async (_sql,keys)=>[keys.filter(key=>modules[key]).map(module_key=>({module_key,published:JSON.stringify(modules[module_key])}))]};
+  const app=express();app.use(website(directory,db));
+
+  await request(app).get('/contact/').expect(200).then(res=>{
+   assert.match(res.text,/data-contact-hero-preload="default"/);
+   assert.match(res.text,/<title>Studio enquiries<\/title>/);
+  });
+  modules['hero:contact']={image:'/media/123'};
+  await request(app).get('/contact/').expect(200).then(res=>{
+   assert.match(res.text,/<link rel="preload" as="image" href="\/media\/123" fetchpriority="high">/);
+   assert.doesNotMatch(res.text,/contact\.webp/);
+   assert.match(res.text,/<title>Studio enquiries<\/title>/);
+  });
+  modules['hero:contact']={image:'https://images.example.test/contact.webp'};
+  await request(app).get('/contact/').expect(200).then(res=>assert.doesNotMatch(res.text,/rel="preload"/));
+ }finally{await rm(directory,{recursive:true,force:true});}
+});

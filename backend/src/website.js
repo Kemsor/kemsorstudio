@@ -38,15 +38,25 @@ export function website(directory=websiteDirectory,db) {
       if(db&&page){
         const filename=path.join(directory,`.${req.path}index.html`);
         if(existsSync(filename)){
-          const [record]=await rows(db,'SELECT published FROM cms_site_modules WHERE module_key=?',[`seo:${page}`]);
-          const metadata=json(record?.published);
-          if(metadata?.title||metadata?.description){
-            const html=await readFile(filename,'utf8');
-            const canonical=html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["']/i)?.[1];
-            const origin=canonical||process.env.SITE_URL||process.env.VITE_SITE_URL||defaultSiteUrl;
-            const seo=pageSeo(page,{origin,title:metadata.title,description:metadata.description});
+          const metadataKey=`seo:${page}`;
+          const keys=page==='contact'?[metadataKey,'hero:contact']:[metadataKey];
+          const records=await rows(db,`SELECT module_key,published FROM cms_site_modules WHERE module_key IN (${keys.map(()=>'?').join(',')})`,keys);
+          const published=Object.fromEntries(records.map(record=>[record.module_key,json(record.published)]));
+          const metadata=published[metadataKey];
+          const heroImage=published['hero:contact']?.image;
+          if(metadata?.title||metadata?.description||heroImage){
+            let html=await readFile(filename,'utf8');
+            if(heroImage){
+              const preload=/^\/media\/\d+$/.test(heroImage)?`<link rel="preload" as="image" href="${heroImage}" fetchpriority="high">`:'';
+              html=html.replace(/<link\b[^>]*\bdata-contact-hero-preload="default"[^>]*>/i,preload);
+            }
+            if(metadata?.title||metadata?.description){
+              const canonical=html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["']/i)?.[1];
+              const origin=canonical||process.env.SITE_URL||process.env.VITE_SITE_URL||defaultSiteUrl;
+              html=renderSeoHead(html,pageSeo(page,{origin,title:metadata.title,description:metadata.description}));
+            }
             return res.set({'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'})
-              .type('html').send(renderSeoHead(html,seo));
+              .type('html').send(html);
           }
         }
       }

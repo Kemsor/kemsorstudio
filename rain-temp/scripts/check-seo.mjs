@@ -3,10 +3,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pageInfo, pageHref } from '../src/pageInfo.js';
 import { sitePages } from '../src/sitePages.js';
-import { pageSeo, schemaJson } from '../src/seo.js';
+import { defaultSiteUrl, pageSeo, schemaJson } from '../src/seo.js';
 
 const directory = resolve(process.argv[2] || 'dist');
-const origin = process.argv[3] || 'https://app.kemsorstudio.com';
+const origin = process.argv[3] || defaultSiteUrl;
 const base = process.argv[4] || '/';
 const decode = value => value.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gi'))].map(([tag]) => Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([,key,value])=>[key,decode(value)])));
@@ -21,6 +21,13 @@ for(const {key,href,indexable} of sitePages) {
  const canonical = tags(html,'link').filter(tag=>tag.rel==='canonical');
  assert.equal(canonical.length,1,`${href}: canonical count`);
  assert.equal(canonical[0].href,expected.canonical);
+ if(key==='contact'){
+  const preload=tags(html,'link').find(tag=>tag['data-contact-hero-preload']==='default');
+  assert.equal(preload?.as,'image');
+  assert.equal(preload.imagesizes,'100vw');
+  assert.ok(html.indexOf('name="viewport"')<html.indexOf('data-contact-hero-preload'));
+  for(const candidate of preload.imagesrcset.split(', '))assert.ok(existsSync(resolve(directory,candidate.split(' ')[0].slice(base.length))),candidate);
+ }
  for(const [name,value] of Object.entries({description:expected.description,'og:title':expected.title,'og:description':expected.description,'og:url':expected.canonical,'og:image':expected.image,'twitter:card':'summary_large_image','twitter:title':expected.title,'twitter:description':expected.description,'twitter:image':expected.image,robots:expected.robots})) {
   assert.equal(get(name).length,1,`${href}: ${name} count`);
   assert.equal(get(name)[0].content,value,`${href}: ${name}`);
@@ -36,7 +43,7 @@ for(const {key,href,indexable} of sitePages) {
    const business=businesses[0];
    assert.equal(business.name,'Kemsor Studios');
    assert.equal(business.alternateName,'Kemsor Studios Dehradun');
-   assert.equal(business.url,'https://kemsorstudio.com/');
+   assert.equal(business.url,new URL(base,origin).href);
    assert.equal(business.email,'info@kemsorstudio.com');
    assert.equal(business.telephone,'+91-135-4097742');
    assert.deepEqual(business.address,{'@type':'PostalAddress',streetAddress:'Indraprasth Colony, Lane No. 6, Ring Road, Nathanpur',addressLocality:'Dehradun',addressRegion:'Uttarakhand',postalCode:'248001',addressCountry:'IN'});

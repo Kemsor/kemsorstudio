@@ -134,8 +134,8 @@ const routes={
  legal:lazy(()=>import('./pages/LegalPage')),
  'career-application':lazy(()=>import('./pages/CareersPage').then(module=>({default:module.CareerApplicationPage}))),
  careers:lazy(()=>import('./pages/CareersPage').then(module=>({default:module.CareersPage}))),
- contact:lazy(()=>import('./pages/ContactPage').then(module=>({default:module.ContactPage}))),
 };
+const dedicatedEntries = new Set(['home', 'contact']);
 function shouldShowOpening() {
  if(incomingTransition())return false;
  const navigation=performance.getEntriesByType('navigation')[0];
@@ -169,15 +169,15 @@ function ReadyPage({children,paused,reduced,onReady}) {
  },[]);
  return children;
 }
-function App({ homePage }) {
+function App({ entryPage }) {
  useCms(); // Refresh source-backed page content without remounting page state.
  const requested=document.body.dataset.page||location.pathname.slice(import.meta.env.BASE_URL.length).split('/').filter(Boolean)[0]||'home';
- const page=routes[requested]?requested:'home';
+ const page=entryPage||routes[requested]?requested:'home';
  const faqPage = currentPageContentKey();
  const addFaq = faqPage && !pagesWithAuthoredFaqs.includes(faqPage) && getSiteModule(`faq:${faqPage}`,{}).items?.length;
- const Page=page==='home' && homePage ? homePage : routes[page];
+ const Page=entryPage||routes[page];
  const reduced=useReducedMotion();
- const [opening,setOpening]=useState(()=>page!=='home' && !new URLSearchParams(location.search).has('admin_preview') && shouldShowOpening());
+ const [opening,setOpening]=useState(()=>!dedicatedEntries.has(page) && !new URLSearchParams(location.search).has('admin_preview') && shouldShowOpening());
  const [ready,setReady]=useState(false);
  const [switching,setSwitching]=useState(false);
  const onReady=useCallback(()=>setReady(true),[]);
@@ -205,14 +205,14 @@ function App({ homePage }) {
   <Header page={page}/>
   <main id="main" tabIndex="-1" className={page==='home'?'':'inner-page editorial-inner'}><TextMotionProvider disabled={reduced||paused} suspended={opening}><Suspense fallback={<PendingPage/>}><ReadyPage paused={paused} reduced={reduced} onReady={onReady}><Page paused={paused||opening} reduced={reduced}/>{page!=='artist-digital-media-studio' && contentPages.some(item=>item.key===page) && <CmsPageSections page={page}/>}
   {Boolean(addFaq) && <Suspense fallback={null}><ManagedPageFaq page={faqPage}/></Suspense>}</ReadyPage></Suspense></TextMotionProvider></main>
-  <Footer page={page} reduced={reduced}/>
+  {ready&&<Footer page={page} reduced={reduced}/>}
   <ExperienceTools page={page} ready={ready}/>
  </div><CookiePreferences hidden={opening||switching}/></>;
 }
-export function mountSite(homePage) {
- createRoot(document.getElementById('root')).render(<CookieConsentProvider><CmsProvider><MemberSessionProvider><App homePage={homePage}/></MemberSessionProvider></CmsProvider></CookieConsentProvider>);
+export function mountSite(entryPage) {
+ createRoot(document.getElementById('root')).render(<CookieConsentProvider><CmsProvider><MemberSessionProvider><App entryPage={entryPage}/></MemberSessionProvider></CmsProvider></CookieConsentProvider>);
 }
-if (document.body.dataset.page !== 'home') mountSite();
+if (!dedicatedEntries.has(document.body.dataset.page)) mountSite();
 
 import './icons.css';
 

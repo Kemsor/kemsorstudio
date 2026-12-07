@@ -171,7 +171,7 @@ Backend-only installations without a frontend build retain the CMS status page.
 GoDaddy should use the root build command `npm run build` and start command
 `npm start`. Check the preview homepage, `/api/site`, `/health` and `/admin/login`
 before publishing. To replace the separate Apache site, assign
-`app.kemsorstudio.com` to this Node app through its Domains settings; preserve the
+`kemsorstudio.com` to this Node app through its Domains settings; preserve the
 existing Apache deployment as a rollback until the domain and HTTPS are verified.
 
 

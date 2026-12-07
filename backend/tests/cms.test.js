@@ -1048,7 +1048,7 @@ test('Legal management preserves original policy, isolates drafts, publishes pag
  assert.ok(!(await request(app).get('/api/site')).body.legalDocuments.some(item=>item.slug==='synthetic-terms'));
  const record=(await rows(db,'SELECT * FROM cms_managed_content WHERE kind="legal" AND slug="synthetic-terms"'))[0];
  await admin.post('/admin/manage/legal/save').type('form').send({...document,id:record.id,revision:record.revision,action:'publish'}).expect(302);
- await request(app).get('/legal/synthetic-terms/').expect(200).then(response=>{assert.match(response.text,/<title>Synthetic terms \| Kemsor Studios<\/title>/);assert.match(response.text,/https:\/\/app.kemsorstudio.com\/legal\/synthetic-terms\//);});
+ await request(app).get('/legal/synthetic-terms/').expect(200).then(response=>{assert.match(response.text,/<title>Synthetic terms \| Kemsor Studios<\/title>/);assert.match(response.text,/https:\/\/kemsorstudio\.com\/legal\/synthetic-terms\//);});
  assert.ok((await request(app).get('/api/site')).body.legalDocuments.some(item=>item.slug==='synthetic-terms'&&item.footer));
  await request(app).get('/sitemap.xml').expect(200).then(response=>assert.match(response.text,/legal\/synthetic-terms\//));
  await admin.post('/admin/manage/legal/save').type('form').send({...document,id:record.id,revision:record.revision+1,action:'unpublish'}).expect(302);

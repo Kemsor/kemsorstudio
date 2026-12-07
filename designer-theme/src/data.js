@@ -1,5 +1,5 @@
 import {cmsText,cmsData} from "../../rain-temp/src/siteContent.js";
-export const SITE = import.meta.env.VITE_MAIN_SITE_URL || (import.meta.env.DEV ? 'http://127.0.0.1:3007' : 'https://app.kemsorstudio.com');
+export const SITE = import.meta.env.VITE_MAIN_SITE_URL || (import.meta.env.DEV ? 'http://127.0.0.1:3007' : 'https://kemsorstudio.com');
 export const page = path => `${SITE}${path}`;
 export const services = cmsData(()=>([
  {title:cmsText("HomepageServiceData","c84145cf88dd5289","Development & Packaging"),text:cmsText("HomepageServiceData","c3eb0a86506c923e","Shaping the idea, the script and the creative package that makes a project ready to pitch."),points:[cmsText("HomepageServiceData","ac2a4c45ab4c40d8","Script development"),cmsText("HomepageServiceData","8c7c709d852d7575","Creative package"),cmsText("HomepageServiceData","1c817ad516328f2c","Pitch-ready project")],href:'/develop/',image:'studio-interview.webp',background:'services-background.webp'},

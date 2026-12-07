@@ -28,7 +28,7 @@ npm run preview
 
 The hero uses the supplied crowd portrait (`6e48c6490273b8fdf2d8a8ea33802cdde2514523.png`), optimized as WebP. Other assets are optimized files reused from the existing Kemsor project. The screenshots do not include separate designer photo/video exports; these local assets preserve a complete preview until the source artwork is supplied. Portfolio imagery is labelled as visual reference, not verified Kemsor credits. The image wall uses production stills rather than claiming associations with third-party film posters.
 
-Inner-page links use the existing website. Set `VITE_MAIN_SITE_URL` to override the target (development default: http://127.0.0.1:3007; production default: https://app.kemsorstudio.com).
+Inner-page links use the existing website. Set `VITE_MAIN_SITE_URL` to override the target. The development default is http://127.0.0.1:3007 and the production default is https://kemsorstudio.com.
 
 The footer email form continues to the existing Join KEMSOR flow with the email passed as a query parameter. It does not claim to store a newsletter subscription. No backend data or live site is modified by this preview.
 

@@ -1,6 +1,6 @@
 import { pageInfo, pageHref } from './pageInfo.js';
 
-export const defaultSiteUrl = 'https://app.kemsorstudio.com';
+export const defaultSiteUrl = 'https://kemsorstudio.com';
 export const noIndexPages = new Set(['login', 'login-artist', 'login-director', 'join', 'join-artist', 'join-director', 'profile', 'casting-call']);
 export function siteOrigin(value = defaultSiteUrl) {
  const url = new URL(value);
@@ -30,7 +30,7 @@ export function pageSeo(page, { origin = defaultSiteUrl, base = '/', title, desc
   '@type':'LocalBusiness',
   alternateName:'Kemsor Studios Dehradun',
   description:'Film production house in Dehradun and film production company in Uttarakhand for films, web series and documentaries.',
-  url:'https://kemsorstudio.com/',
+  url:home,
   email:'info@kemsorstudio.com',
   telephone:'+91-135-4097742',
   address:{
