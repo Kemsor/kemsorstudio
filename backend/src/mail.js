@@ -45,7 +45,7 @@ export async function queueTalentReceipt(connection, account, {reference, subjec
   const name=account.name.replace(/\s+/g,' ');
   const body=`Hello ${name},\n\n${message}\n\nYour reference: ${reference}\n\nKemsor Studios`;
   await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,talent_account_id,available_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())',
-    [reference,account.email,`${subject} | ${reference}`,body,account.id]);
+    [reference,account.email,`${subject} | ${reference}`,body,account.id ?? null]);
 }
 
 export function smtpConfig(env=process.env) {

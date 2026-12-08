@@ -1,0 +1,11 @@
+<%- include('head') %>
+<p><a href="/admin/filmdesk">FilmDesk submissions</a></p>
+<h1>Private submission link</h1>
+<section class="panel">
+ <% if (!enabled) { %>
+ <p><strong>Awaiting submission terms.</strong> Save the approved terms and version in <a href="/admin/settings">Site settings</a> to open this link.</p>
+ <% } %>
+ <label>Link to share<input type="url" value="<%= shareUrl %>" readonly></label>
+ <p>Share this link directly with anyone you want to invite. The same link can be used for future submissions.</p>
+</section>
+<%- include('foot') %>

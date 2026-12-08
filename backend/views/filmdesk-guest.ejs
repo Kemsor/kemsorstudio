@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="robots" content="noindex, nofollow">
+ <meta name="referrer" content="no-referrer">
+ <title>Creative submission | KEMSOR Studios</title>
+ <link rel="stylesheet" href="/filmdesk-guest.css">
+</head>
+<body>
+<main>
+ <p class="studio">KEMSOR Studios</p>
+ <% if (closed) { %>
+ <% if (awaitingTerms) { %>
+ <h1>Submissions are not open yet</h1>
+ <p>The studio is preparing the submission terms. Please check back using this same link.</p>
+ <% } else { %>
+ <h1>Submission link unavailable</h1>
+ <p>Contact the studio for the private submission link.</p>
+ <% } %>
+ <% } else if (typeof reference !== 'undefined') { %>
+ <h1>Submission received</h1>
+ <p>Your reference is <strong><%= reference %></strong>. Keep it for any follow-up with the studio.</p>
+ <% } else { %>
+ <h1>Send your script or creative work</h1>
+ <p>Share one file with the KEMSOR Studios review team.</p>
+ <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+ <form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= formToken %>">
+  <input type="hidden" name="terms_version" value="<%= config.script_terms_version %>">
+  <div class="field-row">
+   <label>Full name<input name="name" autocomplete="name" maxlength="100" value="<%= values.name || '' %>" required></label>
+   <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" value="<%= values.email || '' %>" required></label>
+  </div>
+  <div class="field-row">
+   <label>City or state<input name="location" maxlength="150" value="<%= values.location || '' %>" required></label>
+   <label>Project title<input name="title" maxlength="200" value="<%= values.title || '' %>" required></label>
+  </div>
+  <label>Brief summary (optional)<textarea name="brief" maxlength="3000" rows="4"><%= values.brief || '' %></textarea></label>
+  <label>Script or creative file
+   <span id="file-help">PDF, DOCX, TXT, JPG or PNG, up to <%= guestSubmissionMaxMb %> MB.</span>
+   <input type="file" name="attachment" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png" aria-describedby="file-help" required>
+  </label>
+  <details><summary>Read the studio submission terms</summary><div class="terms"><%= config.script_terms %></div></details>
+  <label class="consent"><input name="accept_terms" type="checkbox" required> <span>I have read and accept the studio submission terms.</span></label>
+  <button type="submit">Send to the studio</button>
+ </form>
+ <% } %>
+</main>
+</body>
+</html>

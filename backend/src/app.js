@@ -18,6 +18,7 @@ import {parseRichText,richTextPlain,richTextHtml} from '../public/rich-text-core
 import {publicLegalRouter} from './public-legal.js';
 import {managedContentRouter,managedUrl,publicManagedContent} from './managed-content.js';
 import {galleryRouter} from './gallery.js';
+import {guestSubmissionMaxMb,guestSubmissionPath} from './filmdesk-guest.js';
 import {operationsRouter} from './operations-admin.js';
 import {deletePersonalRecord} from './retention.js';
 import {reportsRouter} from './reports.js';
@@ -82,6 +83,7 @@ async function fileSave(file, extension) {
 }
 export function createApp(db, options={}) {
   const app=express();
+  app.locals.guestSubmissionMaxMb=guestSubmissionMaxMb;
   app.locals.adminIcon = adminIcon;
   app.locals.careerApplicationSections = careerApplicationSections;
   app.locals.careerOptions=careerOptions;
@@ -100,6 +102,7 @@ export function createApp(db, options={}) {
   app.use((req,res,next)=>{
     res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"});
     if(req.path.startsWith('/admin') || req.path.startsWith('/api/'))res.set('Cache-Control','no-store');
+    if(guestSubmissionPath.test(req.path))res.set({'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'});
     next();
   });
   app.use(express.static(path.join(root,'public'),{maxAge:'1h'}));
@@ -119,9 +122,22 @@ export function createApp(db, options={}) {
   const siteUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:50*1024*1024,files:1,fields:2000,fieldSize:70000}}).fields([{name:'image',maxCount:1},{name:'attachment',maxCount:1}]);
   const kpiUpload=multer({limits:{files:0,fields:100,fieldSize:70000}}).none();
   const visitorUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:16,fieldSize:16000}}).fields([{name:'attachment',maxCount:1}]);
-  app.use('/api/production/visitor-plan',(req,res,next)=>req.is('multipart/form-data')?visitorUpload(req,res,next):next());
-  app.use((req,res,next)=>req.path!=='/api/production/visitor-plan'&&req.is('multipart/form-data') ? (req.path==='/admin/site-content/save'?siteUpload:req.path.startsWith('/admin/kpi/')||req.path==='/admin/settings'?kpiUpload:upload)(req,res,next) : next());
-  app.use((req,res,next)=>{const files=Object.values(req.files||{}).flat();const large=files.some(file=>file.size>5*1024*1024&&!(file.fieldname==='image'&&req.path.startsWith('/admin/')));return large?next(Object.assign(new Error('Attachments must be at most 5 MB.'),{status:422})):next()});
+  const guestSubmissionMaxBytes=guestSubmissionMaxMb*1024*1024;
+  // Multer reports reaching its byte limit, so reserve one byte to accept the exact advertised size.
+  const guestUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:guestSubmissionMaxBytes+1,files:1,fields:16,fieldSize:16000}}).fields([{name:'attachment',maxCount:1}]);
+  app.use((req,res,next)=>{
+    if(!req.is('multipart/form-data'))return next();
+    if(guestSubmissionPath.test(req.path))return guestUpload(req,res,error=>{
+      if(error?.code==='LIMIT_FILE_SIZE'||req.files?.attachment?.[0]?.size>guestSubmissionMaxBytes){
+        return next(Object.assign(new Error(`Choose a file of ${guestSubmissionMaxMb} MB or less.`),{status:413}));
+      }
+      return next(error);
+    });
+    if(req.path==='/api/production/visitor-plan')return visitorUpload(req,res,next);
+    const parser=req.path==='/admin/site-content/save'?siteUpload:req.path.startsWith('/admin/kpi/')||req.path==='/admin/settings'?kpiUpload:upload;
+    return parser(req,res,next);
+  });
+  app.use((req,res,next)=>{if(guestSubmissionPath.test(req.path))return next();const files=Object.values(req.files||{}).flat();const large=files.some(file=>file.size>5*1024*1024&&!(file.fieldname==='image'&&req.path.startsWith('/admin/')));return large?next(Object.assign(new Error('Attachments must be at most 5 MB.'),{status:422})):next()});
   app.use(async(req,res,next)=>{
     if(!['POST','PUT','PATCH','DELETE'].includes(req.method))return next();
     if(req.headers.origin){

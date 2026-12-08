@@ -83,7 +83,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -3060,6 +3060,87 @@ test('FilmDesk follows role/goal/material setup, private review, exports and exp
  }finally{
   await rows(db,'DELETE FROM cms_settings WHERE name IN (?,?,?)',names);for(const row of old)await rows(db,'INSERT INTO cms_settings(name,value) VALUES(?,?)',[row.name,row.value]);
   await admin.post(`/admin/talent/${member.id}/delete`).type('form').send({_csrf:csrfAdmin,confirm_delete:'delete',previous_email:member.email,previous_status:member.status}).expect(302);
+ }
+});
+
+test('FilmDesk keeps one private guest link available for repeated submissions',async()=>{
+ const linkPage='/admin/filmdesk/private-link';
+ const names=['filmdesk_guest_link_secret','script_terms','script_terms_version'];
+ const old=await rows(db,'SELECT name,value FROM cms_settings WHERE name IN (?,?,?)',names);
+ const saveConfig=async(entries)=>{
+  for(const [name,value] of Object.entries(entries)){
+   await rows(db,'INSERT INTO cms_settings(name,value) VALUES(?,?) ON DUPLICATE KEY UPDATE value=VALUES(value)',[name,JSON.stringify(value)]);
+  }
+ };
+ const submissions=[];
+ try{
+  await editor.get(linkPage).expect(403);
+  await request(app).get(linkPage).expect(302);
+  await saveConfig({script_terms:'',script_terms_version:''});
+  const share=async()=>{
+   const response=await admin.get(linkPage).expect(200).expect('Cache-Control','no-store');
+   return response.text.match(/\/script-submission\/[a-f0-9]{64}\//)[0];
+  };
+  const link=await share();
+  assert.equal(await share(),link);
+  await request(app).get(link).expect(503).then(r=>assert.match(r.text,/Submissions are not open yet/));
+  await saveConfig({script_terms:'Approved guest submission test terms',script_terms_version:'guest-test-1'});
+  assert.equal(await share(),link);
+  await request(app).get('/script-submission/').expect(404);
+  await request(app).get(`/script-submission/${'f'.repeat(64)}/`).expect(404);
+  await request(app).get('/api/site').expect(200).then(r=>assert.ok(!r.text.includes(link.split('/')[2])));
+  const guest=request.agent(app);
+  const form=await guest.get(link).expect(200).expect('X-Robots-Tag','noindex, nofollow').expect('Cache-Control','no-store').expect('Referrer-Policy','no-referrer');
+  const csrf=form.text.match(/name="_csrf" value="([^"]+)"/)[1];
+  assert.match(form.text,/Approved guest submission test terms/);
+  assert.match(form.text,/up to 25 MB/);
+  const submit=(agent,formToken,email,title,{version='guest-test-1',filename='pitch.txt',file=Buffer.from('Private guest material')}={})=>agent.post(link)
+   .field('_csrf',formToken).field('terms_version',version).field('accept_terms','on')
+   .field('name','Guest Writer').field('email',email).field('location','Uttarakhand')
+   .field('title',title).field('brief','A private treatment')
+   .attach('attachment',file,{filename,contentType:'text/plain'});
+  const first=options=>submit(guest,csrf,'guest-writer@example.test','Guest creative project',options);
+  await request(app).post(link).type('form').send({name:'No token'}).expect(403);
+  await first({version:'stale'}).expect(422);
+  await first({filename:'not-a-pdf.pdf'}).expect(422);
+  const response=await first().expect(201);
+  const reference=response.text.match(/FD-\d+/)[0];
+  submissions.push((await rows(db,'SELECT id,script_filename FROM filmdesk_submissions WHERE id=?',[Number(reference.slice(3))]))[0]);
+  const anotherGuest=request.agent(app);
+  const anotherForm=await anotherGuest.get(link).expect(200);
+  const anotherCsrf=anotherForm.text.match(/name="_csrf" value="([^"]+)"/)[1];
+  const limit=25*1024*1024;
+  const largeFile=Buffer.alloc(limit+1,'A');
+  const secondUpload=file=>submit(anotherGuest,anotherCsrf,'another-writer@example.test','Another creative project',{file});
+  await secondUpload(largeFile).expect(413).then(r=>assert.match(r.text,/Choose a file of 25 MB or less/));
+  const second=await secondUpload(largeFile.subarray(0,limit)).expect(201);
+  const secondReference=second.text.match(/FD-\d+/)[0];
+  assert.notEqual(secondReference,reference);
+  submissions.push((await rows(db,'SELECT id,script_filename FROM filmdesk_submissions WHERE id=?',[Number(secondReference.slice(3))]))[0]);
+  assert.equal(await share(),link);
+  await anotherGuest.get(link).expect(200);
+  const [submission]=submissions;
+  await admin.get('/admin/filmdesk').expect(200).then(r=>assert.match(r.text,/Guest creative project/));
+  await admin.get(`/admin/filmdesk/${submission.id}`).expect(200).then(r=>{
+   assert.match(r.text,/guest-writer@example.test/);
+   assert.match(r.text,/Uttarakhand/);
+   assert.match(r.text,/A private treatment/);
+  });
+  await editor.get(`/admin/filmdesk/${submission.id}/document`).expect(403);
+  await guest.get(`/admin/filmdesk/${submission.id}/document`).expect(302);
+  await admin.get(`/admin/filmdesk/${submission.id}/document`).expect(200)
+   .then(r=>assert.equal(r.text,'Private guest material'));
+  const [receipt]=await rows(db,'SELECT recipient,body FROM cms_email_outbox WHERE receipt_key=?',[reference]);
+  assert.equal(receipt.recipient,'guest-writer@example.test');
+  assert.doesNotMatch(receipt.body,/Private guest material|A private treatment/);
+ }finally{
+  for(const submission of submissions){
+   await rows(db,'DELETE FROM cms_email_outbox WHERE receipt_key=?',[`FD-${submission.id}`]);
+   await rows(db,'DELETE FROM filmdesk_submissions WHERE id=?',[submission.id]);
+   await unlink(new URL(`../storage/uploads/${submission.script_filename}`,import.meta.url)).catch(()=>{});
+  }
+  await rows(db,'DELETE FROM cms_settings WHERE name IN (?,?,?)',names);
+  for(const row of old)await rows(db,'INSERT INTO cms_settings(name,value) VALUES(?,?)',[row.name,row.value]);
  }
 });
 
