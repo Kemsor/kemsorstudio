@@ -14,7 +14,7 @@ test('Images are oriented, resized and stripped of metadata without enlarging sm
 });
 test('Reports reject invalid dates/statuses and CSV neutralizes spreadsheet formulas',()=>{
  const config={table:'cms_enquiries',statuses:['new','qualified']};
- assert.deepEqual(reportFilters({from:'2026-10-01',to:'2026-10-31',status:'qualified',category:'brand',q:' Acme '},config),{from:'2026-10-01',to:'2026-10-31',status:'qualified',category:'brand',q:'Acme'});
- assert.throws(()=>reportFilters({from:'2026-02-31',to:'2026-10-31'},config));assert.throws(()=>reportFilters({from:'2026-11-01',to:'2026-10-31'},config));assert.throws(()=>reportFilters({status:'made_up'},config));
+ assert.deepEqual(reportFilters({from:'2026-10-01',to:'2026-10-31',status:'qualified',category:'brand',q:' Acme '},config),{from:'2026-10-01',to:'2026-10-31',period:'week',status:'qualified',category:'brand'});
+ assert.throws(()=>reportFilters({from:'2026-02-31',to:'2026-10-31'},config));assert.throws(()=>reportFilters({from:'2026-11-01',to:'2026-10-31'},config));assert.throws(()=>reportFilters({status:'made_up'},config));assert.throws(()=>reportFilters({period:'hour'},config));
  assert.equal(csvCell('=1+1'),'"\'=1+1"');assert.equal(csvCell('  @SUM(A1)'),'"\'  @SUM(A1)"');assert.equal(csvCell('Studio "A"'),'"Studio ""A"""');
 });

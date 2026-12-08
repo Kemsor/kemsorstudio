@@ -1331,24 +1331,6 @@
     "width": 1482,
     "height": 1477
   },
-  "/assets/supplied/collection/set-marker-1600.webp": {
-    "src": "/assets/optimized/223135c1e9ecf132-800.webp",
-    "srcSet": "/assets/optimized/223135c1e9ecf132-480.webp 480w, /assets/optimized/223135c1e9ecf132-800.webp 800w, /assets/optimized/223135c1e9ecf132-1280.webp 1280w, /assets/optimized/223135c1e9ecf132-1600.webp 1600w",
-    "width": 1600,
-    "height": 1280
-  },
-  "/assets/supplied/collection/set-marker-640.webp": {
-    "src": "/assets/optimized/223135c1e9ecf132-800.webp",
-    "srcSet": "/assets/optimized/223135c1e9ecf132-480.webp 480w, /assets/optimized/223135c1e9ecf132-800.webp 800w, /assets/optimized/223135c1e9ecf132-1280.webp 1280w, /assets/optimized/223135c1e9ecf132-1600.webp 1600w",
-    "width": 1600,
-    "height": 1280
-  },
-  "/assets/supplied/collection/set-marker-960.webp": {
-    "src": "/assets/optimized/223135c1e9ecf132-800.webp",
-    "srcSet": "/assets/optimized/223135c1e9ecf132-480.webp 480w, /assets/optimized/223135c1e9ecf132-800.webp 800w, /assets/optimized/223135c1e9ecf132-1280.webp 1280w, /assets/optimized/223135c1e9ecf132-1600.webp 1600w",
-    "width": 1600,
-    "height": 1280
-  },
   "/assets/supplied/collection/cinema-front-1600.webp": {
     "src": "/assets/optimized/6889c17f2af2c689-800.webp",
     "srcSet": "/assets/optimized/6889c17f2af2c689-480.webp 480w, /assets/optimized/6889c17f2af2c689-800.webp 800w, /assets/optimized/6889c17f2af2c689-1280.webp 1280w, /assets/optimized/6889c17f2af2c689-1600.webp 1600w",

@@ -24,6 +24,8 @@ import {reportsRouter} from './reports.js';
 import {kpiRouter} from './kpi-admin.js';
 import {optimizeImage} from './image-optimizer.js';
 import {categories,statuses,enquiryListScope} from './enquiry-options.js';
+import {partnershipEnquiryCategories,partnershipOnlyCategories} from '../../shared/partnership-enquiry.js';
+import {artistStudioEnquiryPath,artistStudioEnquirySubject,artistStudioShootGoals} from '../../shared/artist-studio-enquiry.js';
 import {enquiryPhones} from './enquiry-phones.js';
 import {studioChatRouter} from './studio-chat.js';
 import { saveWithReceipt, mailConfiguration, verifyMailConnection } from './mail.js';
@@ -43,6 +45,7 @@ import { careersRouter } from './careers.js';
 import {contentRevisionsRouter,requireEntryRevision,captureEntryRevision} from './content-revisions.js';
 import {tableView,bulkRouter} from './admin-tables.js';
 import {workflowFilters,followUpOrder,followUpState,workflowReturn,workflowRecordUrl,workflowDetails,workflowChanges,workflowSummary,recordTimeline} from './follow-up.js';
+import {clearAdminLog} from './log-visibility.js';
 import {auditLogRouter,contentAuditDetails} from './audit-log.js';
 import {publishingCategoriesRouter,categoryChoices,categoryMetadata,lockCategorySelection} from './publishing-categories.js';
 import {careerOptions,careerFields} from './career-fields.js';
@@ -190,8 +193,10 @@ export function createApp(db, options={}) {
   app.get('/admin/pages',editor,async(req,res)=>{
     res.render('pages',{groups:await pageEditorGroups(db,req.user.role)});
   });
-  app.get('/admin/pages/:page',editor,(req,res)=>{
-    const page=pageEditors(req.params.page,req.user.role);
+  app.get('/admin/pages/:page',editor,async(req,res)=>{
+    const key=req.params.page;
+    const [faq]=req.user.role==='admin'?await rows(db,'SELECT draft FROM cms_site_modules WHERE module_key=?',['faq:'+key]):[];
+    const page=pageEditors(key,req.user.role,Object.hasOwn(json(faq?.draft)||{},'items'));
     ensure(page?.sections.length,'Unknown website page.',404);
     res.render('site-module-sections',{...page,pageDirectory:true});
   });
@@ -537,14 +542,16 @@ export function createApp(db, options={}) {
     const total=Number((await rows(db,`SELECT COUNT(*) AS total FROM cms_enquiries ${where}`,params))[0].total);
     const summary=await workflowSummary(db,'cms_enquiries',`${scope} AND ${workflow.withoutDue} ${tail}`,params,workflow.active);
     const table=tableView(req,total,{name:'name',subject:'subject',category:'category',status:'status',received:'created_at',follow_up:followUpOrder('enquiry')},'follow_up',{section,status:state,category,q:search,owner:workflow.owner,priority:workflow.priority,due:workflow.due},'asc');
-    const enquiries=await rows(db,`SELECT id,category,name,email,contact_phone,whatsapp,subject,status,created_at,assigned_to,priority,follow_up_at,next_action,(SELECT CONCAT(u.name,IF(u.active=0,' (inactive)','')) FROM cms_users u WHERE u.id=cms_enquiries.assigned_to) AS assigned_name FROM cms_enquiries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
-    res.render('enquiries',{enquiries,state,category,search,table,section,enquirySection:section,workflow,summary,followUpState});
+    const enquiries=await rows(db,`SELECT id,category,name,email,contact_phone,whatsapp,subject,shoot_goal,status,created_at,assigned_to,priority,follow_up_at,next_action,(SELECT CONCAT(u.name,IF(u.active=0,' (inactive)','')) FROM cms_users u WHERE u.id=cms_enquiries.assigned_to) AS assigned_name FROM cms_enquiries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
+    const categoryOptions=Object.entries(categories).filter(([key])=>!['contact','other'].includes(section)||!partnershipOnlyCategories.includes(key));
+    res.render('enquiries',{enquiries,state,category,categoryOptions,search,table,section,enquirySection:section,workflow,summary,followUpState});
   });
   app.get('/admin/enquiries/export.csv',manager,async(req,res)=>{
-    const {where:scope,params:scopeParams}=enquiryListScope(req.query),workflow=workflowFilters(req.query,req.user.id,'enquiry');
+    const {section,where:scope,params:scopeParams}=enquiryListScope(req.query),workflow=workflowFilters(req.query,req.user.id,'enquiry');
     const category=Object.hasOwn(categories,req.query.category)?req.query.category:'',search=text(req.query.q,100,'Search');
-    const entries=await rows(db,`SELECT id,category,name,email,organisation,subject,status,assigned_to,priority,tags,source,follow_up_at,next_action,created_at FROM cms_enquiries WHERE ${scope} AND ${workflow.where} AND (?="" OR category=?) AND (name LIKE ? OR email LIKE ? OR subject LIKE ? OR tags LIKE ? OR source LIKE ?) ORDER BY id DESC LIMIT 10000`,[...scopeParams,...workflow.params,category,category,...Array(5).fill(`%${search}%`)]);
+    const entries=await rows(db,`SELECT id,category,name,email,organisation,subject,status,assigned_to,priority,tags,source,follow_up_at,next_action,created_at,contact_phone,shoot_goal FROM cms_enquiries WHERE ${scope} AND ${workflow.where} AND (?="" OR category=?) AND (name LIKE ? OR email LIKE ? OR subject LIKE ? OR tags LIKE ? OR source LIKE ?) ORDER BY id DESC LIMIT 10000`,[...scopeParams,...workflow.params,category,category,...Array(5).fill(`%${search}%`)]);
     const columns=['id','category','name','email','organisation','subject','status','assigned_to','priority','tags','source','follow_up_at','next_action','created_at'];
+    if(section==='artist-studio')columns.push('contact_phone','shoot_goal');
     const cell=value=>'"'+String(value??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
     await audit(db,req.user,'export','enquiries',String(entries.length));
     res.set({'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="studio-enquiries.csv"'}).send([columns.join(','),...entries.map(entry=>columns.map(key=>cell(entry[key])).join(','))].join('\r\n'));
@@ -555,9 +562,12 @@ export function createApp(db, options={}) {
     const users=await rows(db,'SELECT id,name,active FROM cms_users WHERE (active=1 AND role IN ("admin","enquiry_manager")) OR id=?',[enquiry.assigned_to||0]);
     const history=await rows(db,'SELECT h.*,u.name FROM cms_enquiry_history h LEFT JOIN cms_users u ON u.id=h.user_id WHERE enquiry_id=? ORDER BY h.id DESC',[enquiry.id]);
     const timeline=await recordTimeline(db,'enquiry',enquiry,notes,history,users);
-    const back=workflowReturn(req.query.return_to,'enquiry');
+    const artistScope=enquiryListScope({section:'artist-studio'});
+    const [artistEnquiry]=await rows(db,`SELECT id FROM cms_enquiries WHERE id=? AND ${artistScope.where}`,[enquiry.id,...artistScope.params]);
+    const inbox=artistEnquiry?'artist-studio':enquiry.partnership_form?'partnerships':'';
+    const back=workflowReturn(req.query.return_to??(inbox?`/admin/enquiries?section=${inbox}`:undefined),'enquiry');
     const enquirySection=new URL(back,'http://local').searchParams.get('section');
-    res.render('enquiry',{enquiry,notes,users,history,timeline,back,enquirySection,returnTo:typeof req.query.return_to==='string'?back:'',followUp:followUpState(enquiry,'enquiry')});
+    res.render('enquiry',{enquiry,notes,users,history,timeline,back,enquirySection,artistEnquiry:Boolean(artistEnquiry),returnTo:inbox||typeof req.query.return_to==='string'?back:'',followUp:followUpState(enquiry,'enquiry')});
   });
   app.post('/admin/enquiries/:id',manager,async(req,res)=>{
     ensure(statuses.includes(req.body.status),'Choose a valid status.');const note=text(req.body.note,4000,'Follow-up note');
@@ -587,8 +597,8 @@ export function createApp(db, options={}) {
   });
   app.get('/admin/settings',admin,async(req,res)=>res.render('settings',{settings:await settings(db)}));
   app.get('/admin/email',admin,async(req,res)=>res.render('email',{
-    configuration:mailConfiguration(options.smtpEnvironment || process.env),check:req.session.mailCheck || null,
-    deliveries:await rows(db,'SELECT id,receipt_key,recipient,status,attempts,available_at,sent_at,last_error,provider_message_id FROM cms_email_outbox ORDER BY id DESC LIMIT 50')
+    configuration:mailConfiguration(options.smtpEnvironment || process.env),check:req.session.mailCheck || null,cleared:req.query.cleared==='1',
+    deliveries:await rows(db,"SELECT id,receipt_key,recipient,status,attempts,available_at,sent_at,last_error,provider_message_id FROM cms_email_outbox WHERE log_cleared_at IS NULL OR status IN ('pending','sending','failed') ORDER BY id DESC LIMIT 50")
   }));
   const checkEmailConnection=supportRelay=>async(req,res)=>{
     ensure(!await rateLimited(db,`smtp-check:${req.user.id}`,5,60),'Wait a minute before checking the SMTP connection again.',429);
@@ -601,6 +611,11 @@ export function createApp(db, options={}) {
   };
   app.post('/admin/email/verify',admin,checkEmailConnection(false));
   app.post('/admin/email/verify-relay',admin,checkEmailConnection(true));
+  app.post('/admin/email/clear',admin,async(req,res)=>{
+    ensure(req.body.confirm==='clear','Confirm clearing the email delivery log.');
+    await clearAdminLog(db,req.user,'email_delivery');
+    res.redirect(303,'/admin/email?cleared=1');
+  });
   app.post('/admin/email/:id/retry',admin,async(req,res)=>{
     ensure(mailConfiguration(options.smtpEnvironment || process.env).enabled,'Enable email delivery before retrying confirmation emails.');
     const result=await rows(db,"UPDATE cms_email_outbox SET status='pending',attempts=0,available_at=UTC_TIMESTAMP(),last_error=NULL,claim_token=NULL WHERE id=? AND status='failed'",[req.params.id]);
@@ -662,19 +677,28 @@ export function createApp(db, options={}) {
     const nextCursor=hasMore?Buffer.from(JSON.stringify({id:last.id,time:last.published_at,max:Number(snapshot.max_id),before:snapshot.publication_bound})).toString('base64url'):null;
     res.json({nextCursor,...await publicManagedContent(db),siteModules:await publishedSiteModules(db),entries:entries.map(e=>({...e,metadata:e.type==='production'?publicProductionMetadata(json(e.metadata)):json(e.metadata),image_url:e.media_id?`/media/${e.media_id}`:null})),settings:Object.fromEntries(['facebook','instagram','youtube','linkedin','contact_email','contact_phone','contact_landline','contact_whatsapp','contact_website','contact_address','contact_note','map_location','map_caption','footer_kicker','footer_title','footer_accent','footer_description','footer_cta_label','footer_copyright','footer_social_label','enquiries_enabled','attachments_enabled','privacy_notice','consent_version','script_submissions_enabled','script_terms','script_terms_version'].map(key=>[key,config[key]??null]))});
   });
-  app.post('/api/enquiries',async(req,res)=>{
+  app.post(['/api/enquiries','/api/partnership-enquiries','/api/artist-studio-enquiries'],async(req,res)=>{
+    const partnershipForm=req.path==='/api/partnership-enquiries',artistStudioForm=req.path==='/api/artist-studio-enquiries';
     const config=await settings(db);ensure(config.enquiries_enabled,'Enquiries are not enabled yet.',503);
     ensure(!req.body.website,'Please leave the website field empty.');
     ensure(!(await rateLimited(db,`enquiry:${req.ip}`,5,600)),'Too many enquiries. Try again in ten minutes.',429);
-    const b=req.body;ensure(Object.hasOwn(categories,b.category),'Choose a valid enquiry category.');
+    const b=req.body,category=artistStudioForm?'creative':b.category;
+    ensure(Object.hasOwn(categories,category),'Choose a valid enquiry category.');
+    ensure(!partnershipForm||partnershipEnquiryCategories.includes(category),'Choose a valid partnership type.');
+    const shootGoal=artistStudioForm?text(b.shoot_goal,100,'Shoot goal',true):'';
+    ensure(!artistStudioForm||artistStudioShootGoals.includes(shootGoal),'Choose a valid shoot goal.');
     const name=text(b.name,100,'Name',true),email=text(b.email,254,'Email',true);ensure(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),'Enter a valid email.');
     const {contactPhone,whatsapp}=enquiryPhones(b);
-    const organisation=text(b.organisation,150,'Organisation'),subject=text(b.subject,200,'Subject',true);let message=text(b.message,8000,'Message',true);const source=text(b.source,200,'Source')||'website';if(b.category==='copyright'){const evidence=text(b.evidence_url,1000,'Evidence URL',true);let parsed;try{parsed=new URL(evidence)}catch{}ensure(['http:','https:'].includes(parsed?.protocol),'Enter a valid evidence URL.');message+=`\n\nEvidence URL: ${evidence}`;}
+    ensure(!artistStudioForm||contactPhone,'Enter your contact number.');
+    const organisation=text(b.organisation,150,'Organisation'),subject=artistStudioForm?artistStudioEnquirySubject:text(b.subject,200,'Subject',true);
+    let message=text(b.message,8000,'Message',true);
+    const source=artistStudioForm?artistStudioEnquiryPath:partnershipForm?'/partner-with-us/':text(b.source,200,'Source')||'website';
+    if(category==='copyright'){const evidence=text(b.evidence_url,1000,'Evidence URL',true);let parsed;try{parsed=new URL(evidence)}catch{}ensure(['http:','https:'].includes(parsed?.protocol),'Enter a valid evidence URL.');message+=`\n\nEvidence URL: ${evidence}`;}
     ensure(b.consent===true || b.consent==='true' || b.consent==='on','Accept the privacy notice to send your enquiry.');
     let filename=null,fileName=null,mime=null;const file=req.files?.attachment?.[0];
     if(file){ensure(config.attachments_enabled,'Attachments are not enabled.');let kind=imageKind(file);if(file.mimetype==='application/pdf' && file.buffer.subarray(0,5).toString()==='%PDF-')kind=['pdf','application/pdf'];ensure(kind,'Only PDF, PNG, JPEG or WebP attachments are allowed.');filename=await fileSave(file,kind[0]);fileName=path.basename(file.originalname).slice(0,255);mime=kind[1];}
     try{
-      const reference=await saveWithReceipt(db,'enquiry',name,email,connection=>rows(connection,'INSERT INTO cms_enquiries(category,name,email,organisation,subject,message,contact_phone,whatsapp,consent_at,consent_version,attachment_filename,attachment_name,attachment_mime,source) VALUES(?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),?,?,?,?,?)',[b.category,name,email,organisation,subject,message,contactPhone,whatsapp,config.consent_version,filename,fileName,mime,source]),{category:b.category,subject,contactPhone,whatsapp});
+      const reference=await saveWithReceipt(db,'enquiry',name,email,connection=>rows(connection,'INSERT INTO cms_enquiries(category,name,email,organisation,subject,message,contact_phone,whatsapp,consent_at,consent_version,attachment_filename,attachment_name,attachment_mime,source,partnership_form,artist_studio_form,shoot_goal) VALUES(?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),?,?,?,?,?,?,?,?)',[category,name,email,organisation,subject,message,contactPhone,whatsapp,config.consent_version,filename,fileName,mime,source,partnershipForm,artistStudioForm,shootGoal]),{category,subject,contactPhone,whatsapp});
       res.status(201).json({reference,message:'Your enquiry has been recorded for the studio.'});
     }catch(error){if(filename)await unlink(path.join(root,'storage/uploads',filename)).catch(()=>{});throw error;}
   });

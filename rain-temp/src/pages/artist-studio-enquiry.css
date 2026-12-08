@@ -1,0 +1,39 @@
+.artist-studio-enquiry {
+ width: min(780px, calc(100% - 2 * var(--page-gutter)));
+ margin-inline: auto;
+ padding-bottom: clamp(52px, 8vw, 96px);
+}
+
+.artist-studio-enquiry h1 {
+ margin-block: 12px;
+}
+
+.artist-studio-enquiry .partner-enquiry-page {
+ width: 100%;
+ margin: 24px 0 0;
+ padding: 0;
+}
+
+.artist-studio-enquiry .enquiry-phone-field {
+ min-width: 0;
+ margin: 0;
+ padding: 0;
+ border: 0;
+}
+
+.artist-studio-enquiry .enquiry-phone-field legend {
+ padding: 0;
+ margin-bottom: 8px;
+ font-weight: 700;
+}
+
+.artist-studio-enquiry .enquiry-phone-inputs {
+ display: grid;
+ grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+ gap: 10px;
+}
+
+.artist-studio-enquiry :is(input, select, textarea) {
+ min-width: 0;
+ max-width: 100%;
+}

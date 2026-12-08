@@ -7,9 +7,9 @@
 <form action="/admin/manage/<%= record.kind %>/save" method="post" class="panel editor">
 <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= record.id||'' %>"><input type="hidden" name="revision" value="<%= record.revision %>">
 <div class="field-grid">
+<% if(legal){ %>
 <label>URL key<input name="slug" value="<%= record.slug||'' %>" required maxlength="190" pattern="[a-z0-9]+(-[a-z0-9]+)*" <%= record.id?'readonly':'' %> placeholder="e.g. studio-privacy-policy"><small>Use lowercase words with hyphens. This stays fixed after creation.</small></label>
 <label>Display order<input type="number" name="position" value="<%= data.position||1 %>" min="1" max="1000" required placeholder="e.g. 1"><small>Lower numbers appear first after publishing.</small></label>
-<% if(legal){ %>
 <label class="wide">Document title<input name="title" maxlength="200" value="<%= data.title||'' %>" required placeholder="Enter a title"></label>
 <label class="wide">Short description<textarea name="description" rows="2" maxlength="2000" placeholder="Write a short description"><%= data.description||'' %></textarea></label>
 <label>Document version<input name="version" maxlength="100" value="<%= data.version||'' %>" required placeholder="e.g. 1.0"></label>
@@ -20,14 +20,11 @@
 <label>Official website<input name="website" maxlength="1500" value="<%= data.website||'' %>" placeholder="https://example.com/"></label><label>Privacy / legal contact email<input type="email" name="email" maxlength="254" value="<%= data.email||'' %>" placeholder="name@example.com"></label>
 <label class="check"><input type="checkbox" name="footer" <%= data.footer?'checked':'' %>>Show in website footer</label><label>Footer link label<input name="footerLabel" maxlength="60" value="<%= data.footerLabel||'' %>" placeholder="e.g. Privacy policy"></label>
 <% }else{ %>
-<label class="wide">Slide name<input name="label" maxlength="100" value="<%= data.label||'' %>" required placeholder="Enter an internal slide name"></label>
 <label class="wide">Hero video (MP4, optional)<input name="src" maxlength="1500" value="<%= data.src||'' %>" placeholder="https://example.com/hero.mp4"><small>Upload an MP4 or enter a direct MP4 URL. Clear this field to show the photo for the entire slide.</small></label>
 <label class="wide">Hero photo or video poster<input name="poster" maxlength="1500" value="<%= data.poster||'' %>" required placeholder="https://example.com/hero.webp"><small>Upload an image or enter a local path or HTTPS image URL.</small></label>
 
-<label>Slide duration (seconds)<input type="number" name="duration" min="3" max="30" step="0.5" value="<%= data.duration||5 %>" required placeholder="e.g. 5"></label><label>Video start time (seconds)<input type="number" name="startAt" min="0" max="3600" step="0.1" value="<%= data.startAt||0 %>" placeholder="e.g. 0"></label>
-<label class="wide">Heading override<input name="title" maxlength="200" value="<%= data.title||'' %>" placeholder="Enter a title"><small>Leave blank to keep the current shared heading.</small></label>
-<label class="wide">Description override<textarea name="description" rows="3" maxlength="2000" placeholder="Write a short description"><%= data.description||'' %></textarea></label>
-<label>Eyebrow override<input name="eyebrow" maxlength="100" value="<%= data.eyebrow||'' %>" placeholder="Enter the short line above the heading"></label><label>Primary button text<input name="buttonLabel" maxlength="80" value="<%= data.buttonLabel||'' %>" placeholder="e.g. Talk to the studio"></label><label class="wide">Primary button destination<input name="buttonHref" maxlength="1500" value="<%= data.buttonHref||'' %>" placeholder="e.g. /contact/"><small>Leave both button fields blank to keep the current Partner with us action.</small></label>
+<label class="wide">Hero title<input name="title" maxlength="200" value="<%= data.title||'' %>" placeholder="Enter a title"><small>Leave blank to use the homepage’s shared heading.</small></label>
+<label class="wide">Hero caption<textarea name="description" rows="3" maxlength="2000" placeholder="Write a short description"><%= data.description||'' %></textarea></label>
 <% } %>
 </div><div class="button-row"><button class="admin-save" name="action" value="draft">Save draft</button><button name="action" value="publish">Publish</button><% if(record.id && record.published){ %><button class="quiet" name="action" value="unpublish">Unpublish</button><% } %></div>
 </form>

@@ -1,0 +1,3 @@
+ALTER TABLE cms_enquiries
+ ADD COLUMN artist_studio_form BOOLEAN NOT NULL DEFAULT FALSE,
+ ADD COLUMN shoot_goal VARCHAR(100) NOT NULL DEFAULT '';

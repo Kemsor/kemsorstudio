@@ -1,3 +1,4 @@
+import {careerApplicationStates as states} from './career-fields.js';
 import careerContent from '../../shared/careers-content.json' with {type:'json'};
 import { saveWithReceipt } from './mail.js';
 import {Router} from 'express';
@@ -12,7 +13,7 @@ const storage=new URL('../storage/career-resumes/',import.meta.url);
 const fail=(ok,message,status=422)=>{if(!ok)throw Object.assign(new Error(message),{status});};
 const text=(value,max,required=false)=>{fail(value===undefined||typeof value==='string','Invalid application details.');const result=(value||'').trim();fail(result.length<=max&&(!required||result),'Complete the required application fields.');return result;};
 const intakeLabels={general:'General application',internship:'Internship',freelance:'Freelance crew'};
-const states=['new','reviewing','shortlisted','rejected'];
+
 export function careersRouter(db){
  const router=Router();
  const staff=(req,res,next)=>canEnquire(req.user)?next():next(Object.assign(new Error('Enquiry staff access required.'),{status:403}));

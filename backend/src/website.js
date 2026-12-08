@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { rows,json } from './db.js';
 import { renderSeoHead } from './seo-html.js';
 import { pageSeo,defaultSiteUrl } from '../../rain-temp/src/seo.js';
+import { showreelCategory } from '../../shared/gallery-categories.js';
 import { sitePages } from '../../rain-temp/src/sitePages.js';
 
 export const websiteDirectory=fileURLToPath(new URL('../../rain-temp/dist/',import.meta.url));
@@ -27,6 +28,11 @@ export function website(directory=websiteDirectory,db) {
       if(/^\/post(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(301,`/post-production/${query}`);
       if(/^\/services(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(301,`/capabilities/${query}`);
       if(/^\/india-production-services(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(301,`/shoot-in-uttarakhand/${query}`);
+      if(/^\/showreel(?:\/|\/index\.html)?$/.test(req.path)){
+        const search=new URLSearchParams(query);
+        search.set('category',showreelCategory);
+        return res.redirect(301,`/gallery/?${search}`);
+      }
       const legacy=req.path.match(/^\/(projects|blog|press-media|press-release|script-to-production|latest-openings)(?:\/|\/index\.html)?$/);
       if(legacy?.[1]==='latest-openings')return res.redirect(301,`/careers/${query}#openings`);
       if(legacy)return res.redirect(301,`/${legacy[1]==='projects'?'productions':['blog','press-media','press-release'].includes(legacy[1])?'news':'filmdesk'}/${query}`);

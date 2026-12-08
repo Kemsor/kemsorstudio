@@ -1,0 +1,30 @@
+<section class="panel report-chart" aria-labelledby="report-chart-title">
+ <h2 id="report-chart-title"><%= chartTitle %></h2>
+ <% if(!chartRows.length){ %><p>No activity in this date range.</p><% } else { const initial=chartMetrics[0]; %>
+  <label class="report-chart-control" hidden>Chart metric
+   <select data-chart-metric>
+    <% chartMetrics.forEach(({label,unit},index)=>{ %><option value="<%= index %>" data-unit="<%= unit %>"><%= label %></option><% }) %>
+   </select>
+  </label>
+  <div class="report-chart-plot" data-chart-range="<%= JSON.stringify(chartRange) %>" hidden>
+   <p class="report-chart-benchmark" data-chart-benchmark hidden></p>
+   <canvas tabindex="0" role="img" aria-labelledby="report-chart-title" aria-describedby="report-chart-instructions report-chart-value"></canvas>
+   <p class="report-chart-instructions" id="report-chart-instructions">Hover, tap, or use the arrow keys to explore values.</p>
+   <p class="report-chart-value" id="report-chart-value" aria-live="polite"></p>
+  </div>
+  <div class="report-table-scroll" data-chart-fallback>
+   <table>
+    <caption><%= initial.label %></caption>
+    <thead><tr><th scope="col"><%= chartRowHeading %></th><th scope="col">Value</th></tr></thead>
+    <tbody>
+     <% chartRows.forEach(([label,values])=>{ const value=values[0]; %>
+      <tr data-chart-values="<%= JSON.stringify(values) %>">
+       <th scope="row"><%= label %></th>
+       <td><%= value===null?'Unavailable':Number(value).toLocaleString('en-IN',{maximumFractionDigits:2})+(initial.unit==='percent'?'%':'') %></td>
+      </tr>
+     <% }) %>
+    </tbody>
+   </table>
+  </div>
+ <% } %>
+</section>

@@ -1,6 +1,6 @@
 <%- include('head') %>
 <div class="enquiry-detail">
-  <a class="enquiry-back" href="<%= back %>"><span aria-hidden="true">←</span> Back to enquiries</a>
+  <a class="enquiry-back" href="<%= back %>"><span aria-hidden="true">←</span> <%= enquirySection==='partnerships'?'Back to partnership enquiries':enquirySection==='artist-studio'?'Back to Artist Studio enquiries':'Back to enquiries' %></a>
 
   <header class="panel enquiry-overview">
     <div class="enquiry-heading">
@@ -8,6 +8,8 @@
         <div class="enquiry-meta">
           <span class="enquiry-reference">KEM-<%= String(enquiry.id).padStart(6,'0') %></span>
           <span><%= categories[enquiry.category] %></span>
+          <% if(enquiry.partnership_form){ %><span>Partnership form</span><% } %>
+          <% if(artistEnquiry){ %><span>Artist Studio</span><% } %>
           <span class="badge"><%= enquiry.status.replaceAll('_',' ') %></span>
         </div>
         <h1><%= enquiry.subject %></h1>
@@ -22,6 +24,7 @@
   <div class="enquiry-workspace">
     <section class="panel enquiry-content" aria-labelledby="enquiry-message-title">
       <h2 id="enquiry-message-title">Message</h2>
+      <% if(enquiry.shoot_goal){ %><p><strong>Shoot goal</strong> · <%= enquiry.shoot_goal %></p><% } %>
       <p class="enquiry-message pre-line"><%= enquiry.message %></p>
       <% if(enquiry.attachment_filename){ %>
         <a class="enquiry-attachment" href="/admin/enquiries/<%= enquiry.id %>/attachment">

@@ -1,3 +1,4 @@
+import {careerApplicationStates} from './career-fields.js';
 import {captureEntryRevision} from './content-revisions.js';
 import {statuses} from './enquiry-options.js';
 import {Router} from 'express';
@@ -19,7 +20,7 @@ export function tableView(req,total,columns,defaultSort,filters={},defaultDirect
 }
 export function bulkRouter(db){
  const router=Router();
- const resources={content:{table:'cms_entries',access:canEdit,states:['draft','archived'],path:'/admin/content'},enquiries:{table:'cms_enquiries',access:canEnquire,states:statuses.filter(status=>status!=='assigned'),path:'/admin/enquiries'},applications:{table:'career_applications',access:canEnquire,states:['new','reviewing','shortlisted','rejected'],path:'/admin/applications'},members:{table:'talent_accounts',access:user=>user?.role==='admin',states:['pending','suspended'],path:'/admin/talent'}};
+ const resources={content:{table:'cms_entries',access:canEdit,states:['draft','archived'],path:'/admin/content'},enquiries:{table:'cms_enquiries',access:canEnquire,states:statuses.filter(status=>status!=='assigned'),path:'/admin/enquiries'},applications:{table:'career_applications',access:canEnquire,states:careerApplicationStates,path:'/admin/applications'},members:{table:'talent_accounts',access:user=>user?.role==='admin',states:['pending','suspended'],path:'/admin/talent'}};
  router.post('/admin/tables/:resource/bulk',async(req,res)=>{
   const config=Object.hasOwn(resources,req.params.resource)?resources[req.params.resource]:null;if(!config||!config.access(req.user))throw Object.assign(new Error('Access denied.'),{status:403});
   const raw=Array.isArray(req.body.ids)?req.body.ids:[req.body.ids];const ids=[...new Set(raw.map(Number))];

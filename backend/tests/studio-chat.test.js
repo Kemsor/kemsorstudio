@@ -16,7 +16,7 @@ test('The studio guide distinguishes forms and keeps a follow-up on its topic', 
   const questions = [
     ['Which form should I use?', 'forms', '/contact/#project-brief'],
     ['How do I learn acting?', 'actingSchool', '/contact/?category=creative&subject=Acting%20School%20enquiry#project-brief'],
-    ['How do I book a portfolio shoot?', 'artistStudio', '/artist-digital-media-studio/#send-enquiry'],
+    ['How do I book a portfolio shoot?', 'artistStudio', '/artist-digital-media-studio/enquiry/'],
     ['Where can I apply for an internship?', 'internship', '/career-application/?type=internship'],
     ['How do I join the crew network?', 'freelance', '/career-application/?type=freelance'],
     ['I want to register as a director', 'directorRegistration', '/join/director/'],

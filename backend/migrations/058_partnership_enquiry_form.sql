@@ -1,0 +1,1 @@
+ALTER TABLE cms_enquiries ADD COLUMN partnership_form BOOLEAN NOT NULL DEFAULT FALSE;

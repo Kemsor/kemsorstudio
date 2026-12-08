@@ -1,0 +1,58 @@
+import {chromium} from '../../backend/node_modules/playwright/index.mjs';
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+const out=new URL('../../output/home-desktop/',import.meta.url).pathname;
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--disable-background-networking']});
+const errors=[],failures=[],results=[];
+try{
+ const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+ const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));page.on('response',response=>{if(response.status()>=400)failures.push(`${response.status()} ${response.url()}`);});
+ await page.goto('http://127.0.0.1:3011/',{waitUntil:'networkidle'});
+ await page.evaluate(()=>document.fonts.ready);
+ console.log('Loaded homepage; checking interactions.');
+ assert.equal(await page.locator('h1').count(),1);
+ assert.equal(await page.locator('.hero-video').evaluate(video=>video.paused),true);
+ await page.getByRole('tab',{name:'Development & Packaging',exact:true}).click();
+ await page.getByRole('heading',{name:'Development & Packaging',exact:true}).waitFor();
+ await page.getByRole('tab',{name:'Development & Packaging',exact:true}).press('ArrowRight');
+ assert.equal(await page.getByRole('tab',{name:'Financing & Co-production',exact:true}).getAttribute('aria-selected'),'true');
+ await page.getByRole('tab',{name:'Pre-production, Casting & Talent',exact:true}).click();
+ await page.getByRole('button',{name:'Watch the showreel',exact:false}).click();
+ assert.equal(await page.locator('#film-dialog').evaluate(d=>d.open),true);
+ await page.getByRole('button',{name:'Close video',exact:true}).press('Escape');
+ assert.equal(await page.locator('#film-dialog').evaluate(d=>d.open),false);
+ await page.getByRole('button',{name:'Next',exact:true}).click();
+ assert.match(await page.locator('#hero-caption').innerText(),/IN PRODUCTION/);
+ await page.getByRole('button',{name:'Film 1: On set',exact:true}).click();
+ console.log('Desktop interactions passed; checking responsive layout.');
+ for(const width of [1440,1024,768,390,320]){
+  await page.setViewportSize({width,height:width<800?844:1000});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`No horizontal overflow at ${width}`);
+  results.push({width,noOverflow:true});
+ }
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:'Menu',exact:false}).click();
+ assert.equal(await page.locator('.menu-toggle').getAttribute('aria-expanded'),'true');
+ await page.locator('#navigation').getByRole('link',{name:'About',exact:true}).click();
+ assert.equal(await page.locator('.menu-toggle').getAttribute('aria-expanded'),'false');
+ for(const section of await page.locator('main section').all())await section.scrollIntoViewIfNeeded();
+ await page.evaluate(()=>scrollTo(0,0));
+ await page.screenshot({path:out+'mobile.png',fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});
+ await page.evaluate(()=>scrollTo(0,0));
+ await page.screenshot({path:out+'desktop.png',fullPage:true});
+ await page.screenshot({path:out+'hero.png',fullPage:false});
+ const missingImages=await page.locator('img').evaluateAll(images=>images.filter(image=>!image.complete||!image.naturalWidth).map(image=>image.src));assert.deepEqual(missingImages,[]);
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.reload({waitUntil:'networkidle'});
+ await page.waitForFunction(()=>document.querySelector('#hero-video').readyState>=2);
+ assert.equal(await page.locator('#hero-video').evaluate(video=>video.paused),false);
+ await page.getByRole('button',{name:'Pause hero video',exact:true}).click();
+ assert.equal(await page.locator('#hero-video').evaluate(video=>video.paused),true);
+ const about=page.locator('.about');await about.scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>document.querySelector('[data-ambient]').readyState>=2);
+ assert.equal(await page.locator('[data-ambient]').evaluate(video=>video.paused),false);
+ assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
+ await writeFile(out+'checks.json',JSON.stringify({viewports:results,serviceTabs:true,videoDialog:true,heroControls:true,mobileMenu:true,reducedMotion:true,ambientVideo:true,missingImages,errors,failures},null,2));
+ console.log('Passed: 5 viewport sizes, service tabs and keyboard navigation, video dialog, hero playback/pause, background playback, reduced motion, mobile menu, images and HTTP resources.');
+}finally{await browser.close();}

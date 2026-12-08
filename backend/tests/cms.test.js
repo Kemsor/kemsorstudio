@@ -83,7 +83,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -91,17 +91,16 @@ before(async()=>{
  [admin,csrfAdmin]=await login('admin');[editor,csrfEditor]=await login('editor');[manager,csrfManager]=await login('enquiry_manager');
 });
 after(async()=>{if(db){const resumes=await rows(db,'SELECT resume_filename FROM career_applications');for(const file of resumes)await unlink(new URL(`../storage/career-resumes/${file.resume_filename}`,import.meta.url)).catch(()=>{});const files=await rows(db,'SELECT filename FROM cms_media');for(const file of files)await unlink(new URL(`../storage/uploads/${file.filename}`,import.meta.url)).catch(()=>{});}await db?.end();if(root){assert.match(database,/^kemsor_cms_test_\d+$/);await root.query(`DROP DATABASE IF EXISTS \`${database}\``);await root.end();}});
-test('Manage pages groups homepage editors under Homepage',async()=>{
+test('Website pages shows only homepage hero controls and preserves existing editor data',async()=>{
  const home=(await admin.get('/admin/pages/home').expect(200)).text;
- assert.match(home,/\/admin\/pages\/home\/sections/);
+ assert.doesNotMatch(home,/\/admin\/pages\/home\/sections/);
  assert.match(home,/\/admin\/manage\/hero/);
- assert.match(home,/section=showreel/);
- assert.match(home,/key=home-work-in-frame/);
+ assert.doesNotMatch(home,/section=showreel/);
+ assert.doesNotMatch(home,/key=home-work-in-frame/);
  await editor.get('/admin/content?type=home&q=Hero').expect(302)
   .expect('Location','/admin/pages/home/sections?q=Hero');
  assert.match((await editor.get('/admin/pages/home/sections').expect(200)).text,/Additional homepage content/);
- const content=(await admin.get('/admin/site-content').expect(200)).text;
- assert.doesNotMatch(content,/key=(?:copy%3AHomePage|home-work-in-frame|images%3A%252F)"/);
+ await admin.get('/admin/site-content').expect(302).expect('Location','/admin/pages');
  const videos=(await admin.get('/admin/site-content/edit?key=videos').expect(200)).text;
  assert.doesNotMatch(videos,/name="value:showreel[.-]/);
  const showreel=(await admin.get('/admin/site-content/edit?key=videos&section=showreel').expect(200)).text;
@@ -128,8 +127,9 @@ test('Editors can publish page, news and production metadata into initial public
    await writeFile(path.join(directory,folder,'index.html'),original);
   }
   const publicSite=request(createApp(db,{frontendDirectory:directory}));
-  const pageAdmin=await editor.get('/admin/pages/contact').expect(200);
-  assert.ok(pageAdmin.text.includes(edit));
+  const pageAdmin=await admin.get('/admin/pages/contact').expect(200);
+  assert.ok(!pageAdmin.text.includes(edit));
+  assert.match(pageAdmin.text,/key=hero%3Acontact/);
   const editorHtml=await editor.get(edit).expect(200);
   assert.match(editorHtml.text,/Meta title/);
   assert.match(editorHtml.text,/Meta description/);
@@ -209,12 +209,21 @@ test('Editors can publish page, news and production metadata into initial public
  }
 });
 
-test('Existing page content highlights throughout its editors',async()=>{
- for(const url of ['/admin/site-content','/admin/site-content/edit?key=copy%3ABudgetingSchedulingPage','/admin/site-content/edit?key=copy%3ABudgetingSchedulingPage&section=budget']){
-  const {text}=await editor.get(url).expect(200);
-  assert.match(text,/<a href="\/admin\/site-content" aria-current="page"/);
-  assert.doesNotMatch(text,/<a href="\/admin\/pages" aria-current="page"/);
+test('Website pages uses one navigation option on the directory and hero and FAQ editors',async()=>{
+ await admin.get('/admin/site-content').expect(302).expect('Location','/admin/pages');
+ for(const url of ['/admin/pages','/admin/pages/shoot-in-uttarakhand','/admin/site-content/edit?key=hero%3Ashoot-in-uttarakhand','/admin/site-content/edit?key=faq%3Ashoot-in-uttarakhand','/admin/manage/hero']){
+  const {text}=await admin.get(url).expect(200);
+  assert.equal([...text.matchAll(/<a href="\/admin\/pages" aria-current="page"/g)].length,1);
+  assert.doesNotMatch(text,/Existing page content|Manage pages|All website areas/);
  }
+ const page=await admin.get('/admin/pages/shoot-in-uttarakhand').expect(200);
+ const section=page.text.match(/<main[\s\S]*?<\/main>/)[0];
+ assert.match(section,/key=hero%3Ashoot-in-uttarakhand/);
+ assert.match(section,/key=faq%3Ashoot-in-uttarakhand/);
+ assert.doesNotMatch(section,/key=(?:seo|copy|images)|Additional sections/);
+ await admin.get('/admin/pages/news').expect(404);
+ await admin.get('/admin/pages/gallery').expect(404);
+ await editor.get('/admin/pages/shoot-in-uttarakhand').expect(404);
 });
 
 test('News campaigns highlights on its list and campaign routes',async()=>{
@@ -912,7 +921,7 @@ test('Extended follow-up tracks statuses, assignments, priority and exports only
  const enquiry=(await rows(db,'SELECT * FROM cms_enquiries WHERE id=?',[id]))[0];assert.equal(enquiry.priority,'high');assert.equal(enquiry.follow_up_at,'2026-11-02 10:30:00');
  assert.equal((await rows(db,'SELECT COUNT(*) AS total FROM cms_enquiry_history WHERE enquiry_id=?',[id]))[0].total,6);
  await editor.get('/admin/enquiries/export.csv').expect(403);await request(app).get('/admin/enquiries/export.csv').expect(302);
- const csv=await manager.get('/admin/enquiries/export.csv?section=other&category=financing&q=Test%20pipeline').expect(200);assert.match(csv.text,/'=Synthetic/);assert.match(csv.text,/partner-page/);
+ const csv=await manager.get('/admin/enquiries/export.csv?section=partnerships&category=financing&q=Test%20pipeline').expect(200);assert.match(csv.text,/'=Synthetic/);assert.match(csv.text,/partner-page/);
 });
 
 test('Admin accepts large original images and serves smaller, optimized WebP images',async()=>{
@@ -925,12 +934,17 @@ test('Admin accepts large original images and serves smaller, optimized WebP ima
  const response=await request(app).get(`/media/${saved.id}`).expect(200),metadata=await sharp(response.body).metadata();assert.equal(metadata.width,2400);assert.equal(metadata.height,800);
 });
 
-test('CMS reports filter records, download complete CSV and respect role boundaries',async()=>{
+test('CMS reports filter aggregate totals and keep personal data out of HTML and CSV',async()=>{
  await rows(db,'INSERT INTO cms_enquiries(category,name,email,subject,message,status,consent_at,consent_version,created_at) VALUES(?,?,?,?,?,?,UTC_TIMESTAMP(),?,?)',['brand','=Report','report@example.test','Report fixture','Synthetic only','qualified','test','2026-10-02 23:59:59']);
  await rows(db,'INSERT INTO cms_enquiries(category,name,email,subject,message,status,consent_at,consent_version,created_at) VALUES(?,?,?,?,?,?,UTC_TIMESTAMP(),?,?)',['brand','Outside range','outside@example.test','Report fixture','Synthetic only','qualified','test','2026-10-03 00:00:00']);
- const query='type=enquiries&from=2026-10-02&to=2026-10-02&category=brand&status=qualified&q=Report%20fixture';
- const page=await manager.get(`/admin/reports?${query}`).expect(200);assert.match(page.text,/report@example.test/);assert.ok(!page.text.includes('outside@example.test'));assert.match(page.text,/Download CSV/);
- const csv=await manager.get(`/admin/reports/download.csv?${query}`).expect(200).expect('Content-Type',/text\/csv/);assert.match(csv.text,/'=Report/);assert.ok(!csv.text.includes('outside@example.test'));
+ const query='type=enquiries&from=2026-10-02&to=2026-10-02&category=brand&status=qualified&period=day&q=report%40example.test';
+ const page=await manager.get(`/admin/reports?${query}`).expect(200);
+ assert.match(page.text,/<strong>1<\/strong>/);
+ assert.match(page.text,/Activity by day/);
+ assert.match(page.text,/Download CSV/);
+ const csv=await manager.get(`/admin/reports/download.csv?${query}`).expect(200).expect('Content-Type',/text\/csv/);
+ assert.match(csv.text,/"2026-10-02","1"/);
+ for(const response of [page,csv])assert.doesNotMatch(response.text,/report@example[.]test|outside@example[.]test|Report fixture|Synthetic only|=Report/);
  await request(app).get('/admin/reports').expect(302);await manager.get('/admin/reports?type=activity').expect(403);await manager.get('/admin/reports?type=content').expect(403);
  await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',['Report editor','report-editor@test.local',await hashPassword('A-secure-test-password'),'editor']);const [reportEditor]=await login('report-editor');
  await reportEditor.get('/admin/reports?type=content').expect(200);await reportEditor.get('/admin/reports/download.csv?type=enquiries').expect(403);
@@ -1094,7 +1108,7 @@ test('Hero management preserves the supplied videos and exposes only published s
  await admin.get(`/admin/manage/hero/${record.id}/preview`).expect(200);
 });
 
-test('Report centre separates report types, paginates and protects member and production reports',async()=>{
+test('Report centre separates aggregate summaries and protects member and production reports',async()=>{
  await rows(db,'DELETE FROM cms_rate_limits');
  const [admin]=await login('upload-admin'),[manager]=await login('enquiry_manager'),[editor]=await login('publishing-editor');
  const hub=await admin.get('/admin/reports').expect(200);assert.match(hub.text,/Choose a report/);
@@ -1102,6 +1116,7 @@ test('Report centre separates report types, paginates and protects member and pr
   assert.ok(hub.text.includes(`/admin/reports/${type}`));
   const page=await admin.get(`/admin/reports/${type}`).expect(200);assert.match(page.text,/Download CSV/);
   assert.ok(page.text.includes(`/admin/reports/${type}/download.csv`));
+  assert.match(page.text,/Activity chart by week/);
   const csv=await admin.get(`/admin/reports/${type}/download.csv`).expect(200).expect('Content-Type',/text\/csv/);
   assert.ok(!csv.text.split('\n')[0].includes('password_hash'));
   if(type==='projects')for(const privateField of ['script_text','script_filename','plan'])assert.ok(!csv.text.split('\n')[0].includes(`"${privateField}"`));
@@ -1113,8 +1128,47 @@ test('Report centre separates report types, paginates and protects member and pr
  for(const type of ['enquiries','applications','registrations','projects'])await editor.get(`/admin/reports/${type}/download.csv`).expect(403);
  await admin.get('/admin/reports/unknown').expect(403);
  await admin.get('/admin/reports/enquiries?from=2026-02-31').expect(422);
- const [range]=await rows(db,'SELECT DATE(MIN(created_at)) AS first_day,DATE(MAX(created_at)) AS last_day FROM talent_accounts');
- const paged=await admin.get(`/admin/reports/registrations?per_page=25&p=2&from=${range.first_day}&to=${range.last_day}`).expect(200);assert.match(paged.text,/Report pages/);assert.match(paged.text,/Page 2 of/);
+ const report=await admin.get('/admin/reports/registrations?from=2026-01-01&to=2026-12-31&period=month').expect(200);
+ assert.match(report.text,/Activity by month/);
+ assert.match(report.text,/Profile visibility/);
+ assert.doesNotMatch(report.text,/Report pages|Rows per page/);
+});
+
+test('Careers reports aggregate first postings, repeat applications and current outcomes across calendar intervals',async()=>{
+ const [admin,csrf]=await login('upload-admin');
+ const ids=[],entries=[];
+ try{
+  for(const [slug,status,publishedAt] of [['reports-job-one','published','2021-01-05 10:30:00'],['reports-job-two','archived',null],['reports-job-draft','draft',null],['sample-report-job','published','2021-01-04 08:00:00']]){
+   entries.push((await rows(db,`INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,published_at)
+    VALUES('career','Private fixture job title',?,'','','{}',?,?)`,[slug,status,publishedAt])).insertId);
+  }
+  await rows(db,`INSERT INTO cms_entry_revisions(content_id,revision,action,snapshot) VALUES(?,1,'publish',?)`,[entries[1],JSON.stringify({status:'published',published_at:'2020-12-31 15:00:00'})]);
+  for(const [email,date,status] of [
+   ['repeat@private.test','2020-12-31','new'],['REPEAT@private.test','2021-01-02','rejected'],['other@private.test','2021-01-02','on_hold'],['outside@private.test','2021-01-06','new'],
+  ]){
+   ids.push((await rows(db,`INSERT INTO career_applications(career_title,name,email,phone,message,resume_filename,resume_name,consent_version,created_at,status)
+    VALUES('Private fixture job title','Private fixture applicant',?,'55512345','','fixture.pdf','Private résumé.pdf','test',?,?)`,[email,date,status])).insertId);
+  }
+  await admin.post('/admin/applications/'+ids[0]).type('form').send({_csrf:csrf,status:'accepted'}).expect(302);
+  assert.equal((await rows(db,'SELECT status FROM career_applications WHERE id=?',[ids[0]]))[0].status,'accepted');
+  const range='from=2020-12-31&to=2021-01-05';
+  const page=await admin.get('/admin/reports/applications?'+range).expect(200);
+  assert.match(page.text,/Repeat applicants/);
+  assert.match(page.text,/<caption>Applications<\/caption>/);
+  assert.match(page.text,/<canvas[^>]+aria-describedby="report-chart-instructions report-chart-value"/);
+  assert.match(page.text,/On hold/);
+  assert.doesNotMatch(page.text,/Private fixture|@private[.]test|55512345/);
+  for(const [period,firstBucket] of [['day','2020-12-31'],['week','2020-12-28'],['month','2020-12-01'],['year','2020-01-01']]){
+   const csv=await admin.get('/admin/reports/applications/download.csv?'+range+'&period='+period).expect(200);
+   assert.match(csv.text,/"Total","2","3","2","1","2","1","1","1"/);
+   assert.ok(csv.text.includes('"' + firstBucket + '",'));
+   if(period==='week')assert.match(csv.text,/"2020-12-28","1","3","2","1","2","1","1","1"/);
+   assert.doesNotMatch(csv.text,/Private fixture|@private[.]test|55512345|fixture[.]pdf/);
+  }
+ }finally{
+  for(const id of ids)await rows(db,'DELETE FROM career_applications WHERE id=?',[id]);
+  for(const id of entries)await rows(db,'DELETE FROM cms_entries WHERE id=?',[id]);
+ }
 });
 
 test('Publishing editor saves structured formatting, derives plain text and keeps unsafe markup inert',async()=>{
@@ -1252,8 +1306,15 @@ test('Separate media uploads persist before content save and support MP4 range p
  const published=(await request(app).get('/api/site')).body.heroSlides.find(item=>item.slug===slide.slug);
  assert.equal(published.poster,uploaded.body.url);
  assert.equal(published.src,'');
- await admin.post('/admin/manage/hero/save').type('form').send({...slide,id:published.id,revision:1,src:clip.body.url,action:'publish'}).expect(302);
- assert.equal((await request(app).get('/api/site')).body.heroSlides.find(item=>item.id===published.id).src,clip.body.url);
+ const heroForm=await admin.get('/admin/manage/hero/'+published.id).expect(200);
+ for(const name of ['poster','src','title','description'])assert.ok(heroForm.text.includes(`name="${name}"`));
+ assert.doesNotMatch(heroForm.text,/name="(?:slug|position|duration|startAt|eyebrow|buttonLabel|buttonHref)"/);
+ await admin.post('/admin/manage/hero/save').type('form').send({_csrf:csrf,id:published.id,revision:1,poster:slide.poster,src:clip.body.url,description:'New hero caption',action:'publish'}).expect(302);
+ const updated=(await request(app).get('/api/site')).body.heroSlides.find(item=>item.id===published.id);
+ assert.equal(updated.src,clip.body.url);
+ assert.equal(updated.description,'New hero caption');
+ assert.equal(updated.slug,slide.slug);
+ assert.equal(updated.position,slide.position);
  await admin.post('/admin/news/save').type('form').send(await withContentVersion({_csrf:csrf,type:'news',title:'Video is not a banner',status:'draft',image_id:clip.body.id})).expect(422);
  const form=await admin.get('/admin/content/new?type=news').expect(200);assert.ok(!form.text.includes(`value="${clip.body.id}"`));assert.match(form.text,/media-upload\.js/);
 });
@@ -1261,6 +1322,8 @@ test('Separate media uploads persist before content save and support MP4 range p
 test('Gallery publishes dated photos and videos, keeps archives private, and protects media references',async()=>{
  const guest=request(app);
  const path='/admin/gallery';
+ const category=(await rows(db,"INSERT INTO cms_gallery_categories(name,slug) VALUES('Studio media','studio-media')")).insertId;
+ const feedPath='/api/gallery?category=studio-media';
  await guest.get(path).expect(302);
  await editor.get(path).expect(403);
  await admin.get(path+'/new').expect(200).then(response=>assert.match(response.text,/Add gallery item/));
@@ -1274,7 +1337,7 @@ test('Gallery publishes dated photos and videos, keeps archives private, and pro
  assert.equal(uploadedVideo.body.alt,'');
  const videoMedia=uploadedVideo.body.id;
  const photo={kind:'photo',title:'Studio photo',item_date:'2025-12-31',image_id:photoMedia,destination:'/news/',description:'Studio opening'};
- const save=values=>admin.post(path+'/save').type('form').send({_csrf:csrfAdmin,...values});
+ const save=values=>admin.post(path+'/save').type('form').send({_csrf:csrfAdmin,category_id:category,...values});
  const ids=[];
  const create=async values=>{
   const saved=await save(values).expect(303);
@@ -1306,47 +1369,50 @@ test('Gallery publishes dated photos and videos, keeps archives private, and pro
   const still=await create(photo);
   const clip=await create({kind:'video',title:'Studio video',item_date:'2026-03-02',video_id:videoMedia});
   const linked=await create({kind:'video',title:'External video',item_date:'2026-03-03',destination:'https://example.test/watch'});
-  const feed=(await guest.get('/api/gallery').expect(200).expect('Cache-Control','no-store')).body;
+  const feed=(await guest.get(feedPath).expect(200).expect('Cache-Control','no-store')).body;
   assert.deepEqual(feed.years,[2026,2025]);
   assert.deepEqual(feed.items.map(item=>item.id),[linked,clip,still]);
   assert.equal(feed.items[2].destination,'/news/');
   assert.equal(feed.items[1].video_id,videoMedia);
   assert.equal(feed.items[1].description,'');
   assert.equal(feed.items[0].destination,'https://example.test/watch');
-  assert.deepEqual((await guest.get('/api/gallery?year=2025').expect(200)).body.items.map(item=>item.id),[still]);
-  assert.deepEqual((await guest.get('/api/gallery?kind=video').expect(200)).body.items.map(item=>item.id),[linked,clip]);
-  assert.deepEqual((await guest.get('/api/gallery?year=2025&kind=photo').expect(200)).body.items.map(item=>item.id),[still]);
-  assert.deepEqual((await guest.get('/api/gallery?year=2025&kind=video').expect(200)).body.items,[]);
-  await guest.get('/api/gallery?kind=other').expect(422);
-  await guest.get('/api/gallery?year=invalid').expect(422);
+  assert.deepEqual((await guest.get(feedPath+'&year=2025').expect(200)).body.items.map(item=>item.id),[still]);
+  assert.deepEqual((await guest.get(feedPath+'&kind=video').expect(200)).body.items.map(item=>item.id),[linked,clip]);
+  assert.deepEqual((await guest.get(feedPath+'&year=2025&kind=photo').expect(200)).body.items.map(item=>item.id),[still]);
+  assert.deepEqual((await guest.get(feedPath+'&year=2025&kind=video').expect(200)).body.items,[]);
+  await guest.get(feedPath+'&kind=other').expect(422);
+  await guest.get(feedPath+'&year=invalid').expect(422);
   await guest.get('/media/'+photoMedia).expect(200);
   await admin.get(path+'/'+still).expect(200).then(response=>assert.match(response.text,/Archive item/));
   const action=(name,revision,confirm)=>admin.post(path+'/'+still+'/'+name).type('form').send({_csrf:csrfAdmin,revision,confirm});
   await action('archive',1).expect(303);
-  assert.deepEqual((await guest.get('/api/gallery').expect(200)).body.years,[2026]);
+  assert.deepEqual((await guest.get(feedPath).expect(200)).body.years,[2026]);
   await admin.get(path+'?status=archived').expect(200).then(response=>assert.match(response.text,/Studio photo/));
   await admin.post('/admin/media/'+photoMedia+'/delete').type('form').send({_csrf:csrfAdmin}).expect(409);
   await action('restore',1).expect(409);
   await action('restore',2).expect(303);
   await save({...photo,id:still,revision:3,title:'Updated photo'}).expect(303);
-  assert.equal((await guest.get('/api/gallery?year=2025').expect(200)).body.items[0].title,'Updated photo');
+  assert.equal((await guest.get(feedPath+'&year=2025').expect(200)).body.items[0].title,'Updated photo');
   const galleryList=await admin.get(path).expect(200);
   assert.ok(galleryList.text.includes(`action="${path}/${still}/delete"`));
   await action('delete',4).expect(422);
   await action('delete',4,'delete').expect(303);
-  assert.deepEqual((await guest.get('/api/gallery?year=2025').expect(200)).body.items,[]);
+  assert.deepEqual((await guest.get(feedPath+'&year=2025').expect(200)).body.items,[]);
   await guest.get('/media/'+photoMedia).expect(200);
  }finally{
   for(const id of ids)await rows(db,'DELETE FROM cms_gallery_items WHERE id=?',[id]);
+  await rows(db,'DELETE FROM cms_gallery_categories WHERE id=?',[category]);
   if(newsId)await rows(db,'DELETE FROM cms_entries WHERE id=?',[newsId]);
   for(const id of newsMedia)await rows(db,'DELETE FROM cms_media WHERE id=?',[id]);
  }
 });
 
-test('Showreels publish separately and expose the five newest uploads to the homepage',async()=>{
- const guest=request(app),path='/admin/showreels';
+test('Gallery categories manage showreels and feed the five newest videos to the homepage',async()=>{
+ const guest=request(app),path='/admin/gallery';
  const ids=[];
- const save=values=>admin.post(path+'/save').type('form').send({_csrf:csrfAdmin,...values});
+ const [category]=await rows(db,"SELECT id FROM cms_gallery_categories WHERE slug='kemsor-showreel'");
+ const feed='/api/gallery?category=kemsor-showreel';
+ const save=values=>admin.post(path+'/save').type('form').send({_csrf:csrfAdmin,category_id:category.id,kind:'video',item_date:'2026-03-03',...values});
  const video=await readFile(new URL('../../rain-temp/public/assets/motion-films/period-intrigue-preview.mp4',import.meta.url));
  const upload=await admin.post('/admin/media/upload').set('Accept','application/json')
   .field('_csrf',csrfAdmin).field('kind','video').field('alt','Test showreel')
@@ -1355,38 +1421,47 @@ test('Showreels publish separately and expose the five newest uploads to the hom
  try{
   await guest.get(path).expect(302);
   await editor.get(path).expect(403);
-  const form=await admin.get(path+'/new').expect(200);
-  assert.match(form.text,/Publish showreel/);
+  await admin.get('/admin/showreels').expect(302).expect('Location',path+'?category=kemsor-showreel');
+  const form=await admin.get(path+'/new?category=kemsor-showreel').expect(200);
+  assert.match(form.text,/Publish item/);
+  assert.match(form.text,/KEMSOR Showreel/);
   assert.match(form.text,/data-content-video/);
-  assert.equal((await guest.get('/api/showreels').expect(200)).body.configured,false);
+  const createCategory=agent=>agent.post(path+'/categories').type('form');
+  await createCategory(admin).send({_csrf:csrfAdmin,name:'Behind the Scenes'}).expect(303).expect('Location',path+'?category=behind-the-scenes&saved=1');
+  await createCategory(editor).send({_csrf:csrfEditor,name:'Blocked category'}).expect(403);
+  await createCategory(admin).send({_csrf:csrfAdmin,name:'kemsor showreel'}).expect(409);
+  const [other]=await rows(db,"SELECT id FROM cms_gallery_categories WHERE slug='behind-the-scenes'");
+  const seeded=(await guest.get(feed).expect(200)).body.items;
+  assert.deepEqual(seeded.map(item=>item.title),['City stories','Period worlds','Stories in motion','The big screen']);
+  assert.match(seeded[0].destination,/\.mp4$/);
   await save({title:'Missing MP4',destination:'https://example.test/video'}).expect(422);
-  for(let i=0;i<6;i++){
+  await save({kind:'photo',title:'Wrong kind'}).expect(422);
+  for(let i=0;i<7;i++){
    const metadata=i===5?{}:{title:'Studio showreel '+i,description:'Behind the scenes'};
-   const response=await save({video_id:media.id,...metadata}).expect(303);
-   ids.push(Number(response.headers.location.match(/showreels\/(\d+)/)[1]));
+   const response=await save({video_id:media.id,...metadata,...(i===6?{category_id:other.id}:{})}).expect(303);
+   ids.push(Number(response.headers.location.match(/gallery\/(\d+)/)[1]));
   }
-  const newest=[...ids].reverse();
-  const home=await guest.get('/api/showreels?latest=1').expect(200).expect('Cache-Control','no-store');
-  assert.deepEqual(home.body.items.map(item=>item.id),newest.slice(0,5));
+  const group=ids.slice(0,6).reverse();
+  const home=await guest.get(feed+'&kind=video&latest=1').expect(200).expect('Cache-Control','no-store');
+  assert.deepEqual(home.body.items.map(item=>item.id),group.slice(0,5));
   assert.equal(home.body.items[0].video_id,media.id);
   assert.equal(home.body.items[0].title,'');
-  assert.equal(home.body.items[0].description,'');
   assert.match(home.body.items[0].posted_at,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
-  const full=await guest.get('/api/showreels').expect(200);
-  assert.deepEqual(full.body.items.map(item=>item.id),newest);
-  assert.equal(full.body.configured,true);
-  const gallery=await guest.get('/api/gallery').expect(200);
-  assert.ok(gallery.body.items.every(item=>!ids.includes(item.id)));
-  await admin.get('/admin/gallery/'+newest[0]).expect(404);
-  await admin.post(path+'/'+newest[0]+'/archive').type('form').send({_csrf:csrfAdmin,revision:1}).expect(303);
-  const afterArchive=await guest.get('/api/showreels?latest=1').expect(200);
-  assert.deepEqual(afterArchive.body.items.map(item=>item.id),newest.slice(1));
-  await admin.post(path+'/'+newest[0]+'/restore').type('form').send({_csrf:csrfAdmin,revision:2}).expect(303);
-  await admin.post(path+'/'+newest[0]+'/delete').type('form').send({_csrf:csrfAdmin,revision:3,confirm:'delete'}).expect(303);
-  assert.deepEqual((await guest.get('/api/showreels').expect(200)).body.items.map(item=>item.id),newest.slice(1));
+  const full=await guest.get(feed).expect(200);
+  assert.deepEqual(full.body.items.map(item=>item.id),[...group,...seeded.map(item=>item.id)]);
+  assert.ok(full.body.categories.some(option=>option.slug==='behind-the-scenes'));
+  const all=(await guest.get('/api/gallery').expect(200)).body.items;
+  assert.ok(ids.every(id=>all.some(item=>item.id===id)));
+  await admin.get(path+'/'+group[0]).expect(200);
+  await admin.post(path+'/'+group[0]+'/archive').type('form').send({_csrf:csrfAdmin,revision:1}).expect(303);
+  const afterArchive=await guest.get(feed+'&latest=1').expect(200);
+  assert.deepEqual(afterArchive.body.items.map(item=>item.id),group.slice(1));
+  await admin.post(path+'/'+group[0]+'/restore').type('form').send({_csrf:csrfAdmin,revision:2}).expect(303);
+  await admin.post(path+'/'+group[0]+'/delete').type('form').send({_csrf:csrfAdmin,revision:3,confirm:'delete'}).expect(303);
+  assert.deepEqual((await guest.get(feed).expect(200)).body.items.map(item=>item.id),[...group.slice(1),...seeded.map(item=>item.id)]);
  }finally{
   for(const id of ids)await rows(db,'DELETE FROM cms_gallery_items WHERE id=?',[id]);
-  await rows(db,"DELETE FROM cms_settings WHERE name='showreel_library_enabled'");
+  await rows(db,"DELETE FROM cms_gallery_categories WHERE slug='behind-the-scenes'");
   await admin.post('/admin/media/'+media.id+'/delete').type('form').send({_csrf:csrfAdmin}).expect(302);
  }
 });
@@ -1423,7 +1498,7 @@ test('CMS page controls cover the shared frontend page registry and preserve hom
  const [editor,csrf]=await login('publishing-editor');
  const pages=JSON.parse(await readFile(new URL('../../shared/content-pages.json',import.meta.url),'utf8'));
  const {pageInfo}=await import('../../rain-temp/src/pageInfo.js');
- const controls=await editor.get('/admin/pages').expect(200);
+ const controls=await admin.get('/admin/pages').expect(200);
  for(const page of pages){
   assert.ok(pageInfo[page.key],`Frontend page missing for ${page.key}`);
   const edit=await editor.get(`/admin/content/new?type=page&page=${page.key}`).expect(200);
@@ -1452,7 +1527,8 @@ test('Public contact settings resolve to consistent links and fall back to appro
  await rows(db,'DELETE FROM cms_rate_limits');const [freshAdmin]=await login('upload-admin');
  const header=await freshAdmin.get('/admin/pages').expect(200);assert.ok(!header.text.includes('href="/admin/content?type=legal"'));
  const legalPage=await freshAdmin.get('/admin/pages/legal').expect(200);
- assert.match(legalPage.text,/\/admin\/manage\/legal/);
+ assert.match(legalPage.text,/key=hero%3Alegal/);
+ assert.doesNotMatch(legalPage.text.match(/<main[\s\S]*?<\/main>/)?.[0]||'',/\/admin\/manage\/legal/);
 });
 
 test('Image placements save independently',async()=>{
@@ -1483,16 +1559,17 @@ test('Page section editors publish, reset and restore only their own fields',asy
  const key='copy:BudgetingSchedulingPage';
  const url='/admin/site-content/edit?key=copy%3ABudgetingSchedulingPage';
  const hero='f4af5d1d710b1d01',budget='7f6045b8af131207';
- const index=await editor.get('/admin/pages').expect(200);
+ const index=await admin.get('/admin/pages').expect(200);
  const pageLinks=[...index.text.matchAll(/href="\/admin\/pages\/([a-z-]+)"/g)].map(match=>match[1]);
  assert.deepEqual(pageLinks.slice(pageLinks.indexOf('develop'),pageLinks.indexOf('budgeting-scheduling')+1),
   ['develop','story-script','packaging-talent','budgeting-scheduling']);
- const page=await editor.get('/admin/pages/budgeting-scheduling').expect(200);
- assert.match(page.text,/section=budget/);
+ const page=await admin.get('/admin/pages/budgeting-scheduling').expect(200);
+ assert.match(page.text,/key=faq%3Abudgeting-scheduling/);
+ assert.doesNotMatch(page.text,/section=budget/);
  assert.doesNotMatch(page.text,/site-module-editor/);
  await editor.get('/admin/pages/unknown').expect(404);
  const {pageEditorGroups}=await import('../src/site-modules.js');
- const groups=await pageEditorGroups({execute:async()=>[[{published:{'header.4.position':1,'header.0.position':5}}]]},'editor');
+ const groups=await pageEditorGroups({execute:async()=>[[{module_key:'navigation',published:{'header.4.position':1,'header.0.position':5}}]]},'admin');
  assert.equal(groups[1].pages[0].href,'/admin/pages/productions');
  const directory=await editor.get(url).expect(200);
  assert.match(directory.text,/section=hero/);
@@ -1511,12 +1588,14 @@ test('Page section editors publish, reset and restore only their own fields',asy
  const editorFaq=await editor.get(url+'&section=faqs').expect(200);
  assert.doesNotMatch(editorFaq.text,/name="faq_question"/);
  const faqEditor='/admin/site-content/edit?key=faq%3Abudgeting-scheduling';
- await admin.get(faqEditor).expect(302).expect('Location',url+'&section=faqs#faq-questions');
+ const faqOnly=await admin.get(faqEditor).expect(200);
+ assert.match(faqOnly.text,/name="faq_question"/);
+ assert.doesNotMatch(faqOnly.text,/name="value:sections.questions.enabled"|FAQ layout/);
  await editor.get(faqEditor).expect(403);
  await admin.post('/admin/site-content/save').type('form').send({
   _csrf:csrfAdmin,module_key:'faq:budgeting-scheduling',revision:0,action:'draft',
   faq_question:'Example FAQ question?',faq_answer:'Example FAQ answer.',
- }).expect(302).expect('Location',url+'&section=faqs&saved=1#faq-questions');
+ }).expect(302).expect('Location',faqEditor+'&saved=1');
  assert.match((await admin.get(url+'&section=faqs').expect(200)).text,/Example FAQ question/);
  const form=await editor.get(url+'&section=budget').expect(200);
  assert.ok(form.text.includes(`name="value:${budget}"`));
@@ -1655,7 +1734,7 @@ test('Existing website content supports private drafts, optimistic publishing, d
  const {siteModuleCatalogue}=await import('../src/site-modules.js');const key='copy:ProductionsPage',module=siteModuleCatalogue.get(key),field=module.fields.find(f=>f.default.includes('Stories taking shape'))||module.fields[0];
  const body={_csrf:editorCsrf,module_key:key,revision:0,action:'draft'};for(const item of module.fields)body[`value:${item.key}`]=item.default;
  body[`value:${field.key}`]='An edited studio heading';
- await manager.get('/admin/site-content').expect(403);await editor.get('/admin/site-content').expect(200);await editor.get('/admin/site-content/edit?key=navigation').expect(403);
+ await manager.get('/admin/site-content').expect(403);await editor.get('/admin/site-content').expect(302).expect('Location','/admin/pages');await editor.get('/admin/site-content/edit?key=navigation').expect(403);
  await editor.post('/admin/site-content/save').type('form').send(body).expect(302);
  assert.ok(!(await request(app).get('/api/site')).body.siteModules[key]);
  const multipart=editor.post('/admin/site-content/save');for(const [name,value]of Object.entries({...body,revision:1,action:'publish'}))multipart.field(name,String(value));await multipart.expect(302);
@@ -1777,12 +1856,15 @@ test('KPI workspace enforces roles, provenance, stale writes and business-outcom
  const response=await manager.post('/admin/kpi/snapshots').type('form').send(create).expect(302);
  const reportUrl=response.headers.location.split('?')[0],id=reportUrl.split('/').at(-1);
  await admin.get(reportUrl).expect(200).expect(/frozen/);
- const summary=await admin.get(reportUrl+'?view=summary').expect(200);assert.match(summary.text,/kpi-summary-view/);
+ const summary=await admin.get(reportUrl+'?view=summary').expect(200);assert.match(summary.text,/kpi-summary-view/);assert.match(summary.text,/KPI comparison chart/);
  await manager.post(reportUrl+'/approve').type('form').send({_csrf:csrfManager,confirm:'approve'}).expect(403);
  await admin.post(reportUrl+'/approve').type('form').send({_csrf:csrfAdmin,confirm:'approve'}).expect(302);
  await admin.post(reportUrl+'/approve').type('form').send({_csrf:csrfAdmin,confirm:'approve'}).expect(409);
  const csv=await manager.get('/admin/kpi/export.csv?report='+id).expect(200).expect('Content-Type',/text\/csv/);
- assert.match(csv.text,/'=GA4 export/);assert.ok(!csv.text.includes('kpi-person@test.local'));assert.match(csv.text,/Approved/);assert.match(csv.text,/Review started/);
+ assert.match(csv.text,/Approved/);assert.match(csv.text,/"in progress","1"/);
+ const dashboard=await admin.get("/admin/kpi?cadence=weekly&date=2025-01-08").expect(200);
+ await admin.get("/admin/kpi?cadence=weekly&date=2025-01-08&view=work").expect(200).expect(/Improve qualified lead conversion/);
+ for(const text of [dashboard.text,summary.text,csv.text])assert.doesNotMatch(text,/=GA4 export|kpi-person@test.local|Review started|Improve qualified lead conversion/);
  const original=(await rows(db,'SELECT snapshot FROM cms_kpi_reports WHERE id=?',[id]))[0].snapshot;
  await admin.post('/admin/kpi/inputs').type('form').send({...input,version:'1',sessions:'200'}).expect(302);
  for(const enquiry of ids)await rows(db,'DELETE FROM cms_enquiries WHERE id=?',[enquiry]);
@@ -1854,27 +1936,28 @@ test('Client contact correction separates landline, calls and WhatsApp, and rema
 });
 
 
-test('Contact inbox separates source pages and shares Contact form category options',async()=>{
+test('Contact and Partnership inboxes and exports show separate enquiry records',async()=>{
  const fixtures=[['Contact brand fixture','brand','/contact/?category=brand'],['Contact press fixture','press','/contact/'],['Partner contact fixture','production','/contact/?partner=filmmakers'],['Other source fixture','brand','/partner-with-us/'],['Legacy source fixture','general','website'],['Marked creative fixture','creative','/contact/?category=creative&via=partnership'],['General creative fixture','creative','/contact/?category=creative'],['Direct partner fixture','general','/partner-with-us/']];
  const ids=[];
  try{
   for(const [subject,category,source] of fixtures)ids.push((await rows(db,'INSERT INTO cms_enquiries(category,name,email,subject,message,consent_at,consent_version,source) VALUES(?,?,?,?,?,UTC_TIMESTAMP(),?,?)',[category,'Inbox fixture','inbox@test.local',subject,'Synthetic only','test',source])).insertId);
   const inbox=await manager.get('/admin/enquiries?q=fixture').expect(200);
   const inboxRows=inbox.text.slice(inbox.text.indexOf('<tbody>'),inbox.text.indexOf('</tbody>'));
-  for(const subject of ['Contact brand fixture','Contact press fixture','Partner contact fixture'])assert.ok(inboxRows.includes(subject));
-  for(const subject of ['Other source fixture','Legacy source fixture'])assert.ok(!inboxRows.includes(subject));
+  for(const subject of ['Contact press fixture','General creative fixture'])assert.ok(inboxRows.includes(subject));
+  for(const subject of ['Contact brand fixture','Partner contact fixture','Other source fixture','Legacy source fixture','Marked creative fixture','Direct partner fixture'])assert.ok(!inboxRows.includes(subject));
   const categories=JSON.parse(await readFile(new URL('../../shared/enquiry-categories.json',import.meta.url),'utf8'));
-  for(const key of Object.keys(categories))assert.ok(inbox.text.includes(`value="${key}"`));
+  const {partnershipOnlyCategories}=await import('../../shared/partnership-enquiry.js');
+  for(const key of Object.keys(categories))assert.equal(inbox.text.includes(`value="${key}"`),!partnershipOnlyCategories.includes(key));
   const filtered=await manager.get('/admin/enquiries?category=brand&q=fixture').expect(200);
   filtered.text=filtered.text.slice(filtered.text.indexOf('<tbody>'),filtered.text.indexOf('</tbody>'));
-  assert.ok(filtered.text.includes('Contact brand fixture'));assert.ok(!filtered.text.includes('Contact press fixture'));assert.ok(!filtered.text.includes('Other source fixture'));
+  assert.ok(!filtered.text.includes('Contact brand fixture'));assert.ok(!filtered.text.includes('Contact press fixture'));assert.ok(!filtered.text.includes('Other source fixture'));
   const other=await manager.get('/admin/enquiries?section=other&q=fixture').expect(200);
   other.text=other.text.slice(other.text.indexOf('<tbody>'),other.text.indexOf('</tbody>'));
-  assert.ok(other.text.includes('Other source fixture'));assert.ok(other.text.includes('Legacy source fixture'));assert.ok(!other.text.includes('Contact brand fixture'));
+  assert.ok(!other.text.includes('Other source fixture'));assert.ok(other.text.includes('Legacy source fixture'));assert.ok(!other.text.includes('Contact brand fixture'));
   const csv=await manager.get('/admin/enquiries/export.csv?category=brand&q=fixture').expect(200);
-  assert.ok(csv.text.includes('Contact brand fixture'));assert.ok(!csv.text.includes('Other source fixture'));
+  assert.ok(!csv.text.includes('Contact brand fixture'));assert.ok(!csv.text.includes('Other source fixture'));
   const otherCsv=await manager.get('/admin/enquiries/export.csv?section=other&category=brand&q=fixture').expect(200);
-  assert.ok(otherCsv.text.includes('Other source fixture'));assert.ok(!otherCsv.text.includes('Contact brand fixture'));
+  assert.ok(!otherCsv.text.includes('Other source fixture'));assert.ok(!otherCsv.text.includes('Contact brand fixture'));
   const partnershipUrl='/admin/enquiries?section=partnerships&q=fixture';
   await editor.get(partnershipUrl).expect(403);
   const partnerships=await manager.get(partnershipUrl).expect(200);
@@ -1891,6 +1974,96 @@ test('Contact inbox separates source pages and shares Contact form category opti
   const detail=await manager.get(`/admin/enquiries/${ids[0]}?return_to=${encodeURIComponent(partnershipUrl)}`).expect(200);
   assert.ok(detail.text.includes('href="/admin/enquiries?section=partnerships&amp;q=fixture"'));
  }finally{for(const id of ids)await rows(db,'DELETE FROM cms_enquiries WHERE id=?',[id]);}
+});
+
+test('The partnership form records its intake separately and emails a receipt',async()=>{
+ await rows(db,'DELETE FROM cms_rate_limits');
+ const [configured]=await rows(db,"SELECT value FROM cms_settings WHERE name='enquiries_enabled'");
+ await rows(db,"INSERT INTO cms_settings(name,value) VALUES('enquiries_enabled','true') ON DUPLICATE KEY UPDATE value=VALUES(value)");
+ const guest=request.agent(app),csrf=(await guest.get('/api/csrf')).body.token;
+ const input={name:'Partnership test',email:'partnership-form@example.test',category:'production',
+  source:'/contact/',subject:'Dedicated partnership test',message:'Test partnership submission',consent:true};
+ const submit=fields=>guest.post('/api/partnership-enquiries').set('X-CSRF-Token',csrf).send({...input,...fields});
+ let id;
+ try{
+  await submit({category:'press'}).expect(422);
+  await submit({consent:false}).expect(422);
+  const response=await submit({}).expect(201);
+  const [entry]=await rows(db,'SELECT id,source,partnership_form FROM cms_enquiries WHERE email=?',[input.email]);
+  id=entry.id;
+  assert.equal(entry.source,'/partner-with-us/');
+  assert.equal(entry.partnership_form,1);
+  await checkFormEmail(response.body.reference,input.email);
+
+  await rows(db,"UPDATE cms_enquiries SET source='/contact/' WHERE id=?",[id]);
+  const contact=await manager.get('/admin/enquiries?q=Dedicated+partnership+test').expect(200);
+  assert.doesNotMatch(contact.text.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0]||'',/Dedicated partnership test/);
+  const partnership=await manager.get('/admin/enquiries?section=partnerships&q=Dedicated+partnership+test').expect(200);
+  assert.match(partnership.text.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0]||'',/Dedicated partnership test/);
+  const detail=await manager.get('/admin/enquiries/'+id).expect(200);
+  assert.match(detail.text,/Back to partnership enquiries/);
+  assert.match(detail.text,/Partnership form/);
+ }finally{
+  if(id)await rows(db,'DELETE FROM cms_enquiries WHERE id=?',[id]);
+  await rows(db,"DELETE FROM cms_email_outbox WHERE recipient=?",[input.email]);
+  if(configured)await rows(db,"UPDATE cms_settings SET value=? WHERE name='enquiries_enabled'",[configured.value]);
+  else await rows(db,"DELETE FROM cms_settings WHERE name='enquiries_enabled'");
+  await rows(db,'DELETE FROM cms_rate_limits');
+ }
+});
+
+test('Artist Studio enquiries have a dedicated inbox and preserve former popup submissions',async()=>{
+ await rows(db,'DELETE FROM cms_rate_limits');
+ const [configured]=await rows(db,"SELECT value FROM cms_settings WHERE name='enquiries_enabled'");
+ await rows(db,"INSERT INTO cms_settings(name,value) VALUES('enquiries_enabled','true') ON DUPLICATE KEY UPDATE value=VALUES(value)");
+ const guest=request.agent(app),csrf=(await guest.get('/api/csrf')).body.token;
+ const input={name:'Artist Studio inbox fixture',email:'artist-studio-form@example.test',
+  contact_phone:'9876543210',contact_phone_code:'+91',shoot_goal:'Launching a podcast',
+  source:'/contact/',category:'partnerships',subject:'Client supplied title',message:'One episode with three guests.',consent:true};
+ const submit=fields=>guest.post('/api/artist-studio-enquiries').set('X-CSRF-Token',csrf).send({...input,...fields});
+ const ids=[];
+ try{
+  await submit({shoot_goal:'Unknown goal'}).expect(422);
+  await submit({contact_phone:''}).expect(422);
+  const response=await submit({}).expect(201);
+  const [entry]=await rows(db,'SELECT * FROM cms_enquiries WHERE email=?',[input.email]);
+  ids.push(entry.id);
+  assert.equal(entry.artist_studio_form,1);
+  assert.equal(entry.category,'creative');
+  assert.equal(entry.subject,'Artist & Digital Media Studio');
+  assert.equal(entry.source,'/artist-digital-media-studio/enquiry/');
+  assert.equal(entry.contact_phone,'+919876543210');
+  assert.equal(entry.shoot_goal,input.shoot_goal);
+  await checkFormEmail(response.body.reference,input.email);
+
+  const historic=await rows(db,`INSERT INTO cms_enquiries(category,name,email,subject,message,source,consent_at,consent_version)
+    VALUES('creative','Artist Studio historic fixture','artist-studio-history@example.test',
+    'Artist & Digital Media Studio','Shoot goal: Getting cast','/artist-digital-media-studio/',UTC_TIMESTAMP(),'test')`);
+  ids.push(historic.insertId);
+  const inbox='/admin/enquiries?section=artist-studio&q=fixture';
+  await editor.get(inbox).expect(403);
+  const listing=await manager.get(inbox).expect(200);
+  assert.match(listing.text,/<h1>Artist Studio enquiries<\/h1>/);
+  const table=listing.text.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0]||'';
+  assert.match(table,/Launching a podcast/);
+  assert.match(table,/Artist Studio historic fixture/);
+  const csv=await manager.get('/admin/enquiries/export.csv?section=artist-studio&q=fixture').expect(200);
+  assert.match(csv.text,/contact_phone,shoot_goal/);
+  assert.match(csv.text,/Launching a podcast/);
+  for(const section of ['contact','other','partnerships']){
+   const list=await manager.get('/admin/enquiries?section='+section+'&q=fixture').expect(200);
+   assert.doesNotMatch(list.text.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0]||'',/Artist Studio (?:inbox|historic) fixture/);
+  }
+  const detail=await manager.get('/admin/enquiries/'+entry.id).expect(200);
+  assert.match(detail.text,/Back to Artist Studio enquiries/);
+  assert.match(detail.text,/One episode with three guests/);
+ }finally{
+  for(const id of ids)await rows(db,'DELETE FROM cms_enquiries WHERE id=?',[id]);
+  await rows(db,'DELETE FROM cms_email_outbox WHERE recipient=?',[input.email]);
+  if(configured)await rows(db,"UPDATE cms_settings SET value=? WHERE name='enquiries_enabled'",[configured.value]);
+  else await rows(db,"DELETE FROM cms_settings WHERE name='enquiries_enabled'");
+  await rows(db,'DELETE FROM cms_rate_limits');
+ }
 });
 
 test('Staff email replies use stored recipients, deduplicate submissions, and keep delivery history',async()=>{
@@ -3005,4 +3178,39 @@ test('FilmDesk returns a visitor plan only after recording contact details',asyn
  const [withAttachment]=await rows(db,'SELECT attachment_filename,message FROM cms_enquiries WHERE email=?',[uploadDetails.email]);
  assert.equal(withAttachment.attachment_filename,null);
  assert.doesNotMatch(withAttachment.message,/treatment.pdf|Private supporting material/);
+});
+
+test('Admins can clear both log views while preserving audit records and actionable email',async()=>{
+ const activity=(await rows(db,"INSERT INTO cms_audit(action,target_type,target_id) VALUES('log_clear_fixture','settings','older-log-entry')")).insertId;
+ for(const status of ['sent','cancelled','pending','sending','failed']){
+  await rows(db,`INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,status)
+   VALUES(?,'log-clear@example.test','Log fixture','Synthetic fixture',?)`,['LOG-CLEAR-'+status,status]);
+ }
+ const logs=[['/admin/audit/clear','/admin/audit?cleared=1'],['/admin/email/clear','/admin/email?cleared=1']];
+ for(const [path] of logs){
+  await manager.post(path).type('form').send({_csrf:csrfManager,confirm:'clear'}).expect(403);
+  await admin.post(path).type('form').send({confirm:'clear'}).expect(403);
+  await admin.post(path).type('form').send({_csrf:csrfAdmin}).expect(422);
+ }
+ await admin.get('/admin/audit?action=log_clear_fixture').expect(200).expect(/older-log-entry/);
+ await admin.get('/admin/email').expect(200).expect(/LOG-CLEAR-sent/);
+ for(const [path,location] of logs){
+  await admin.post(path).type('form').send({_csrf:csrfAdmin,confirm:'clear'}).expect(303).expect('Location',location);
+ }
+ const auditView=await admin.get('/admin/audit?action=log_clear_fixture').expect(200);
+ assert.doesNotMatch(auditView.text,/older-log-entry/);
+ assert.ok((await rows(db,'SELECT log_cleared_at FROM cms_audit WHERE id=?',[activity]))[0].log_cleared_at);
+ await admin.get('/admin/audit?cleared=1').expect(200).expect(/Cleared log view/);
+ await rows(db,"INSERT INTO cms_audit(action,target_type,target_id) VALUES('log_clear_fixture','settings','newer-log-entry')");
+ await admin.get('/admin/audit?action=log_clear_fixture').expect(200).expect(/newer-log-entry/);
+ const emailView=await admin.get('/admin/email?cleared=1').expect(200);
+ assert.doesNotMatch(emailView.text,/LOG-CLEAR-(sent|cancelled)/);
+ for(const status of ['pending','sending','failed'])assert.ok(emailView.text.includes('LOG-CLEAR-'+status));
+ const deliveries=await rows(db,"SELECT status,log_cleared_at FROM cms_email_outbox WHERE receipt_key LIKE 'LOG-CLEAR-%'");
+ assert.equal(deliveries.length,5);
+ for(const delivery of deliveries)assert.equal(Boolean(delivery.log_cleared_at),['sent','cancelled'].includes(delivery.status));
+ await admin.post('/admin/email/clear').type('form').send({_csrf:csrfAdmin,confirm:'clear'}).expect(303);
+ assert.equal(Number((await rows(db,"SELECT COUNT(*) AS total FROM cms_audit WHERE action='clear_log' AND target_type='email_delivery'"))[0].total),1);
+ await rows(db,"UPDATE cms_email_outbox SET status='sent',sent_at=UTC_TIMESTAMP() WHERE receipt_key='LOG-CLEAR-pending'");
+ await admin.get('/admin/email').expect(200).expect(/LOG-CLEAR-pending/);
 });

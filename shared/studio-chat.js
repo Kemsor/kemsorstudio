@@ -1,3 +1,6 @@
+import {artistStudioEnquiryPath} from './artist-studio-enquiry.js';
+import {partnershipEnquiryHref} from './partnership-enquiry.js';
+
 const enquiry = (category, subject) =>
   `/contact/?category=${category}${subject ? `&subject=${encodeURIComponent(subject)}` : ''}#project-brief`;
 
@@ -45,8 +48,8 @@ export const studioTopics = {
   },
   artistStudio: {
     terms: /\b(headshots?|self[- ]tapes?|artist (?:studio|media)|digital media studio|showreel shoots?|portfolio (?:shoots?|photos?)|reel shoots?|podcast (?:shoots?|recording)|photoshoots?)\b/i,
-    answer: 'The Artist & Digital Media Studio offers portfolio shoots, reels and podcasts. Explore the shoot options, or open the enquiry popup and tell the team what you need the finished work for.',
-    links: [['Open the shoot enquiry form', '/artist-digital-media-studio/#send-enquiry'], ['Explore shoot options', '/artist-digital-media-studio/#artist-shoot-options']],
+    answer: 'The Artist & Digital Media Studio offers portfolio shoots, reels and podcasts. Explore the shoot options, or open the enquiry form and tell the team what you need the finished work for.',
+    links: [['Open the shoot enquiry form', artistStudioEnquiryPath], ['Explore shoot options', '/artist-digital-media-studio/#artist-shoot-options']],
   },
   artistRegistration: {
     terms: /\b(?:register|sign up|join|create (?:an? |my )?profile)\b.{0,45}\b(?:artist|actor|crew)\b/i,
@@ -81,7 +84,7 @@ export const studioTopics = {
   partnerships: {
     terms: /\b(partner with (?:us|you|kemsor)|partner(?:ship)? (?:form|enquir(?:y|ies)|registration)|strategic partnerships?|collaborat\w* (?:with|on a film)|production partners?)\b/i,
     answer: 'Open Partner with Us and choose Filmmakers & Creators, Studios, Co-producers or International Productions. Each route explains what to share and opens the matching enquiry form.',
-    links: [['Choose a partnership route', '/partner-with-us/'], ['Strategic partnership enquiry', enquiry('partnerships')]],
+    links: [['Choose a partnership route', '/partner-with-us/'], ['Strategic partnership enquiry', partnershipEnquiryHref()]],
   },
   scriptSubmission: {
     terms: /\b(?:(?:send|submit|upload|share|pitch)\b.{0,42}\b(?:script|screenplay|film idea|story)|script submission|screenplay submission)\b/i,
@@ -96,7 +99,7 @@ export const studioTopics = {
   finance: {
     terms: /\b(financ(?:e|ing|ial)|fund(?:ing|raise)?|invest(?:ors?|ment)?|co[- ]productions?)\b/i,
     answer: 'Start with Finance for production financing and co-production support.',
-    links: [['Finance', '/finance/'], ['Co-production & financing enquiry', enquiry('financing')]],
+    links: [['Finance', '/finance/'], ['Co-production & financing enquiry', partnershipEnquiryHref('financing')]],
   },
   post: {
     terms: /\b(post[- ]production|edit(?:ing|ors?)|colour grading|color grading|sound mixing|vfx)\b/i,

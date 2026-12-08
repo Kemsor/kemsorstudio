@@ -1,35 +1,35 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {EditorialHero} from '../EditorialPage';
 import {CTA, TextLink} from '../PageUI';
 import FaqPanel from '../FaqPanel';
 import {CmsEntries, useCms} from '../CmsContent';
 import StudioImage from '../StudioImage';
 import SiteIcon from '../SiteIcon';
-import EnquiryForm from '../EnquiryForm';
+import {artistStudioEnquiryHref,artistStudioGoals} from '../../../shared/artist-studio-enquiry.js';
 import ProduceProcess from '../ProduceProcess';
 import './artist-media-studio.css';
 
 const services = [
   {
-    title: 'Artist Portfolios', goal: 'Get Cast', purpose: 'Getting cast', image: '/assets/home-gallery/photo-1593010932917-92bd21088dee-960.webp',
+    title: 'Artist Portfolios', goal: 'Get Cast', purpose: artistStudioGoals.portfolio, image: '/assets/home-gallery/photo-1593010932917-92bd21088dee-960.webp',
     description: 'Shot from the other side of the casting table. Casting teams shortlist from a few frames, so your portfolio is planned to be honest, well lit, and easy to say yes to.',
     includes: ['Close-up headshot, profile and full-length frames', 'Two to three looks: everyday, formal, and one character look', 'Intro video with your name, height, languages, and skills', 'A directed self-tape scene', 'Files sized for casting portals, agency decks and Instagram'],
     audience: 'Actors, models, dancers and new faces building their first book.',
   },
   {
-    title: 'Photoshoots', goal: 'Get Signed or Booked', purpose: 'Getting signed or booked', image: '/assets/supplied/collection/red-studio-portrait-960.webp',
+    title: 'Photoshoots', goal: 'Get Signed or Booked', purpose: artistStudioGoals.photoshoot, image: '/assets/supplied/collection/red-studio-portrait-960.webp',
     description: 'Lit like film key art. Studio or location, every shoot starts with a mood board and a shot list we agree on with you before the day.',
     includes: ['Press and promo photos for labels, promoters and media', 'Single, album and EP cover art, print-ready', 'Editorial, fashion and lookbook shoots', 'Poster-style images for launches, gigs and tours'],
     audience: 'Musicians, bands, performers and personal brands.',
   },
   {
-    title: 'Short Videos & Reels', goal: 'Grow Your Audience', featured: true, purpose: 'Growing an audience', image: '/assets/supplied/collection/camera-monitor-portrait-960.webp',
+    title: 'Short Videos & Reels', goal: 'Grow Your Audience', featured: true, purpose: artistStudioGoals.reels, image: '/assets/supplied/collection/camera-monitor-portrait-960.webp',
     description: 'One planned shoot day gives you a month of posts. We plan your reels like a short film: hooks written first, shots designed for vertical, and one consistent look across every post.',
     includes: ['Vertical 9:16 reels with captions in Hindi, English, or regional languages', 'Music videos, performance clips, and lyric visuals', 'Behind-the-scenes and launch teasers', 'Thumbnails and covers from the same shoot'],
     audience: 'Creators, influencers, artists with a release coming up, and founders.',
   },
   {
-    title: 'Podcasting', goal: 'Launch a Show', purpose: 'Launching a podcast', image: '/assets/supplied/editorial/headphones-and-clapperboard.webp',
+    title: 'Podcasting', goal: 'Launch a Show', purpose: artistStudioGoals.podcast, image: '/assets/supplied/editorial/headphones-and-clapperboard.webp',
     description: 'Your own podcast set, designed around your show by our production designers. Every episode is recorded on multiple cameras with broadcast sound, then cut into a full episode and short clips.',
     includes: ['Set design built around your show’s identity', 'Multi-camera recording and professional sound', 'Full episode edit, mix and colour', 'Clips for Reels and Shorts from every episode, plus thumbnails', 'Remote guests recorded and edited in alongside the studio cameras'],
     audience: 'Hosts launching a show, audio podcasts moving to video, and brands starting a series.',
@@ -59,35 +59,23 @@ const questions = [
 ];
 const workFormats = ['Portfolios', 'Photoshoots', 'Reels', 'Podcasts'];
 const workFormat = entry => workFormats.find(format => format.toLowerCase() === entry.metadata?.category?.trim().toLowerCase());
-const purposes = [...services.map(service => service.purpose), 'Not sure yet'];
+const enquiryHref=goal=>import.meta.env.BASE_URL+artistStudioEnquiryHref(goal).slice(1);
 
 export default function ArtistMediaStudioPage() {
   const {entries} = useCms();
-  const [purpose, setPurpose] = useState('');
   const [filter, setFilter] = useState('All');
-  const enquiryDialog = useRef(null);
-  const openEnquiry = () => {
-    const dialog = enquiryDialog.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  };
   useEffect(() => {
-    const openFromHash = () => {
-      if (location.hash === '#send-enquiry') openEnquiry();
+    const followLegacyLink=()=>{
+      if(location.hash==='#send-enquiry')location.replace(enquiryHref());
     };
-    openFromHash();
-    window.addEventListener('hashchange', openFromHash);
-    return () => window.removeEventListener('hashchange', openFromHash);
-  }, []);
-  const handleEnquiryLink = event => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (!event.target.closest('a[href="#send-enquiry"]')) return;
-    event.preventDefault();
-    openEnquiry();
-  };
+    followLegacyLink();
+    window.addEventListener('hashchange',followLegacyLink);
+    return()=>window.removeEventListener('hashchange',followLegacyLink);
+  },[]);
   const sections = entries.filter(entry => entry.type === 'page' && entry.metadata?.page === 'artist-digital-media-studio');
   const work = sections.filter(workFormat);
   const visibleWork = work.filter(entry => filter === 'All' || workFormat(entry) === filter);
-  return <div className="artist-media-page" onClick={handleEnquiryLink}>
+  return <div className="artist-media-page">
     <EditorialHero page="artist-digital-media-studio" id="artist-studio-title" eyebrow="STUDIO · ARTIST & DIGITAL MEDIA"
       title="Artist & Digital Media Studio." accent="Shot like cinema. Cut for the feed."
       description="Portfolios, photoshoots, reels and podcasts made by Kemsor’s film crew. We plan every shoot around what you need it to do next, whether that’s a casting call, a release, or a growing audience."
@@ -96,7 +84,7 @@ export default function ArtistMediaStudioPage() {
       <h2 id="artist-intro">A film house, now open to artists.</h2>
       <div><p>Kemsor makes feature films, series and documentaries. Our crews light actors, frame performances, and grade footage for the big screen every working day.</p>
       <p>The Artist &amp; Digital Media Studio brings that same team to the work artists and creators need most: a portfolio that gets you called in, photos that make a label take notice, reels people stop for, and a podcast that looks as good as it sounds.</p>
-      <div className="artist-media-actions"><CTA href="#artist-shoot-options">Explore shoot options</CTA><TextLink href="#send-enquiry">Start a conversation</TextLink></div></div>
+      <div className="artist-media-actions"><CTA href="#artist-shoot-options">Explore shoot options</CTA><TextLink href={enquiryHref()}>Start a conversation</TextLink></div></div>
     </section>
     <section className="artist-media-section" id="artist-shoot-options" aria-labelledby="artist-services">
       <p className="page-eyebrow">WHAT IS YOUR SHOOT FOR?</p>
@@ -112,7 +100,7 @@ export default function ArtistMediaStudioPage() {
           <summary>What you get</summary>
           <ul>{service.includes.map(item=><li key={item}>{item}</li>)}</ul>
         </details>
-        <a className="artist-media-quote" href="#send-enquiry" aria-haspopup="dialog" onClick={()=>setPurpose(service.purpose)} aria-label={`Get a quote for ${service.title}`}>Get a quote</a>
+        <a className="artist-media-quote" href={enquiryHref(service.purpose)} aria-label={`Get a quote for ${service.title}`}>Get a quote</a>
         </div>
       </article>)}</div>
     </section>
@@ -126,7 +114,7 @@ export default function ArtistMediaStudioPage() {
     </section>
     <section className="artist-media-process" id="artist-process" aria-labelledby="artist-steps">
       <ProduceProcess title="From brief to delivery." steps={steps} aria-labelledby="artist-steps"
-        description="Most shoots go from brief to delivery in 2–3 weeks." actionHref="#send-enquiry" actionLabel="Plan your shoot"/>
+        description="Most shoots go from brief to delivery in 2–3 weeks." actionHref={enquiryHref()} actionLabel="Plan your shoot"/>
     </section>
     {work.length > 0 && <section id="recent-shoots" className="artist-media-section" aria-labelledby="artist-work">
       <h2 id="artist-work">Recent shoots.</h2>
@@ -153,20 +141,9 @@ export default function ArtistMediaStudioPage() {
         <div className="artist-media-contact-copy">
           <h2 id="artist-contact">Know what it’s for? Let’s shoot it.</h2>
           <p>Tell us about the shoot and where you want it to take you. We’ll come back within one working day with a plan and a quote.</p>
-          <CTA href="#send-enquiry">Start a conversation</CTA>
+          <CTA href={enquiryHref()}>Start a conversation</CTA>
         </div>
       </div>
     </section>
-    <dialog ref={enquiryDialog} className="artist-enquiry-dialog" aria-labelledby="artist-enquiry-title" data-lenis-prevent
-      onClick={event => {
-        if (event.target === event.currentTarget) enquiryDialog.current.close();
-      }}>
-      <header className="artist-enquiry-dialog-header">
-        <h2 id="artist-enquiry-title">Tell us about your shoot</h2>
-        <button type="button" aria-label="Close enquiry" onClick={()=>enquiryDialog.current.close()} autoFocus>×</button>
-      </header>
-      <EnquiryForm standalone sectionId={null} showHeading={false} initialCategory="creative" initialSubject="Artist & Digital Media Studio"
-        artistBrief={{purposes, purpose, setPurpose}}/>
-    </dialog>
   </div>;
 }

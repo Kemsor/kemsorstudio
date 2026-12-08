@@ -54,7 +54,7 @@ const sectionValues=(values,keys,include)=>Object.fromEntries(
 );
 const editUrl=(key,section)=>'/admin/site-content/edit?'+new URLSearchParams(section?{key,section}:{key});
 const budgetingFaqKey='faq:budgeting-scheduling';
-const budgetingFaqUrl=editUrl('copy:BudgetingSchedulingPage','faqs');
+
 for(const [key,item]of Object.entries(images)){
  const moduleKey=`images:${encodeURIComponent(item.page)}`;
  if(!modules.has(moduleKey))modules.set(moduleKey,{label:item.page==='/'?'Homepage images':item.page,area:'Image placements',fields:[]});
@@ -70,7 +70,7 @@ videoFields.push(
 );
 modules.set('videos',{label:'Page videos',area:'Video sections',fields:videoFields});
 const showreelField = key => /^showreel[.-]/.test(key);
-const showreelFields = videoFields.filter(field=>showreelField(field.key));
+const showreelFields = videoFields.filter(field=>field.key.startsWith('showreel.'));
 const pageVideoFields = videoFields.filter(field=>!showreelField(field.key));
 const showreelValues = (values,include) => Object.fromEntries(Object.entries(values||{}).filter(([key])=>showreelField(key)===include));
 const workInFrameFields = [
@@ -116,8 +116,8 @@ const heroFields = [
  {key:'image',label:'Hero image or video poster',type:'image',default:''},
  {key:'imageAlt',label:'Image description',type:'text',default:''},
  {key:'video',label:'Hero video (MP4, optional)',type:'video',default:''},
- {key:'title',label:'Title',type:'text',default:''},
- {key:'description',label:'Description',type:'text',default:''},
+ {key:'title',label:'Hero title',type:'text',default:''},
+ {key:'description',label:'Hero caption',type:'text',default:''},
 ];
 for (const page of editableInnerPages) {
  const settings={label:page.label,adminOnly:true,href:pageHref(page.key)};
@@ -150,53 +150,31 @@ for(const page of sitePages.filter(page=>page.indexable)){
   ],
  });
 }
-const contentPageKeys=new Set(contentPages.map(page=>page.key));
-const pageExtras={
- home:[['Homepage hero slides','/admin/manage/hero',true],['Showreel',editUrl('videos','showreel')],['The work. In frame.',editUrl('home-work-in-frame'),true],['Default hero text and additional content','/admin/pages/home/sections']],
- leadership:[['Founder biography and portrait',editUrl('leadership')],['Leadership and team profiles','/admin/content?type=team'],['Add board member','/admin/content/new?type=team&board=1']],
- careers:[['Introduction and hiring process',editUrl('careers-copy')]],
- productions:[['Production listings','/admin/content?type=production']],
- 'press-media':[['News posts','/admin/content?type=news'],['Press resources','/admin/content?type=press_asset'],['Media partners','/admin/content?type=media_partner']],
- contact:[['Contact and site settings','/admin/settings',true]],
- legal:[['Legal documents','/admin/manage/legal',true]],
- 'privacy-policy':[['Privacy policy document','/admin/manage/legal',true]],
-};
+const pagesWithoutEditableHero=new Set(['press-media','partner-with-us','privacy-policy']);
 function pageCopyKeys(page){
  const component=page.split('-').map(word=>word[0].toUpperCase()+word.slice(1)).join('')+'Page';
  return (pageCopyModules[page]||[component]).map(name=>'copy:'+name).filter(key=>modules.has(key));
 }
-export function pageEditors(page,role){
+export function pageEditors(page,role,hasExistingFaq=false){
  const entry=pageRegistry.get(page);
  if(!entry)return null;
- const links=[];
- const addModule=(key,label)=>{
-  const module=modules.get(key);
-  if(module&&(!module.adminOnly||role==='admin'))links.push({label,href:editUrl(key)});
- };
- addModule('seo:'+page,'SEO metadata');
- addModule('hero:'+page,'Hero settings');
- for(const key of pageCopyKeys(page)){
-  const module=modules.get(key),sections=moduleSections.get(key);
-  if(sections){
-   for(const [id,section] of sections){
-    const label=page==='home'?`${module.label} · ${section.label}`:section.label;
-    links.push({label:module===budgetingModule&&id==='faqs'?'FAQs':label,href:editUrl(key,id)});
-   }
-  }else addModule(key,page==='home'?module.label:'Page copy');
+ const sections=[];
+ if(role==='admin'){
+  if(page==='home')sections.push({label:'Hero',href:'/admin/manage/hero'});
+  else if(modules.has('hero:'+page)&&!pagesWithoutEditableHero.has(page)){
+   sections.push({label:'Hero',href:editUrl('hero:'+page)});
+  }
+  if(modules.has('faq:'+page)&&(faqDefaults[page]?.length||hasExistingFaq)){
+   sections.push({label:'FAQs',href:editUrl('faq:'+page)});
+  }
  }
- if(page!=='budgeting-scheduling')addModule('faq:'+page,'FAQ entries');
- addModule('images:'+encodeURIComponent(pageHref(page)),'Images');
- for(const [label,href,adminOnly] of pageExtras[page]||[]){
-  if(!adminOnly||role==='admin')links.push({label,href});
- }
- if(contentPageKeys.has(page)&&page!=='home'){
-  links.push({label:'Additional sections',href:'/admin/content?'+new URLSearchParams({type:'page',page})});
- }
- return {module:{...entry,href:pageHref(page)},sections:links};
+ return {module:{...entry,href:pageHref(page)},sections};
 }
 
 export async function pageEditorGroups(db,role){
- const [record]=await rows(db,'SELECT published FROM cms_site_modules WHERE module_key=?',['navigation']);
+ const records=await rows(db,"SELECT module_key,published,draft FROM cms_site_modules WHERE module_key='navigation' OR module_key LIKE 'faq:%'");
+ const record=records.find(item=>item.module_key==='navigation');
+ const existingFaqs=new Set(records.filter(item=>item.module_key.startsWith('faq:')&&Object.hasOwn(json(item.draft)||{},'items')).map(item=>item.module_key.slice(4)));
  const menu=applyNavigation(headerMenu,'header',json(record?.published)||{});
  const pagesByHref=new Map([...pageRegistry].map(([key,page])=>[pageHref(key),page]));
  const seen=new Set();
@@ -205,7 +183,7 @@ export async function pageEditorGroups(db,role){
   const page=pagesByHref.get(pathname);
   if(!page||seen.has(page.key))return [];
   seen.add(page.key);
-  if(!pageEditors(page.key,role).sections.length)return [];
+  if(!pageEditors(page.key,role,existingFaqs.has(page.key)).sections.length)return [];
   return [{label:label||page.label,href:pageDirectoryUrl(page.key)}];
  };
  const groups=[{pages:add('/')}];
@@ -327,12 +305,9 @@ export function validateSiteModule(key,body,fields){
 }
 export function siteModulesRouter(db){
  const router=Router();router.use('/admin/site-content',(req,res,next)=>{res.set('Content-Security-Policy',"default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'");next();});router.use('/admin/site-content',(req,res,next)=>canEdit(req.user)?next():next(Object.assign(new Error('Publishing access required.'),{status:403})));
- router.get('/admin/site-content',async(req,res)=>{const records=await rows(db,'SELECT module_key,revision,published,updated_at FROM cms_site_modules');
-  res.render('site-modules',{modules:[...modules].filter(([key,module])=>
-   parentPageForModule(key)!=='home'&&(!module.adminOnly||req.user.role==='admin')),records});});
+ router.get('/admin/site-content',(req,res)=>res.redirect(302,'/admin/pages'));
  router.get('/admin/site-content/edit',async(req,res)=>{
   const key=req.query.key,entry=modules.get(key);fail(entry,'Unknown website area.',404);fail(!entry.adminOnly||req.user.role==='admin','Administrator access required.',403);
-  if(key===budgetingFaqKey)return res.redirect(budgetingFaqUrl+'#faq-questions');
   const showreel=key==='videos'&&req.query.section==='showreel';
   const sections=moduleSections.get(key);
   if(sections&&req.query.section===undefined){
@@ -441,7 +416,6 @@ export function siteModulesRouter(db){
    await rows(connection,'INSERT INTO cms_site_modules(module_key,draft,published,revision,updated_by) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE draft=VALUES(draft),published=VALUES(published),revision=VALUES(revision),updated_by=VALUES(updated_by)',[key,JSON.stringify(draft),published?JSON.stringify(published):null,revision,req.user.id]);
    await rows(connection,'INSERT INTO cms_site_module_revisions(module_key,revision,snapshot,action,created_by) VALUES(?,?,?,?,?)',[key,revision,JSON.stringify({draft,published}),action,req.user.id]);await audit(connection,req.user,`site_${action}`,'site_content',key);await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
-  if(key===budgetingFaqKey)return res.redirect(budgetingFaqUrl+'&saved=1#faq-questions');
   if(placement&&req.accepts(['html','json'])==='json')return res.json({revision,values:savedPlacement});
   res.redirect(`${editUrl(key,sectionId)}&saved=1${placement?'#image-'+encodeURIComponent(placement):''}`);
  });return router;

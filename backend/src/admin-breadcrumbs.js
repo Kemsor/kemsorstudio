@@ -1,4 +1,4 @@
-const sections={filmdesk:'FilmDesk submissions',notifications:'Notifications',pages:'Manage pages',media:'Media library',gallery:'Gallery',showreels:'Kemsor Showreels',settings:'Site settings','site-content':'Website content',users:'Admin users & roles',talent:'Members',enquiries:'Contact page enquiries',applications:'Career applications',casting:'Casting calls','casting-applications':'Casting applications',people:'Production people','production-epks':'Production press kits',reports:'Reports',kpi:'KPI & outcomes',audit:'Activity log',operations:'Operations & backups',email:'Email delivery',profile:'My profile',password:'Change password',permissions:'Roles & permissions','news-campaigns':'News campaigns',newsletter:'News alert subscribers','casting-application-settings':'Casting application settings','news-categories':'News categories'};
+const sections={filmdesk:'FilmDesk submissions',notifications:'Notifications',pages:'Website pages',media:'Media library',gallery:'Gallery',showreels:'Kemsor Showreels',settings:'Site settings','site-content':'Website pages',users:'Admin users & roles',talent:'Members',enquiries:'Contact page enquiries',applications:'Career applications',casting:'Casting calls','casting-applications':'Casting applications',people:'Production people','production-epks':'Production press kits',reports:'Reports',kpi:'KPI & outcomes',audit:'Activity log',operations:'Operations & backups',email:'Email delivery',profile:'My profile',password:'Change password',permissions:'Roles & permissions','news-campaigns':'News campaigns',newsletter:'News alert subscribers','casting-application-settings':'Casting application settings','news-categories':'News categories'};
 const contentTypes={news:'News posts',career:'Career opportunities',production:'Productions',press_asset:'Press resources',team:'Team profiles',media_partner:'Media partners',home:'Homepage',page:'Page content',all:'All content'};
 export function adminBreadcrumbs(path,query={},context={}){
  const parts=path.replace(/\/+$/,'').split('/').filter(Boolean);
@@ -15,8 +15,9 @@ export function adminBreadcrumbs(path,query={},context={}){
   const kind=parts[2]==='legal'?'legal':'hero';add(kind==='legal'?'Legal documents':'Homepage hero slides','/admin/manage/'+kind);
   if(parts[3]){add(parts[3]==='new'?'Add '+(kind==='legal'?'legal document':'hero slide'):(context.record?.draft?.title||'Edit '+(kind==='legal'?'legal document':'hero slide')),'/admin/manage/'+kind+'/'+encodeURIComponent(parts[3]));if(parts[4])add('Preview');}
  }else{
-  const partnershipInbox=section==='enquiries'&&context.enquirySection==='partnerships';
-  add(partnershipInbox?'Partnership enquiries':sections[section]||'Admin',partnershipInbox?base+'?section=partnerships':base);
+  const enquiryLabels={partnerships:'Partnership enquiries','artist-studio':'Artist Studio enquiries'};
+  const enquiryLabel=section==='enquiries'&&enquiryLabels[context.enquirySection];
+  add(enquiryLabel||sections[section]||'Admin',enquiryLabel?base+'?section='+context.enquirySection:section==='site-content'?'/admin/pages':base);
   if(section==='pages'&&parts[2])add(context.module?.label||'Website page');
   else if(section==='site-content'&&parts[2])add(context.module?.label||'Edit website content');
   else if(section==='talent'&&parts[2]){add(({enquiries:'Talent enquiries',projects:'Member projects'})[parts[2]]||context.member?.name||'Member details',base+'/'+encodeURIComponent(parts[2]));}

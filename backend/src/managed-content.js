@@ -2,6 +2,7 @@ import {resolveBundledHeroSlide} from '../../shared/hero-slide-media.js';
 import {parseRichText,richTextPlain} from '../public/rich-text-core.js';
 import {Router} from 'express';
 import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
 import {rows,json,audit} from './db.js';
 import defaultSlides from '../../shared/hero-slides.json' with {type:'json'};
 
@@ -78,18 +79,25 @@ export function managedContentRouter(db) {
  router.post('/admin/manage/:kind/save',async(req,res)=>{
   const kind=req.params.kind,b=req.body;fail(['legal','hero'].includes(kind),'Unknown content area.');
   const action=b.action||'draft';fail(['draft','publish','unpublish'].includes(action),'Choose a valid action.');
-  const draft=managedFields(kind,b),id=Number(b.id||0);
-  const slug=text(b.slug,190,true);fail(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug),'Use lowercase letters, numbers and hyphens in the URL.');
+  const id=Number(b.id||0);
   const connection=await db.getConnection();let contentId;
   try {
    await connection.beginTransaction();
    const previous=id?(await rows(connection,'SELECT * FROM cms_managed_content WHERE id=? AND kind=? FOR UPDATE',[id,kind]))[0]:null;
    fail(!id||previous,'Content not found.',404);fail(!previous||Number(b.revision)===previous.revision,'This content changed in another window. Reload before saving.',409);
-   fail(!previous||previous.slug===slug,'Published URL keys cannot be changed.');
-   if(kind==='hero'&&previous){
-    const previousSlide=resolveBundledHeroSlide(json(previous.draft));
-    if(previousSlide.poster===draft.poster)draft.posterSrcSet=previousSlide.posterSrcSet||'';
+   const previousSlide=kind==='hero'&&previous?resolveBundledHeroSlide(json(previous.draft)):null;
+   let nextPosition=1;
+   if(kind==='hero'&&!previous&&b.position===undefined){
+    const [order]=await rows(connection,"SELECT MAX(CAST(JSON_UNQUOTE(JSON_EXTRACT(draft,'$.position')) AS UNSIGNED)) AS last_position FROM cms_managed_content WHERE kind='hero'");
+    nextPosition=Math.min(1000,Number(order.last_position||0)+1);
    }
+   const fields=kind==='hero'?{label:'Hero slide',duration:5,position:nextPosition,...previousSlide,...b}:b;
+   if(previousSlide&&b.src!==undefined&&b.src!==previousSlide.src&&b.startAt===undefined)fields.startAt=0;
+   const draft=managedFields(kind,fields);
+   const slug=text(b.slug??(kind==='hero'?(previous?.slug||'hero-'+randomUUID()):undefined),190,true);
+   fail(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug),'Use lowercase letters, numbers and hyphens in the URL.');
+   fail(!previous||previous.slug===slug,'Published URL keys cannot be changed.');
+   if(previousSlide&&previousSlide.poster===draft.poster)draft.posterSrcSet=previousSlide.posterSrcSet||'';
    const published=action==='publish'?draft:action==='unpublish'?null:previous?.published?json(previous.published):null;
    const revision=(previous?.revision||0)+1;
    if(previous){contentId=id;await rows(connection,'UPDATE cms_managed_content SET draft=?,published=?,revision=?,updated_by=? WHERE id=?',[JSON.stringify(draft),published?JSON.stringify(published):null,revision,req.user.id,id]);}

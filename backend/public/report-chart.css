@@ -1,0 +1,38 @@
+.report-chart-control {
+ display: grid;
+ gap: .4rem;
+ max-width: 22rem;
+ margin-block: .8rem 1rem;
+}
+.report-chart [hidden] { display: none; }
+.report-chart-plot canvas {
+ display: block;
+ width: 100%;
+ height: clamp(230px, 34vw, 330px);
+ touch-action: pan-y;
+}
+.report-chart-plot canvas:focus-visible {
+ outline: 2px solid var(--admin-focus);
+ outline-offset: 2px;
+}
+.report-chart-instructions, .report-chart-benchmark {
+ color: var(--studio-muted);
+ font-size: .875rem;
+ margin: .4rem 0;
+}
+.report-chart-benchmark::before {
+ content: '';
+ display: inline-block;
+ width: 1.5rem;
+ margin-inline-end: .5rem;
+ border-top: 2px dashed currentColor;
+ vertical-align: middle;
+}
+.report-chart-value {
+ margin: .5rem 0 0;
+ font-weight: 600;
+ font-variant-numeric: tabular-nums;
+}
+@media print {
+ .report-chart-control, .report-chart-instructions { display: none; }
+}

@@ -1,0 +1,9 @@
+<details class="panel">
+ <summary><%= heading %></summary>
+ <p><%= description %></p>
+ <form method="post" action="<%= action %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label class="check"><input type="checkbox" name="confirm" value="clear" required>Clear the entries described above</label>
+  <button class="admin-standard-action"><%= heading %></button>
+ </form>
+</details>

@@ -1,6 +1,11 @@
 <%- include('head') %>
 <p class="eyebrow">OPERATIONAL RECORDS</p><h1>Activity log.</h1>
 <p>Search recorded actions across the workspace. Dates and times are UTC. Passwords, private messages and full content bodies are not copied into this log.</p>
+<% if(cleared){ %><p class="notice" role="status">Earlier activity was cleared from this view.</p><% } %>
+<%- include('clear-log',{
+ heading:'Clear activity log',action:'/admin/audit/clear',
+ description:'Clear earlier activity from this view across all filters. Reports and the underlying audit records are retained. This action is recorded in the log.',
+}) %>
 <form method="get" action="/admin/audit" class="filters audit-filters">
 <label>Search<input type="search" name="q" maxlength="100" value="<%= filters.q %>" placeholder="Staff, action, record ID or recorded changes"></label>
 <label>Staff member<select name="actor" aria-label="Staff member"><option value="">All staff and other actors</option><option value="system" <%= filters.actor==='system'?'selected':'' %>>No recorded staff member</option><% staff.forEach(person=>{ %><option value="<%= person.id %>" <%= filters.actor===String(person.id)?'selected':'' %>><%= person.name %><%= person.active?'':' (disabled)' %></option><% }) %></select></label>

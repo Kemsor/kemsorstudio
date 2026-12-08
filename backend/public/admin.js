@@ -243,7 +243,4 @@ for(const button of document.querySelectorAll('[data-image-preview]'))button.add
 for(const img of document.querySelectorAll('[data-image-dimensions]')){const update=()=>{img.closest('.library-card').querySelector('[data-dimensions]').textContent=`${img.naturalWidth} × ${img.naturalHeight} px`;};img.addEventListener('load',update);img.addEventListener('error',()=>{img.closest('.library-card').querySelector('[data-dimensions]').textContent='Image unavailable';});if(img.complete&&img.naturalWidth)update();}
 for(const select of document.querySelectorAll('[data-library-banner]')){const box=select.closest('.blog-banner-fields').querySelector('.library-banner-selection'),img=box.querySelector('[data-selected-banner]');const update=()=>{box.hidden=!select.value;if(select.value)img.src=`/media/${select.value}`;};select.addEventListener('change',update);box.querySelector('[data-selected-preview]').addEventListener('click',()=>previewLibraryImage(img.src,select.selectedOptions[0].textContent));update();}
 
-const reportTypeSelect=document.querySelector('.report-filters select[name="type"]');
-reportTypeSelect?.addEventListener('change',()=>{const form=reportTypeSelect.form;form.elements.status.value='';form.elements.category.value='';form.requestSubmit()});
-
 for(const button of document.querySelectorAll('[data-dismiss-notice]'))button.addEventListener('click',()=>button.closest('.admin-saved-notice').remove());

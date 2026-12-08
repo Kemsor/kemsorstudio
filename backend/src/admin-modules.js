@@ -12,9 +12,8 @@ export const adminModules=[
  ['Publishing','news','News posts','/admin/content?type=news','news',publishing],
  ['Publishing','news_categories','News categories','/admin/news-categories/manage','news',publishing],
  ['Publishing','gallery','Gallery','/admin/gallery','media',administrators],
- ['Publishing','showreels','Kemsor Showreels','/admin/showreels','production',administrators],
- ['Website pages','site_content','Existing page content','/admin/site-content','page',publishing],
- ['Website pages','pages','Manage pages','/admin/pages','page',publishing],
+ ['Website pages','site_content','Website pages','/admin/pages','page',publishing],
+ ['Website pages','pages','Additional page entries','/admin/pages','page',publishing],
  ['Website pages','production','Productions','/admin/content?type=production','production',publishing],
  ['Website pages','press_asset','Press resources','/admin/content?type=press_asset','press_asset',publishing],
  ['Website pages','team','Team profiles','/admin/content?type=team','team',publishing],
@@ -73,12 +72,13 @@ export async function canAccessEnquiry(db,user,id){
  const contact=hasModule(user,'enquiries'),partner=hasModule(user,'partnerships');
  if(contact&&partner)return true;
  if(!contact&&!partner)return false;
- const {where,params}=enquiryListScope({section:partner?'partnerships':'contact'});
- return Boolean((await rows(db,`SELECT id FROM cms_enquiries WHERE id=? AND (${where})`,[id,...params]))[0]);
+ const scopes=(partner?['partnerships']:['contact','artist-studio']).map(section=>enquiryListScope({section}));
+ return Boolean((await rows(db,`SELECT id FROM cms_enquiries WHERE id=? AND (${scopes.map(scope=>`(${scope.where})`).join(' OR ')})`,
+  [id,...scopes.flatMap(scope=>scope.params)]))[0]);
 }
 
 const pathModules={
- 'news-categories':'news_categories','blog-categories':'news_categories',gallery:'gallery',showreels:'showreels',
+ 'news-categories':'news_categories','blog-categories':'news_categories',gallery:'gallery',showreels:'gallery',
  'site-content':'site_content',pages:'pages',news:'news',career:'career',applications:'applications',
  casting:'casting','casting-applications':'casting_applications','casting-application-settings':'casting_settings',
  enquiries:'enquiries',filmdesk:'filmdesk',settings:'settings','news-campaigns':'news_campaigns',
@@ -94,6 +94,7 @@ export async function adminRequestAllowed(db,user,path,query={},body={},method='
  if(root!=='admin')return true;
  if(!section||['login','logout','mfa','profile','permissions','password'].includes(section))return true;
  if(child==='save'&&['content','news','career'].includes(section))return hasContentModule(user,body.type);
+ if(section==='pages'&&recordId!=='sections')return hasModule(user,'site_content')||hasModule(user,'pages');
  if(section==='content'){
   const type=/^\d+$/.test(child)
    ?(await rows(db,'SELECT type FROM cms_entries WHERE id=?',[child]))[0]?.type
@@ -114,7 +115,7 @@ export async function adminRequestAllowed(db,user,path,query={},body={},method='
   return hasModule(user,'report_'+(child==='download.csv'?query.type:child||query.type));
  }
  if(section==='media'){
-  if(['upload','images.json'].includes(child))return ['media','news','gallery','showreels','site_content','pages','production','press_asset','team','media_partner','casting','legal'].some(key=>hasModule(user,key));
+  if(['upload','images.json'].includes(child))return ['media','news','gallery','site_content','pages','production','press_asset','team','media_partner','casting','legal'].some(key=>hasModule(user,key));
   return hasModule(user,'media');
  }
  if(section==='manage')return hasModule(user,child==='legal'?'legal':'site_content');

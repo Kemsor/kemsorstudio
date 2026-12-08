@@ -1,6 +1,6 @@
 import {workflowFields} from './enquiry-options.js';
 import {rows} from './db.js';
-export const closedStatuses={enquiry:['converted','rejected','closed','spam'],application:['rejected']};
+export const closedStatuses={enquiry:['converted','rejected','closed','spam'],application:['accepted','rejected']};
 export function workflowFilters(query,userId,resource){
  const owner=['me','unassigned'].includes(query.owner)?query.owner:'',priority=['low','normal','high','urgent'].includes(query.priority)?query.priority:'',due=['overdue','upcoming','unscheduled'].includes(query.due)?query.due:'';
  const clauses=[],params=[];

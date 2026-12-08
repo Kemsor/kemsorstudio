@@ -1,56 +1,55 @@
 <%- include('head') %>
 <div class="heading-row">
- <h1><%= record.id?'Edit':'Add' %> <%= itemLabel %></h1>
- <a class="button quiet" href="<%= adminPath %>">Back to <%= showreel?'showreels':'gallery' %></a>
+ <h1><%= record.id?'Edit':'Add' %> gallery item</h1>
+ <a class="button quiet" href="<%= adminPath %>">Back to gallery</a>
 </div>
 <% if(error){ %><p class="notice" role="alert"><%= error %></p><% } %>
-<form method="post" action="<%= adminPath %>/save" class="panel" <%- showreel?'':'data-gallery-editor' %>>
+<form method="post" action="<%= adminPath %>/save" class="panel" data-gallery-editor>
  <input type="hidden" name="_csrf" value="<%= csrf %>">
  <% if(record.id){ %><input type="hidden" name="id" value="<%= record.id %>"><input type="hidden" name="revision" value="<%= record.revision %>"><% } %>
  <div class="field-grid">
-  <label>Title <% if(showreel){ %><span class="muted">(optional)</span><% } %><input name="title" value="<%= record.title||'' %>" maxlength="200"<% if(!showreel){ %> required<% } %> placeholder="Enter the gallery item title"></label>
-  <% if(!showreel){ %><label>Gallery date<input type="date" name="item_date" value="<%= record.item_date %>" required></label><% } %>
+  <label>Title<input name="title" value="<%= record.title||'' %>" maxlength="200" placeholder="Enter the gallery item title"></label>
+  <label>Category<select name="category_id">
+   <option value="">Uncategorized</option>
+   <% categories.forEach(category=>{ %><option value="<%= category.id %>" data-showreel="<%= category.slug===showreelCategory %>" <%= String(record.category_id)===String(category.id)?'selected':'' %>><%= category.name %></option><% }); %>
+  </select></label>
+  <label>Gallery date<input type="date" name="item_date" value="<%= record.item_date %>" required></label>
   <label class="wide">Short description <span class="muted">(optional)</span><textarea name="description" maxlength="600" rows="3" placeholder="Write a short description"><%= record.description||'' %></textarea></label>
-  <% if(!showreel){ %><label class="wide">Destination URL <span class="muted">(optional for uploads)</span><input name="destination" inputmode="url" maxlength="1500" value="<%= record.destination||'' %>" placeholder="e.g. /gallery/ or https://example.com/">
-   <small>Clicking a linked photo opens this URL. For a video, the View button opens this URL or the uploaded MP4.</small>
-  </label><% } %>
+  <label class="wide">Destination URL <span class="muted">(optional for uploads)</span><input name="destination" inputmode="url" maxlength="1500" value="<%= record.destination||'' %>" placeholder="e.g. /gallery/ or https://example.com/">
+   <small>Clicking a linked photo opens this URL. For a video, the View button opens this URL or the uploaded MP4. KEMSOR Showreel accepts uploaded videos or direct MP4 links.</small>
+  </label>
  </div>
  <fieldset>
-  <legend><%= showreel?'Showreel media':'Gallery media' %></legend>
-  <% if(!showreel){ %>
+  <legend>Gallery media</legend>
   <label>Media type<select name="kind" required><option value="photo" <%= record.kind==='photo'?'selected':'' %>>Photo</option><option value="video" <%= record.kind==='video'?'selected':'' %>>Video</option></select></label>
-  <% } %>
-  <% if(showreel){ %><%- include('gallery-video-field') %><% } %>
-  <% if(!showreel){ %><details data-gallery-thumbnail hidden><summary>Video thumbnail (optional)</summary></details><% } %>
-  <% if(showreel){ %><details><summary>Poster image (optional)</summary><% } %>
+  <details data-gallery-thumbnail hidden><summary>Video thumbnail (optional)</summary></details>
   <div data-gallery-image>
-  <label><span data-gallery-image-label><%= showreel?'Poster image':'Photo or video thumbnail' %></span>
+  <label><span data-gallery-image-label>Photo or video thumbnail</span>
    <select name="image_id" data-keep-image-select>
     <option value="">Choose a library image</option>
     <% media.filter(asset=>asset.mime.startsWith('image/')).forEach(asset=>{ %>
      <option value="<%= asset.id %>" <%= String(record.image_id)===String(asset.id)?'selected':'' %>><%= asset.original_name %><%= asset.alt?' · '+asset.alt:'' %></option>
     <% }) %>
    </select>
-   <small data-gallery-image-help><%= showreel?'This image is shown before playback.':'A photo needs an image. Video thumbnails are optional.' %></small>
+   <small data-gallery-image-help>A photo needs an image. Video thumbnails are optional.</small>
   </label>
   </div>
-  <% if(showreel){ %></details><% } %>
-  <% if(!showreel){ %><%- include('gallery-video-field') %><% } %>
+  <%- include('gallery-video-field') %>
  </fieldset>
- <div class="form-actions"><button type="submit" class="admin-save"><%= record.id?'Save changes':showreel?'Publish showreel':'Publish item' %></button></div>
+ <div class="form-actions"><button type="submit" class="admin-save"><%= record.id?'Save changes':'Publish item' %></button></div>
 </form>
 <% if(record.id){ %>
  <section class="panel">
   <h2>Visibility</h2>
-  <p><%= record.status==='archived'?'Archived. This item is visible to admins only.':showreel?'Published on the public showreel page.':'Published in the public gallery.' %></p>
+  <p><%= record.status==='archived'?'Archived. This item is visible to admins only.':'Published in the public gallery.' %></p>
   <form method="post" action="<%= adminPath %>/<%= record.id %>/<%= record.status==='archived'?'restore':'archive' %>">
    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="revision" value="<%= record.revision %>">
-   <button type="submit"><%= record.status==='archived'?showreel?'Restore showreel':'Restore to gallery':showreel?'Archive showreel':'Archive item' %></button>
+   <button type="submit"><%= record.status==='archived'?'Restore to gallery':'Archive item' %></button>
   </form>
  </section>
  <section class="panel danger">
-  <h2>Delete <%= itemLabel %></h2>
-  <p>Deleting permanently removes the <%= itemLabel %>. Its files stay in the media library.</p>
+  <h2>Delete gallery item</h2>
+  <p>Deleting permanently removes the gallery item. Its files stay in the media library.</p>
   <form method="post" action="<%= adminPath %>/<%= record.id %>/delete">
    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="revision" value="<%= record.revision %>">
    <label class="check"><input type="checkbox" name="confirm" value="delete" required> Confirm permanent deletion</label>
@@ -58,5 +57,5 @@
   </form>
  </section>
 <% } %>
-<% if(!showreel){ %><script src="/gallery-edit.js?v=3" defer></script><% } %>
+<script src="/gallery-edit.js?v=4" defer></script>
 <%- include('foot') %>

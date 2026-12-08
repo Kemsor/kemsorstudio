@@ -1,4 +1,5 @@
-import {fetchShowreels,legacyShowreels,showreelClip} from './showreels';
+import {fetchShowreels} from './showreels';
+import {showreelGalleryHref} from '../../shared/gallery-categories.js';
 import {useCookieConsent} from './CookieConsent';
 import {cmsText,cmsData,getSiteModule} from './siteContent';
 import {CmsEntries,useCms} from './CmsContent';
@@ -28,13 +29,14 @@ const formats=cmsData(()=>([cmsText("HomePage","e4ede886581bdc0e","WEB SERIES & 
 function StudioClipRail({paused,reduced}){
  const {preferences,openPreferences}=useCookieConsent();
  const showreel=getSiteModule('videos',{});
- const [showreels,setShowreels]=useState(null);
+ const [clips,setClips]=useState([]);
+ const [reelsStatus,setReelsStatus]=useState('loading');
  useEffect(()=>{
   const controller=new AbortController();
-  fetchShowreels({latest:'1'},controller.signal).then(setShowreels).catch(()=>{});
+  fetchShowreels(controller.signal).then(clips=>{setClips(clips);setReelsStatus('ready');})
+   .catch(()=>{if(!controller.signal.aborted)setReelsStatus('error');});
   return()=>controller.abort();
  },[]);
- const clips=showreels?.configured?showreels.items.map(showreelClip):legacyShowreels();
  const clipSignature=clips.map(clip=>clip.id+clip.src).join('|'),loop=clips.length>1;
  const panels=loop?[...clips,...clips,...clips]:clips;
  const external=clip=>new URL(clip.src,location.origin).origin!==location.origin;
@@ -110,12 +112,12 @@ function StudioClipRail({paused,reduced}){
    onPointerDown={noteInteraction} onWheel={noteInteraction}
    onFocusCapture={event=>{if(event.target.matches(':focus-visible'))setFocusPaused(true);}}
    onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocusPaused(false);}}>
-   <div className="showreel-gallery-head"><div><span>{showreel['showreel.eyebrow']||cmsText("HomePage","36d6762f01807930","SHOWREEL")}</span><MotionHeading as="h2" id="showreel-title">{showreel['showreel.title']||<>{cmsText("HomePage","6223a66561407607","Kemsor ")}<span className="heading-accent">{cmsText("HomePage","da44fb72cab10d28","showreel")}</span></>}</MotionHeading></div><a className="showreel-all-link" href="/showreel/">View all showreels <Arrow/></a></div>
+   <div className="showreel-gallery-head"><div><span>{showreel['showreel.eyebrow']||cmsText("HomePage","36d6762f01807930","SHOWREEL")}</span><MotionHeading as="h2" id="showreel-title">{showreel['showreel.title']||<>{cmsText("HomePage","6223a66561407607","Kemsor ")}<span className="heading-accent">{cmsText("HomePage","da44fb72cab10d28","showreel")}</span></>}</MotionHeading></div><a className="showreel-all-link" href={import.meta.env.BASE_URL+showreelGalleryHref.slice(1)}>View all showreels <Arrow/></a></div>
    {clips.length>0 && <div className="showreel-carousel-toolbar"><div className="showreel-progress" role="progressbar" aria-label="Showreel browsing progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(railState.progress*100)}><span style={{width:`${railState.progress*100}%`}}/></div><div className="compact-rail-controls" role="group" aria-label="Navigate showreel">
 
     <button type="button" onClick={()=>move(-1)} disabled={!loop} aria-label="Previous showreel films"><SiteIcon name="arrow-left" size={22}/></button><button type="button" onClick={()=>move(1)} disabled={!loop} aria-label="Next showreel films"><SiteIcon name="arrow" size={22}/></button>
    </div></div>}
-   {clips.length===0 && <p className="showreel-empty">No showreel clips are currently published.</p>}
+   {clips.length===0 && <p className="showreel-empty">{reelsStatus==='loading'?'Loading showreels…':reelsStatus==='error'?'Showreels are temporarily unavailable.':'No showreel clips are currently published.'}</p>}
    <div className="showreel-viewport" ref={viewport} role="region" aria-roledescription="carousel" tabIndex={clips.length?0:undefined} hidden={!clips.length} onKeyDown={event=>{
     if(event.target!==event.currentTarget)return;
     if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();move(event.key==='ArrowRight'?1:-1);}

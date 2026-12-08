@@ -80,7 +80,6 @@ const memberAccess=(name,type)=>lazy(()=>import('./pages/TalentPages').then(modu
 const routes={
  'person-detail':lazy(()=>import('./pages/ProductionPersonPage')),
  'production-detail':lazy(()=>import('./pages/ProductionDetailPage')),
- showreel:lazy(()=>import('./pages/ShowreelPage')),
  gallery:lazy(()=>import('./pages/GalleryPage')),
  'news-article':lazy(()=>import('./pages/NewsPage').then(module=>({default:module.NewsArticlePage}))),
  'sitemap':lazy(()=>import('./pages/SitemapPage')),
@@ -104,6 +103,7 @@ const routes={
  'script-to-production':lazy(()=>import('./pages/ProductionTool')),
 
  'post-production':lazy(()=>import('./pages/PostProductionPage')),
+ 'artist-studio-enquiry':lazy(()=>import('./pages/ArtistStudioEnquiryPage')),
  'artist-digital-media-studio':lazy(()=>import('./pages/ArtistMediaStudioPage')),
  release:lazy(()=>import('./pages/ReleaseOverviewPage')),
  'distribution-release':lazy(()=>import('./pages/DistributionReleasePage')),
@@ -177,7 +177,7 @@ function App({ entryPage }) {
  const addFaq = faqPage && !pagesWithAuthoredFaqs.includes(faqPage) && getSiteModule(`faq:${faqPage}`,{}).items?.length;
  const Page=entryPage||routes[page];
  const reduced=useReducedMotion();
- const [opening,setOpening]=useState(()=>!dedicatedEntries.has(page) && !new URLSearchParams(location.search).has('admin_preview') && shouldShowOpening());
+ const [opening,setOpening]=useState(()=>!dedicatedEntries.has(page) && page!=='artist-studio-enquiry' && !new URLSearchParams(location.search).has('admin_preview') && shouldShowOpening());
  const [ready,setReady]=useState(false);
  const [switching,setSwitching]=useState(false);
  const onReady=useCallback(()=>setReady(true),[]);

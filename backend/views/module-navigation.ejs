@@ -1,14 +1,16 @@
-<% const allowedModules=adminModules.filter(module=>hasModule(user,module.key)); %>
+<% const allowedModules=adminModules.filter(module=>module.key!=='pages'&&(module.key!=='site_content'||user.role==='admin')&&hasModule(user,module.key)); %>
 <% for(const group of new Set(allowedModules.map(module=>module.group))){ %>
  <p class="nav-label"><%= group %></p>
  <% for(const module of allowedModules.filter(module=>module.group===group)){
   const [path,query]=module.href.split('?');
-  const active=module.key==='partnerships'?currentPath===path&&typeof enquirySection!=='undefined'&&enquirySection==='partnerships':
-   module.key==='enquiries'?currentPath===path&&(typeof enquirySection==='undefined'||enquirySection!=='partnerships'):
+  const active=module.key==='site_content'?['/admin/pages','/admin/site-content','/admin/manage/hero'].some(root=>currentPath===root||currentPath.startsWith(root+'/')):
+   module.key==='partnerships'?currentPath===path&&typeof enquirySection!=='undefined'&&enquirySection==='partnerships':
+   module.key==='enquiries'?currentPath===path&&(typeof enquirySection==='undefined'||!['partnerships','artist-studio'].includes(enquirySection)):
    query?currentPath===path&&currentType===new URLSearchParams(query).get('type'):
    currentPath===path||(path!=='/admin'&&currentPath.startsWith(path+'/'));
  %>
   <a href="<%= module.href %>" <%- active?'aria-current="page"':'' %>><%- include('icon',{name:module.icon}) %><%= module.label %></a>
+  <% if(module.key==='enquiries'){ %><a href="/admin/enquiries?section=artist-studio" <%- (currentPath===path||currentPath.startsWith(path+'/'))&&typeof enquirySection!=='undefined'&&enquirySection==='artist-studio'?'aria-current="page"':'' %>><%- include('icon',{name:'enquiries'}) %>Artist Studio enquiries</a><% } %>
   <% if(module.key==='talent'){ %><a href="/admin/talent?role=artist">Artists &amp; crew</a><a href="/admin/talent?role=hirer">Directors &amp; producers</a><% } %>
  <% } %>
 <% } %>

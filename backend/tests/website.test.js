@@ -30,6 +30,10 @@ test('Unified hosting serves website pages while preserving API and admin routes
    await request(app).head(route).expect(301).expect('Location','/capabilities/');
   }
   await request(app).get('/shoot-in-uttarakhand/').expect(200,'<h1>Shoot in Uttarakhand</h1>');
+  for(const route of ['/showreel','/showreel/','/showreel/index.html']){
+   await request(app).get(route+'?ref=footer').expect(301).expect('Location','/gallery/?ref=footer&category=kemsor-showreel');
+   await request(app).head(route).expect(301).expect('Location','/gallery/?category=kemsor-showreel');
+  }
   for(const route of ['/india-production-services','/india-production-services/','/india-production-services/index.html']){
    await request(app).get(route+'?ref=footer').expect(301).expect('Location','/shoot-in-uttarakhand/?ref=footer');
    await request(app).head(route).expect(301).expect('Location','/shoot-in-uttarakhand/');

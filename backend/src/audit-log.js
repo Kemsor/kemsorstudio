@@ -1,5 +1,6 @@
 import {Router} from 'express';
 import {rows,json} from './db.js';
+import {clearAdminLog} from './log-visibility.js';
 import {tableView} from './admin-tables.js';
 import {activityTarget,describeActivity} from './dashboard-presentation.js';
 
@@ -31,24 +32,37 @@ export function auditChangeRows(details){
 }
 export function auditLogRouter(db){
  const router=Router();
- router.get('/admin/audit',async(req,res)=>{
+ router.use('/admin/audit',(req,res,next)=>{
   if(req.user?.role!=='admin')throw Object.assign(new Error('Administrator access required.'),{status:403});
+  next();
+ });
+ router.post('/admin/audit/clear',async(req,res)=>{
+  fail(req.body.confirm==='clear','Confirm clearing the activity log.');
+  await clearAdminLog(db,req.user,'activity');
+  res.redirect(303,'/admin/audit?cleared=1');
+ });
+ router.get('/admin/audit',async(req,res)=>{
   const {filters,where,values}=auditFilters(req.query),join='FROM cms_audit a LEFT JOIN cms_users u ON u.id=a.user_id';
-  const total=Number((await rows(db,`SELECT COUNT(*) AS total ${join} ${where}`,values))[0].total);
+  const visibleWhere=where?`${where} AND a.log_cleared_at IS NULL`:'WHERE a.log_cleared_at IS NULL';
+  const total=Number((await rows(db,`SELECT COUNT(*) AS total ${join} ${visibleWhere}`,values))[0].total);
   const table=tableView(req,total,{time:'a.id'},'time',filters);
   const [records,staff,actions,modules]=await Promise.all([
-   rows(db,`SELECT a.*,u.name ${join} ${where} ORDER BY a.id DESC LIMIT ? OFFSET ?`,[...values,table.limit,table.offset]),
+   rows(db,`SELECT a.*,u.name ${join} ${visibleWhere} ORDER BY a.id DESC LIMIT ? OFFSET ?`,[...values,table.limit,table.offset]),
    rows(db,'SELECT id,name,active FROM cms_users ORDER BY name,id'),
-   rows(db,'SELECT DISTINCT action FROM cms_audit ORDER BY action'),rows(db,'SELECT DISTINCT target_type FROM cms_audit ORDER BY target_type'),
+   rows(db,'SELECT DISTINCT action FROM cms_audit WHERE log_cleared_at IS NULL ORDER BY action'),rows(db,'SELECT DISTINCT target_type FROM cms_audit WHERE log_cleared_at IS NULL ORDER BY target_type'),
   ]);
   const events=records.map(event=>{
    const target=activityTarget(event,req.user),presented=describeActivity(event,req.user,target);
    // Missing actors are explicit; older records do not establish whether a deleted user or automation acted.
    if(event.action.startsWith('access_'))presented.actionLabel='Changed staff access';
+   if(event.action==='clear_log'){
+    presented.actionLabel='Cleared log view';
+    presented.recordTitle=event.target_type==='activity'?'Activity log':'Email delivery log';
+   }
    presented.actor=event.name||(event.user_id?'Former staff member':'System / member / unavailable');
    if(presented.href==='/admin/audit')presented.href=null;
    return {...presented,changes:auditChangeRows(event.details),hasChangeDetails:event.details!==null,historyUrl:event.target_type==='content'&&!/^delete/.test(event.action)&&/^\d+$/.test(event.target_id)?`/admin/content/${event.target_id}/revisions`:null};
   });
-  res.render('audit',{events,filters,table,staff,actions:actions.map(row=>row.action),modules:modules.map(row=>row.target_type),title:'Activity log | Kemsor CMS'});
+  res.render('audit',{events,filters,table,staff,actions:actions.map(row=>row.action),modules:modules.map(row=>row.target_type),cleared:req.query.cleared==='1',title:'Activity log | Kemsor CMS'});
  });return router;
 }

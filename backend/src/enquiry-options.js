@@ -1,18 +1,26 @@
 import categories from '../../shared/enquiry-categories.json' with {type:'json'};
+import {partnershipOnlyCategories} from '../../shared/partnership-enquiry.js';
 export {categories};
 export const statuses=['new','assigned','in_review','information_required','contacted','meeting_scheduled','qualified','accepted','converted','rejected','closed','spam'];
 export const followUpStatuses=['assigned','in_review','information_required','contacted','meeting_scheduled','qualified','accepted'];
-const partnershipCategories=['partnerships','brand','distribution','financing','partner_registration'];
 // Shared by the list and CSV export so dashboard links and exports show the same scope.
 export function enquiryListScope(query){
- const section=['all','other','partnerships'].includes(query.section)?query.section:'contact';
+ const section=['all','other','partnerships','artist-studio'].includes(query.section)?query.section:'contact';
  const state=[...statuses,'follow_up'].includes(query.status)?query.status:'';
  const contact="COALESCE(source,'') REGEXP '(^|/)contact(/index[.]html|/)?([?].*)?$'";
- const partnership=`(category IN (${partnershipCategories.map(()=>'?').join(',')})
+ const partnership=`(partnership_form=1 OR category IN (${partnershipOnlyCategories.map(()=>'?').join(',')})
   OR COALESCE(source,'') REGEXP '(^|/)partner-with-us(/index[.]html|/)?([?].*)?$'
   OR (${contact} AND COALESCE(source,'') REGEXP '[?&](via=partnership|partner=(filmmakers|studios|co-producers|international-productions))(&|$)'))`;
- const scopes={all:'1=1',contact,other:`NOT (${contact})`,partnerships:partnership};
- const scopeParams=section==='partnerships'?partnershipCategories:[];
+ const artistStudio=`(artist_studio_form=1 OR (category='creative' AND subject='Artist & Digital Media Studio'
+  AND COALESCE(source,'') REGEXP '(^|/)artist-digital-media-studio(/index[.]html|/)?([?].*)?$'))`;
+ const scopes={
+  all:'1=1',
+  contact:`(${contact}) AND NOT ${partnership} AND NOT ${artistStudio}`,
+  other:`NOT (${contact}) AND NOT ${partnership} AND NOT ${artistStudio}`,
+  partnerships:`${partnership} AND NOT ${artistStudio}`,
+  'artist-studio':artistStudio,
+ };
+ const scopeParams=['all','artist-studio'].includes(section)?[]:partnershipOnlyCategories;
  const condition=state==='follow_up'?`status IN (${followUpStatuses.map(()=>'?').join(',')})`:'(?="" OR status=?)';
  return {section,state,where:`${scopes[section]} AND ${condition}`,params:[...scopeParams,...(state==='follow_up'?followUpStatuses:[state,state])]};
 }

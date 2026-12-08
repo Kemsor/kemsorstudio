@@ -1,5 +1,6 @@
 import careerOptions from '../../shared/career-editor-options.json' with {type:'json'};
 export {careerOptions};
+export const careerApplicationStates=['new','reviewing','shortlisted','accepted','rejected','on_hold'];
 const fail=message=>{throw Object.assign(new Error(message),{status:422});};
 const key=value=>value.toLowerCase().replace(/[^a-z]/g,'');
 export function careerFields(body,previous={}){
