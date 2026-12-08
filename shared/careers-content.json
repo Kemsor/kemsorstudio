@@ -1,24 +1,6 @@
 {
   "title": "Make films with us",
   "intro": "We produce feature films, series, documentaries and shorts across India. Writers, producers, crew and post teams work side by side here, from the first draft to release day. If you care about the craft, there is a place for you.",
-  "reasons": [
-    [
-      "You see the whole story",
-      "Our projects go from development to release in-house, so your work actually reaches the screen."
-    ],
-    [
-      "You learn from every department",
-      "Development, finance, production, post and distribution share one roof and talk every day."
-    ],
-    [
-      "Projects of every size",
-      "Features, series, documentaries and short films, in several languages and locations."
-    ],
-    [
-      "Room to grow",
-      "We hire for talent and attitude, then hand people bigger responsibilities as they earn them."
-    ]
-  ],
   "teams": [
     [
       "Development and Writing",
@@ -47,24 +29,6 @@
     [
       "Studio Operations",
       "HR, administration, IT and technology."
-    ]
-  ],
-  "hiring": [
-    [
-      "Review",
-      "A real person reads every application. We reply within 15 working days."
-    ],
-    [
-      "Conversation",
-      "Shortlisted people meet the team, in person or online."
-    ],
-    [
-      "Your work",
-      "For creative and technical roles we look at your portfolio or set a short task."
-    ],
-    [
-      "Offer",
-      "If it is a match, you get a written offer from KEMSOR Studios."
     ]
   ]
 }

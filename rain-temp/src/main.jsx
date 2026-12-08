@@ -134,6 +134,7 @@ const routes={
  legal:lazy(()=>import('./pages/LegalPage')),
  'career-application':lazy(()=>import('./pages/CareersPage').then(module=>({default:module.CareerApplicationPage}))),
  careers:lazy(()=>import('./pages/CareersPage').then(module=>({default:module.CareersPage}))),
+ internships:lazy(()=>import('./pages/CareersPage').then(module=>({default:module.InternshipsPage}))),
 };
 const dedicatedEntries = new Set(['home', 'contact']);
 function shouldShowOpening() {

@@ -61,21 +61,14 @@ html body #top.creative-site #main#main.inner-page .story-script-page #two-tests
  position: relative;
  overflow: visible;
  padding: 44px clamp(18px, 2vw, 30px) 26px !important;
- border: 1px solid #c7a46d !important;
+ border: 1px solid #cbb08a !important;
  border-radius: 18px;
- background: var(--read-surface, #fff) !important;
+ background: #e8d5b6 !important;
  transition: background-color 180ms ease, box-shadow 180ms ease;
 }
 
-#two-tests .story-reads > article:first-child {
- --read-surface: #302319;
- --read-hover: #422e20;
- --read-ink: #fff7e9;
- --read-check: #e5bf76;
-}
-
 html body #top.creative-site #main#main.inner-page .story-script-page #two-tests .story-reads > article :is(h3, p:not(.story-small), li) {
- color: var(--read-ink, #30251a) !important;
+ color: #30251a !important;
  -webkit-text-fill-color: currentColor !important;
 }
 
@@ -111,11 +104,11 @@ html body #top.creative-site #main#main.inner-page .story-script-page #two-tests
 #two-tests .story-reads li .site-icon {
  flex: 0 0 16px;
  margin-top: 3px;
- color: var(--read-check, #89632d);
+ color: #89632d;
 }
 
 html body #top.creative-site #main#main.inner-page .story-script-page #two-tests .story-reads > article:hover {
- background: var(--read-hover, #faf6ef) !important;
+ background: #edddc2 !important;
  box-shadow: 0 8px 24px #57351f16;
 }
 

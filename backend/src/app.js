@@ -48,7 +48,8 @@ import {workflowFilters,followUpOrder,followUpState,workflowReturn,workflowRecor
 import {clearAdminLog} from './log-visibility.js';
 import {auditLogRouter,contentAuditDetails} from './audit-log.js';
 import {publishingCategoriesRouter,categoryChoices,categoryMetadata,lockCategorySelection} from './publishing-categories.js';
-import {careerOptions,careerFields,careerApplicationSections} from './career-fields.js';
+import {isInternshipOpportunity} from '../../shared/career-opportunities.js';
+import {careerOptions,careerFields,careerApplicationSections,internshipRoleCondition} from './career-fields.js';
 import {accountDeletionRouter} from './account-deletion.js';
 import { adminIcon } from './icons.js';
 import {adminModules,adminRequestAllowed,canManageModuleAccount,filterAdminNotifications,hasModule,selectedModules} from './admin-modules.js';
@@ -214,12 +215,13 @@ export function createApp(db, options={}) {
     const state=['draft','published','archived'].includes(req.query.status) ? req.query.status : '';
     const search=text(req.query.q,100,'Search');
     const pageFilter=type==='page' && contentPageKeys.includes(req.query.page)?req.query.page:'';
-    const where='WHERE type NOT IN ("legal","blog","press_coverage") AND ((?="all" AND type<>"home") OR type=?) AND (?="" OR status=?) AND title LIKE ? AND (?="" OR JSON_UNQUOTE(JSON_EXTRACT(metadata,"$.page"))=?)';
+    const internshipSection=type==='career'&&req.query.section==='internship';
+    const where='WHERE type NOT IN ("legal","blog","press_coverage") AND ((?="all" AND type<>"home") OR type=?) AND (?="" OR status=?) AND title LIKE ? AND (?="" OR JSON_UNQUOTE(JSON_EXTRACT(metadata,"$.page"))=?)'+(type==='career'?` AND ${internshipSection?'':'NOT '}(${internshipRoleCondition})`:'');
     const params=[type,type,state,state,`%${search}%`,pageFilter,pageFilter];
     const total=Number((await rows(db,`SELECT COUNT(*) AS total FROM cms_entries ${where}`,params))[0].total);
-    const table=tableView(req,total,{title:'title',status:'status',updated:'updated_at'},'updated',{type,status:state,q:search,page:pageFilter});
+    const table=tableView(req,total,{title:'title',status:'status',updated:'updated_at'},'updated',{type,status:state,q:search,page:pageFilter,section:internshipSection?'internship':''});
     const entries=await rows(db,`SELECT id,type,title,slug,status,revision,updated_at FROM cms_entries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
-    res.render('content',{entries,type,state,search,pageFilter,table,homepageSections});
+    res.render('content',{entries,type,state,search,pageFilter,table,homepageSections,internshipSection});
   });
   app.use('/admin/content',editor,async(req,res,next)=>{
     const contentId=req.path.match(/^\/(\d+)(?:\/|$)/)?.[1];
@@ -232,7 +234,7 @@ export function createApp(db, options={}) {
   });
   app.use(contentRevisionsRouter(db));
   app.use(publishingCategoriesRouter(db));
-  app.get('/admin/content/new',editor,(req,res,next)=>{if(req.query.type==='blog')return res.redirect('/admin/content/new?type=news');if(req.query.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);return res.redirect('/admin/manage/legal');}next();},async(req,res)=>res.render(req.query.type==='news'?'news-edit':req.query.type==='career'?'career-edit':'edit',{blogCategories:req.query.type==='news'?await categoryChoices(db,req.query.type):[],entry:{type:Object.hasOwn(types,req.query.type)?req.query.type:'news',status:req.query.type==='production'&&req.user.role==='admin'?'published':'draft',metadata:{page:req.query.type==='page'&&contentPageKeys.includes(req.query.page)?req.query.page:'',board_member:req.query.type==='team'&&req.query.board==='1'}},media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')}));
+  app.get('/admin/content/new',editor,(req,res,next)=>{if(req.query.type==='blog')return res.redirect('/admin/content/new?type=news');if(req.query.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);return res.redirect('/admin/manage/legal');}next();},async(req,res)=>res.render(req.query.type==='news'?'news-edit':req.query.type==='career'?'career-edit':'edit',{blogCategories:req.query.type==='news'?await categoryChoices(db,req.query.type):[],entry:{type:Object.hasOwn(types,req.query.type)?req.query.type:'news',status:req.query.type==='production'&&req.user.role==='admin'?'published':'draft',metadata:{role:req.query.type==='career'&&req.query.section==='internship'?'Internship':undefined,page:req.query.type==='page'&&contentPageKeys.includes(req.query.page)?req.query.page:'',board_member:req.query.type==='team'&&req.query.board==='1'}},media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')}));
   app.get('/admin/content/:id/preview',editor,async(req,res)=>{
     const entry=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[req.params.id]))[0];ensure(entry,'Content not found.',404);entry.metadata=json(entry.metadata);
     if(entry.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);const managed=(await rows(db,"SELECT id FROM cms_managed_content WHERE kind='legal' AND slug=?",[entry.slug]))[0];return res.redirect(managed?`/admin/manage/legal/${managed.id}${req.path.endsWith('/preview')?'/preview':''}`:'/admin/manage/legal');}
@@ -290,7 +292,7 @@ export function createApp(db, options={}) {
       ensure(!website||website.startsWith('https://'),'Use a complete HTTPS address for the partner website.');
       metadata.website_url=website;
     }
-    if(type==='career')Object.assign(metadata,careerFields(b,previousEntry?json(previousEntry.metadata):{}));
+    if(type==='career')Object.assign(metadata,careerFields(b.section==='internship'?{...b,role:'Internship'}:b,previousMetadata));
     if(type==='news'){
       for(const key of ['seo_title','seo_description'])if(!Object.hasOwn(b,key))metadata[key]=previousMetadata[key]||'';
       Object.assign(metadata,await categoryMetadata(db,type,b,previousEntry));
@@ -397,7 +399,8 @@ export function createApp(db, options={}) {
         const section=productionSection==='basics'?'':`&section=${productionSection}`;
         return res.redirect(`/admin/content/${contentId}?saved=1${section}`);
       }
-      res.redirect(`/admin/content?type=${type}&saved=1`);
+      const internshipQuery=type==='career'&&isInternshipOpportunity({metadata})?'&section=internship':'';
+      res.redirect(`/admin/content?type=${type}${internshipQuery}&saved=1`);
     }catch(error){if(uploaded&&!contentSaved)await unlink(path.join(root,'storage/uploads',uploaded.filename)).catch(()=>{});throw error;}
   });
 

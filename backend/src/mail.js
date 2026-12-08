@@ -10,7 +10,8 @@ const mailProvider=env=>env.EMAIL_TRANSPORT || (env.NODE_ENV==='production'?'god
 
 export function receipt(kind, id, name, details={}) {
   const reference=`${kind==='application'?'APP':'KEM'}-${String(id).padStart(6,'0')}`;
-  const subject=kind==='application'?'We received your application':'We received your enquiry';
+  const internship=kind==='application'&&details.applicationType==='internship';
+  const subject=kind==='application'?(internship?'We received your internship application':'We received your application'):'We received your enquiry';
   const message=kind==='application'
     ? 'Thank you for your interest in working with Kemsor. We have received your application. Our team will review it and contact you if your profile matches the opportunity.'
     : 'Thank you for contacting Kemsor. We have received your enquiry. Our team will review your message and get back to you.';
@@ -22,7 +23,8 @@ export function receipt(kind, id, name, details={}) {
     details.whatsapp&&`WhatsApp number: ${details.whatsapp}`,
     '\n'
   ].filter(Boolean).join('\n'):'';
-  return {reference,subject:`${subject}${category?` — ${category}`:''} | ${reference}`,body:`Hello ${name},\n\n${message}\n\n${enquiryDetails}Your reference: ${reference}\n\nKemsor Studios`};
+  const opportunity=kind==='application'&&details.opportunity?`Opportunity: ${details.opportunity}\n\n`:'';
+  return {reference,subject:`${subject}${category?` — ${category}`:''} | ${reference}`,body:`Hello ${name},\n\n${message}\n\n${opportunity}${enquiryDetails}Your reference: ${reference}\n\nKemsor Studios`};
 }
 
 // Save the form and its receipt together. SMTP is deliberately outside this transaction.

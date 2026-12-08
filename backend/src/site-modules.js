@@ -108,7 +108,7 @@ moduleSections.set('navigation',new Map([
 ]));
 const careerFields=[];
 function flatten(value,path=[]){if(typeof value==='string'){if(path[0]==='teams'&&path.at(-1)==='0')return;careerFields.push({key:path.join('.'),label:path.join(' / '),type:'text',default:value});}else for(const [key,item]of Object.entries(value))flatten(item,[...path,key]);}
-flatten(careers);modules.set('careers-copy',{label:'Careers introduction & hiring process',area:'Existing page copy',fields:careerFields});
+flatten(careers);modules.set('careers-copy',{label:'Careers page copy',area:'Existing page copy',fields:careerFields});
 const leadershipFields=[];
 function leadershipControls(value,path=[]){if(typeof value==='string'){const key=path.join('.');const label=path[0]==='paragraphs'?`Biography paragraph ${Number(path[1])+1}`:path[0]==='screenWork'?`Screen credit ${Number(path[1])+1}`:path[0]==='honours'?`Honour ${Number(path[1])+1}`:({pageTitle:'Page title',eyebrow:'Section heading',name:'Name',role:'Role',portrait:'Portrait image',portraitAlt:'Portrait description',tagline:'Introduction',quote:'Founder quote',workHeading:'Screen work heading',honoursHeading:'Honours heading'}[key]||key);leadershipFields.push({key,label,type:key==='portrait'?'image':'text',default:value});}else for(const [key,item]of Object.entries(value))leadershipControls(item,[...path,key]);}
 leadershipControls(leadership);modules.set('leadership',{label:'Leadership · Dev Raturi',area:'Studio pages',fields:leadershipFields});
@@ -139,14 +139,15 @@ const pageRegistry=new Map([
  ['home',{key:'home',label:'Homepage'}],
  ...editableInnerPages.map(page=>[page.key,page]),
 ]);
-for(const page of sitePages.filter(page=>page.indexable)){
+for(const page of sitePages){
  if(!pageRegistry.has(page.key))pageRegistry.set(page.key,page);
+ const defaults=pageInfo[page.key==='press-media'?'news':page.key];
  modules.set(`seo:${page.key}`,{
   label:`${pageRegistry.get(page.key).label} · SEO metadata`,
   area:'SEO metadata',href:page.href,
   fields:[
-   {key:'title',label:'Meta title',type:'text',default:'',maxLength:200,placeholder:pageInfo[page.key].title},
-   {key:'description',label:'Meta description',type:'text',default:'',maxLength:300,placeholder:pageInfo[page.key].description},
+   {key:'title',label:'Meta title',type:'text',default:'',maxLength:200,placeholder:defaults.title},
+   {key:'description',label:'Meta description',type:'text',default:'',maxLength:300,placeholder:defaults.description},
   ],
  });
 }
@@ -166,6 +167,9 @@ export function pageEditors(page,role,hasExistingFaq=false){
   }
   if(modules.has('faq:'+page)&&(faqDefaults[page]?.length||hasExistingFaq)){
    sections.push({label:'FAQs',href:editUrl('faq:'+page)});
+  }
+  if(modules.has('seo:'+page)){
+   sections.push({label:'Meta title & description',href:editUrl('seo:'+page)});
   }
  }
  return {module:{...entry,href:pageHref(page)},sections};

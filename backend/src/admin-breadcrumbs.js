@@ -1,3 +1,4 @@
+import {isInternshipOpportunity} from '../../shared/career-opportunities.js';
 import {careerApplicationSection,careerApplicationSections} from './career-fields.js';
 const sections={filmdesk:'FilmDesk submissions',notifications:'Notifications',pages:'Website pages',media:'Media library',gallery:'Gallery',showreels:'Kemsor Showreels',settings:'Site settings','site-content':'Website pages',users:'Admin users & roles',talent:'Members',enquiries:'Contact page enquiries',applications:'Career applications',casting:'Casting calls','casting-applications':'Casting applications',people:'Production people','production-epks':'Production press kits',reports:'Reports',kpi:'KPI & outcomes',audit:'Activity log',operations:'Operations & backups',email:'Email delivery',profile:'My profile',password:'Change password',permissions:'Roles & permissions','news-campaigns':'News campaigns',newsletter:'News alert subscribers','casting-application-settings':'Casting application settings','news-categories':'News categories'};
 const contentTypes={news:'News posts',career:'Career opportunities',production:'Productions',press_asset:'Press resources',team:'Team profiles',media_partner:'Media partners',home:'Homepage',page:'Page content',all:'All content'};
@@ -9,9 +10,12 @@ export function adminBreadcrumbs(path,query={},context={}){
  if(parts.length===1)return [{label:'Overview'}];
  const section=parts[1],base='/admin/'+section;
  if(section==='content'){
-  const type=context.entry?.type||query.type||'all',label=contentTypes[type]||'Content',list='/admin/content?type='+encodeURIComponent(Object.hasOwn(contentTypes,type)?type:'all');
+  const type=context.entry?.type||query.type||'all';
+  const internship=type==='career'&&(query.section==='internship'||(context.entry?.metadata&&isInternshipOpportunity(context.entry)));
+  const label=internship?'Internship opportunities':contentTypes[type]||'Content';
+  const list='/admin/content?type='+encodeURIComponent(Object.hasOwn(contentTypes,type)?type:'all')+(internship?'&section=internship':'');
   add(label,list);
-  if(parts[2]){const id=parts[2],name=context.entry?.title||'Edit content';if(id==='new')add('Add '+({news:'news post',career:'career opportunity',production:'production'}[type]||'content'));else{add(name,'/admin/content/'+encodeURIComponent(id));if(parts[3])add(({preview:'Preview',revisions:'Version history'})[parts[3]]||'Details');}}
+  if(parts[2]){const id=parts[2],name=context.entry?.title||'Edit content';if(id==='new')add(internship?'Add an internship opportunity':'Add '+({news:'news post',career:'career opportunity',production:'production'}[type]||'content'));else{add(name,'/admin/content/'+encodeURIComponent(id));if(parts[3])add(({preview:'Preview',revisions:'Version history'})[parts[3]]||'Details');}}
  }else if(section==='manage'){
   const kind=parts[2]==='legal'?'legal':'hero';add(kind==='legal'?'Legal documents':'Homepage hero slides','/admin/manage/'+kind);
   if(parts[3]){add(parts[3]==='new'?'Add '+(kind==='legal'?'legal document':'hero slide'):(context.record?.draft?.title||'Edit '+(kind==='legal'?'legal document':'hero slide')),'/admin/manage/'+kind+'/'+encodeURIComponent(parts[3]));if(parts[4])add('Preview');}

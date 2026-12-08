@@ -53,6 +53,7 @@ export const pageInfo = {
  "productions": {"label":"Productions","title":"Films & Series in the Making | Kemsor Studio Productions","description":"Discover the films and series taking shape at Kemsor Studio, with a closer look at each project’s story, creative direction and development."},
   news: { label: 'News', title: 'News | Kemsor Studios', description: 'KEMSOR announcements, production updates, slate tracker, press resources and news alerts.' },
  "careers": {"label":"Careers","title":"Careers in Film Production, Creative & Technical Roles","description":"Find your place behind the scenes with opportunities in filmmaking, creative development and technical production. Learn about our team and how to apply."},
+ "internships": {"label":"Internships","title":"Film & Production Internships | KEMSOR Studios","description":"Browse current internships in development, production and post-production at KEMSOR Studios and apply for an opening."},
  "contact": {"label":"Contact","title":"Contact Kemsor Studio | Film & Production Enquiries","description":"Have a film idea, production requirement or partnership proposal? Get in touch with our team to discuss your project and the support you need."},
  "legal": {"label":"Legal","title":"Legal Information & Website Terms | Kemsor Studio","description":"Read the terms governing use of this website, including copyright, intellectual property and legal notices from Kemsor Studio."},
 };

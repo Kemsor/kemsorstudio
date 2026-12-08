@@ -4,9 +4,6 @@ html .creative-site #main .careers-page h2{font:500 clamp(27px,3vw,40px)/1.2 Man
 html .creative-site #main .careers-page h3{font:500 19px/1.5 Manrope,sans-serif;letter-spacing:-.02em}
 html .creative-site #main .careers-page p{font-size:13px;line-height:1.85;color:var(--careers-muted)}
 .careers-index{display:block;font-size:11px;color:#7c7c7c;margin-bottom:22px}
-.careers-reasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
-.careers-reasons article{border-top:1px solid var(--careers-rule);padding-top:22px}
-.careers-reasons p{margin-top:14px}
 .careers-teams{display:grid;grid-template-columns:1fr 1fr;gap:0 45px}
 .careers-teams article{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:20px;padding:25px 0;border-top:1px solid var(--careers-rule)}
 .careers-teams .careers-index{margin:5px 0 0}.careers-teams p{margin-top:8px}
@@ -15,16 +12,15 @@ html .creative-site #main .careers-page p{font-size:13px;line-height:1.85;color:
 .careers-filters button,.careers-intake-switch button,.careers-empty button{background:#fff;color:#282828;border:1px solid #ccc;padding:11px 16px;min-height:44px;font:500 12px/1.5 Manrope,sans-serif;cursor:pointer}
 .careers-filters button[aria-pressed=true],.careers-intake-switch button[aria-pressed=true]{background:#282828;color:#fff;border-color:#282828}
 .careers-split{display:grid;grid-template-columns:1fr 1.2fr;gap:9%}.careers-split>div>p+p{margin-top:18px}.careers-split .creative-cta,.careers-split .line-link{margin-top:25px}
-.careers-process{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}.careers-process li{border-top:1px solid var(--careers-rule);padding-top:22px}.careers-process p{margin-top:12px}
 .careers-notice{display:grid;grid-template-columns:1.5fr 1fr;gap:10%;background:#f4f4f4}.careers-notice a,.career-consent a{text-decoration:underline;text-underline-offset:3px}
 html .creative-site #main .careers-notice h2{font-size:24px;margin-bottom:18px}
 .career-application-inline{padding:26px;border:1px solid var(--careers-rule);background:#fff}
 html .creative-site #main .career-application-inline h2{font-size:24px;margin-bottom:0}
 .career-application-fields select{width:100%;min-width:0;min-height:46px;padding:11px 12px;border:1px solid #c4c4c4;border-radius:7px;background:#fff;color:#292929;font-size:14px}
 .careers-page :is(a,button,input,select,textarea):focus-visible{outline:2px solid #85511e;outline-offset:4px}
-@media(max-width:1000px){.careers-reasons{grid-template-columns:1fr 1fr}.careers-process{grid-template-columns:repeat(3,minmax(0,1fr))}.careers-split{gap:6%}}
+@media(max-width:1000px){.careers-split{gap:6%}}
 @media(max-width:760px){.careers-page .careers-section{padding-block:42px}.careers-split,.careers-notice{grid-template-columns:1fr;gap:28px}.careers-teams{grid-template-columns:1fr}.careers-section-heading{align-items:flex-start;flex-direction:column;margin-bottom:24px}.careers-section-heading h2{margin-bottom:0!important}.career-application-inline{padding:20px}.careers-empty{padding:25px}}
-@media(max-width:480px){.careers-reasons,.careers-process{grid-template-columns:1fr}.careers-intake-switch button{flex-grow:1}}
+@media(max-width:480px){.careers-intake-switch button{flex-grow:1}}
 
 /* Careers overview and dedicated opportunities board share the inner-page frame. */
 html body #top.creative-site #main.inner-page .careers-page .careers-section{box-sizing:border-box;width:calc(100% - var(--inner-content-gutter)*2);max-width:var(--inner-content-width);margin:0 auto;padding:48px 0;min-width:0}
@@ -32,14 +28,11 @@ html body #top.creative-site #main.inner-page .careers-page .ep-hero-heading{dis
 html body #top.creative-site #main.inner-page .careers-page .ep-hero-copy{width:100%;max-width:560px;min-width:0}
 .careers-hero-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding-top:18px;border-top:1px solid var(--careers-rule);font-size:12px}
 .careers-page :is(article,.careers-split>div,.career-role-copy,.career-application-inline){min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
-.careers-page .careers-reasons article{padding:24px;border:1px solid var(--careers-rule);border-radius:16px;background:#faf8f3}
 .careers-page .careers-teams{gap:16px}
 .careers-page .careers-teams article{padding:24px;border:1px solid var(--careers-rule);border-radius:14px}
 .careers-openings-preview{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:center}
 .careers-openings-preview>div:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
 .careers-page .careers-role-count{display:inline-flex;padding:9px 14px;border:1px solid var(--careers-rule);border-radius:999px;font-size:12px}
-.careers-page .careers-process{counter-reset:hiring}
-.careers-page .careers-process li::before{counter-increment:hiring;content:counter(hiring,decimal-leading-zero);display:block;margin-bottom:16px;font-size:12px;color:#91652a}
 html body #top.creative-site #main.inner-page .careers-page .careers-notice{padding:28px;border-radius:16px;margin-bottom:48px}
 .careers-openings-page .careers-filters button,.careers-page .careers-intake-switch button{border-radius:999px}
 .careers-page .career-application-inline{border-radius:16px;max-width:100%}
@@ -59,9 +52,7 @@ html .creative-site #main .career-form-page .career-application-head h1{font:500
 .careers-paths p,.careers-paths ul{margin:0}
 .careers-paths ul{padding-inline-start:20px;font-size:13px;line-height:1.85}
 .careers-paths .creative-cta{margin-top:auto}
-.careers-page .careers-process{grid-template-columns:repeat(4,minmax(0,1fr));margin-block:24px}
-@media(max-width:800px){.careers-paths{grid-template-columns:1fr}.careers-page .careers-process{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.careers-page .careers-process{grid-template-columns:1fr}}
+@media(max-width:800px){.careers-paths{grid-template-columns:1fr}}
 
 /* Cream and bronze from the homepage collaboration section. */
 html body #top.creative-site #main.inner-page .careers-ways-band{

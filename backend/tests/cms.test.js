@@ -91,10 +91,11 @@ before(async()=>{
  [admin,csrfAdmin]=await login('admin');[editor,csrfEditor]=await login('editor');[manager,csrfManager]=await login('enquiry_manager');
 });
 after(async()=>{if(db){const resumes=await rows(db,'SELECT resume_filename FROM career_applications');for(const file of resumes)await unlink(new URL(`../storage/career-resumes/${file.resume_filename}`,import.meta.url)).catch(()=>{});const files=await rows(db,'SELECT filename FROM cms_media');for(const file of files)await unlink(new URL(`../storage/uploads/${file.filename}`,import.meta.url)).catch(()=>{});}await db?.end();if(root){assert.match(database,/^kemsor_cms_test_\d+$/);await root.query(`DROP DATABASE IF EXISTS \`${database}\``);await root.end();}});
-test('Website pages shows only homepage hero controls and preserves existing editor data',async()=>{
+test('Website pages shows homepage hero and metadata controls and preserves existing editor data',async()=>{
  const home=(await admin.get('/admin/pages/home').expect(200)).text;
  assert.doesNotMatch(home,/\/admin\/pages\/home\/sections/);
  assert.match(home,/\/admin\/manage\/hero/);
+ assert.match(home,/key=seo%3Ahome/);
  assert.doesNotMatch(home,/section=showreel/);
  assert.doesNotMatch(home,/key=home-work-in-frame/);
  await editor.get('/admin/content?type=home&q=Hero').expect(302)
@@ -128,7 +129,7 @@ test('Editors can publish page, news and production metadata into initial public
   }
   const publicSite=request(createApp(db,{frontendDirectory:directory}));
   const pageAdmin=await admin.get('/admin/pages/contact').expect(200);
-  assert.ok(!pageAdmin.text.includes(edit));
+  assert.ok(pageAdmin.text.includes(edit));
   assert.match(pageAdmin.text,/key=hero%3Acontact/);
   const editorHtml=await editor.get(edit).expect(200);
   assert.match(editorHtml.text,/Meta title/);
@@ -220,9 +221,13 @@ test('Website pages uses one navigation option on the directory and hero and FAQ
  const section=page.text.match(/<main[\s\S]*?<\/main>/)[0];
  assert.match(section,/key=hero%3Ashoot-in-uttarakhand/);
  assert.match(section,/key=faq%3Ashoot-in-uttarakhand/);
- assert.doesNotMatch(section,/key=(?:seo|copy|images)|Additional sections/);
+ assert.match(section,/key=seo%3Ashoot-in-uttarakhand/);
+ assert.doesNotMatch(section,/key=(?:copy|images)|Additional sections/);
+ for(const key of ['press-media','gallery','internships','login','profile']){
+  const page=await admin.get('/admin/pages/'+key).expect(200);
+  assert.match(page.text,new RegExp('key=seo%3A'+key));
+ }
  await admin.get('/admin/pages/news').expect(404);
- await admin.get('/admin/pages/gallery').expect(404);
  await editor.get('/admin/pages/shoot-in-uttarakhand').expect(404);
 });
 
@@ -1244,6 +1249,45 @@ test('Studio, internship and freelance applications accept private CVs without a
   await editor.get(url).expect(403);
  }
  const roles=await rows(db,'SELECT title,status FROM cms_entries WHERE type="career" AND slug IN ("development-executive","production-coordinator")');assert.equal(roles.length,2);assert.ok(roles.every(role=>role.status==='draft'));
+});
+
+test('Internship postings have a publishing inbox and route applications with an internship receipt',async()=>{
+ const payload={_csrf:csrfEditor,type:'career',section:'internship',title:'Production research internship',summary:'Assist with development research.',body:'Research and organize production material.',category:'Development and Writing'};
+ const saved=await editor.post('/admin/career/save').type('form').send({...payload,status:'draft'}).expect(302);
+ assert.equal(saved.headers.location,'/admin/content?type=career&section=internship&saved=1');
+ let entry=(await rows(db,"SELECT * FROM cms_entries WHERE slug='production-research-internship'"))[0];
+ const guest=request.agent(app),csrf=(await guest.get('/api/csrf')).body.token;
+ const application=()=>guest.post('/api/careers/'+entry.id+'/applications').set('X-CSRF-Token',csrf).field('name','Listed internship candidate').field('email','listed-internship@example.test').field('phone','1234567890').field('experience','Film studies').field('consent','true').attach('attachment',Buffer.from('%PDF-1.4 internship CV'),{filename:'internship.pdf',contentType:'application/pdf'});
+ try{
+  await guest.get('/api/site').expect(200).then(r=>assert.ok(!r.body.entries.some(item=>item.id===entry.id)));
+  await application().expect(404);
+  await manager.get('/admin/content?type=career&section=internship').expect(403);
+  await editor.get('/admin/content/new?type=career&section=internship').expect(200).expect(/Create internship opportunity/);
+  const internships=await editor.get('/admin/content?type=career&section=internship').expect(200);
+  assert.match(internships.text,/<h1>Internship opportunities<\/h1>/);
+  assert.match(internships.text.match(/<tbody>[\s\S]*?<\/tbody>/)[0],/Production research internship/);
+  const jobs=await editor.get('/admin/content?type=career').expect(200);
+  assert.doesNotMatch(jobs.text.match(/<tbody>[\s\S]*?<\/tbody>/)[0],/Production research internship/);
+  await editor.post('/admin/career/save').type('form').send({...payload,id:entry.id,revision:entry.revision,status:'published',role:'Full-time'}).expect(302);
+  const feed=await guest.get('/api/site').expect(200);
+  assert.equal(feed.body.entries.find(item=>item.id===entry.id)?.metadata.role,'Internship');
+  const submission=await application().expect(201);
+  const delivered=await checkFormEmail(submission.body.reference,'listed-internship@example.test');
+  assert.match(delivered.subject,/We received your internship application/);
+  assert.match(delivered.text,/Opportunity: Production research internship/);
+  const [record]=await rows(db,"SELECT career_id,career_title,application_type FROM career_applications WHERE email='listed-internship@example.test'");
+  assert.equal(record.career_id,entry.id);
+  assert.equal(record.career_title,entry.title);
+  assert.equal(record.application_type,'internship');
+  const inbox=await manager.get('/admin/applications?section=internship').expect(200);
+  assert.match(inbox.text.match(/<tbody>[\s\S]*?<\/tbody>/)[0],/listed-internship@example.test/);
+  entry=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[entry.id]))[0];
+  await editor.post('/admin/career/save').type('form').send({...payload,id:entry.id,revision:entry.revision,status:'archived'}).expect(302);
+  await application().expect(404);
+ }finally{
+  await rows(db,"DELETE FROM career_applications WHERE email='listed-internship@example.test'");
+  await rows(db,'DELETE FROM cms_entries WHERE id=?',[entry.id]);
+ }
 });
 
 test('News categories, lead stories and release PDFs are editable without publishing placeholders',async()=>{
@@ -2879,7 +2923,8 @@ test('Concurrent category deletion and post save cannot leave a selected categor
 
 test('Career opportunities select employment and work arrangement separately and preserve legacy labels safely',async()=>{
  const page=await editor.get('/admin/content/new?type=career').expect(200);assert.match(page.text,/<select name="role">/);assert.match(page.text,/<select name="work_arrangement">/);assert.ok(!page.text.includes('<input name="role"'));
- for(const label of ['Full-time','Part-time','Freelance','Contract','Project-based','Temporary','Internship','Apprenticeship','Consultancy','On-site','Hybrid','Remote'])assert.ok(page.text.includes(`>${label}</option>`));
+ for(const label of ['Full-time','Part-time','Freelance','Contract','Project-based','Temporary','Apprenticeship','Consultancy','On-site','Hybrid','Remote'])assert.ok(page.text.includes(`>${label}</option>`));
+ assert.doesNotMatch(page.text,/<option[^>]*value="Internship"/);
  const payload={_csrf:csrfEditor,type:'career',title:'Structured career type fixture',status:'published',role:'Full-time',work_arrangement:'Hybrid',location:'Mumbai'};
  await editor.post('/admin/career/save').type('form').send({...payload,role:'Hybrid'}).expect(422);
  await editor.post('/admin/career/save').type('form').send({...payload,work_arrangement:'Freelance'}).expect(422);

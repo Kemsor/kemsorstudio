@@ -99,3 +99,23 @@ test('Contact preloads the published hero image when it replaces the default',as
   await request(app).get('/contact/').expect(200).then(res=>assert.doesNotMatch(res.text,/rel="preload"/));
  }finally{await rm(directory,{recursive:true,force:true});}
 });
+
+test('Public metadata uses the News listing key and preserves noindex for login pages',async()=>{
+ const directory=await mkdtemp(path.join(tmpdir(),'kemsor-listing-metadata-'));
+ try{
+  await writeFile(path.join(directory,'index.html'),'<html><head><title>Studio</title></head></html>');
+  for(const route of ['news','login']){
+   await mkdir(path.join(directory,route));
+   await writeFile(path.join(directory,route,'index.html'),`<html><head><title>Default</title><link rel="canonical" href="https://kemsorstudio.com/${route}/"></head></html>`);
+  }
+  const metadata={'seo:press-media':{title:'Studio announcements'},'seo:login':{description:'Sign in to your account'}};
+  const db={execute:async (_sql,keys)=>[keys.filter(key=>metadata[key]).map(module_key=>({module_key,published:JSON.stringify(metadata[module_key])}))]};
+  const app=express();app.use(website(directory,db));
+  const news=await request(app).get('/news/').expect(200);
+  assert.match(news.text,/<title>Studio announcements<\/title>/);
+  assert.match(news.text,/KEMSOR announcements, production updates/);
+  const login=await request(app).get('/login/').expect(200).expect('X-Robots-Tag','noindex, follow');
+  assert.match(login.text,/<meta name="description" content="Sign in to your account">/);
+  assert.match(login.text,/<meta name="robots" content="noindex, follow">/);
+ }finally{await rm(directory,{recursive:true,force:true});}
+});

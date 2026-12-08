@@ -38,7 +38,7 @@
  <h2>Activity by <%= interval.toLowerCase() %></h2>
  <p class="form-help">Dates are UTC and weeks start on Monday. Counts cover the selected dates. Periods with no activity are omitted.</p>
  <% if(reportType==='applications'){ %>
-  <p class="form-help">Jobs are counted once at their first recorded publication. Applications are counted on receipt and grouped by their current recruitment status. Repeat applicants share the same email address across two or more applications in the range or period shown.</p>
+  <p class="form-help">Jobs and internships are counted once at their first recorded publication. Applications are counted on receipt and grouped by their current recruitment status. Repeat applicants share the same email address across two or more applications in the range or period shown.</p>
  <% } else if(report.statuses.length){ %>
   <p class="form-help">Status counts reflect the current status of records created within the selected dates.</p>
  <% } %>

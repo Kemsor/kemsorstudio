@@ -1,10 +1,11 @@
+import {isInternshipOpportunity,isPublicCareerOpportunity} from '../../shared/career-opportunities.js';
 import {careerApplicationStates as states,careerApplicationSection} from './career-fields.js';
 import careerContent from '../../shared/careers-content.json' with {type:'json'};
 import { saveWithReceipt } from './mail.js';
 import {Router} from 'express';
 import {tableView} from './admin-tables.js';
 import {workflowFilters,followUpOrder,followUpState,workflowReturn,workflowRecordUrl,workflowDetails,workflowChanges,workflowSummary,recordTimeline} from './follow-up.js';
-import {rows,audit} from './db.js';
+import {rows,json,audit} from './db.js';
 import {canEnquire,rateLimited} from './security.js';
 import {mkdir,writeFile,unlink} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
@@ -14,23 +15,24 @@ const fail=(ok,message,status=422)=>{if(!ok)throw Object.assign(new Error(messag
 const text=(value,max,required=false)=>{fail(value===undefined||typeof value==='string','Invalid application details.');const result=(value||'').trim();fail(result.length<=max&&(!required||result),'Complete the required application fields.');return result;};
 const intakeLabels={general:'General application',internship:'Internship',freelance:'Freelance crew'};
 
+async function publishedOpportunity(db,id,lock=false){
+ fail(/^\d+$/.test(id),'This opportunity is no longer available.',404);
+ const [record]=await rows(db,`SELECT id,type,title,slug,metadata FROM cms_entries
+  WHERE id=? AND type='career' AND status='published' AND published_at<=UTC_TIMESTAMP()${lock?' FOR UPDATE':''}`,[id]);
+ if(record)record.metadata=json(record.metadata);
+ fail(isPublicCareerOpportunity(record),'This opportunity is no longer available.',404);
+ return record;
+}
+
 export function careersRouter(db){
  const router=Router();
  const staff=(req,res,next)=>canEnquire(req.user)?next():next(Object.assign(new Error('Enquiry staff access required.'),{status:403}));
  router.post('/api/careers/:id/applications',async(req,res)=>{
-  const kind=Object.hasOwn(intakeLabels,req.params.id)?req.params.id:'role';
+  const intake=Object.hasOwn(intakeLabels,req.params.id);
   const b=req.body;
-  let role;
-  if(kind==='role') {
-   fail(/^\d+$/.test(req.params.id),'This opportunity is no longer available.',404);
-   role=(await rows(db,'SELECT id,title,metadata FROM cms_entries WHERE id=? AND type="career" AND status="published" AND published_at<=UTC_TIMESTAMP()',[req.params.id]))[0];
-   const metadata=role?(typeof role.metadata==='string'?JSON.parse(role.metadata):role.metadata):{};
-   fail(role&&!/^sample\b/i.test(role.title)&&!/sample|example/i.test(metadata?.category||''),'This opportunity is no longer available.',404);
-  } else {
-   const title=text(b.role_title,150,true);
-   role={id:null,title:`${intakeLabels[kind]} — ${title}`};
-  }
-  const team=text(b.team,100,kind!=='role');
+  const role=intake?{id:null,title:`${intakeLabels[req.params.id]} — ${text(b.role_title,150,true)}`}:await publishedOpportunity(db,req.params.id);
+  const kind=intake?req.params.id:isInternshipOpportunity(role)?'internship':'role';
+  const team=text(b.team,100,intake);
   fail(!team||careerContent.teams.some(([name])=>name===team),'Choose a team from the list.');
   fail(!(await rateLimited(db,`career-application:${req.ip}`,5,600)),'Too many applications. Please try again later.',429);
   fail(!b.website,'Please leave the website field empty.');
@@ -39,7 +41,17 @@ export function careersRouter(db){
   const portfolio=text(b.portfolio_url,1000);if(portfolio){let url;try{url=new URL(portfolio)}catch{fail(false,'Enter a valid HTTPS portfolio URL.')}fail(url.protocol==='https:','Use an HTTPS portfolio URL.');}
   const resume=req.files?.attachment?.[0];fail(resume,'Upload your résumé as a PDF.');fail(resume.mimetype==='application/pdf'&&path.extname(resume.originalname).toLowerCase()==='.pdf'&&resume.buffer.subarray(0,5).toString()==='%PDF-','Upload a PDF résumé, up to 5 MB.');
   const filename=`${randomUUID()}.pdf`;await mkdir(storage,{recursive:true});await writeFile(new URL(filename,storage),resume.buffer,{mode:0o600});
-  try{const reference=await saveWithReceipt(db,'application',name,email,connection=>rows(connection,'INSERT INTO career_applications(career_id,career_title,name,email,phone,city,experience,message,resume_filename,resume_name,consent_version,portfolio_url,team,application_type) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',[role.id,role.title,name,email,phone,city,experience,message,filename,path.basename(resume.originalname).slice(0,255),'career-application-v2',portfolio,team,kind]));res.status(201).json({reference});}
+  try{
+   const reference=await saveWithReceipt(db,'application',name,email,async connection=>{
+    if(role.id){
+     const current=await publishedOpportunity(connection,role.id,true);
+     fail(isInternshipOpportunity(current)===(kind==='internship'),'This opportunity changed. Reopen the application and try again.',409);
+    }
+    return rows(connection,'INSERT INTO career_applications(career_id,career_title,name,email,phone,city,experience,message,resume_filename,resume_name,consent_version,portfolio_url,team,application_type) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+     [role.id,role.title,name,email,phone,city,experience,message,filename,path.basename(resume.originalname).slice(0,255),'career-application-v2',portfolio,team,kind]);
+   },{applicationType:kind,opportunity:role.id?role.title:''});
+   res.status(201).json({reference});
+  }
   catch(error){await unlink(new URL(filename,storage)).catch(()=>{});throw error;}
  });
  router.get('/admin/applications',staff,async(req,res)=>{

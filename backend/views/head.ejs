@@ -16,7 +16,7 @@
 <p class="nav-label">Website</p><% if(user.role==='admin'){ %><a href="/admin/pages" <%- (isWithin('/admin/pages')||isWithin('/admin/site-content')||isWithin('/admin/manage/hero'))?'aria-current="page"':'' %>><%- include('icon',{name:'page'}) %>Website pages</a><% } %><% [['production','Productions'],['press_asset','Press resources'],['team','Team profiles'],['media_partner','Media partners']].forEach(([key,label])=>{ %><a href="/admin/content?type=<%= key %>" <%- isCurrent('/admin/content',key)?'aria-current="page"':'' %>><%- include('icon',{name:key}) %><%= label %></a><% }); %><% } %>
 <p class="nav-label">Careers & casting</p>
 <% if(['admin','editor'].includes(user.role)){ %>
-<a href="/admin/content?type=career" <%- (isCurrent('/admin/content','career') || isWithin('/admin/content') && (currentType==='career' || (typeof entry!=='undefined' && entry?.type==='career')) || isWithin('/admin/career'))?'aria-current="page"':'' %>><%- include('icon',{name:'career'}) %>Career opportunities</a>
+<%- include('career-opportunity-nav') %>
 <% } %>
 <% if(['admin','enquiry_manager'].includes(user.role)){ %><%- include('career-application-nav',{tabs:false}) %><% } %>
 <% if(['admin','editor'].includes(user.role)){ %><a href="/admin/casting" <%- isWithin('/admin/casting')?'aria-current="page"':'' %>><%- include('icon',{name:'team'}) %>Casting calls</a><a href="/admin/casting-applications" <%- isWithin('/admin/casting-applications')?'aria-current="page"':'' %>><%- include('icon',{name:'review'}) %>Casting applications</a><% } %>

@@ -10,7 +10,7 @@ import { showreelCategory } from '../../shared/gallery-categories.js';
 import { sitePages } from '../../rain-temp/src/sitePages.js';
 
 export const websiteDirectory=fileURLToPath(new URL('../../rain-temp/dist/',import.meta.url));
-const metadataPages=new Map(sitePages.filter(page=>page.indexable).map(page=>[page.href,page.key]));
+const metadataPages=new Map(sitePages.map(page=>[page.href,page.key]));
 
 // Hosting the built website beside the API keeps cookies, uploads and CSRF on one origin.
 export function website(directory=websiteDirectory,db) {
@@ -59,7 +59,7 @@ export function website(directory=websiteDirectory,db) {
             if(metadata?.title||metadata?.description){
               const canonical=html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["']/i)?.[1];
               const origin=canonical||process.env.SITE_URL||process.env.VITE_SITE_URL||defaultSiteUrl;
-              html=renderSeoHead(html,pageSeo(page,{origin,title:metadata.title,description:metadata.description}));
+              html=renderSeoHead(html,pageSeo(page==='press-media'?'news':page,{origin,title:metadata.title,description:metadata.description}));
             }
             return res.set({'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'})
               .type('html').send(html);

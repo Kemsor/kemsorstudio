@@ -34,7 +34,7 @@ html body #top.creative-site #main.inner-page .careers-openings-band .career-lis
   background:transparent!important;
   scroll-margin-top:105px;
 }
-html .creative-site #main .careers-openings-band .career-role-copy h3 {
+html .creative-site #main .careers-openings-band .career-role-copy :is(h2,h3) {
   margin:0;
   font-size:clamp(20px,2.1vw,27px)!important;
   line-height:1.25;
@@ -95,4 +95,60 @@ html .creative-site #main .careers-openings-band .career-summary {margin:8px 0 0
 @media(max-width:600px){
   html body #top.creative-site #main.inner-page .careers-openings-band .career-listing {grid-template-columns:minmax(0,1fr)}
   .career-row-actions {justify-self:start}
+}
+
+
+html body #top.creative-site.site-page-internships #main#main.inner-page,
+html body #top.creative-site #main.inner-page .internships-page .internships-board {
+  background:#faf6ef!important;
+}
+html body #top.creative-site.site-page-internships #main#main.inner-page {
+  padding-top:var(--site-header-height,72px)!important;
+}
+html body #top.creative-site #main.inner-page .internships-board > .careers-section {
+  max-width:1000px;
+  padding-block:clamp(28px,4vw,56px) clamp(48px,6vw,76px);
+}
+.internships-heading {text-align:center}
+html body #top.creative-site #main#main.inner-page .internships-heading > .page-breadcrumb-row {
+  width:100%!important;
+  max-width:none!important;
+  padding-block:0;
+}
+html body #top.creative-site #main#main.inner-page .internships-heading .site-breadcrumb {
+  justify-content:center!important;
+  row-gap:4px;
+}
+html .creative-site #main .internships-heading h1 {
+  margin:clamp(18px,3vw,32px) 0 10px;
+}
+html .creative-site #main .internships-heading .careers-openings-intro {
+  max-width:56ch;
+  margin:0 auto clamp(22px,4vw,44px);
+  text-wrap:balance;
+}
+.internships-application {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  gap:14px;
+  width:min(100%,36rem);
+  margin-inline:auto;
+  padding-block-start:clamp(18px,3vw,28px);
+  border-top:1px solid var(--openings-line);
+  text-align:center;
+}
+.internships-application-after-list {
+  margin-top:24px;
+  border-top:0;
+  padding-top:0;
+}
+.internships-status:empty {display:none}
+html .creative-site #main .internships-status p {margin:0;font-weight:600}
+html body #top.creative-site #main.inner-page .internships-application .creative-cta {
+  height:auto!important;
+  max-width:100%;
+  justify-content:center;
+  white-space:normal!important;
+  text-align:center;
 }

@@ -19,3 +19,5 @@ export const careerApplicationSections={'':'Career applications',internship:'Int
 export function careerApplicationSection(value){
  return typeof value==='string'&&Object.hasOwn(careerApplicationSections,value)?value:'';
 }
+
+export const internshipRoleCondition="COALESCE(LOWER(TRIM(JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.role')))),'')='internship'";

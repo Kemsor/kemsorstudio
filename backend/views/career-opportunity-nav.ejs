@@ -1,0 +1,9 @@
+<%
+ const opportunityPage=currentPath==='/admin/career'||currentPath.startsWith('/admin/career/')||
+  ((currentPath==='/admin/content'||currentPath.startsWith('/admin/content/'))&&
+   (currentType==='career'||typeof entry!=='undefined'&&entry?.type==='career'));
+ const internship=(typeof internshipSection!=='undefined'&&internshipSection)||
+  (typeof entry!=='undefined'&&String(entry?.metadata?.role||'').trim().toLowerCase()==='internship');
+%>
+<a href="/admin/content?type=career" <%- opportunityPage&&!internship?'aria-current="page"':'' %>><%- include('icon',{name:'career'}) %>Career opportunities</a>
+<a href="/admin/content?type=career&amp;section=internship" <%- opportunityPage&&internship?'aria-current="page"':'' %>><%- include('icon',{name:'career'}) %>Internship opportunities</a>

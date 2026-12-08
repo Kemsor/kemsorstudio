@@ -1,6 +1,6 @@
 import {Router} from 'express';
 import {hasModule} from './admin-modules.js';
-import {careerApplicationStates} from './career-fields.js';
+import {careerApplicationStates,internshipRoleCondition} from './career-fields.js';
 import {rows,audit} from './db.js';
 import {canEdit,canEnquire} from './security.js';
 import {categories,enquiryListScope,statuses} from './enquiry-options.js';
@@ -71,7 +71,7 @@ async function breakdowns(db,config,where,params){
 const careerMetrics=[
  ['jobs_posted','Jobs posted'],['total','Applications'],['applicants','Distinct applicants'],
  ['repeat_applicants','Repeat applicants'],['repeat_applications','Applications from repeat applicants'],
- ['accepted','Accepted'],['rejected','Rejected'],['on_hold','On hold'],
+ ['accepted','Accepted'],['rejected','Rejected'],['on_hold','On hold'],['internships_posted','Internships posted'],
 ];
 async function careerPeriods(db,filters,where,params){
  const bucket=periods[filters.period].bucket;
@@ -90,12 +90,12 @@ async function careerPeriods(db,filters,where,params){
   applicantCounts(false),
   applicantCounts(true),
   rows(db,`WITH opportunities AS (
-    SELECT id,published_at FROM cms_entries WHERE type='career'
+    SELECT id,published_at,(${internshipRoleCondition}) AS internship FROM cms_entries WHERE type='career'
      AND LOWER(slug) NOT REGEXP '^(sample|dummy|example|test)(-|$)'
      AND LOWER(title) NOT REGEXP '^(sample|dummy|example)([^[:alnum:]_]|$)'
      AND LOWER(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.category')),'')) NOT REGEXP 'sample|example'
    )
-   SELECT ${bucket('first_posted_at')} AS period,COUNT(*) AS jobs_posted
+   SELECT ${bucket('first_posted_at')} AS period,SUM(o.internship=0) AS jobs_posted,SUM(o.internship=1) AS internships_posted
    FROM (
     SELECT id,MIN(posted_at) AS first_posted_at FROM (
      SELECT id,published_at AS posted_at FROM opportunities WHERE published_at IS NOT NULL
@@ -104,12 +104,13 @@ async function careerPeriods(db,filters,where,params){
      FROM cms_entry_revisions r JOIN opportunities e ON e.id=r.content_id
      WHERE JSON_UNQUOTE(JSON_EXTRACT(r.snapshot,'$.status'))='published'
     ) publication_dates GROUP BY id
-   ) first_postings WHERE ${dateRange('first_posted_at')} AND first_posted_at<=UTC_TIMESTAMP()
+   ) first_postings JOIN opportunities o ON o.id=first_postings.id WHERE ${dateRange('first_posted_at')} AND first_posted_at<=UTC_TIMESTAMP()
    GROUP BY 1`,[filters.from,filters.to]),
  ]);
  const byPeriod=new Map(trend.map(item=>[item.period,item]));
- for(const {period,jobs_posted} of postings)byPeriod.set(period,{...byPeriod.get(period),period,jobs_posted});
- const totals={...totalRows[0],jobs_posted:postings.reduce((sum,row)=>sum+Number(row.jobs_posted),0)};
+ for(const posting of postings)byPeriod.set(posting.period,{...byPeriod.get(posting.period),...posting});
+ const totals={...totalRows[0]};
+ for(const key of ['jobs_posted','internships_posted'])totals[key]=postings.reduce((sum,row)=>sum+Number(row[key]),0);
  return {totals,trend:[...byPeriod.values()].sort((a,b)=>b.period.localeCompare(a.period)),metrics:careerMetrics};
 }
 
@@ -163,7 +164,7 @@ export function reportsRouter(db){
     [report.label,filters.from,filters.to],['Interval',interval],['Dates','UTC'],
     ...(report.statuses.length?[['Status',filters.status?label(filters.status):'All statuses']]:[]),
     ...(type==='enquiries'?[['Enquiry category',categories[filters.category]||'All categories']]:[]),
-    ...(type==='applications'?[['Counting method','First recorded job publications, applications by receipt date and current status, repeat applicants grouped by email within the range or period shown.']]:[]),
+    ...(type==='applications'?[['Counting method','First recorded job and internship publications, applications by receipt date and current status, repeat applicants grouped by email within the range or period shown.']]:[]),
     [],['Selected range totals',...data.metrics.map(([,heading])=>heading)],['Total',...metricValues(data.totals)],
     [],[`${interval} starting (UTC)`,...data.metrics.map(([,heading])=>heading)],
     ...data.trend.map(item=>[item.period,...metricValues(item)]),

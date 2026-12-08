@@ -1,5 +1,7 @@
+import {isInternshipOpportunity,isPublicCareerOpportunity} from '../../../shared/career-opportunities.js';
 import SectionSubmenu from '../SectionSubmenu';
 import ManagedHero from '../ManagedHero';
+import PageBreadcrumbs from '../PageBreadcrumbs';
 import {cmsDocument,cmsText} from '../siteContent';
 import React,{useState} from 'react';
 import {ArrowUpRight, Clock3, MapPin, Plus} from 'lucide-react';
@@ -17,7 +19,7 @@ import './careers-page.css';
 
 const jobLabels=role=>[role.metadata?.category,role.metadata?.role].filter(Boolean);
 
-function OpportunityRow({job,call}){
+function OpportunityRow({job,call,titleAs:Title='h3'}){
  const casting=Boolean(call);
  const entry=call||job;
  const details=entry.metadata||{};
@@ -26,7 +28,7 @@ function OpportunityRow({job,call}){
  const timing=casting?castingApplicationStatus(call):details.role;
  return <article className="career-listing" data-casting={casting||undefined} id={casting?`casting-call-${entry.id}`:entry.slug}>
   <div className="career-role-copy">
-   <h3>{entry.title}</h3>
+   <Title>{entry.title}</Title>
    {entry.summary&&<p className="career-summary">{entry.summary}</p>}
    <ul className="career-meta" aria-label="Opportunity information">
     {casting&&<li>Casting call</li>}
@@ -53,7 +55,7 @@ function CareerOpenings(){
  const [filter,setFilter]=useState('all');
  const {entries}=useCms();
  const {data,page,setPage,loading,error,retry}=useCastingCalls();
- const roles=entries.filter(entry=>entry.type==='career'&&!/^(?:sample|dummy|example|test)(?:-|$)/i.test(entry.slug||'')&&!/^(?:sample|dummy|example)\b/i.test(entry.title)&&!/sample|example/i.test(entry.metadata?.category||''));
+ const roles=entries.filter(entry=>isPublicCareerOpportunity(entry)&&!isInternshipOpportunity(entry));
  const filters=[['all','View all'],['jobs','Jobs'],['casting','Casting calls'],
   ...Array.from(new Set(roles.flatMap(jobLabels)),label=>[`job:${label}`,label])];
  const selected=filters.some(([key])=>key===filter)?filter:'all';
@@ -64,7 +66,7 @@ function CareerOpenings(){
  return <section className="careers-openings-band" id="openings" aria-labelledby="careers-openings">
   <div className="careers-section careers-list-page">
    <MotionHeading as="h2" id="careers-openings">Latest openings</MotionHeading>
-   <p className="careers-openings-intro">Explore studio jobs, freelance opportunities and casting calls at Kemsor.</p>
+   <p className="careers-openings-intro">Explore studio jobs and casting calls at Kemsor.</p>
    <div className="careers-filters" role="group" aria-label="Filter opportunities">
     {filters.map(([key,label])=><button type="button" key={key} aria-pressed={selected===key} onClick={()=>setFilter(key)}>{label}</button>)}
    </div>
@@ -89,10 +91,6 @@ export function CareersPage() {
    actions={<><CTA href="/career-application/">Apply now</CTA><TextLink href="#ways">Ways to join</TextLink></>}/>
   <SectionSubmenu section="studio" page="careers"/>
   <CareerOpenings/>
-  <section className="careers-section" aria-labelledby="careers-why">
-   <MotionHeading as="h2" id="careers-why">Why people stay at KEMSOR</MotionHeading>
-   <div className="careers-reasons">{content.reasons.map(([title,copy])=><article key={title}><h3>{title}</h3><p>{copy}</p></article>)}</div>
-  </section>
   <section className="careers-ways-band" id="ways" aria-labelledby="careers-ways">
    <div className="careers-section">
    <MotionHeading as="h2" id="careers-ways">Three ways to join</MotionHeading>
@@ -114,16 +112,10 @@ export function CareersPage() {
      <h3>Internships</h3>
      <p>For students and fresh graduates who want to learn on live projects in development, production and post-production.</p>
      <p>3 to 6 months · intakes open twice a year</p>
-     <CTA href="/career-application/?type=internship">Apply for an internship</CTA>
+     <CTA href="/internships/">View available internships</CTA>
     </article>
    </div>
    </div>
-  </section>
-  <section className="careers-section" id="apply-now" aria-labelledby="careers-process">
-   <MotionHeading as="h2" id="careers-process">Apply to KEMSOR</MotionHeading>
-   <p>It takes about five minutes. Here is what happens after you hit submit.</p>
-   <ol className="careers-process">{content.hiring.map(([title,copy])=><li key={title}><h3>{title}</h3><p>{copy}</p></li>)}</ol>
-   <CTA href="/career-application/">Start your application</CTA>
   </section>
   <section className="careers-section careers-notice">
    <div><h2>Beware of fake job offers</h2><p>We never ask for money at any stage of hiring. Real openings appear only on this page and our verified social accounts. Report anything suspicious to <a href="mailto:careers@kemsor.com">careers@kemsor.com</a>.</p></div>
@@ -133,6 +125,31 @@ export function CareersPage() {
 }
 export default CareersPage;
 
+export function InternshipsPage(){
+ const {entries,connected}=useCms();
+ const opportunities=entries.filter(entry=>isPublicCareerOpportunity(entry)&&isInternshipOpportunity(entry));
+ return <div className="careers-page internships-page">
+  <section className="careers-openings-band internships-board" aria-labelledby="internships-title">
+   <div className="careers-section careers-list-page">
+    <div className="internships-heading">
+     <PageBreadcrumbs page="internships" parentPage="careers"/>
+     <MotionHeading as="h1" id="internships-title">Internships</MotionHeading>
+     <p className="careers-openings-intro">Explore current internships in development, production, and post-production at KEMSOR Studios.</p>
+    </div>
+    <div className="career-list">
+     {opportunities.map(job=><OpportunityRow key={job.id} job={job} titleAs="h2"/>)}
+    </div>
+    <div className={`internships-application${opportunities.length?' internships-application-after-list':''}`}>
+     <div className="internships-status" role="status">
+      {!opportunities.length&&<p>{connected?'No internships are currently open.':'Loading internship opportunities…'}</p>}
+     </div>
+     <CTA href="/career-application/?type=internship">Send a general internship application</CTA>
+    </div>
+   </div>
+  </section>
+ </div>;
+}
+
 const applicationTypes={general:'A studio job',internship:'An internship',freelance:'Freelance crew'};
 
 export function CareerApplicationPage(){
@@ -141,7 +158,7 @@ export function CareerApplicationPage(){
  const roleId=params.get('role');
  const [intake,setIntake]=useState(()=>Object.hasOwn(applicationTypes,params.get('type'))?params.get('type'):'general');
  const [busy,setBusy]=useState(false);
- const role=roleId?entries.find(entry=>entry.type==='career'&&String(entry.id)===roleId):null;
+ const role=roleId?entries.find(entry=>isPublicCareerOpportunity(entry)&&String(entry.id)===roleId):null;
  if(roleId&&!role)return <div className="careers-page career-form-page"><ManagedHero title="Career application" description="Apply to work with KEMSOR Studios."/><section className="career-form-wrap"><p role="status">{connected?'This opportunity is no longer available. Please choose a current opening.':'Loading application…'}</p>{connected&&<TextLink href="/careers/#openings">View latest openings</TextLink>}</section></div>;
  return <div className="careers-page career-form-page"><ManagedHero title={role?.title||"Career application"} description="Send your résumé and tell us about your experience."/><div className="career-form-wrap">
  {!role&&<><p id="career-intake-label">I am applying for</p><div className="careers-intake-switch" role="group" aria-labelledby="career-intake-label">{Object.entries(applicationTypes).map(([value,label])=><button key={value} type="button" disabled={busy} aria-pressed={intake===value} onClick={()=>setIntake(value)}>{label}</button>)}</div></>}
