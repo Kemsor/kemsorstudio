@@ -1,0 +1,4 @@
+<% const selectedSection=typeof applicationSection==='undefined'?'':applicationSection; %>
+<% Object.entries(careerApplicationSections).forEach(([value,label])=>{ %>
+ <a <% if(tabs){ %>class="button quiet"<% } %> href="/admin/applications<%= value?'?section='+value:'' %>" <%- currentPath.startsWith('/admin/applications')&&selectedSection===value?'aria-current="page"':'' %>><% if(!tabs){ %><%- include('icon',{name:'career'}) %><% } %><%= label %></a>
+<% }) %>

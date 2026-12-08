@@ -14,3 +14,8 @@ export function careerFields(body,previous={}){
  };
  return {role:choose('role',careerOptions.employmentTypes,'employment / engagement type',true),work_arrangement:choose('work_arrangement',careerOptions.workArrangements,'work arrangement')};
 }
+
+export const careerApplicationSections={'':'Career applications',internship:'Internship applications',freelance:'Freelance crew applications'};
+export function careerApplicationSection(value){
+ return typeof value==='string'&&Object.hasOwn(careerApplicationSections,value)?value:'';
+}

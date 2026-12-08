@@ -48,7 +48,7 @@ import {workflowFilters,followUpOrder,followUpState,workflowReturn,workflowRecor
 import {clearAdminLog} from './log-visibility.js';
 import {auditLogRouter,contentAuditDetails} from './audit-log.js';
 import {publishingCategoriesRouter,categoryChoices,categoryMetadata,lockCategorySelection} from './publishing-categories.js';
-import {careerOptions,careerFields} from './career-fields.js';
+import {careerOptions,careerFields,careerApplicationSections} from './career-fields.js';
 import {accountDeletionRouter} from './account-deletion.js';
 import { adminIcon } from './icons.js';
 import {adminModules,adminRequestAllowed,canManageModuleAccount,filterAdminNotifications,hasModule,selectedModules} from './admin-modules.js';
@@ -82,6 +82,7 @@ async function fileSave(file, extension) {
 export function createApp(db, options={}) {
   const app=express();
   app.locals.adminIcon = adminIcon;
+  app.locals.careerApplicationSections = careerApplicationSections;
   app.locals.careerOptions=careerOptions;
   app.locals.workflowRecordUrl=workflowRecordUrl;
   app.locals.productionExtraHtml=productionExtraHtml;

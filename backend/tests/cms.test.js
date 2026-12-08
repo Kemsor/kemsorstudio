@@ -1224,6 +1224,25 @@ test('Studio, internship and freelance applications accept private CVs without a
  const feed=await request(app).get('/api/site').expect(200);assert.ok(!JSON.stringify(feed.body).includes('general@example.test'));
  const [admin]=await login('upload-admin');
  await admin.get(`/admin/applications/${record.id}`).expect(200).then(response=>{assert.match(response.text,/Production assistant/);assert.match(response.text,/Application type/);});
+ const all=await admin.get('/admin/applications?q=Synthetic+general+applicant').expect(200);
+ assert.match(all.text,/<h1>Career applications<\/h1>/);
+ for(const [section,application,heading,otherEmail] of [
+  ['internship',internship,'Internship applications',freelance.email],
+  ['freelance',freelance,'Freelance crew applications',internship.email],
+ ]){
+  const url='/admin/applications?section='+section;
+  const list=await manager.get(url+'&status=new&sort=received').expect(200);
+  assert.ok(list.text.includes('<h1>'+heading+'</h1>'));
+  assert.ok(list.text.includes(`name="section" value="${section}"`));
+  const table=list.text.match(/<tbody>[\s\S]*?<\/tbody>/)[0];
+  assert.ok(table.includes(application.email));
+  assert.ok(!table.includes(otherEmail));
+  assert.ok(!table.includes(record.email));
+  assert.ok(table.includes(encodeURIComponent(url+'&status=new')));
+  const detail=await manager.get('/admin/applications/'+application.id).expect(200);
+  assert.ok(detail.text.includes(`href="${url}">Back to applications`));
+  await editor.get(url).expect(403);
+ }
  const roles=await rows(db,'SELECT title,status FROM cms_entries WHERE type="career" AND slug IN ("development-executive","production-coordinator")');assert.equal(roles.length,2);assert.ok(roles.every(role=>role.status==='draft'));
 });
 

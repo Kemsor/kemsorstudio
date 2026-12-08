@@ -9,7 +9,8 @@
    query?currentPath===path&&currentType===new URLSearchParams(query).get('type'):
    currentPath===path||(path!=='/admin'&&currentPath.startsWith(path+'/'));
  %>
-  <a href="<%= module.href %>" <%- active?'aria-current="page"':'' %>><%- include('icon',{name:module.icon}) %><%= module.label %></a>
+  <% if(module.key==='applications'){ %><%- include('career-application-nav',{tabs:false}) %>
+  <% }else{ %><a href="<%= module.href %>" <%- active?'aria-current="page"':'' %>><%- include('icon',{name:module.icon}) %><%= module.label %></a><% } %>
   <% if(module.key==='enquiries'){ %><a href="/admin/enquiries?section=artist-studio" <%- (currentPath===path||currentPath.startsWith(path+'/'))&&typeof enquirySection!=='undefined'&&enquirySection==='artist-studio'?'aria-current="page"':'' %>><%- include('icon',{name:'enquiries'}) %>Artist Studio enquiries</a><% } %>
   <% if(module.key==='talent'){ %><a href="/admin/talent?role=artist">Artists &amp; crew</a><a href="/admin/talent?role=hirer">Directors &amp; producers</a><% } %>
  <% } %>

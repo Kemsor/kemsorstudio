@@ -1,4 +1,4 @@
-import {careerApplicationStates as states} from './career-fields.js';
+import {careerApplicationStates as states,careerApplicationSection} from './career-fields.js';
 import careerContent from '../../shared/careers-content.json' with {type:'json'};
 import { saveWithReceipt } from './mail.js';
 import {Router} from 'express';
@@ -44,12 +44,14 @@ export function careersRouter(db){
  });
  router.get('/admin/applications',staff,async(req,res)=>{
   const state=states.includes(req.query.status)?req.query.status:'',search=text(req.query.q,100),workflow=workflowFilters(req.query,req.user.id,'application');
-  const base='(?="" OR status=?) AND (name LIKE ? OR email LIKE ? OR career_title LIKE ? OR team LIKE ?)',params=[state,state,...Array(4).fill(`%${search}%`),...workflow.params];
+  const applicationSection=careerApplicationSection(req.query.section);
+  const base='(?="" OR application_type=?) AND (?="" OR status=?) AND (name LIKE ? OR email LIKE ? OR career_title LIKE ? OR team LIKE ?)';
+  const params=[applicationSection,applicationSection,state,state,...Array(4).fill(`%${search}%`),...workflow.params];
   const where=`WHERE ${base} AND ${workflow.where}`;
   const total=Number((await rows(db,`SELECT COUNT(*) AS total FROM career_applications ${where}`,params))[0].total);
   const summary=await workflowSummary(db,'career_applications',`${base} AND ${workflow.withoutDue}`,params,workflow.active);
-  const table=tableView(req,total,{name:'name',opportunity:'career_title',status:'status',received:'created_at',follow_up:followUpOrder('application')},'follow_up',{q:search,status:state,owner:workflow.owner,priority:workflow.priority,due:workflow.due},'asc');const page=table.page;
-  const applications=await rows(db,`SELECT id,career_title,name,email,status,created_at,assigned_to,priority,follow_up_at,next_action,(SELECT CONCAT(u.name,IF(u.active=0,' (inactive)','')) FROM cms_users u WHERE u.id=career_applications.assigned_to) AS assigned_name FROM career_applications ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);res.render('applications',{applications,total,page,state,search,states,table,workflow,summary,followUpState});
+  const table=tableView(req,total,{name:'name',opportunity:'career_title',status:'status',received:'created_at',follow_up:followUpOrder('application')},'follow_up',{section:applicationSection,q:search,status:state,owner:workflow.owner,priority:workflow.priority,due:workflow.due},'asc');const page=table.page;
+  const applications=await rows(db,`SELECT id,career_title,name,email,status,created_at,assigned_to,priority,follow_up_at,next_action,(SELECT CONCAT(u.name,IF(u.active=0,' (inactive)','')) FROM cms_users u WHERE u.id=career_applications.assigned_to) AS assigned_name FROM career_applications ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);res.render('applications',{applications,total,page,state,search,states,table,workflow,summary,followUpState,applicationSection});
  });
  router.get('/admin/applications/:id',staff,async(req,res)=>{
   const application=(await rows(db,'SELECT * FROM career_applications WHERE id=?',[req.params.id]))[0];fail(application,'Application not found.',404);
@@ -59,7 +61,11 @@ export function careersRouter(db){
   const users=await rows(db,'SELECT id,name,active FROM cms_users WHERE (active=1 AND role IN ("admin","enquiry_manager")) OR id=?',[application.assigned_to||0]);
   const timeline=await recordTimeline(db,'application',application,notes,history,users);
   res.set('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'");
-  res.render('application',{application,states,notes,history,related,users,timeline,back:workflowReturn(req.query.return_to,'application'),returnTo:typeof req.query.return_to==='string'?workflowReturn(req.query.return_to,'application'):'',followUp:followUpState(application,'application')});
+  const fallbackSection=careerApplicationSection(application.application_type);
+  const fallback=fallbackSection?`/admin/applications?section=${fallbackSection}`:'/admin/applications';
+  const returnTo=workflowReturn(req.query.return_to??fallback,'application');
+  const applicationSection=careerApplicationSection(new URL(returnTo,'http://local').searchParams.get('section'));
+  res.render('application',{application,states,notes,history,related,users,timeline,back:returnTo,returnTo,applicationSection,followUp:followUpState(application,'application')});
  });
  router.post('/admin/applications/:id',staff,async(req,res)=>{
   fail(states.includes(req.body.status),'Choose a valid application status.');const note=text(req.body.note,4000);

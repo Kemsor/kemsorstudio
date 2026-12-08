@@ -16,7 +16,7 @@ export function tableView(req,total,columns,defaultSort,filters={},defaultDirect
  const filterLabels={q:'Search',status:'Status',category:'Category',role:'Role',owner:'Owner',priority:'Priority',due:'Follow-up'};
  const activeFilters=Object.entries(filterLabels).filter(([key])=>filters[key]!=null&&filters[key]!=='').map(([key,label])=>({key,label,value:key==='q'?String(filters[key]):({me:'Assigned to me',unassigned:'Unassigned',overdue:'Overdue',upcoming:'Next 7 days',unscheduled:'Not scheduled'})[filters[key]]||String(filters[key]).replaceAll('_',' '),removeLink:link({[key]:'',p:1})}));
  const resetLink=link({...Object.fromEntries(Object.keys(filterLabels).map(key=>[key,''])),p:1});
- return {sort,dir,limit,page,pages,total,from:total?(page-1)*limit+1:0,to:Math.min(page*limit,total),offset:(page-1)*limit,columns,filters,link,activeFilters,resetLink,order:`${columns[sort]} ${dir.toUpperCase()}, id DESC`,key:`${req.path}:${filters.type||''}:${filters.page||''}:${filters.role||''}`};
+ return {sort,dir,limit,page,pages,total,from:total?(page-1)*limit+1:0,to:Math.min(page*limit,total),offset:(page-1)*limit,columns,filters,link,activeFilters,resetLink,order:`${columns[sort]} ${dir.toUpperCase()}, id DESC`,key:`${req.path}:${filters.type||''}:${filters.page||''}:${filters.role||''}${filters.section?':'+filters.section:''}`};
 }
 export function bulkRouter(db){
  const router=Router();
