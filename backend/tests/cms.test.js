@@ -2709,7 +2709,11 @@ test('Archived Media Library finds archived attachments and marks files shared w
    VALUES('hero','archived-media-shared',?,?)`,[websiteUse,websiteUse])).insertId;
 
   const search='/admin/media?view=archived&q=archived-view-fixture';
+  const dashboard=await admin.get('/admin').expect(200);
+  const sidebar=dashboard.text.match(/<nav id="cms-navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1]||'';
+  assert.match(sidebar,/<p class="nav-label">Website<\/p>(?:(?!<p class="nav-label">)[\s\S])*?<a href="\/admin\/media"[^>]*>[\s\S]*?Media library<\/a>/);
   const archived=await editor.get(search).expect(200);
+  assert.match(archived.text,/<a href="\/admin\/media"\s+aria-current="page"[^>]*>[\s\S]*?Media library<\/a>/);
   const card=(html,id)=>html.match(new RegExp(`<article class="library-card" data-media-id="${id}">[\\s\\S]*?</article>`))?.[0]||'';
   assert.match(card(archived.text,photo),/Also used by published content/);
   assert.match(card(archived.text,video),/Archived reference/);
