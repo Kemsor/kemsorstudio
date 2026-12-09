@@ -2319,6 +2319,42 @@ test('News row deletion requires admin confirmation and preserves linked campaig
  }
 });
 
+test('Career row deletion removes the opportunity and preserves submitted applications',async()=>{
+ const opportunities=[];
+ let application;
+ try{
+  for(const [slug,role] of [['crew-deletion-fixture','full-time'],['internship-deletion-fixture','internship']]){
+   const {insertId:id}=await rows(db,`INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,published_at)
+    VALUES('career',?,?,'','',?,'published',UTC_TIMESTAMP())`,[slug,slug,JSON.stringify({role})]);
+   opportunities.push({id,slug,section:role==='internship'?'&section=internship':''});
+  }
+  const [career,internship]=opportunities;
+  application=(await rows(db,`INSERT INTO career_applications(career_id,career_title,name,email,phone,message,resume_filename,resume_name,consent_version)
+   VALUES(?,?,'Candidate','career-deletion@example.test','1234567890','','career-deletion-fixture.pdf','resume.pdf','test')`,
+  [career.id,career.slug])).insertId;
+  const remove=(agent,csrf,id,fields)=>agent.post(`/admin/content/${id}/delete`).set('Accept','application/json')
+   .type('form').send({_csrf:csrf,revision:1,...fields});
+  for(const {id,slug,section} of opportunities){
+   const list=`/admin/content?type=career${section}&q=${slug}`;
+   const action=`action="/admin/content/${id}/delete"`;
+   assert.ok((await admin.get(list).expect(200)).text.includes(action));
+   assert.ok(!(await editor.get(list).expect(200)).text.includes(action));
+  }
+  await remove(editor,csrfEditor,career.id,{confirm:'delete'}).expect(403);
+  await remove(admin,csrfAdmin,career.id,{}).expect(422);
+  await remove(admin,csrfAdmin,career.id,{revision:2,confirm:'delete'}).expect(409);
+  await remove(admin,csrfAdmin,career.id,{confirm:'delete'}).expect(303).expect('Location','/admin/content?type=career&saved=1');
+  const [saved]=await rows(db,'SELECT career_id,career_title,resume_filename FROM career_applications WHERE id=?',[application]);
+  assert.deepEqual(saved,{career_id:null,career_title:career.slug,resume_filename:'career-deletion-fixture.pdf'});
+  await remove(admin,csrfAdmin,internship.id,{confirm:'delete'}).expect(303).expect('Location','/admin/content?type=career&section=internship&saved=1');
+  const publicSite=await request(app).get('/api/site').expect(200);
+  assert.ok(!publicSite.body.entries.some(entry=>opportunities.some(item=>item.id===entry.id)));
+ }finally{
+  if(application)await rows(db,'DELETE FROM career_applications WHERE id=?',[application]);
+  for(const {id} of opportunities)await rows(db,'DELETE FROM cms_entries WHERE id=?',[id]);
+ }
+});
+
 test('Production row deletion requires admin confirmation and preserves linked casting calls',async()=>{
  const {insertId:id}=await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status) VALUES('production','Production deletion fixture','production-deletion-fixture','','','{}','draft')");
  const list='/admin/content?type=production&q=Production+deletion+fixture';

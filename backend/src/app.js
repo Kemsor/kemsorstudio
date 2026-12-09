@@ -427,7 +427,7 @@ export function createApp(db, options={}) {
     let entry;
     try{
       await connection.beginTransaction();
-      [entry]=await rows(connection,"SELECT id,type,revision FROM cms_entries WHERE id=? AND type IN ('news','production','team') FOR UPDATE",[req.params.id]);
+      [entry]=await rows(connection,"SELECT id,type,metadata,revision FROM cms_entries WHERE id=? AND type IN ('news','production','team','career') FOR UPDATE",[req.params.id]);
       ensure(entry,'Content not found.',404);
       requireEntryRevision(entry,req.body.revision);
       await rows(connection,'DELETE FROM cms_entries WHERE id=?',[entry.id]);
@@ -440,11 +440,14 @@ export function createApp(db, options={}) {
           ?'This production is linked to a casting call. Archive the production to keep the casting record.'
           :entry?.type==='news'
             ?'This news post is linked to a campaign. Archive the post to hide it while keeping the campaign record.'
-            :'This team profile is linked to another record. Archive the profile to hide it.',409);
+            :entry?.type==='career'
+              ?'This opportunity is linked to another record. Archive the opportunity to hide it.'
+              :'This team profile is linked to another record. Archive the profile to hide it.',409);
       }
       throw error;
     }finally{connection.release();}
-    res.redirect(303,`/admin/content?type=${entry.type}&saved=1`);
+    const internshipQuery=entry.type==='career'&&isInternshipOpportunity({metadata:json(entry.metadata)})?'&section=internship':'';
+    res.redirect(303,`/admin/content?type=${entry.type}${internshipQuery}&saved=1`);
   });
   app.post('/admin/content/:id/archive',editor,async(req,res)=>{
     const connection=await db.getConnection();
