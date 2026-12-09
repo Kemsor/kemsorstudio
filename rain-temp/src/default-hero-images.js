@@ -1,6 +1,11 @@
 const supplied = '/assets/supplied';
+const uttarakhandLake = '/assets/uttarakhand/foothill-lake';
+export const uttarakhandHeroSrcSet = [768,1280,2070].map(width => `${uttarakhandLake}-${width}.webp ${width}w`).join(', ');
 
 export const defaultHeroImages = {
+  'shoot-in-uttarakhand': `${uttarakhandLake}-1280.webp`,
+  services: `${supplied}/editorial/sunlit-colonnade.webp`,
+  'script-to-production': `${supplied}/page-refresh/creative-project-planning-960.webp`,
   leadership: `${supplied}/collection/directors-chair-1600.webp`,
   'how-we-work': `${supplied}/collection/monitoring-the-shot-1600.webp`,
   'partner-with-us': `${supplied}/refresh/creative-collaboration-1600.webp`,

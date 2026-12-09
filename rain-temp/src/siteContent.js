@@ -2,7 +2,8 @@ import {defaultMenuPlacement} from './menu-catalogue.js';
 import {innerPageKey} from '../../shared/inner-page-content.js';
 
 // Plain-text values preserve the original React markup and supplied defaults.
-let modules={};
+const initialHero=typeof document!=='undefined'&&document.getElementById('initial-page-hero');
+let modules=initialHero?JSON.parse(initialHero.textContent):{};
 export function setSiteModules(value){modules=value&&typeof value==='object'?value:{};}
 export function getSiteModule(key,fallback){return Object.hasOwn(modules,key)?modules[key]:fallback;}
 // Stage labels remain unnumbered even when older CMS copy includes a prefix.

@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { rows,json } from './db.js';
 import { renderSeoHead } from './seo-html.js';
-import { pageSeo,defaultSiteUrl } from '../../rain-temp/src/seo.js';
+import { pageSeo,defaultSiteUrl,schemaJson } from '../../rain-temp/src/seo.js';
 import { showreelCategory } from '../../shared/gallery-categories.js';
 import { sitePages } from '../../rain-temp/src/sitePages.js';
 
@@ -45,16 +45,20 @@ export function website(directory=websiteDirectory,db) {
         const filename=path.join(directory,`.${req.path}index.html`);
         if(existsSync(filename)){
           const metadataKey=`seo:${page}`;
-          const keys=page==='contact'?[metadataKey,'hero:contact']:[metadataKey];
+          const heroKey=`hero:${page}`;
+          const keys=[metadataKey,heroKey];
           const records=await rows(db,`SELECT module_key,published FROM cms_site_modules WHERE module_key IN (${keys.map(()=>'?').join(',')})`,keys);
           const published=Object.fromEntries(records.map(record=>[record.module_key,json(record.published)]));
           const metadata=published[metadataKey];
-          const heroImage=published['hero:contact']?.image;
+          const hero=published[heroKey];
+          const heroImage=hero?.image;
           if(metadata?.title||metadata?.description||heroImage){
             let html=await readFile(filename,'utf8');
             if(heroImage){
-              const preload=/^\/media\/\d+$/.test(heroImage)?`<link rel="preload" as="image" href="${heroImage}" fetchpriority="high">`:'';
-              html=html.replace(/<link\b[^>]*\bdata-contact-hero-preload="default"[^>]*>/i,preload);
+              const preload=/^\/media\/\d+$/.test(heroImage)
+                ? `<link rel="preload" as="image" href="${heroImage}" fetchpriority="high">\n<script type="application/json" id="initial-page-hero">${schemaJson({[heroKey]:{image:heroImage,imageAlt:hero.imageAlt}})}</script>`
+                : '';
+              html=html.replace(/<link\b[^>]*\bdata-(?:page|contact)-hero-preload="default"[^>]*>/i,preload);
             }
             if(metadata?.title||metadata?.description){
               const canonical=html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["']/i)?.[1];

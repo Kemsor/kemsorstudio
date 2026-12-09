@@ -75,18 +75,20 @@ test('Public missing pages use the themed document with a genuine 404 status',as
  }finally{await rm(directory,{recursive:true,force:true});}
 });
 
-test('Contact preloads the published hero image when it replaces the default',async()=>{
+test('Inner pages preload the published hero image when it replaces the default',async()=>{
  const directory=await mkdtemp(path.join(tmpdir(),'kemsor-contact-'));
  try{
   await writeFile(path.join(directory,'index.html'),'<h1>Studio</h1>');
   await mkdir(path.join(directory,'contact'));
-  await writeFile(path.join(directory,'contact/index.html'),'<head><title>Contact</title><link rel="canonical" href="https://kemsorstudio.com/contact/"><link rel="preload" as="image" imagesrcset="/assets/contact.webp 800w" data-contact-hero-preload="default"></head>');
+  await writeFile(path.join(directory,'contact/index.html'),'<head><title>Contact</title><link rel="canonical" href="https://kemsorstudio.com/contact/"><link rel="preload" as="image" imagesrcset="/assets/contact.webp 800w" data-page-hero-preload="default"></head>');
+  await mkdir(path.join(directory,'shoot-in-uttarakhand'));
+  await writeFile(path.join(directory,'shoot-in-uttarakhand/index.html'),'<head><title>Shoot in Uttarakhand</title><link rel="preload" as="image" imagesrcset="/assets/foothill-lake.webp 768w" data-page-hero-preload="default"></head>');
   const modules={'seo:contact':{title:'Studio enquiries'}};
   const db={execute:async (_sql,keys)=>[keys.filter(key=>modules[key]).map(module_key=>({module_key,published:JSON.stringify(modules[module_key])}))]};
   const app=express();app.use(website(directory,db));
 
   await request(app).get('/contact/').expect(200).then(res=>{
-   assert.match(res.text,/data-contact-hero-preload="default"/);
+   assert.match(res.text,/data-page-hero-preload="default"/);
    assert.match(res.text,/<title>Studio enquiries<\/title>/);
   });
   modules['hero:contact']={image:'/media/123'};
@@ -97,6 +99,13 @@ test('Contact preloads the published hero image when it replaces the default',as
   });
   modules['hero:contact']={image:'https://images.example.test/contact.webp'};
   await request(app).get('/contact/').expect(200).then(res=>assert.doesNotMatch(res.text,/rel="preload"/));
+  modules['hero:shoot-in-uttarakhand']={image:'/media/456',imageAlt:'Lake </script>'};
+  await request(app).get('/shoot-in-uttarakhand/').expect(200).then(res=>{
+   assert.match(res.text,/href="\/media\/456" fetchpriority="high"/);
+   assert.doesNotMatch(res.text,/foothill-lake\.webp/);
+   const [,initialHero]=res.text.match(/id="initial-page-hero">(.+?)<\/script>/);
+   assert.deepEqual(JSON.parse(initialHero),{'hero:shoot-in-uttarakhand':modules['hero:shoot-in-uttarakhand']});
+  });
  }finally{await rm(directory,{recursive:true,force:true});}
 });
 

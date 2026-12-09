@@ -1,5 +1,6 @@
 import SiteIcon from '../SiteIcon';
 import ManagedHero from '../ManagedHero';
+import {defaultHeroImages} from '../default-hero-images';
 import {useCms} from '../CmsContent';
 import React,{useEffect,useState} from 'react';
 import {api as liveApi,siteLink,publicPreview,previewMessage} from '../talent-api';
@@ -74,7 +75,7 @@ function FilmDesk({user,loading=false,settings,demo=false,visitorSetup,onVisitor
  const submit=event=>{event.preventDefault();act(async()=>{const result=await api(`/api/production/projects/${project.id}/submit`,{revision:project.revision,sections:shareSections,include_script:includeScript,terms_accepted:true,terms_version:settings.script_terms_version,share_confirmed:true});await load(project.id);setMode('next');setMessage(demo?`Simulated receipt ${result.reference}. Your selected material was saved in this browser.`:`Kemsor has received your selected material. Reference ${result.reference}. Track the studio review below.`);});};
  const goal=filmDeskGoals.find(item=>item.id===project?.onboarding?.objective),tool=filmDeskTools.find(([key])=>key===active),reviewed=project&&project.reviewed_revision===project.revision&&!dirty,nonempty=filmDeskTools.filter(([key])=>project?.plan?.[key]?.trim());
  return <div className={user ? "filmdesk-page fd-member" : "filmdesk-page"}>
-  <ManagedHero title={demo?"FilmDesk demo":"FilmDesk"} description={demo?"Build a production plan with a fictional brief, then review, export and simulate a studio submission.":"Develop your story, organise the work across departments, and review what’s ready to share."} image="/assets/supplied/page-refresh/creative-project-planning-960.webp" id="fd-title"/>
+  <ManagedHero title={demo?"FilmDesk demo":"FilmDesk"} description={demo?"Build a production plan with a fictional brief, then review, export and simulate a studio submission.":"Develop your story, organise the work across departments, and review what’s ready to share."} image={defaultHeroImages['script-to-production']} id="fd-title"/>
   <div className="fd-main">
    {demo?<aside className="fd-notice">
     <strong>Demo mode</strong> · Sample research, rates and availability are fictional. Projects and simulated submissions are saved in this browser.

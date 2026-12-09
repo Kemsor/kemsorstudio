@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Plus} from 'lucide-react';
 import {cmsText,cmsData,getSiteModule} from '../siteContent';
 import StudioImage from '../StudioImage';
+import {defaultHeroImages} from '../default-hero-images';
 import ProduceProcess from '../ProduceProcess';
 import {InnerPageBanner} from '../ManagedHero';
 import './services-page.css';
@@ -104,7 +105,6 @@ const process = cmsData(()=>([
   [cmsText("ServicesPage","94e943371e9fdc8d","Distribution & release"), cmsText("ServicesPage","111a2c2d4a03f144","Support the strategy and materials needed to bring the work to audiences.")],
 ]));
 
-const defaultHeroImage='/assets/supplied/editorial/sunlit-colonnade.webp';
 const projectBrief='/contact/?category=creative#project-brief';
 
 function ServiceCard({chapter}){
@@ -200,7 +200,7 @@ function CapabilityCards(){
 
 export function ServicesPage(){
  const hero=getSiteModule('hero:services',{});
- const heroImage=hero.image||defaultHeroImage;
+ const heroImage=hero.image||defaultHeroImages.services;
  const heroAlt=hero.imageAlt??(hero.image?'':'Sunlit stone colonnade on a city street');
  return <div className="services-overview">
   <InnerPageBanner className="svc-hero" headingId="services-title" video={hero.video} media={

@@ -21,12 +21,16 @@ for(const {key,href,indexable} of sitePages) {
  const canonical = tags(html,'link').filter(tag=>tag.rel==='canonical');
  assert.equal(canonical.length,1,`${href}: canonical count`);
  assert.equal(canonical[0].href,expected.canonical);
- if(key==='contact'){
-  const preload=tags(html,'link').find(tag=>tag['data-contact-hero-preload']==='default');
+ if(['about','services','shoot-in-uttarakhand','productions','contact','careers','career-application','script-to-production'].includes(key)){
+  const preloads=tags(html,'link').filter(tag=>tag['data-page-hero-preload']==='default');
+  assert.equal(preloads.length,1,`${href}: hero preload count`);
+  const [preload]=preloads;
   assert.equal(preload?.as,'image');
-  assert.equal(preload.imagesizes,'100vw');
-  assert.ok(html.indexOf('name="viewport"')<html.indexOf('data-contact-hero-preload'));
-  for(const candidate of preload.imagesrcset.split(', '))assert.ok(existsSync(resolve(directory,candidate.split(' ')[0].slice(base.length))),candidate);
+  assert.equal(preload.fetchpriority,'high');
+  assert.ok(html.indexOf('name="viewport"')<html.indexOf('data-page-hero-preload'));
+  if(preload.imagesrcset)assert.equal(preload.imagesizes,'100vw');
+  for(const candidate of (preload.imagesrcset||preload.href).split(', '))assert.ok(existsSync(resolve(directory,candidate.split(' ')[0].slice(base.length))),candidate);
+  if(key==='shoot-in-uttarakhand')assert.match(preload.imagesrcset,/foothill-lake-768\.webp 768w, .*foothill-lake-1280\.webp 1280w, .*foothill-lake-2070\.webp 2070w/);
  }
  for(const [name,value] of Object.entries({description:expected.description,'og:title':expected.title,'og:description':expected.description,'og:url':expected.canonical,'og:image':expected.image,'twitter:card':'summary_large_image','twitter:title':expected.title,'twitter:description':expected.description,'twitter:image':expected.image,robots:expected.robots})) {
   assert.equal(get(name).length,1,`${href}: ${name} count`);

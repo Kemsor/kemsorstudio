@@ -4,6 +4,7 @@ import {InnerPageBanner} from '../ManagedHero';
 import PhotoGalleryViewer from '../PhotoGalleryViewer';
 import SiteIcon from '../SiteIcon';
 import StudioImage from '../StudioImage';
+import {defaultHeroImages,uttarakhandHeroSrcSet} from '../default-hero-images';
 import {CTA, TextLink} from '../PageUI';
 import {cmsText, cmsData, getSiteModule} from '../siteContent';
 import faqDefaults from '../../../shared/inner-faq-defaults.json';
@@ -155,8 +156,8 @@ export default function ShootInUttarakhandPage() {
   return <div className="uttarakhand-page">
     <InnerPageBanner className="uttarakhand-hero" headingId="uttarakhand-title" video={hero.video} media={
       <StudioImage
-          src={hero.image || `${photoPath}foothill-lake-1280.webp`}
-          srcSet={hero.image ? undefined : `${photoPath}foothill-lake-768.webp 768w, ${photoPath}foothill-lake-1280.webp 1280w, ${photoPath}foothill-lake-2070.webp 2070w`}
+          src={hero.image || defaultHeroImages[page]}
+          srcSet={hero.image ? undefined : uttarakhandHeroSrcSet}
           alt={hero.image ? hero.imageAlt || '' : 'A lake winding between forested foothills and distant mountain ridges'}
           sizes="100vw"
           fetchPriority="high"
