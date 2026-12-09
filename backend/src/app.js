@@ -460,22 +460,49 @@ export function createApp(db, options={}) {
   });
   app.get('/admin/media',editor,async(req,res)=>{
     const search=text(req.query.q,100,'Search'),format=['image/png','image/jpeg','image/webp','image/avif','video/mp4','application/pdf','text/vtt'].includes(req.query.format)?req.query.format:'',usage=['used','unused'].includes(req.query.usage)?req.query.usage:'',kind=['image','video','document','captions'].includes(req.query.kind)?req.query.kind:'';
+    const archived=req.query.view==='archived';
     const url=`CASE m.mime WHEN 'video/mp4' THEN CONCAT('/media/',m.id,'/video.mp4') WHEN 'application/pdf' THEN CONCAT('/media/',m.id,'/document.pdf') WHEN 'text/vtt' THEN CONCAT('/media/',m.id,'/captions.vtt') ELSE CONCAT('/media/',m.id) END`;
     const references=[`CONCAT('/media/',m.id)`,url];
     const linked=(column)=>references.map(ref=>`JSON_SEARCH(${column},'one',${ref}) IS NOT NULL`).join(' OR ');
-    const contentUses=`(SELECT COUNT(*) FROM cms_entries e WHERE e.image_id=m.id OR ${linked('e.metadata')} OR (e.type='production' AND JSON_CONTAINS(COALESCE(JSON_EXTRACT(e.metadata,'$.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',m.id))))+(SELECT COUNT(*) FROM cms_gallery_items g WHERE g.image_id=m.id OR g.video_id=m.id)`;
+    const entryReference=`(e.image_id=m.id OR ${linked('e.metadata')} OR (e.type='production' AND JSON_CONTAINS(COALESCE(JSON_EXTRACT(e.metadata,'$.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',m.id))))`;
+    const galleryReference='(g.image_id=m.id OR g.video_id=m.id)';
+    const contentUses=`(SELECT COUNT(*) FROM cms_entries e WHERE ${entryReference})+(SELECT COUNT(*) FROM cms_gallery_items g WHERE ${galleryReference})`;
     const peopleUses='(SELECT COUNT(*) FROM production_people p WHERE p.image_id=m.id)';
     const websiteUses=`(EXISTS(SELECT 1 FROM cms_site_modules s WHERE ${linked('s.draft')} OR ${linked('s.published')}))+(EXISTS(SELECT 1 FROM cms_managed_content d WHERE ${linked('d.draft')} OR ${linked('d.published')}))`;
     const revisionUses=`(EXISTS(SELECT 1 FROM cms_site_module_revisions r WHERE ${linked('r.snapshot')}))+(EXISTS(SELECT 1 FROM cms_managed_revisions h WHERE ${linked('h.snapshot')}))+(EXISTS(SELECT 1 FROM cms_entry_revisions r WHERE JSON_EXTRACT(r.snapshot,'$.image_id')=m.id OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(r.snapshot,'$.metadata.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',m.id)) OR ${linked('r.snapshot')}))`;
-    const media=await rows(db,`SELECT tracked.*,(content_uses+people_uses+website_uses+revision_uses) AS uses FROM (SELECT m.*,${url} AS url,${contentUses} AS content_uses,${peopleUses} AS people_uses,(${websiteUses}) AS website_uses,(${revisionUses}) AS revision_uses FROM cms_media m WHERE NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) AND (m.original_name LIKE ? OR m.alt LIKE ?) AND (?='' OR m.mime=?) AND (?='' OR (?='image' AND m.mime LIKE 'image/%') OR (?='video' AND m.mime='video/mp4') OR (?='document' AND m.mime='application/pdf') OR (?='captions' AND m.mime='text/vtt'))) tracked HAVING (?='' OR (?='used' AND uses>0) OR (?='unused' AND uses=0)) ORDER BY id DESC`,[`%${search}%`,`%${search}%`,format,format,kind,kind,kind,kind,kind,usage,usage,usage]);
-    for(const file of media)for(const key of ['uses','content_uses','people_uses','website_uses','revision_uses'])file[key]=Number(file[key]);
-    res.render('media',{media,search,format,usage,kind});
+    const archivedReferences=`(
+      EXISTS(SELECT 1 FROM cms_entries e WHERE e.status='archived' AND ${entryReference})
+      OR EXISTS(SELECT 1 FROM cms_gallery_items g WHERE g.status='archived' AND ${galleryReference})
+      OR EXISTS(SELECT 1 FROM production_people p WHERE p.status='archived' AND p.image_id=m.id)
+    )`;
+    const publishedReferences=`(
+      EXISTS(SELECT 1 FROM cms_entries e WHERE e.status='published' AND e.published_at<=UTC_TIMESTAMP() AND ${entryReference})
+      OR EXISTS(SELECT 1 FROM cms_gallery_items g WHERE g.status='published' AND ${galleryReference})
+      OR EXISTS(SELECT 1 FROM production_people p WHERE p.status='published' AND p.published_at<=UTC_TIMESTAMP() AND p.image_id=m.id)
+      OR EXISTS(SELECT 1 FROM cms_site_modules s WHERE ${linked('s.published')})
+      OR EXISTS(SELECT 1 FROM cms_managed_content d WHERE ${linked('d.published')})
+    )`;
+    const media=await rows(db,`
+      SELECT tracked.*,(content_uses+people_uses+website_uses+revision_uses) AS uses
+      FROM (SELECT m.*,${url} AS url,${contentUses} AS content_uses,${peopleUses} AS people_uses,
+        (${websiteUses}) AS website_uses,(${revisionUses}) AS revision_uses,${archived?publishedReferences:'0'} AS published_use
+        FROM cms_media m
+        WHERE NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id)
+          AND (m.original_name LIKE ? OR m.alt LIKE ?) AND (?='' OR m.mime=?)
+          AND (?='' OR (?='image' AND m.mime LIKE 'image/%') OR (?='video' AND m.mime='video/mp4')
+            OR (?='document' AND m.mime='application/pdf') OR (?='captions' AND m.mime='text/vtt'))
+          ${archived?`AND ${archivedReferences}`:''}
+      ) tracked
+      HAVING (?='' OR (?='used' AND uses>0) OR (?='unused' AND uses=0)) ORDER BY id DESC`,
+    [`%${search}%`,`%${search}%`,format,format,kind,kind,kind,kind,kind,usage,usage,usage]);
+    for(const file of media)for(const key of ['uses','content_uses','people_uses','website_uses','revision_uses','published_use'])file[key]=Number(file[key]);
+    res.render('media',{media,search,format,usage,kind,archived});
   });
   app.post('/admin/media/:id/description',editor,async(req,res)=>{
     const file=(await rows(db,'SELECT m.id,m.mime FROM cms_media m WHERE m.id=? AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id)',[req.params.id]))[0];ensure(file,'Media not found.',404);
     const alt=text(req.body.alt,300,'Description',!file.mime.startsWith('image/'));
     await rows(db,'UPDATE cms_media SET alt=? WHERE id=?',[alt,file.id]);await audit(db,req.user,'update','media',file.id);
-    res.redirect('/admin/media?saved=1');
+    res.redirect(req.body.view==='archived'?'/admin/media?view=archived&saved=1':'/admin/media?saved=1');
   });
   app.post('/admin/media/:id/delete',editor,async(req,res)=>{
     const connection=await db.getConnection();let image;

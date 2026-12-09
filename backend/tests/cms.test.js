@@ -2687,6 +2687,52 @@ test('Media type filters, gallery and portrait usage, and descriptions stay accu
  }
 });
 
+test('Archived Media Library finds archived attachments and marks files shared with published content',async()=>{
+ const mediaIds=[],entryIds=[];
+ let galleryId,managedId;
+ try{
+  for(const [extension,mime] of [['webp','image/webp'],['mp4','video/mp4'],['pdf','application/pdf'],['vtt','text/vtt']]){
+   const filename=`archived-view-fixture.${extension}`;
+   mediaIds.push((await rows(db,'INSERT INTO cms_media(filename,original_name,mime,size,alt) VALUES(?,?,?,?,?)',[filename,filename,mime,1024,'Archived view fixture'])).insertId);
+  }
+  const [photo,video,document,subtitle]=mediaIds;
+  entryIds.push((await rows(db,`INSERT INTO cms_entries(type,title,slug,summary,body,image_id,metadata,status)
+   VALUES('news','Archived story','archived-media-story','','',?,?,'archived')`,
+  [photo,JSON.stringify({pdf_url:`/media/${document}/document.pdf`})])).insertId);
+  entryIds.push((await rows(db,`INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,published_at)
+   VALUES('production','Live production','archived-media-live-production','','',?,'published',UTC_TIMESTAMP())`,
+  [JSON.stringify({video_captions_url:`/media/${subtitle}/captions.vtt`})])).insertId);
+  galleryId=(await rows(db,`INSERT INTO cms_gallery_items(kind,title,item_date,image_id,video_id,status)
+   VALUES('video','Archived gallery clip',UTC_DATE(),?,?,'archived')`,[photo,video])).insertId;
+  const websiteUse=JSON.stringify({image:`/media/${photo}`});
+  managedId=(await rows(db,`INSERT INTO cms_managed_content(kind,slug,draft,published)
+   VALUES('hero','archived-media-shared',?,?)`,[websiteUse,websiteUse])).insertId;
+
+  const search='/admin/media?view=archived&q=archived-view-fixture';
+  const archived=await editor.get(search).expect(200);
+  const card=(html,id)=>html.match(new RegExp(`<article class="library-card" data-media-id="${id}">[\\s\\S]*?</article>`))?.[0]||'';
+  assert.match(card(archived.text,photo),/Also used by published content/);
+  assert.match(card(archived.text,video),/Archived reference/);
+  assert.match(card(archived.text,document),/Archived reference/);
+  assert.equal(card(archived.text,subtitle),'');
+  assert.doesNotMatch(archived.text,/Permanently delete this unused file/);
+  const documents=await editor.get(`${search}&kind=document`).expect(200);
+  assert.match(card(documents.text,document),/archived-view-fixture\.pdf/);
+  assert.equal(card(documents.text,photo),'');
+  await manager.get(search).expect(403);
+  await editor.post(`/admin/media/${video}/delete`).type('form').send({_csrf:csrfEditor}).expect(409);
+  await rows(db,"UPDATE cms_gallery_items SET status='published' WHERE id=?",[galleryId]);
+  const restored=await editor.get(search).expect(200);
+  assert.equal(card(restored.text,video),'');
+  assert.match(card(restored.text,photo),/Also used by published content/);
+ }finally{
+  if(managedId)await rows(db,'DELETE FROM cms_managed_content WHERE id=?',[managedId]);
+  if(galleryId)await rows(db,'DELETE FROM cms_gallery_items WHERE id=?',[galleryId]);
+  for(const id of entryIds)await rows(db,'DELETE FROM cms_entries WHERE id=?',[id]);
+  for(const id of mediaIds)await rows(db,'DELETE FROM cms_media WHERE id=?',[id]);
+ }
+});
+
 test('Enquiry and application follow-up queues preserve filters, validate owners and keep unified history',async()=>{
  const staff=(await rows(db,'SELECT id FROM cms_users WHERE email="enquiry_manager@test.local"'))[0],publisher=(await rows(db,'SELECT id FROM cms_users WHERE email="editor@test.local"'))[0];
  const enquiryIds=[],applicationIds=[];
