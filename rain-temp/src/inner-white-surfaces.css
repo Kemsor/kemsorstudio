@@ -182,7 +182,7 @@ html body #top.creative-site #main#main.inner-page :is(
 }
 html body #top.creative-site #main#main.inner-page :is(
  .svc-card-content,.artist-media-card-copy,.directory-card-info,.cms-image-entry-copy,.studio-gallery-card-details
-) :is(.svc-link,.artist-media-quote,.directory-card-foot button,.line-link,.studio-gallery-watch),
+) :is(.svc-link,.directory-card-foot button,.line-link,.studio-gallery-watch),
 html body #top.creative-site #main#main.inner-page .engagement-ground-content :is(.call-sheet-unit,.call-sheet-best) {
  color:var(--image-copy-accent)!important;
  -webkit-text-fill-color:currentColor!important;

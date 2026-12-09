@@ -64,10 +64,18 @@ html .creative-site #main .artist-media-card-copy h3 { margin: 0 0 12px; font-si
   padding: 8px 16px;
   border: 1px solid #bd9a68;
   border-radius: 999px;
-  color: #68441f;
+  color: var(--image-copy-accent, #f0c47d);
   font-weight: 700;
 }
-.artist-media-quote:hover { background: #f3e6d2; }
+.artist-media-card-copy .artist-media-quote:is(:hover, :focus-visible) {
+  background: var(--image-copy-accent, #f0c47d);
+  border-color: var(--image-copy-accent, #f0c47d);
+  color: var(--image-copy-bg, #2c271c);
+}
+.artist-media-card-copy .artist-media-quote:focus-visible {
+  outline: 2px solid var(--image-copy-accent, #f0c47d);
+  outline-offset: 4px;
+}
 
 html body #top.creative-site #main#main.inner-page .artist-media-page .artist-media-includes {
   background: var(--artist-paper)!important;
