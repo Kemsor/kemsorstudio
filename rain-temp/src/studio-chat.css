@@ -101,7 +101,10 @@
   text-align:start;
   font-size:.79rem;
 }
-.studio-chat-suggestions button:hover {background:#faf0e0}
+.studio-chat-suggestions h3 {margin:3px 0;font-size:.85rem;line-height:1.4}
+.studio-chat-suggestions button {min-height:36px}
+.studio-chat-suggestions button:hover:not(:disabled) {background:#faf0e0}
+.studio-chat-suggestions button:disabled {opacity:.5;cursor:default}
 .studio-chat-status {font-size:.8rem;color:#6b5748}
 .studio-chat-form {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px;border-top:1px solid #eadac3}
 .studio-chat-form input {width:100%;font-size:1rem}

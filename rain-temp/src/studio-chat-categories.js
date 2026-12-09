@@ -1,0 +1,51 @@
+export const studioChatCategories = [
+  ['Scripts, ideas & development', [
+    ['Submit a special request', 'specialRequest'],
+    ['Share a script through FilmDesk', 'scriptSubmission'],
+    ['Story, packaging, budgets & schedules', 'development'],
+    ['Build a plan in FilmDesk', 'filmdesk'],
+  ]],
+  ['Production & post-production', [
+    ['Discuss a project or get a quote', 'project'],
+    ['Line production, locations & logistics', 'lineProduction'],
+    ['Location shoots & production design', 'shootProduction'],
+    ['Crew & equipment', 'crew'],
+    ['Shoot in Uttarakhand', 'india'],
+    ['Editing, sound, VFX & finishing', 'post'],
+  ]],
+  ['Auditions, talent & artist services', [
+    ['Apply for an audition', 'casting'],
+    ['Find or hire talent', 'talent'],
+    ['Register as an artist', 'artistRegistration'],
+    ['Register as a director or producer', 'directorRegistration'],
+    ['Ask about Acting School', 'actingSchool'],
+    ['Book a portfolio shoot, reel or podcast', 'artistStudio'],
+  ]],
+  ['Careers & crew applications', [
+    ['See studio jobs and openings', 'careers'],
+    ['Apply for an internship', 'internship'],
+    ['Apply as freelance crew', 'freelance'],
+    ['Follow up on an application', 'status'],
+  ]],
+  ['Partnerships, financing & release', [
+    ['Choose a partnership route', 'partnerships'],
+    ['Financing & co-production', 'finance'],
+    ['Distribution, festivals & awards', 'releaseSupport'],
+    ['Marketing & brand collaboration', 'brand'],
+  ]],
+  ['Studio, productions & press', [
+    ['About the studio and leadership', 'about'],
+    ['Explore films, series and documentaries', 'productions'],
+    ['Browse studio photos and videos', 'gallery'],
+    ['News, alerts and press enquiries', 'news'],
+  ]],
+  ['Accounts & contact', [
+    ['Create an account or log in', 'account'],
+    ['Get help with email verification', 'verification'],
+    ['Follow up on a submission or enquiry', 'status'],
+    ['Phone, WhatsApp and studio directions', 'contact'],
+    ['Send a business enquiry', 'business'],
+    ['Report a copyright concern', 'copyright'],
+    ['Find the right form', 'forms'],
+  ]],
+];

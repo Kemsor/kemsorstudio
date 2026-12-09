@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, MessageCircle, Send, X } from 'lucide-react';
 import { studioGuideReply, studioGuideTopic } from '../../shared/studio-chat.js';
+import { studioChatCategories } from './studio-chat-categories.js';
 import './studio-chat.css';
 
-const suggestions = ['How do I apply for an audition?', 'Where should I send my project brief?', 'Which form should I use?'];
 const siteHref = href => import.meta.env.BASE_URL + href.slice(1);
 
 async function getReply(question, previousTopic, signal) {
@@ -34,6 +34,12 @@ export default function StudioChat({ visible }) {
   const [messages, setMessages] = useState([]);
   const [topic, setTopic] = useState('');
   const [busy, setBusy] = useState(false);
+  const [category, setCategory] = useState('');
+  const menuHeading = useRef(null);
+  const latestReply = useRef(null);
+  const shouldFocusReply = useRef(false);
+  const shouldFocusMenu = useRef(false);
+  const selectedCategory = studioChatCategories.find(([label]) => label === category);
 
   useEffect(() => {
     if (open) input.current?.focus({ preventScroll: true });
@@ -42,14 +48,42 @@ export default function StudioChat({ visible }) {
     if (!visible) setOpen(false);
   }, [visible]);
   useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+    if (!log.current) return;
+    if (latestReply.current) {
+      latestReply.current.scrollIntoView({ block: 'nearest' });
+      if (shouldFocusReply.current) latestReply.current.focus({ preventScroll: true });
+      shouldFocusReply.current = false;
+    } else {
+      log.current.scrollTop = log.current.scrollHeight;
+    }
   }, [messages, open]);
+  useEffect(() => {
+    if (shouldFocusMenu.current) menuHeading.current?.scrollIntoView({ block: 'nearest' });
+  }, [category]);
+  useEffect(() => {
+    if (shouldFocusMenu.current) {
+      menuHeading.current?.focus({ preventScroll: true });
+      shouldFocusMenu.current = false;
+    }
+  }, [category, messages]);
   useEffect(() => () => request.current?.abort(), []);
 
   const close = () => {
     setOpen(false);
     launch.current?.focus();
   };
+
+  function browse(label) {
+    if (label === category) return;
+    shouldFocusMenu.current = true;
+    setCategory(label);
+  }
+
+  function chooseTopic(label, selectedTopic) {
+    setTopic(selectedTopic);
+    shouldFocusReply.current = true;
+    setMessages(current => [...current, { question: label }, studioGuideReply(selectedTopic)]);
+  }
 
   async function ask(text) {
     const message = text.trim();
@@ -82,19 +116,23 @@ export default function StudioChat({ visible }) {
         <button type="button" aria-label="Close studio chat" onClick={close}><X size={20} aria-hidden="true"/></button>
       </header>
       <div className="studio-chat-log" role="log" aria-label="Chat messages" ref={log} data-lenis-prevent>
-        <p className="studio-chat-answer">Ask me about KEMSOR’s services, auditions, careers, FilmDesk or which form to use.</p>
-        {!messages.length && <div className="studio-chat-suggestions">
-          {suggestions.map(text => <button type="button" key={text} onClick={() => ask(text)}>{text}</button>)}
-        </div>}
+        {!messages.length && <p className="studio-chat-answer">Choose a topic to explore or type a question about KEMSOR.</p>}
         {messages.map((message, index) => message.question
           ? <p className="studio-chat-question" key={index}>{message.question}</p>
-          : <div className="studio-chat-answer" key={index}>
+          : <div className="studio-chat-answer" key={index} tabIndex={-1} ref={index === messages.length - 1 ? latestReply : null}>
             <p>{message.answer}</p>
             <ul>{message.links.map(([label, href]) => <li key={href}>
               <a href={siteHref(href)} onClick={() => setOpen(false)}>{label}<ArrowUpRight size={14} aria-hidden="true"/></a>
             </li>)}</ul>
           </div>)}
         {busy && <p className="studio-chat-status" role="status">Finding the right page…</p>}
+        <nav className="studio-chat-suggestions" aria-labelledby="studio-chat-topics">
+          {selectedCategory && <button type="button" onClick={() => browse('')}>‹ All topics</button>}
+          <h3 id="studio-chat-topics" ref={menuHeading} tabIndex={-1}>{category || 'Explore topics'}</h3>
+          {selectedCategory
+            ? selectedCategory[1].map(([label, id]) => <button type="button" key={id} disabled={busy} onClick={() => chooseTopic(label, id)}>{label}</button>)
+            : studioChatCategories.map(([label]) => <button type="button" key={label} onClick={() => browse(label)}>{label}</button>)}
+        </nav>
       </div>
       <form className="studio-chat-form" onSubmit={event => { event.preventDefault(); ask(question); }}>
         <input ref={input} type="text" aria-label="Your question" placeholder="Ask about KEMSOR…" value={question} maxLength="400" onChange={event => setQuestion(event.target.value)} />

@@ -4,6 +4,9 @@ import {partnershipEnquiryHref} from './partnership-enquiry.js';
 const enquiry = (category, subject) =>
   `/contact/?category=${category}${subject ? `&subject=${encodeURIComponent(subject)}` : ''}#project-brief`;
 
+export const specialRequestSubject = 'Special request to share a script or idea';
+export const specialRequestPath = enquiry('creative', specialRequestSubject);
+
 const forms = {
   terms: /\b(?:(?:which|what) form|where (?:do|can|should) i apply|where (?:is|are) (?:the )?(?:forms?|applications?)|application forms?|enquiry forms?)\b/i,
   answer: 'Choose the form that matches what you want to do. Tell me if it’s for a job, audition, studio shoot, partnership or project pitch and I can point you to the right one.',
@@ -25,6 +28,37 @@ export const studioTopics = {
     terms: /\b(?:(?:status|track|check|update) (?:of |on )?(?:my |the )?(?:application|submission|enquiry)|(?:application|submission|enquiry) status|(?:was|has|is) my (?:application|submission|enquiry)|did you receive my|(?:have i|was i|am i) (?:been )?(?:accepted|approved|shortlisted|selected))\b/i,
     answer: 'I can guide you to the next step, but I can’t view private applications, submissions or enquiries. Check the email address you used for a receipt or update. If you contact the studio, include your reference if you have one.',
     links: [['Follow up with the studio', enquiry('general', 'Application or enquiry follow-up')]],
+  },
+
+  specialRequest: {
+    terms: /\b(special request|unsolicited (?:script|screenplay|pitch)|ask (?:to|about) shar(?:e|ing) (?:my |a )?(?:script|idea))\b/i,
+    answer: 'Send the studio a special request with your project title, format, a short logline and what you’d like to share. Use the enquiry form for the initial request and wait for the team to confirm how to send the full material.',
+    links: [['Submit a special request', specialRequestPath], ['Start a FilmDesk plan', '/filmdesk/#fd-visitor-plan']],
+  },
+  development: {
+    terms: /\b(story development|script development|script feedback|script coverage|budgeting|scheduling|project packaging|talent attachments?)\b/i,
+    answer: 'Choose Story & Script for development, Packaging & Talent for putting a project package together, or Budgeting & Scheduling for defining scope and planning a shoot.',
+    links: [['Story & Script', '/develop/story-script/'], ['Packaging & Talent', '/develop/packaging-talent/'], ['Budgeting & Scheduling', '/develop/budgeting-scheduling/'], ['Ask about development', enquiry('creative', 'Development enquiry')]],
+  },
+  shootProduction: {
+    terms: /\b(set design|production design|set construction|shooting on location|on[- ]set (?:services|support))\b/i,
+    answer: 'Explore on-location shooting support or set and production design. Share the proposed shoot dates, location and creative brief with the production team.',
+    links: [['Shooting on Location', '/produce/shooting-on-location/'], ['Set & Production Design', '/produce/set-production-design/'], ['Send a production enquiry', enquiry('production')]],
+  },
+  brand: {
+    terms: /\b(brand (?:collab\w*|partnership|marketing)|branded content|marketing enquiry)\b/i,
+    answer: 'Use the marketing and brand collaboration form. Include the brand, the audience you want to reach and the kind of collaboration you have in mind.',
+    links: [['Marketing and brand enquiry', enquiry('brand', 'Brand collaboration')]],
+  },
+  business: {
+    terms: /\b(business (?:enquiry|inquiry|proposal)|vendor|supplier)\b/i,
+    answer: 'Send a business enquiry with your company name, the purpose of your message and the best way to reach you.',
+    links: [['Business enquiry', enquiry('business')]],
+  },
+  copyright: {
+    terms: /\b(copyright|anti[- ]piracy|pirated|takedown)\b/i,
+    answer: 'Use the copyright and anti-piracy enquiry route. Include the title, relevant URLs and details that help the studio identify the material.',
+    links: [['Copyright and anti-piracy enquiry', enquiry('copyright')]],
   },
   internship: {
     terms: /\b(internships?|intern application|apply as an intern)\b/i,
@@ -89,7 +123,7 @@ export const studioTopics = {
   scriptSubmission: {
     terms: /\b(?:(?:send|submit|upload|share|pitch)\b.{0,42}\b(?:script|screenplay|film idea|story)|script submission|screenplay submission)\b/i,
     answer: 'Start in FilmDesk with a short brief, including your project’s format, logline and stage. In the signed-in workspace, review your plan and choose what to share with KEMSOR. Use the workspace’s submission options if script sharing is available for your project.',
-    links: [['Start a FilmDesk plan', '/filmdesk/#fd-visitor-plan'], ['Story & Script support', '/develop/story-script/']],
+    links: [['Start a FilmDesk plan', '/filmdesk/#fd-visitor-plan'], ['Story & Script support', '/develop/story-script/'], ['Submit a special request', specialRequestPath]],
   },
   filmdesk: {
     terms: /\b(filmdesk|film desk|private workspace|production workspace|production tool)\b/i,
@@ -99,7 +133,7 @@ export const studioTopics = {
   finance: {
     terms: /\b(financ(?:e|ing|ial)|fund(?:ing|raise)?|invest(?:ors?|ment)?|co[- ]productions?)\b/i,
     answer: 'Start with Finance for production financing and co-production support.',
-    links: [['Finance', '/finance/'], ['Co-production & financing enquiry', partnershipEnquiryHref('financing')]],
+    links: [['Finance', '/finance/'], ['Finance Structuring', '/finance/finance-structuring/'], ['Co-production', '/finance/co-production/'], ['International Co-productions', '/finance/international-co-productions/'], ['Co-production & financing enquiry', partnershipEnquiryHref('financing')]],
   },
   post: {
     terms: /\b(post[- ]production|edit(?:ing|ors?)|colour grading|color grading|sound mixing|vfx)\b/i,
