@@ -83,7 +83,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -1822,6 +1822,60 @@ test('CMS uploads PDF resources and subtitle tracks with validated media routes'
  await editor.post('/admin/news/save').type('form').send(await withContentVersion({_csrf:csrf,type:'news',title:'Uploaded PDF press release',category_ids:String(pressCategory.id),categories_present:'1',pdf_url:pdf.body.url,status:'published'})).expect(302);
 });
 
+test('Press kits publish approved downloads and preserve private production files',async()=>{
+ await rows(db,'DELETE FROM cms_rate_limits');
+ const [editor,csrf]=await login('publishing-editor');
+ const form=await editor.get('/admin/content/new?type=press_asset').expect(200);
+ assert.match(form.text,/Press kit downloads/);
+ assert.match(form.text,/data-add-press-download="video"/);
+ const production=(await rows(db,"SELECT id FROM cms_entries WHERE type='production' AND title='Synthetic project'"))[0];
+ const existing=(await rows(db,"SELECT id FROM cms_media WHERE original_name='facts.pdf'"))[0];
+ const upload=await editor.post('/admin/media/upload').set('Accept','application/json').field('_csrf',csrf)
+  .field('kind','document').field('epk_private','true').field('alt','Private EPK')
+  .attach('image',Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF'),{filename:'private-kit.pdf',contentType:'application/pdf'}).expect(201);
+ const downloads=[
+  {kind:'document',label:'Fact sheet',url:`/media/${existing.id}/document.pdf`},
+  {kind:'link',label:'ZIP bundle',url:'https://example.test/press.zip'},
+ ];
+ const draft={_csrf:csrf,type:'press_asset',title:'Synthetic electronic press kit',status:'draft',
+  summary:'For editorial coverage',usage:'Credit KEMSOR Studios',press_production_id:String(production.id),
+  press_contact_email:'press@example.test',press_credits:'Director and crew',press_release_details:'Festival premiere',
+  press_downloads:JSON.stringify(downloads)};
+ const save=async(fields,status)=>editor.post('/admin/content/save').type('form').send(await withContentVersion(fields)).expect(status);
+ await save({...draft,press_downloads:JSON.stringify([{kind:'document',label:'Private',url:upload.body.url}])},422);
+ await save({...draft,press_downloads:JSON.stringify([{...downloads[0],kind:'image'}])},422);
+ await save({...draft,status:'published',press_downloads:'[]'},422);
+ await save(draft,302);
+ const {id}=(await rows(db,"SELECT id FROM cms_entries WHERE title=?",[draft.title]))[0];
+ assert.ok(!(await request(app).get('/api/site')).body.entries.some(entry=>entry.id===id));
+ assert.match((await editor.get(`/admin/content/${id}`).expect(200)).text,/press@example\.test/);
+ await save({...draft,id,status:'published'},302);
+ const published=(await request(app).get('/api/site')).body.entries.find(entry=>entry.id===id);
+ assert.deepEqual(published.metadata.press_downloads,downloads);
+ assert.equal(published.metadata.press_production_id,Number(production.id));
+ assert.equal(published.metadata.press_credits,draft.press_credits);
+ assert.equal(published.metadata.press_release_details,draft.press_release_details);
+ await request(app).get(downloads[0].url).expect(200).expect('Content-Disposition',/attachment/);
+ await request(app).get(upload.body.url).expect(404);
+ await save({...draft,id,status:'draft'},302);
+ assert.ok(!(await request(app).get('/api/site')).body.entries.some(entry=>entry.id===id));
+ await save({...draft,id,status:'published'},302);
+
+ const list='/admin/content?type=press_asset';
+ const path=`/admin/content/${id}/delete`;
+ const action=`action="${path}"`;
+ assert.ok((await admin.get(list).expect(200)).text.includes(action));
+ assert.ok(!(await editor.get(list).expect(200)).text.includes(action));
+ const {revision}=(await rows(db,'SELECT revision FROM cms_entries WHERE id=?',[id]))[0];
+ await editor.post(path).type('form').send({_csrf:csrf,revision,confirm:'delete'}).expect(403);
+ await admin.post(path).type('form').send({_csrf:csrfAdmin,revision}).expect(422);
+ await admin.post(path).type('form').send({_csrf:csrfAdmin,revision:revision-1,confirm:'delete'}).expect(409);
+ await admin.post(path).type('form').send({_csrf:csrfAdmin,revision,confirm:'delete'})
+  .expect(303).expect('Location','/admin/content?type=press_asset&saved=1');
+ assert.ok(!(await request(app).get('/api/site')).body.entries.some(entry=>entry.id===id));
+ await request(app).get(downloads[0].url).expect(200);
+});
+
 test('News campaigns queue only confirmed topical subscribers and recheck consent before delivery',async()=>{
  await rows(db,'DELETE FROM cms_rate_limits');const [admin,csrf]=await login('upload-admin'),[editor]=await login('publishing-editor');
  const {createHmac}=await import('node:crypto');const {digest}=await import('../src/security.js');const {deliverReceipt}=await import('../src/mail.js');
@@ -2352,6 +2406,71 @@ test('Career row deletion removes the opportunity and preserves submitted applic
  }finally{
   if(application)await rows(db,'DELETE FROM career_applications WHERE id=?',[application]);
   for(const {id} of opportunities)await rows(db,'DELETE FROM cms_entries WHERE id=?',[id]);
+ }
+});
+
+test('Awards can recognise the studio or a production and publish only approved entries',async()=>{
+ let production;
+ const ids=[];
+ const form={_csrf:csrfAdmin,title:'Jury recognition',kind:'recognition',event_name:'Test festival',
+  event_year:'2026',event_date:'2026-03-15',event_location:'Dehradun',event_url:'https://example.test/results',
+  description:'Festival jury recognition',status:'draft',production_id:''};
+ const save=(fields,agent=admin)=>agent.post('/admin/awards/save').type('form').send({...form,...fields});
+ const create=async fields=>{
+  const response=await save(fields).expect(303);
+  const id=Number(response.headers.location.match(/\/admin\/awards\/(\d+)/)[1]);
+  ids.push(id);
+  return id;
+ };
+ const publicAwards=async()=> (await request(app).get('/api/awards').expect(200)).body.awards;
+ try{
+  await admin.get('/admin/awards').expect(200).expect(/Add an award or recognition/);
+  await manager.get('/admin/awards').expect(403);
+  await save({_csrf:csrfManager},manager).expect(403);
+  await save({event_date:'2025-03-15'}).expect(422);
+  await save({event_url:'javascript:alert(1)'}).expect(422);
+  await save({production_id:'99999999'}).expect(422);
+  await save({image_id:'99999999'}).expect(422);
+  await admin.get('/admin/awards/new').expect(200).expect(/Award image/);
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWN4O83kPwgzwBgAYgIK2V6WzBUAAAAASUVORK5CYII=','base64');
+  const upload=await admin.post('/admin/media/upload').set('Accept','application/json').field('_csrf',csrfAdmin)
+   .field('kind','image').field('alt','The award trophy').attach('image',png,'award-fixture.png').expect(201);
+  const studio=await create({image_id:upload.body.id});
+  assert.ok(!(await publicAwards()).some(award=>award.id===studio));
+  await save({id:studio,revision:1,status:'published'}).expect(303);
+  const publishedStudio=(await publicAwards()).find(award=>award.id===studio);
+  assert.equal(publishedStudio.production_title,null);
+  assert.equal(publishedStudio.image_url,upload.body.url);
+  assert.equal(publishedStudio.image_alt,'The award trophy');
+  await request(app).get(publishedStudio.image_url).expect(200).expect('Content-Type',/image\/webp/);
+  const mediaDelete=`/admin/media/${upload.body.id}/delete`;
+  await admin.post(mediaDelete).type('form').send({_csrf:csrfAdmin}).expect(409);
+  await admin.get('/admin/media?usage=used&q=award-fixture').expect(200).expect(/award-fixture/);
+  await save({id:studio,revision:2,status:'published',image_id:''}).expect(303);
+  assert.equal((await publicAwards()).find(award=>award.id===studio).image_url,null);
+  await admin.post(mediaDelete).type('form').send({_csrf:csrfAdmin}).expect(302);
+
+  production=(await rows(db,`INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,published_at)
+   VALUES('production','Linked film','award-linked-film','','','{}','published',UTC_TIMESTAMP())`)).insertId;
+  const film=await create({title:'Official selection',kind:'selection',production_id:production,status:'published'});
+  await admin.get(`/admin/awards/${film}`).expect(200).expect(/Linked film/);
+  const publicFilm=(await publicAwards()).find(award=>award.id===film);
+  assert.equal(publicFilm.production_slug,'award-linked-film');
+  assert.equal(publicFilm.production_title,'Linked film');
+  assert.equal(publicFilm.event_date,'2026-03-15');
+  assert.equal(publicFilm.event_url,'https://example.test/results');
+  await rows(db,"UPDATE cms_entries SET status='archived',title='Internal title update' WHERE id=?",[production]);
+  const archivedFilm=(await publicAwards()).find(award=>award.id===film);
+  assert.equal(archivedFilm.production_slug,null);
+  assert.equal(archivedFilm.production_title,'Linked film');
+  await rows(db,'DELETE FROM cms_entries WHERE id=?',[production]);
+  assert.equal((await publicAwards()).find(award=>award.id===film).production_title,'Linked film');
+  await save({id:film,revision:1,production_id:'previous',status:'archived'}).expect(303);
+  await save({id:film,revision:1,status:'published'}).expect(409);
+  assert.ok(!(await publicAwards()).some(award=>award.id===film));
+ }finally{
+  for(const id of ids)await rows(db,'DELETE FROM studio_awards WHERE id=?',[id]);
+  if(production)await rows(db,'DELETE FROM cms_entries WHERE id=?',[production]);
  }
 });
 

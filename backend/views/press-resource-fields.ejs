@@ -1,0 +1,43 @@
+<% const pressMetadata=entry.metadata; %>
+<label>Production
+ <select name="press_production_id">
+  <option value="">Studio-wide resource</option>
+  <% pressProductions.forEach(production=>{ %>
+   <option value="<%= production.id %>" <%= Number(pressMetadata.press_production_id)===Number(production.id)?'selected':'' %>><%= production.title %><%= production.status==='published'?'':' ('+production.status+')' %></option>
+  <% }); %>
+ </select>
+ <small>The public kit links to the production when its page is published.</small>
+</label>
+<label>Category<input name="category" value="<%= pressMetadata.category || '' %>" maxlength="200" placeholder="e.g. Film press kit"></label>
+<label class="wide">Credits and biographies<textarea name="press_credits" maxlength="4000" rows="4"><%= pressMetadata.press_credits || '' %></textarea></label>
+<label class="wide">Release and festival information<textarea name="press_release_details" maxlength="3000" rows="4"><%= pressMetadata.press_release_details || '' %></textarea></label>
+<label>Media contact name<input name="press_contact_name" maxlength="150" value="<%= pressMetadata.press_contact_name || '' %>"></label>
+<label>Public media contact email<input type="email" name="press_contact_email" maxlength="254" value="<%= pressMetadata.press_contact_email || '' %>"></label>
+<label class="wide">Usage permission<input name="usage" maxlength="300" value="<%= pressMetadata.usage || '' %>" placeholder="e.g. Editorial use with credit to KEMSOR Studios"><small>Required for publication.</small></label>
+<section class="wide" data-press-downloads data-limit="<%= pressDownloadLimit %>">
+ <h2>Press kit downloads</h2>
+ <p>Attach the full kit, press releases, fact sheets, production notes, biographies, posters, stills, logos or trailers. Image uploads use the media library’s optimized WebP format. Use an external HTTPS link for original files, ZIP bundles or other hosted formats.</p>
+ <p>Upload only material approved for public release. Uploads use public media URLs. Publishing an entry makes its downloads discoverable from News.</p>
+ <% if(pressMetadata.asset_url){ %>
+  <label>Existing resource URL<input name="asset_url" data-document-upload maxlength="1000" value="<%= pressMetadata.asset_url %>"><small>This download is kept with the entry. Clear the URL to remove it.</small></label>
+ <% } %>
+ <input type="hidden" name="press_downloads" value="<%= JSON.stringify(pressMetadata.press_downloads || []) %>">
+ <div data-press-download-rows></div>
+ <div class="button-row">
+  <% for(const [kind,label] of Object.entries(pressDownloadKinds)){ %>
+   <button type="button" class="quiet" data-add-press-download="<%= kind %>">Add <%= label %></button>
+  <% } %>
+ </div>
+ <p role="status" data-press-download-status></p>
+ <% for(const [kind,label] of Object.entries(pressDownloadKinds)){ %>
+  <template data-press-download-template="<%= kind %>">
+   <fieldset data-press-download-kind="<%= kind %>">
+    <legend><%= label %> download</legend>
+    <label>Download label<input data-press-download-label maxlength="150" placeholder="e.g. <%= ({document:'Full press kit',image:'Official poster',video:'Trailer',link:'ZIP bundle'})[kind] %>"></label>
+    <label>Download URL<input data-press-download-url maxlength="1000" placeholder="Upload a file or paste an HTTPS URL" <%- ({document:'data-document-upload',image:'data-image-url',video:'data-content-video'})[kind] || '' %>></label>
+    <button type="button" class="quiet" data-remove-press-download>Remove download</button>
+   </fieldset>
+  </template>
+ <% } %>
+</section>
+<script src="/press-resources-editor.js?v=1" defer></script>

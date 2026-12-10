@@ -1,0 +1,43 @@
+<%- include('head') %>
+<p><a href="/admin/awards">Back to Awards</a></p>
+<h1><%= award.id?'Edit award or recognition':'Add an award or recognition' %></h1>
+<form class="panel editor" method="post" action="/admin/awards/save">
+ <input type="hidden" name="_csrf" value="<%= csrf %>">
+ <% if(award.id){ %>
+ <input type="hidden" name="id" value="<%= award.id %>">
+ <input type="hidden" name="revision" value="<%= award.revision %>">
+ <% } %>
+ <div class="field-grid">
+  <label>Title<input name="title" required maxlength="200" placeholder="Best Documentary" value="<%= award.title||'' %>"></label>
+  <label>Type<select name="kind" required><% for(const [value,label] of Object.entries(kinds)){ %>
+   <option value="<%= value %>" <%= award.kind===value?'selected':'' %>><%= label %></option>
+  <% } %></select></label>
+  <label>Event name<input name="event_name" required maxlength="200" placeholder="Festival or awards ceremony" value="<%= award.event_name||'' %>"></label>
+  <label>Event year<input name="event_year" required type="number" min="1000" max="9999" placeholder="2026" value="<%= award.event_year||'' %>"></label>
+  <label>Event date (optional)<input name="event_date" type="date" value="<%= award.event_date||'' %>"></label>
+  <label>Event location (optional)<input name="event_location" maxlength="200" placeholder="City, country" value="<%= award.event_location||'' %>"></label>
+  <label>Recipient<select name="production_id">
+   <option value="">KEMSOR Studios (production house)</option>
+   <% if(!award.production_id&&award.production_title){ %><option value="previous" selected><%= award.production_title %> (previously linked)</option><% } %>
+   <% for(const production of productions){ %>
+    <option value="<%= production.id %>" <%= Number(award.production_id)===Number(production.id)?'selected':'' %>><%= production.title %><%= production.status==='published'?'':` (${production.status})` %></option>
+   <% } %>
+  </select><small>Publishing displays the recipient’s name. A film link appears when the production page is public.</small></label>
+  <label>Official event or results URL (optional)<input type="url" name="event_url" maxlength="1500" placeholder="https://" value="<%= award.event_url||'' %>"></label>
+ </div>
+ <label>Award image (optional)
+  <select name="image_id" data-keep-image-select>
+   <option value="">No image</option>
+   <% for(const image of media){ %>
+    <option value="<%= image.id %>" <%= Number(award.image_id)===Number(image.id)?'selected':'' %>><%= image.original_name %><%= image.alt?' · '+image.alt:'' %></option>
+   <% } %>
+  </select>
+  <small>Choose a Media Library image or upload one below. It appears on the public Awards page when you publish the award.</small>
+ </label>
+ <label>Description (optional)<textarea name="description" maxlength="4000" rows="4" placeholder="Add context about the award or recognition"><%= award.description||'' %></textarea></label>
+ <label>Publishing status<select name="status" required><% for(const status of statuses){ %>
+  <option value="<%= status %>" <%= award.status===status?'selected':'' %>><%= status[0].toUpperCase()+status.slice(1) %></option>
+ <% } %></select></label>
+ <button class="admin-save">Save award</button>
+</form>
+<%- include('foot') %>

@@ -30,7 +30,7 @@ for(const {key,href,indexable} of sitePages) {
   assert.ok(html.indexOf('name="viewport"')<html.indexOf('data-page-hero-preload'));
   if(preload.imagesrcset)assert.equal(preload.imagesizes,'100vw');
   for(const candidate of (preload.imagesrcset||preload.href).split(', '))assert.ok(existsSync(resolve(directory,candidate.split(' ')[0].slice(base.length))),candidate);
-  if(key==='shoot-in-uttarakhand')assert.match(preload.imagesrcset,/foothill-lake-768\.webp 768w, .*foothill-lake-1280\.webp 1280w, .*foothill-lake-2070\.webp 2070w/);
+  if(key==='shoot-in-uttarakhand')assert.deepEqual(preload.imagesrcset.split(', ').map(candidate=>candidate.split(' ')[1]),['480w','800w','1280w','1600w']);
  }
  for(const [name,value] of Object.entries({description:expected.description,'og:title':expected.title,'og:description':expected.description,'og:url':expected.canonical,'og:image':expected.image,'twitter:card':'summary_large_image','twitter:title':expected.title,'twitter:description':expected.description,'twitter:image':expected.image,robots:expected.robots})) {
   assert.equal(get(name).length,1,`${href}: ${name} count`);

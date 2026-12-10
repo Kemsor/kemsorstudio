@@ -3167,6 +3167,12 @@
     "width": 1600,
     "height": 1200
   },
+  "/assets/supplied/editorial/sunlit-colonnade.webp": {
+    "src": "/assets/optimized/91cf3e4cd1794c70-800.webp",
+    "srcSet": "/assets/optimized/91cf3e4cd1794c70-480.webp 480w, /assets/optimized/91cf3e4cd1794c70-800.webp 800w, /assets/optimized/91cf3e4cd1794c70-1280.webp 1280w, /assets/optimized/91cf3e4cd1794c70-1440.webp 1440w",
+    "width": 1440,
+    "height": 965
+  },
   "/assets/supplied/interior-camera-crew.webp": {
     "src": "/assets/optimized/c280958cdc03e563-800.webp",
     "srcSet": "/assets/optimized/c280958cdc03e563-480.webp 480w, /assets/optimized/c280958cdc03e563-800.webp 800w, /assets/optimized/c280958cdc03e563-1280.webp 1280w",
@@ -3191,6 +3197,12 @@
     "width": 1170,
     "height": 1756
   },
+  "/assets/supplied/refresh/cinema-entrance-1600.webp": {
+    "src": "/assets/optimized/75e2abab4b27353c-800.webp",
+    "srcSet": "/assets/optimized/75e2abab4b27353c-480.webp 480w, /assets/optimized/75e2abab4b27353c-800.webp 800w, /assets/optimized/75e2abab4b27353c-1280.webp 1280w, /assets/optimized/75e2abab4b27353c-1600.webp 1600w",
+    "width": 1600,
+    "height": 1280
+  },
   "/assets/supplied/sunset-film-crew.webp": {
     "src": "/assets/optimized/12882a1820481504-800.webp",
     "srcSet": "/assets/optimized/12882a1820481504-480.webp 480w, /assets/optimized/12882a1820481504-800.webp 800w, /assets/optimized/12882a1820481504-1080.webp 1080w",
@@ -3208,5 +3220,11 @@
     "srcSet": "/assets/optimized/e1510e23aa03d4c9-480.webp 480w, /assets/optimized/e1510e23aa03d4c9-800.webp 800w, /assets/optimized/e1510e23aa03d4c9-1066.webp 1066w",
     "width": 1066,
     "height": 1600
+  },
+  "/assets/uttarakhand/foothill-lake-1280.webp": {
+    "src": "/assets/optimized/4549b9d424c6018c-800.webp",
+    "srcSet": "/assets/optimized/4549b9d424c6018c-480.webp 480w, /assets/optimized/4549b9d424c6018c-800.webp 800w, /assets/optimized/4549b9d424c6018c-1280.webp 1280w, /assets/optimized/4549b9d424c6018c-1600.webp 1600w",
+    "width": 1600,
+    "height": 1067
   }
 }

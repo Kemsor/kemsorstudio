@@ -1,6 +1,7 @@
 import {artistStudioEnquiryPath} from '../../shared/artist-studio-enquiry.js';
 
 export const pageInfo = {
+ awards:{label:'Awards',title:'Awards & Recognition | Kemsor Studios',description:'Explore awards, recognitions and festival selections for KEMSOR Studios and its productions.'},
  'artist-studio-enquiry':{label:'Artist Studio enquiry',title:'Artist Studio Enquiry | Kemsor Studios',description:'Enquire about a portfolio shoot, photoshoot, reels or a video podcast with Kemsor Studios.'},
  gallery:{label:'Gallery',title:'Gallery | Kemsor Studios',description:'Photos and videos from Kemsor Studios, organised by date.'},
  "casting-call": {label:"Casting call",title:"Casting Call | Kemsor Studios",description:"View the roles, audition details and application dates for a Kemsor Studios casting call."},
@@ -8,6 +9,7 @@ export const pageInfo = {
  "leadership": {"label":"Leadership","title":"Meet the Leadership | The People Behind Kemsor Studio","description":"Meet the people guiding Kemsor Studio’s creative vision, production decisions and the partnerships that bring its film and series projects to life."},
  'sitemap':{label:'Sitemap',title:'Sitemap | Kemsor Studios',description:'Browse all Kemsor Studios pages, including productions, capabilities, talent, studio information and policies.'},
  "privacy-policy": {"label":"Privacy Policy","title":"Privacy Policy | How Kemsor Studio Handles Your Data","description":"Learn how personal information shared through this website is collected, used and protected, and how to contact us with privacy questions."},
+ "press-resources": {"label":"Press resources","title":"Press Resources | Kemsor Studios","description":"Download electronic press kits and approved media from KEMSOR Studios."},
  "press-media": {"label":"News","title":"News | Kemsor Studios","description":"Studio announcements, production updates, press resources and news alerts from Kemsor Studios."},
  "partner-with-us": {"label":"Partner with us","title":"Partner With Us | Bring Your Next Film to the Screen","description":"Have a project or collaboration in mind? Talk to our team about film partnerships, shared production opportunities and bringing stories to the screen."},
  'documentaries':{label:'Documentaries',title:'Documentaries | Kemsor Studios',description:'The story is out there. We help you earn it. Kemsor produces authored documentaries for cinema, platforms and festivals with care for the story and its subjects.'},

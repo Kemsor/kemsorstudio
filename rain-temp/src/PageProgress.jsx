@@ -24,8 +24,7 @@ export default function PageProgress({ready=false,onActiveChange}){
    const next={to:link.href,from:location.href,startedAt:Date.now(),phase:'departing'};
    inFlight.current=true;setTransition(next);
    try{sessionStorage.setItem(transitionKey,JSON.stringify(next));}catch{}
-   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   timers.current.push(setTimeout(()=>location.assign(next.to),reduced?0:180));
+   timers.current.push(setTimeout(()=>location.assign(next.to),0));
    timers.current.push(setTimeout(reset,15000));
   };
   const restore=event=>{if(event.persisted)reset();};
@@ -36,8 +35,8 @@ export default function PageProgress({ready=false,onActiveChange}){
  useEffect(()=>{
   if(!transition||transition.phase!=='arriving'||!ready)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const timer=setTimeout(()=>{setLeaving(true);timers.current.push(setTimeout(reset,reduced?0:180));},Math.max(0,(reduced?0:650)-(Date.now()-transition.startedAt)));
-  return()=>clearTimeout(timer);
+  const frame=requestAnimationFrame(()=>{setLeaving(true);timers.current.push(setTimeout(reset,reduced?0:180));});
+  return()=>cancelAnimationFrame(frame);
  },[transition,ready]);
  useEffect(()=>{
   if(!transition)return;

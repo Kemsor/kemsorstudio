@@ -1,0 +1,20 @@
+<%- include('head') %>
+<div class="heading-row">
+ <div><h1>Awards</h1><p>Publish awards, recognitions, and festival selections on the Studio Awards page.</p></div>
+ <a class="button admin-create-cta" href="/admin/awards/new">Add an award or recognition</a>
+</div>
+<p><a class="button quiet" href="/awards/" target="_blank" rel="noopener">View public Awards page</a></p>
+<% if(awards.length){ %>
+<div class="table-wrap"><table>
+ <thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Event</th><th scope="col">Recipient</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+ <tbody><% for(const award of awards){ %>
+ <tr>
+  <td><strong><%= award.title %></strong></td><td><%= kinds[award.kind] %></td>
+  <td><%= award.event_name %> · <%= award.event_year %></td><td><%= award.production_title||'KEMSOR Studios' %></td>
+  <td><span class="badge badge-<%= award.status %>"><%= award.status %></span></td>
+  <td><a class="button quiet" href="/admin/awards/<%= award.id %>">Edit</a></td>
+ </tr>
+ <% } %></tbody>
+</table></div>
+<% }else{ %><p class="empty">No awards or recognitions have been added yet.</p><% } %>
+<%- include('foot') %>

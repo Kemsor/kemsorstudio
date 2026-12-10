@@ -7,7 +7,7 @@ const parents={
  'line-production':'produce',casting:'produce','locations-logistics':'produce','crew-equipment':'produce','set-production-design':'produce','shooting-on-location':'produce',
  'post-production':'services','artist-digital-media-studio':'services','distribution-release':'release','festival-awards':'release',
  'feature-films':'what-we-make','series-ott':'what-we-make',documentaries:'what-we-make','short-films':'what-we-make',
- develop:'services',finance:'services',produce:'services',release:'services',leadership:'about','career-application':'careers',
+ develop:'services',finance:'services',produce:'services',release:'services',leadership:'about',awards:'about','career-application':'careers',
 };
 export default function PageBreadcrumbs({page,label=pageInfo[page]?.label,parentPage=parents[page],children}){
  if(!children&&!label)return null;

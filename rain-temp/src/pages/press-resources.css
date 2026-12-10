@@ -1,0 +1,84 @@
+.press-directory {
+ width: min(calc(100% - 2.5rem), 74rem);
+ margin-inline: auto;
+ padding-block: 1.5rem clamp(3rem, 7vw, 6rem);
+}
+
+.press-kit {
+ display: grid;
+ grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+ align-items: start;
+ gap: clamp(1.75rem, 6vw, 6rem);
+ padding-block: clamp(1.75rem, 4vw, 3.5rem);
+ border-bottom: 1px solid #dacbb1;
+ overflow-wrap: anywhere;
+}
+
+.press-kit h2 {
+ margin: 0 0 .75rem;
+ font-size: clamp(1.85rem, 4vw, 3rem);
+}
+
+.press-kit h3 {
+ margin: 1.25rem 0 .5rem;
+ font-size: 1.125rem;
+}
+
+.press-kit-summary {
+ font-size: 1.125rem;
+}
+
+.press-kit img {
+ display: block;
+ width: 100%;
+ height: auto;
+ margin-block: 1.25rem;
+}
+
+.press-kit-files h3 {
+ margin-top: 0;
+}
+
+.press-kit-files ul {
+ margin: 0 0 1rem;
+ padding: 0;
+ list-style: none;
+ border-top: 1px solid #dacbb1;
+}
+
+.press-kit-files li {
+ border-bottom: 1px solid #dacbb1;
+}
+
+.press-kit-files li a {
+ display: flex;
+ justify-content: space-between;
+ align-items: baseline;
+ gap: 1rem;
+ padding: .8rem 0;
+ color: #75460f;
+ font-weight: 650;
+ text-decoration: none;
+}
+
+.press-kit-files li a:hover {
+ text-decoration: underline;
+}
+
+.press-file-format {
+ color: #5e5343;
+ font-size: .85rem;
+ font-weight: 500;
+ white-space: nowrap;
+}
+
+.press-directory-contact {
+ margin-top: 2rem;
+ overflow-wrap: anywhere;
+}
+
+@media (max-width: 42rem) {
+ .press-kit {
+  grid-template-columns: minmax(0, 1fr);
+ }
+}

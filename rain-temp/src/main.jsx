@@ -6,7 +6,6 @@ import { CookieConsentProvider, CookiePreferences } from './CookieConsent';
 import SeoMetadata from './SeoMetadata';
 import './inner-layout-repairs.css';
 import PageProgress from './PageProgress';
-import {incomingTransition} from './page-transition';
 import CursorDot from './CursorDot';
 import useThemeMotion from './useThemeMotion';
 import './theme-motion.css';
@@ -65,7 +64,7 @@ import '../../backend/public/form-validation.js';
 import './reference-navigation.css';
 import './warm-background.css';
 import './inner-paper-images.css';
-import { OpeningLoader, TaskLoader } from './Loading';
+import {useInitialPageLoading} from './Loading';
 
 if (location.hash === '#home') history.replaceState(history.state, '', `${location.pathname}${location.search}`);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -81,6 +80,8 @@ const routes={
  'person-detail':lazy(()=>import('./pages/ProductionPersonPage')),
  'production-detail':lazy(()=>import('./pages/ProductionDetailPage')),
  gallery:lazy(()=>import('./pages/GalleryPage')),
+ awards:lazy(()=>import('./pages/AwardsPage')),
+ 'press-resources':lazy(()=>import('./pages/PressResourcesPage')),
  'news-article':lazy(()=>import('./pages/NewsPage').then(module=>({default:module.NewsArticlePage}))),
  'sitemap':lazy(()=>import('./pages/SitemapPage')),
  'privacy-policy':lazy(()=>import('./pages/PrivacyPolicyPage')),
@@ -137,23 +138,6 @@ const routes={
  internships:lazy(()=>import('./pages/CareersPage').then(module=>({default:module.InternshipsPage}))),
 };
 const dedicatedEntries = new Set(['home', 'contact']);
-function shouldShowOpening() {
- if(incomingTransition())return false;
- const navigation=performance.getEntriesByType('navigation')[0];
- if(navigation?.type==='back_forward')return false;
- if(navigation?.type==='reload')return true;
- try {
-  return !document.referrer || new URL(document.referrer).origin!==location.origin;
- } catch { return true; }
-}
-function PendingPage() {
- const [visible,setVisible]=useState(false);
- useEffect(()=>{
-  const timer=setTimeout(()=>setVisible(true),300);
-  return()=>clearTimeout(timer);
- },[]);
- return <div className="page-pending" aria-busy="true">{visible&&<><div className="page-route-progress" role="progressbar" aria-label="Loading page"><i/></div><TaskLoader label="Opening the next chapter"/></>}</div>;
-}
 function ReadyPage({children,paused,reduced,onReady}) {
  useReveals(paused||reduced);
  useEffect(() => { onReady(); }, [onReady]);
@@ -178,11 +162,10 @@ function App({ entryPage }) {
  const addFaq = faqPage && !pagesWithAuthoredFaqs.includes(faqPage) && getSiteModule(`faq:${faqPage}`,{}).items?.length;
  const Page=entryPage||routes[page];
  const reduced=useReducedMotion();
- const [opening,setOpening]=useState(()=>!dedicatedEntries.has(page) && page!=='artist-studio-enquiry' && !new URLSearchParams(location.search).has('admin_preview') && shouldShowOpening());
  const [ready,setReady]=useState(false);
+ const opening=useInitialPageLoading(ready,!new URLSearchParams(location.search).has('admin_preview'));
  const [switching,setSwitching]=useState(false);
  const onReady=useCallback(()=>setReady(true),[]);
- const finishOpening=useCallback(()=>setOpening(false),[]);
  useEffect(()=>{
   if(!opening)return;
   const previous=document.body.style.overflow;
@@ -201,10 +184,10 @@ function App({ entryPage }) {
   return()=>cancelAnimationFrame(frame);
  },[page]);
 
- return <><SeoMetadata page={page}/><PageProgress ready={ready} onActiveChange={setSwitching}/><CursorDot/>{opening&&<OpeningLoader ready={ready} reduced={reduced} onComplete={finishOpening}/>}<div id="top" className={`creative-site site-page-${page}`} data-motion={paused?'paused':'playing'} inert={opening||switching?true:undefined} aria-hidden={opening||switching?true:undefined}>
+ return <><SeoMetadata page={page}/><PageProgress ready={ready&&!opening} onActiveChange={setSwitching}/><CursorDot/><div id="top" className={`creative-site site-page-${page}`} data-motion={paused?'paused':'playing'} inert={opening||switching?true:undefined} aria-hidden={opening||switching?true:undefined}>
   <a className="skip-link" href="#main">Skip to content</a>
   <Header page={page}/>
-  <main id="main" tabIndex="-1" className={page==='home'?'':'inner-page editorial-inner'}><TextMotionProvider disabled={reduced||paused} suspended={opening}><Suspense fallback={<PendingPage/>}><ReadyPage paused={paused} reduced={reduced} onReady={onReady}><Page paused={paused||opening} reduced={reduced}/>{page!=='artist-digital-media-studio' && contentPages.some(item=>item.key===page) && <CmsPageSections page={page}/>}
+  <main id="main" tabIndex="-1" className={page==='home'?'':'inner-page editorial-inner'}><TextMotionProvider disabled={reduced||paused} suspended={opening}><Suspense fallback={null}><ReadyPage paused={paused} reduced={reduced} onReady={onReady}><Page paused={paused||opening} reduced={reduced}/>{page!=='artist-digital-media-studio' && contentPages.some(item=>item.key===page) && <CmsPageSections page={page}/>}
   {Boolean(addFaq) && <Suspense fallback={null}><ManagedPageFaq page={faqPage}/></Suspense>}</ReadyPage></Suspense></TextMotionProvider></main>
   {ready&&<Footer page={page} reduced={reduced}/>}
   <ExperienceTools page={page} ready={ready}/>

@@ -1,5 +1,4 @@
 /* A shared grid for the connected pages; graphic panels keep their own surfaces. */
-.page-pending{min-height:60vh;padding:90px var(--page-gutter);color:var(--muted)}
 .page-section{padding:88px var(--page-gutter)}
 .page-section[id],article[id]{scroll-margin-top:0}
 .page-eyebrow{font-size:12px;line-height:1.6;letter-spacing:.085em;font-weight:600;color:var(--brand-bronze);margin-bottom:20px}

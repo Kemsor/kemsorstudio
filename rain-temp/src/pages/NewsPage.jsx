@@ -10,6 +10,7 @@ import {getStudioContacts} from '../studioContact';
 import NewsAlertsForm from '../NewsAlertsForm';
 import ManagedHero from '../ManagedHero';
 import PageBreadcrumbs from '../PageBreadcrumbs';
+import {isPressResource} from '../pressResources';
 import './news-page.css';
 import './newsroom-content.css';
 
@@ -95,6 +96,7 @@ export function NewsPage() {
     </div>
     <nav className="newsroom-jump-nav" aria-label="News sections">
      <a href="#latest">Latest news</a>
+     {entries.some(isPressResource)&&<a href={`${import.meta.env.BASE_URL}press-resources/`}>Press resources</a>}
      <a href="#slate-tracker">{cmsText("NewsPage","958f39ad8d0f1ae6","Slate Tracker")}</a>
      <a href="#get-alerts">{cmsText("NewsPage","d2c2d17fbf5dca18","Get Alerts")}</a>
     </nav>

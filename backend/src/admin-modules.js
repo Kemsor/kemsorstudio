@@ -12,6 +12,7 @@ export const adminModules=[
  ['Publishing','news','News posts','/admin/content?type=news','news',publishing],
  ['Publishing','news_categories','News categories','/admin/news-categories/manage','news',publishing],
  ['Publishing','gallery','Gallery','/admin/gallery','media',administrators],
+ ['Publishing','awards','Awards','/admin/awards','award',publishing],
  ['Website pages','site_content','Website pages','/admin/pages','page',publishing],
  ['Website pages','pages','Additional page entries','/admin/pages','page',publishing],
  ['Website pages','production','Productions','/admin/content?type=production','production',publishing],
@@ -79,6 +80,7 @@ export async function canAccessEnquiry(db,user,id){
 
 const pathModules={
  'news-categories':'news_categories','blog-categories':'news_categories',gallery:'gallery',showreels:'gallery',
+ awards:'awards',
  'site-content':'site_content',pages:'pages',news:'news',career:'career',applications:'applications',
  casting:'casting','casting-applications':'casting_applications','casting-application-settings':'casting_settings',
  enquiries:'enquiries',filmdesk:'filmdesk',settings:'settings','news-campaigns':'news_campaigns',
@@ -115,7 +117,7 @@ export async function adminRequestAllowed(db,user,path,query={},body={},method='
   return hasModule(user,'report_'+(child==='download.csv'?query.type:child||query.type));
  }
  if(section==='media'){
-  if(['upload','images.json'].includes(child))return ['media','news','gallery','site_content','pages','production','press_asset','team','media_partner','casting','legal'].some(key=>hasModule(user,key));
+  if(['upload','images.json'].includes(child))return ['media','news','gallery','site_content','pages','production','press_asset','awards','team','media_partner','casting','legal'].some(key=>hasModule(user,key));
   return hasModule(user,'media');
  }
  if(section==='manage')return hasModule(user,child==='legal'?'legal':'site_content');

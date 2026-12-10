@@ -1,12 +1,13 @@
 import {readdirSync,readFileSync} from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 import { frontendSeo } from './seo-plugin.js';
+import { initialLoadingScreen } from './initial-loading.js';
 import { siteOrigin, defaultSiteUrl } from './src/seo.js';
 import { resolve } from 'node:path';
 import { sitemapAssets } from './sitemap-plugin.js';
 import {showreelCategory} from '../shared/gallery-categories.js';
 
-const entries=['showreel','gallery','leadership','sitemap','privacy-policy','partner-with-us','what-we-make/documentaries','what-we-make/series-ott','what-we-make/short-films','what-we-make/feature-films','shoot-in-uttarakhand','how-we-work','press-release','press-media','post','post-production','artist-digital-media-studio','artist-digital-media-studio/enquiry','release','release/distribution-release-support','release/festival-awards-strategy','home','about','develop','develop/story-script','develop/packaging-talent','develop/budgeting-scheduling','finance','finance/co-production','finance/finance-structuring','finance/international-co-productions','what-we-make','produce','produce/line-production','produce/casting','produce/crew-equipment','produce/locations-logistics','produce/set-production-design','produce/shooting-on-location','capabilities','services','productions','projects','news','blog','careers','internships','career-application','casting-call','latest-openings','contact','legal','talent-hunt','join','join/artist','join/director','login','login/artist','login/director','profile','filmdesk','script-to-production'];
+const entries=['awards','press-resources','showreel','gallery','leadership','sitemap','privacy-policy','partner-with-us','what-we-make/documentaries','what-we-make/series-ott','what-we-make/short-films','what-we-make/feature-films','shoot-in-uttarakhand','how-we-work','press-release','press-media','post','post-production','artist-digital-media-studio','artist-digital-media-studio/enquiry','release','release/distribution-release-support','release/festival-awards-strategy','home','about','develop','develop/story-script','develop/packaging-talent','develop/budgeting-scheduling','finance','finance/co-production','finance/finance-structuring','finance/international-co-productions','what-we-make','produce','produce/line-production','produce/casting','produce/crew-equipment','produce/locations-logistics','produce/set-production-design','produce/shooting-on-location','capabilities','services','productions','projects','news','blog','careers','internships','career-application','casting-call','latest-openings','contact','legal','talent-hunt','join','join/artist','join/director','login','login/artist','login/director','profile','filmdesk','script-to-production'];
 // Prefix runtime JSX/JS paths when hosting this static site in a subdirectory.
 // Vite already applies its base to HTML, CSS and generated chunk imports.
 const runtimeBase = () => {
@@ -63,7 +64,7 @@ export default defineConfig(({mode}) => {
  const origin=siteOrigin(process.env.SITE_URL||env.SITE_URL||env.VITE_SITE_URL||defaultSiteUrl);
  return {
  define:{'import.meta.env.VITE_SITE_URL':JSON.stringify(origin)},
- plugins:[legacyPages(),legacyPress(),notFoundPage(),legalPages(),runtimeBase(),sitemapAssets(origin),frontendSeo(origin)],
+ plugins:[legacyPages(),legacyPress(),notFoundPage(),legalPages(),runtimeBase(),sitemapAssets(origin),frontendSeo(origin),initialLoadingScreen()],
  appType:'mpa',
  server:{port:3007,strictPort:true,proxy:Object.fromEntries([...new Set(['/health','/admin','/api','/media','/script-submission','^/[a-z0-9-]+\\.(?:js|css)(?:\\?|$)','^/assets/[^/]+-[A-Za-z0-9_-]{8,}\\.(?:js|css)$','^/(?:productions|news)/[a-z0-9]+(?:-[a-z0-9]+)*(?:/|$)',...readdirSync(resolve(import.meta.dirname,'../backend/public')).filter(file=>!file.startsWith('.')).map(file=>'/'+file)])].map(prefix=>[prefix,{target:'http://127.0.0.1:8100'}]))},
  preview:{port:4177,strictPort:true},

@@ -1,3 +1,4 @@
+import {pressResourceMetadata,pressDownloadKinds,pressDownloadLimit} from './press-resources.js';
 import {isPressRelease} from '../../shared/press-releases.js';
 import {adminBreadcrumbs} from './admin-breadcrumbs.js';
 import {publicEpkRouter,epkAdminRouter} from './production-epk.js';
@@ -5,6 +6,7 @@ import {productionExtraHtml} from './production-extra-html.js';
 import {publicPeopleRouter,productionPeopleRouter} from './production-people.js';
 import {castingApplicationsRouter} from './casting-applications.js';
 import {castingCallsRouter} from './casting-calls.js';
+import {studioAwardsRouter} from './studio-awards.js';
 import {publicProductionsRouter,renderProductionDetail} from './public-productions.js';
 import {publicNewsRouter} from './public-news.js';
 import {productionMetadata,publicProductionMetadata} from './production-records.js';
@@ -88,6 +90,8 @@ export function createApp(db, options={}) {
   app.locals.careerApplicationSections = careerApplicationSections;
   app.locals.careerOptions=careerOptions;
   app.locals.workflowRecordUrl=workflowRecordUrl;
+  app.locals.pressDownloadKinds=pressDownloadKinds;
+  app.locals.pressDownloadLimit=pressDownloadLimit;
   app.locals.productionExtraHtml=productionExtraHtml;
   app.locals.richTextHtml=richTextHtml;
   app.disable('x-powered-by');
@@ -250,7 +254,8 @@ export function createApp(db, options={}) {
   });
   app.use(contentRevisionsRouter(db));
   app.use(publishingCategoriesRouter(db));
-  app.get('/admin/content/new',editor,(req,res,next)=>{if(req.query.type==='blog')return res.redirect('/admin/content/new?type=news');if(req.query.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);return res.redirect('/admin/manage/legal');}next();},async(req,res)=>res.render(req.query.type==='news'?'news-edit':req.query.type==='career'?'career-edit':'edit',{blogCategories:req.query.type==='news'?await categoryChoices(db,req.query.type):[],entry:{type:Object.hasOwn(types,req.query.type)?req.query.type:'news',status:req.query.type==='production'&&req.user.role==='admin'?'published':'draft',metadata:{role:req.query.type==='career'&&req.query.section==='internship'?'Internship':undefined,page:req.query.type==='page'&&contentPageKeys.includes(req.query.page)?req.query.page:'',board_member:req.query.type==='team'&&req.query.board==='1'}},media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')}));
+  const pressProductions=()=>rows(db,'SELECT id,title,status FROM cms_entries WHERE type="production" ORDER BY title,id');
+  app.get('/admin/content/new',editor,(req,res,next)=>{if(req.query.type==='blog')return res.redirect('/admin/content/new?type=news');if(req.query.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);return res.redirect('/admin/manage/legal');}next();},async(req,res)=>res.render(req.query.type==='news'?'news-edit':req.query.type==='career'?'career-edit':'edit',{blogCategories:req.query.type==='news'?await categoryChoices(db,req.query.type):[],pressProductions:req.query.type==='press_asset'?await pressProductions():[],entry:{type:Object.hasOwn(types,req.query.type)?req.query.type:'news',status:req.query.type==='production'&&req.user.role==='admin'?'published':'draft',metadata:{role:req.query.type==='career'&&req.query.section==='internship'?'Internship':undefined,page:req.query.type==='page'&&contentPageKeys.includes(req.query.page)?req.query.page:'',board_member:req.query.type==='team'&&req.query.board==='1'}},media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')}));
   app.get('/admin/content/:id/preview',editor,async(req,res)=>{
     const entry=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[req.params.id]))[0];ensure(entry,'Content not found.',404);entry.metadata=json(entry.metadata);
     if(entry.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);const managed=(await rows(db,"SELECT id FROM cms_managed_content WHERE kind='legal' AND slug=?",[entry.slug]))[0];return res.redirect(managed?`/admin/manage/legal/${managed.id}${req.path.endsWith('/preview')?'/preview':''}`:'/admin/manage/legal');}
@@ -265,7 +270,7 @@ export function createApp(db, options={}) {
   app.get('/admin/content/:id',editor,async(req,res)=>{
     const entry=(await rows(db,'SELECT e.*,u.name AS last_editor FROM cms_entries e LEFT JOIN cms_users u ON u.id=e.updated_by WHERE e.id=?',[req.params.id]))[0];ensure(entry,'Content not found.',404);entry.metadata=json(entry.metadata);
     if(entry.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);const managed=(await rows(db,"SELECT id FROM cms_managed_content WHERE kind='legal' AND slug=?",[entry.slug]))[0];return res.redirect(managed?`/admin/manage/legal/${managed.id}${req.path.endsWith('/preview')?'/preview':''}`:'/admin/manage/legal');}
-    res.render(entry.type==='news'?'news-edit':entry.type==='career'?'career-edit':'edit',{entry,productionSection:req.query.section,blogCategories:entry.type==='news'?await categoryChoices(db,entry.type,entry.metadata):[],media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')});
+    res.render(entry.type==='news'?'news-edit':entry.type==='career'?'career-edit':'edit',{entry,productionSection:req.query.section,pressProductions:entry.type==='press_asset'?await pressProductions():[],blogCategories:entry.type==='news'?await categoryChoices(db,entry.type,entry.metadata):[],media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')});
   });
   app.post(['/admin/content/save','/admin/career/save','/admin/news/save'],editor,async(req,res)=>{
     const b=req.body,type=b.type;
@@ -349,11 +354,6 @@ export function createApp(db, options={}) {
         ensure((await rows(db,'SELECT m.id FROM cms_media m WHERE m.id=? AND m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id)',[item.media_id])).length,'Choose existing studio images for the gallery.');
       }
     }
-    if(type==='press_asset'){
-      const assetUrl=text(b.asset_url,1000,'Asset URL',true);
-      let resource;try{resource=new URL(assetUrl,'http://local')}catch{}ensure((/^\/media\/\d+$/.test(assetUrl))||(resource?.protocol==='https:'||/^\/media\/\d+\/document\.pdf$/.test(assetUrl)),'Use an approved HTTPS resource URL or media-library URL.');
-      metadata.asset_url=assetUrl;metadata.usage=text(b.usage,300,'Asset usage',true);
-    }
     if(type==='page'){if(metadata.page==='news')metadata.page='press-media';ensure(contentPageKeys.includes(metadata.page),'Choose a valid page.');}
     if(type==='page'&&metadata.page==='artist-digital-media-studio'){
       const year=text(b.year,4,'Shoot year');
@@ -394,6 +394,7 @@ export function createApp(db, options={}) {
         await connection.beginTransaction();
         const locked=id?(await rows(connection,'SELECT * FROM cms_entries WHERE id=? FOR UPDATE',[id]))[0]:null;
         if(type==='news')await lockCategorySelection(connection,type,metadata);
+        if(type==='press_asset')Object.assign(metadata,await pressResourceMetadata(connection,b,previousMetadata,req.hostname));
         if(id){ensure(locked,'Content not found.',404);requireEntryRevision(locked,b.revision);await captureEntryRevision(connection,locked,'before-change',locked.updated_by,{initial:true});}
         if(uploaded){const media=await rows(connection,'INSERT INTO cms_media(filename,original_name,mime,size,alt,created_by) VALUES(?,?,?,?,?,?)',[uploaded.filename,path.basename(uploaded.file.originalname).slice(0,255),'image/webp',uploaded.file.size,uploaded.alt,req.user.id]);imageId=media.insertId;}
         const publishedAt=b.status==='published'?(productionSection&&previousEntry?.status==='published'?previousEntry.published_at:new Date()):null;
@@ -427,7 +428,7 @@ export function createApp(db, options={}) {
     let entry;
     try{
       await connection.beginTransaction();
-      [entry]=await rows(connection,"SELECT id,type,metadata,revision FROM cms_entries WHERE id=? AND type IN ('news','production','team','career') FOR UPDATE",[req.params.id]);
+      [entry]=await rows(connection,"SELECT id,type,metadata,revision FROM cms_entries WHERE id=? AND type IN ('news','production','team','career','press_asset') FOR UPDATE",[req.params.id]);
       ensure(entry,'Content not found.',404);
       requireEntryRevision(entry,req.body.revision);
       await rows(connection,'DELETE FROM cms_entries WHERE id=?',[entry.id]);
@@ -442,7 +443,9 @@ export function createApp(db, options={}) {
             ?'This news post is linked to a campaign. Archive the post to hide it while keeping the campaign record.'
             :entry?.type==='career'
               ?'This opportunity is linked to another record. Archive the opportunity to hide it.'
-              :'This team profile is linked to another record. Archive the profile to hide it.',409);
+              :entry?.type==='press_asset'
+                ?'This press resource is linked to another record. Archive the resource to hide it.'
+                :'This team profile is linked to another record. Archive the profile to hide it.',409);
       }
       throw error;
     }finally{connection.release();}
@@ -469,7 +472,7 @@ export function createApp(db, options={}) {
     const linked=(column)=>references.map(ref=>`JSON_SEARCH(${column},'one',${ref}) IS NOT NULL`).join(' OR ');
     const entryReference=`(e.image_id=m.id OR ${linked('e.metadata')} OR (e.type='production' AND JSON_CONTAINS(COALESCE(JSON_EXTRACT(e.metadata,'$.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',m.id))))`;
     const galleryReference='(g.image_id=m.id OR g.video_id=m.id)';
-    const contentUses=`(SELECT COUNT(*) FROM cms_entries e WHERE ${entryReference})+(SELECT COUNT(*) FROM cms_gallery_items g WHERE ${galleryReference})`;
+    const contentUses=`(SELECT COUNT(*) FROM cms_entries e WHERE ${entryReference})+(SELECT COUNT(*) FROM cms_gallery_items g WHERE ${galleryReference})+(SELECT COUNT(*) FROM studio_awards a WHERE a.image_id=m.id)`;
     const peopleUses='(SELECT COUNT(*) FROM production_people p WHERE p.image_id=m.id)';
     const websiteUses=`(EXISTS(SELECT 1 FROM cms_site_modules s WHERE ${linked('s.draft')} OR ${linked('s.published')}))+(EXISTS(SELECT 1 FROM cms_managed_content d WHERE ${linked('d.draft')} OR ${linked('d.published')}))`;
     const revisionUses=`(EXISTS(SELECT 1 FROM cms_site_module_revisions r WHERE ${linked('r.snapshot')}))+(EXISTS(SELECT 1 FROM cms_managed_revisions h WHERE ${linked('h.snapshot')}))+(EXISTS(SELECT 1 FROM cms_entry_revisions r WHERE JSON_EXTRACT(r.snapshot,'$.image_id')=m.id OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(r.snapshot,'$.metadata.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',m.id)) OR ${linked('r.snapshot')}))`;
@@ -477,11 +480,13 @@ export function createApp(db, options={}) {
       EXISTS(SELECT 1 FROM cms_entries e WHERE e.status='archived' AND ${entryReference})
       OR EXISTS(SELECT 1 FROM cms_gallery_items g WHERE g.status='archived' AND ${galleryReference})
       OR EXISTS(SELECT 1 FROM production_people p WHERE p.status='archived' AND p.image_id=m.id)
+      OR EXISTS(SELECT 1 FROM studio_awards a WHERE a.status='archived' AND a.image_id=m.id)
     )`;
     const publishedReferences=`(
       EXISTS(SELECT 1 FROM cms_entries e WHERE e.status='published' AND e.published_at<=UTC_TIMESTAMP() AND ${entryReference})
       OR EXISTS(SELECT 1 FROM cms_gallery_items g WHERE g.status='published' AND ${galleryReference})
       OR EXISTS(SELECT 1 FROM production_people p WHERE p.status='published' AND p.published_at<=UTC_TIMESTAMP() AND p.image_id=m.id)
+      OR EXISTS(SELECT 1 FROM studio_awards a WHERE a.status='published' AND a.image_id=m.id)
       OR EXISTS(SELECT 1 FROM cms_site_modules s WHERE ${linked('s.published')})
       OR EXISTS(SELECT 1 FROM cms_managed_content d WHERE ${linked('d.published')})
     )`;
@@ -512,6 +517,7 @@ export function createApp(db, options={}) {
     try{await connection.beginTransaction();image=(await rows(connection,'SELECT * FROM cms_media WHERE id=? FOR UPDATE',[req.params.id]))[0];ensure(image,'Image not found.',404);
       ensure(!(await rows(connection,'SELECT id FROM production_people WHERE image_id=? LIMIT 1',[req.params.id])).length,'This portrait is in use by a person profile.',409);
       ensure(!(await rows(connection,'SELECT id FROM cms_gallery_items WHERE image_id=? OR video_id=? LIMIT 1',[image.id,image.id])).length,'This media is used by a gallery item.',409);
+      ensure(!(await rows(connection,'SELECT id FROM studio_awards WHERE image_id=? LIMIT 1',[image.id])).length,'This image is used by an award. Remove it from the award before deleting it.',409);
       const galleries=await rows(connection,`SELECT id FROM cms_entries WHERE type="production" AND JSON_CONTAINS(COALESCE(JSON_EXTRACT(metadata,'$.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',?)) LIMIT 1`,[Number(image.id)]);ensure(!galleries.length,'This image is used in a production gallery. Remove it from that gallery before deleting it.',409);
       const historical=await rows(connection,`SELECT id FROM cms_entry_revisions WHERE JSON_EXTRACT(snapshot,'$.image_id')=? OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(snapshot,'$.metadata.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',?)) OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL LIMIT 1`,[image.id,image.id,`/media/${image.id}`,`/media/${image.id}/video.mp4`,`/media/${image.id}/document.pdf`,`/media/${image.id}/captions.vtt`]);ensure(!historical.length,'This media is retained in content revision history. Keep it to allow earlier versions to be restored.',409);
       const references=[`/media/${image.id}`,`/media/${image.id}/video.mp4`,`/media/${image.id}/captions.vtt`,`/media/${image.id}/document.pdf`];
@@ -767,6 +773,7 @@ export function createApp(db, options={}) {
   app.use(productionPeopleRouter(db));
   app.use(castingApplicationsRouter(db));
   app.use(castingCallsRouter(db));
+  app.use(studioAwardsRouter(db));
   app.use(talentRouter(db,{imageKind}));
   app.use(websiteNotFound(options.frontendDirectory));
   app.use((req,res)=>res.status(404).render('error',{message:'Page not found.',status:404}));

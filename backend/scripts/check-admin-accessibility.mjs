@@ -8,9 +8,10 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {adminIcon} from '../src/icons.js';
 import {hasModule} from '../src/admin-modules.js';
+import {careerApplicationSections} from '../src/career-fields.js';
 const root=path.resolve(import.meta.dirname,'..'),app=express();app.use(express.static(path.join(root,'public')));
 app.get('/admin/accessibility-check',async(req,res,next)=>{try{
- const locals={title:'Accessibility check',user:{id:1,name:'Studio Administrator',role:'admin'},csrf:'fixture-token',notifications:[],unreadCount:0,saved:false,websiteUrl:'/',currentPath:req.path,currentType:'',adminIcon,hasModule,adminBreadcrumbs:()=>[]};
+ const locals={title:'Accessibility check',user:{id:1,name:'Studio Administrator',role:'admin'},csrf:'fixture-token',notifications:[],unreadCount:0,saved:false,websiteUrl:'/',currentPath:req.path,currentType:'',adminIcon,hasModule,careerApplicationSections,adminBreadcrumbs:()=>[]};
  const head=await ejs.renderFile(path.join(root,'views/head.ejs'),locals),foot=await ejs.renderFile(path.join(root,'views/foot.ejs'),locals);
  res.send(head+`<h1>Admin accessibility.</h1><p>Keyboard, forms and mobile tables.</p><div class="field-grid"><label>Review status<select name="status"><option>New</option><option>Reviewed</option></select><small>Choose a stage.</small></label><label>Search<input type="search"></label></div><div class="table-wrap"><table style="min-width:1600px"><thead><tr><th>Name</th><th>Action</th><th>Location</th><th>Long record reference</th></tr></thead><tbody><tr><td>Studio story</td><td><a href="#forms">Edit story</a></td><td>Mumbai</td><td>${'Long-reference-'.repeat(20)}</td></tr></tbody></table></div><section id="forms"><h2>Staff forms</h2>${[1,2].map(i=>`<form method="post" action="/admin/save-${i}"><label>Title ${i}<input name="title" required></label><button class="admin-save">Save form ${i}</button></form>`).join('')}</section>`+foot);
 }catch(e){next(e);}});
