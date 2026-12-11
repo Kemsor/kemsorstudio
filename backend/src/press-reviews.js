@@ -5,7 +5,7 @@ import {audit,rows} from './db.js';
 import {hasModule} from './admin-modules.js';
 import {digest,rateLimited,token} from './security.js';
 import {productionDate,productionText,productionUrl} from './production-extensions.js';
-import {mailConfiguration,queueTalentReceipt} from './mail.js';
+import {mailConfiguration,queueTalentReceipt,wakeMailWorker} from './mail.js';
 import {defaultSiteUrl,siteOrigin} from '../../rain-temp/src/seo.js';
 import {websiteDirectory} from './website.js';
 
@@ -170,6 +170,7 @@ export function pressReviewsRouter(db,{env=process.env,verifyChallenge=verifyRev
      subject:'Verify your KEMSOR press review submission',message:`Confirm your submission within 24 hours:\n\n${link.href}\n\nIf you did not submit a review, you can ignore this email.`});
    }
    await connection.commit();
+   wakeMailWorker(db);
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   return message(res.status(202),'Check your email',confirmMessage);
  });
@@ -262,6 +263,7 @@ export function pressReviewsRouter(db,{env=process.env,verifyChallenge=verifyRev
    }
    await audit(connection,req.user,existing?'update':'create','press_review',id);
    await connection.commit();
+   wakeMailWorker(db);
   }catch(error){
    await connection.rollback();
    if(error.code==='ER_DUP_ENTRY')ensure(false,'A review with this source link already exists for this production.',409);

@@ -2,7 +2,7 @@ import {randomUUID,timingSafeEqual} from 'node:crypto';
 import {mkdir,unlink,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {rows,settings} from './db.js';
-import {queueTalentReceipt} from './mail.js';
+import {queueTalentReceipt,wakeMailWorker} from './mail.js';
 import {rateLimited,token} from './security.js';
 
 const storage=new URL('../storage/uploads/',import.meta.url);
@@ -106,6 +106,7 @@ export function registerFilmDeskGuestRoutes(router,db,{administrator,imageKind})
    await queueTalentReceipt(conn,{name,email},{reference,subject:'We received your creative submission',
     message:'Kemsor Studios has received the material you sent. Keep this reference for any follow-up.'});
    await conn.commit();
+   wakeMailWorker(db);
   }catch(error){
    await conn.rollback();
    if(wroteFile)await unlink(new URL(filename,storage)).catch(()=>{});

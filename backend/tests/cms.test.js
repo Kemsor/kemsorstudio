@@ -29,7 +29,7 @@ async function checkFormEmail(reference,recipient){
   assert.equal(await deliverReceipt(connection,{sendMail:async message=>{
    messages.push(message);
    return {accepted:[message.to],messageId:'form-receipt-test'};
-  }},'studio@example.test'),true);
+  }},'studio@example.test','individual'),true);
   assert.equal(messages.length,1);
   assert.equal(messages[0].to,recipient);
   assert.equal(messages[0].subject,queued.subject);
@@ -1952,7 +1952,7 @@ test('News campaigns queue only confirmed topical subscribers and recheck consen
  await admin.get(`/admin/news-campaigns/${campaign.id}`).expect(200);await admin.post(`/admin/news-campaigns/${campaign.id}/queue`).type('form').send({_csrf:csrf}).expect(422);
  await admin.post(`/admin/news-campaigns/${campaign.id}/queue`).type('form').send({_csrf:csrf,confirm:'queue'}).expect(302);await admin.post(`/admin/news-campaigns/${campaign.id}/queue`).type('form').send({_csrf:csrf,confirm:'queue'}).expect(409);
  const emails=await rows(db,'SELECT * FROM cms_email_outbox WHERE campaign_id=?',[campaign.id]);assert.equal(emails.length,1);assert.match(emails[0].body,/unsubscribe\?token=/);
- await rows(db,"UPDATE cms_news_subscriptions SET status='unsubscribed' WHERE id=?",[subId]);let sent=0;await deliverReceipt(db,{sendMail:async()=>{sent++;return {accepted:['synthetic'],messageId:'test'}}},'studio@example.test');assert.equal(sent,0);assert.equal((await rows(db,'SELECT status FROM cms_email_outbox WHERE id=?',[emails[0].id]))[0].status,'cancelled');
+ await rows(db,"UPDATE cms_news_subscriptions SET status='unsubscribed' WHERE id=?",[subId]);let sent=0;await deliverReceipt(db,{sendMail:async()=>{sent++;return {accepted:['synthetic'],messageId:'test'}}},'studio@example.test','campaign');assert.equal(sent,0);assert.equal((await rows(db,'SELECT status FROM cms_email_outbox WHERE id=?',[emails[0].id]))[0].status,'cancelled');
 });
 
 test('Published-content pagination reaches every record without admitting later insertions',async()=>{

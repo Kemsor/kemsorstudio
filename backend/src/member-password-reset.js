@@ -1,6 +1,6 @@
 import {rows,audit} from './db.js';
 import {digest,hashPassword,rateLimited,token} from './security.js';
-import {queueTalentReceipt} from './mail.js';
+import {queueTalentReceipt,wakeMailWorker} from './mail.js';
 import {defaultSiteUrl} from '../../rain-temp/src/seo.js';
 import {memberPasswordRequirements,validMemberPassword} from '../../shared/member-password.js';
 
@@ -43,6 +43,7 @@ export function registerMemberPasswordReset(router,db){
     });
    }
    await connection.commit();
+   wakeMailWorker(db);
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   res.status(202).json({message:acknowledgement});
  });
@@ -77,6 +78,7 @@ export function registerMemberPasswordReset(router,db){
    });
    await audit(connection,null,'password_reset','talent',account.id);
    await connection.commit();
+   wakeMailWorker(db);
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   if(req.session.memberId===candidate.id){
    delete req.session.memberId;

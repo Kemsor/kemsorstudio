@@ -12,7 +12,7 @@ export function castingMail(application,account,status,eventId){
 }
 export async function queueCastingMail(connection,application,account,status,eventId=null){
  const mail=castingMail(application,account,status,eventId);if(!mail)return;
- await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,available_at,casting_application_id,casting_event_id) VALUES(?,?,?,?,UTC_TIMESTAMP(),?,?)',[mail.key,account.email,mail.subject,mail.body,application.id,eventId]);
+ await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,available_at,casting_application_id,casting_event_id,created_at) VALUES(?,?,?,?,UTC_TIMESTAMP(),?,?,UTC_TIMESTAMP())',[mail.key,account.email,mail.subject,mail.body,application.id,eventId]);
 }
 export function castingMailHtml(mail){
  const receipt=mail.receipt_key?.match(/^(CAST-\d+)-(RECEIVED|SHORTLISTED-\d+|REJECTED-\d+)$/);

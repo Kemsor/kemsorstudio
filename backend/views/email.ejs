@@ -1,5 +1,5 @@
 <%- include('head') %>
-<p class="eyebrow">EMAIL DELIVERY</p><h1>Form confirmations.</h1>
+<p class="eyebrow">EMAIL DELIVERY</p><h1>Website email</h1>
 <section class="panel"><h2>Email connection</h2><p><%= configuration.message %></p>
 <% if(configuration.enabled){ %><p><%= configuration.host %> · Port <%= configuration.port %><br>Sender: <%= configuration.username %></p><% } %>
 <p class="form-help">Preview and Publish have separate GoDaddy secrets. This check uses this application's current environment and does not send an email.</p>
@@ -10,13 +10,14 @@
 <form method="post" action="/admin/email/verify-relay"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="quiet">Test support relay without sending</button></form>
 </section>
 <section class="panel"><h2>Delivery log</h2>
+<% if(handoff.total){ %><p><strong><%= handoff.withinTarget %> of <%= handoff.total %></strong> recent individual emails were accepted by the sending service within 15 seconds. The target is 95%.</p><% } %>
 <% if(cleared){ %><p class="notice" role="status">Sent and cancelled deliveries were cleared from this view.</p><% } %>
 <%- include('clear-log',{
  heading:'Clear email delivery log',action:'/admin/email/clear',
  description:'Clear sent and cancelled deliveries from this view. Pending, sending, and failed emails stay visible for monitoring and retry. Delivery records are retained.',
 }) %>
-<p class="form-help">Pending receipts retry after five minutes, up to five attempts. Sent means the mail server accepted the message; check spam or junk if it is not in the inbox. Failed receipts stop retrying. After correcting the email settings, use Retry confirmation to queue a failed receipt again. Existing submissions do not need to be resubmitted.</p>
+<p class="form-help">Pending receipts retry after five minutes, up to five attempts. Sent records acceptance by the sending service. The recipient’s mail provider controls inbox arrival. Failed receipts stop retrying. After correcting the email settings, use Retry confirmation to queue a failed receipt again. Existing submissions do not need to be resubmitted.</p>
 <div class="table-wrap"><table><thead><tr><th>Reference / recipient</th><th>Status</th><th>Attempts</th><th>Delivery details</th></tr></thead><tbody>
-<% deliveries.forEach(mail=>{ %><tr><td><%= mail.receipt_key %><br><small><%= mail.recipient %></small></td><td><span class="badge"><%= mail.status %></span></td><td><%= mail.attempts %> / 5</td><td><% if(mail.status==='sent'){ %>Accepted <%= mail.sent_at %> UTC<br><% if(mail.provider_message_id){ %><small>Service message ID: <%= mail.provider_message_id %></small><% }else{ %><small>No service message ID was saved for this earlier confirmation.</small><% } %><% }else{ %><%= mail.last_error || (mail.attempts?'The earlier attempt did not record an error reason. Run the connection check.':'Waiting for the delivery worker.') %><% if(mail.status==='pending'){ %><br><small>Next attempt <%= mail.available_at %> UTC</small><% } %><% if(mail.status==='failed'){ %><form method="post" action="/admin/email/<%= mail.id %>/retry"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="quiet">Retry confirmation</button></form><% } %><% } %></td></tr><% }); %>
+<% deliveries.forEach(mail=>{ %><tr><td><%= mail.receipt_key %><br><small><%= mail.recipient %><br>Queued <%= mail.created_at %> UTC</small></td><td><span class="badge"><%= mail.status %></span></td><td><%= mail.attempts %> / 5</td><td><% if(mail.status==='sent'){ %>Accepted <%= mail.sent_at %> UTC<br><% if(mail.handoff_seconds!==null&&mail.handoff_seconds>=0){ %><small>Time to acceptance: <%= mail.handoff_seconds %> seconds</small><br><% } %><% if(mail.provider_message_id){ %><small>Service message ID: <%= mail.provider_message_id %></small><% }else{ %><small>No service message ID was saved for this earlier confirmation.</small><% } %><% }else{ %><%= mail.last_error || (mail.attempts?'The earlier attempt did not record an error reason. Run the connection check.':'Waiting for the delivery worker.') %><% if(mail.status==='pending'){ %><br><small>Next attempt <%= mail.available_at %> UTC</small><% } %><% if(mail.status==='failed'){ %><form method="post" action="/admin/email/<%= mail.id %>/retry"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="quiet">Retry confirmation</button></form><% } %><% } %></td></tr><% }); %>
 </tbody></table></div><% if(!deliveries.length){ %><p class="empty">No deliveries to show.</p><% } %>
 </section><%- include('foot') %>

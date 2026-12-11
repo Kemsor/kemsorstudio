@@ -32,7 +32,7 @@ import {partnershipEnquiryCategories,partnershipOnlyCategories} from '../../shar
 import {artistStudioEnquiryPath,artistStudioEnquirySubject,artistStudioShootGoals} from '../../shared/artist-studio-enquiry.js';
 import {enquiryPhones} from './enquiry-phones.js';
 import {studioChatRouter} from './studio-chat.js';
-import { saveWithReceipt, mailConfiguration, verifyMailConnection } from './mail.js';
+import { saveWithReceipt, mailConfiguration, verifyMailConnection, wakeMailWorker } from './mail.js';
 import { website, websiteNotFound } from './website.js';
 import express from 'express';
 import session from 'express-session';
@@ -669,10 +669,19 @@ export function createApp(db, options={}) {
     res.redirect('/admin/enquiries?saved=1');
   });
   app.get('/admin/settings',admin,async(req,res)=>res.render('settings',{settings:await settings(db)}));
-  app.get('/admin/email',admin,async(req,res)=>res.render('email',{
-    configuration:mailConfiguration(options.smtpEnvironment || process.env),check:req.session.mailCheck || null,cleared:req.query.cleared==='1',
-    deliveries:await rows(db,"SELECT id,receipt_key,recipient,status,attempts,available_at,sent_at,last_error,provider_message_id FROM cms_email_outbox WHERE log_cleared_at IS NULL OR status IN ('pending','sending','failed') ORDER BY id DESC LIMIT 50")
-  }));
+  app.get('/admin/email',admin,async(req,res)=>{
+    const [deliveries,recentIndividual]=await Promise.all([
+      rows(db,"SELECT id,receipt_key,recipient,status,attempts,available_at,created_at,sent_at,TIMESTAMPDIFF(SECOND,created_at,sent_at) AS handoff_seconds,last_error,provider_message_id FROM cms_email_outbox WHERE log_cleared_at IS NULL OR status IN ('pending','sending','failed') ORDER BY id DESC LIMIT 50"),
+      rows(db,`SELECT status,TIMESTAMPDIFF(SECOND,created_at,sent_at) AS handoff_seconds FROM cms_email_outbox
+        WHERE campaign_id IS NULL AND log_cleared_at IS NULL AND status<>'cancelled'
+        AND created_at<=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 15 SECOND) ORDER BY id DESC LIMIT 50`),
+    ]);
+    const withinTarget=recentIndividual.filter(mail=>mail.status==='sent'&&mail.handoff_seconds>=0&&mail.handoff_seconds<=15).length;
+    res.render('email',{
+      configuration:mailConfiguration(options.smtpEnvironment || process.env),check:req.session.mailCheck || null,cleared:req.query.cleared==='1',
+      deliveries,handoff:{total:recentIndividual.length,withinTarget},
+    });
+  });
   const checkEmailConnection=supportRelay=>async(req,res)=>{
     ensure(!await rateLimited(db,`smtp-check:${req.user.id}`,5,60),'Wait a minute before checking the SMTP connection again.',429);
     const current=options.smtpEnvironment || process.env;
@@ -694,6 +703,8 @@ export function createApp(db, options={}) {
     const result=await rows(db,"UPDATE cms_email_outbox SET status='pending',attempts=0,available_at=UTC_TIMESTAMP(),last_error=NULL,claim_token=NULL WHERE id=? AND status='failed'",[req.params.id]);
     ensure(result.affectedRows,'Only failed confirmations can be retried. Sent or in-progress emails were not changed.');
     await audit(db,req.user,'retry','email_receipt',req.params.id);
+    wakeMailWorker(db);
+    wakeMailWorker(db,true);
     if(req.get('Accept')?.includes('application/json'))return res.json({redirect:'/admin/email'});
     res.redirect(303,'/admin/email');
   });

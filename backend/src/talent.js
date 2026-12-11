@@ -4,7 +4,7 @@ import {memberSocialPlatforms} from '../../shared/member-social-platforms.js';
 import { Router } from 'express';
 import {tableView} from './admin-tables.js';
 import { rows, json, audit, settings } from './db.js';
-import {queueTalentReceipt} from './mail.js';
+import {queueTalentReceipt,wakeMailWorker} from './mail.js';
 import {notifyMember} from './member-notifications.js';
 import {registerMemberPasswordReset} from './member-password-reset.js';
 import {defaultSiteUrl} from '../../rain-temp/src/seo.js';
@@ -47,7 +47,7 @@ async function queueVerification(conn,account,next){
   AND (email_verification_expires_at IS NULL OR email_verification_expires_at<=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1439 MINUTE))`,[hash,account.id]);
  if(!updated.affectedRows)return;
  const message=`Hello ${account.name.replace(/\s+/g,' ')},\n\nConfirm your email within 24 hours to sign in to the Kemsor Talent Network.\n\n${url.href}\n\nKemsor Studios`;
- await rows(conn,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,talent_account_id,available_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())',[
+ await rows(conn,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,talent_account_id,available_at,created_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())',[
   `TALENT-VERIFY-${account.id}-${hash.slice(0,16)}`,account.email,'Verify your Kemsor Talent Network email',message,account.id,
  ]);
 }
@@ -89,6 +89,7 @@ export function talentRouter(db,{imageKind}){
    await queueVerification(connection,{id,name,email,role:b.role},b.next);
    await audit(connection,null,'register','talent',id);
    await connection.commit();
+   wakeMailWorker(db);
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   if(req.session.memberId){delete req.session.memberId;delete req.session.memberSessionVersion;await save(req);}
   res.status(201).json({ok:true});
@@ -111,7 +112,7 @@ export function talentRouter(db,{imageKind}){
   fail(user&&valid&&user.status!=='suspended'&&(role===undefined||user.role===role),message,401);
   if(!user.email_verified_at){
    const conn=await db.getConnection();
-   try{await conn.beginTransaction();await queueVerification(conn,user,req.body.next);await conn.commit();}
+   try{await conn.beginTransaction();await queueVerification(conn,user,req.body.next);await conn.commit();wakeMailWorker(db);}
    catch(error){await conn.rollback();throw error;}finally{conn.release();}
    fail(false,'Verify your email before signing in. Check your inbox for the latest verification link.',403);
   }
@@ -161,6 +162,7 @@ export function talentRouter(db,{imageKind}){
    await notifyMember(connection,artist.id,'New enquiry from a director',project,`/profile/?enquiry=${insertId}#messages`,{enquiryId:insertId});
    await queueTalentReceipt(connection,sender,{reference:`TE-${insertId}`,subject:'Your talent enquiry was submitted',message:'Your talent enquiry is available in your workspace. Sign in to check for a response.'});
    await connection.commit();
+   wakeMailWorker(db);
   }catch(error){await connection.rollback();throw error;}
   finally{connection.release();}
   res.status(201).json({ok:true});

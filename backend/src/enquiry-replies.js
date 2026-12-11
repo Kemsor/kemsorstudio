@@ -2,7 +2,7 @@ import {Router} from 'express';
 import {randomUUID} from 'node:crypto';
 import {rows,audit} from './db.js';
 import {canEnquire} from './security.js';
-import {mailConfiguration} from './mail.js';
+import {mailConfiguration,wakeMailWorker} from './mail.js';
 import {workflowReturn,workflowRecordUrl} from './follow-up.js';
 import {notifyMember} from './member-notifications.js';
 
@@ -48,12 +48,13 @@ export function enquiryRepliesRouter(db,env=process.env){
    const existing=(await rows(connection,'SELECT id,subject,body FROM cms_email_outbox WHERE receipt_key=?',[key]))[0];
    if(existing)fail(existing.subject===subject&&existing.body===message,'This reply form has already been used. Reload it to write another reply.',409);
    else{
-    const result=await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,available_at) VALUES(?,?,?,?,UTC_TIMESTAMP())',[key,record.email,subject,message]);
+    const result=await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,available_at,created_at) VALUES(?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())',[key,record.email,subject,message]);
     if(kind==='talent')await notifyMember(connection,locked.sender_id,'Studio replied to your enquiry',`${subject}\n\n${message}`,`/profile/?enquiry=${record.id}#messages`,{enquiryId:record.id});
     await audit(connection,req.user,'queue_email_reply',kind,record.id);
     await audit(connection,req.user,'compose_reply','email',result.insertId);
    }
    await connection.commit();
+   wakeMailWorker(db);
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   const query=new URLSearchParams({queued:'1'});const returnTo=req.body.return_to||req.query.return_to;if(kind!=='talent'&&returnTo)query.set('return_to',workflowReturn(returnTo,kind));
   res.redirect(303,`/admin/replies/${kind}/${record.id}?${query}`);

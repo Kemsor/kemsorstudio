@@ -1,5 +1,5 @@
 import {rows,json,settings,audit} from './db.js';
-import {queueTalentReceipt} from './mail.js';
+import {queueTalentReceipt,wakeMailWorker} from './mail.js';
 import {notifyMember} from './member-notifications.js';
 import {rateLimited} from './security.js';
 import departments from '../../shared/professional-roles.json' with {type:'json'};
@@ -107,7 +107,7 @@ export function registerFilmDeskRoutes(router,db,{member,administrator,imageKind
    await notifyMember(conn,req.member.id,'FilmDesk submission received',p.title,`/filmdesk/?project=${p.id}#submission-${result.insertId}`,{filmdeskSubmissionId:result.insertId});
    await queueTalentReceipt(conn,req.member,{reference:`FD-${result.insertId}`,subject:'We received your FilmDesk submission',message:'Kemsor Studios has received the material you chose to share. Sign in to FilmDesk to follow its review status.'});
    return result.insertId;
-  });res.status(201).json({id,reference:`FD-${id}`,status:'received'});}catch(e){if(copied)await unlink(new URL(copied,storage)).catch(()=>{});throw e;}
+  });wakeMailWorker(db);res.status(201).json({id,reference:`FD-${id}`,status:'received'});}catch(e){if(copied)await unlink(new URL(copied,storage)).catch(()=>{});throw e;}
  });
  registerFilmDeskGuestRoutes(router,db,{administrator,imageKind});
  router.get(['/admin/filmdesk','/admin/talent/projects'],administrator,async(req,res)=>{const submissions=await rows(db,`SELECT s.id,s.title,s.project_revision,s.status,s.created_at,

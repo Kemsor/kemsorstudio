@@ -1,3 +1,4 @@
+import {wakeMailWorker} from './mail.js';
 import {queueCastingMail} from './casting-mail.js';
 import {notifyMember} from './member-notifications.js';
 import {Router} from 'express';
@@ -125,7 +126,7 @@ export function castingApplicationsRouter(db){
    const account=guest?contact:(await rows(connection,"SELECT * FROM talent_accounts WHERE id=? AND role='artist' AND status!='suspended' FOR UPDATE",[req.castingApplicant.id]))[0];ensure(account,'Talent account unavailable.',403);
    const snapshot=guest?contact:Object.fromEntries(['name','city','profession','languages','skills','bio','credits','availability','showreel'].map(key=>[key,account[key]||'']));
    id=await saveApplication(connection,{call,role,accountId:guest?null:account.id,guestEmail:contact?.email,snapshot,message,links,terms:config});
-   await queueCastingMail(connection,{id,call_title:call.title,role_name:role.name},{...account,guest_email:contact?.email},'submitted');await audit(connection,null,'submit','casting_application',id);await connection.commit();
+   await queueCastingMail(connection,{id,call_title:call.title,role_name:role.name},{...account,guest_email:contact?.email},'submitted');await audit(connection,null,'submit','casting_application',id);await connection.commit();wakeMailWorker(db);
   }catch(error){await connection.rollback();if(error.code==='ER_DUP_ENTRY')throw Object.assign(new Error('You have already applied for this role.'),{status:409});throw error;}finally{connection.release();}
   res.status(201).json({id,status:'submitted',message:guest?'Your application has been received. The casting team can contact you at the details you provided.':'Your application has been received. Track its status in My applications.'});
  });
@@ -203,7 +204,7 @@ export function castingApplicationsRouter(db){
     await notifyCastingApplicant(connection,application,req.body.status);
     if(application.call_id!==null&&['shortlisted','rejected'].includes(req.body.status))await queueCastingMail(connection,application,application,req.body.status,event.insertId);
    }
-   await audit(connection,req.user,'review','casting_application',req.params.id);await connection.commit();
+   await audit(connection,req.user,'review','casting_application',req.params.id);await connection.commit();wakeMailWorker(db);
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}res.redirect(303,`/admin/casting-applications/${req.params.id}?saved=1`);
  });
  router.post('/admin/casting-applications/:id/delete',administrator,async(req,res)=>{
@@ -223,7 +224,7 @@ export function castingApplicationsRouter(db){
   res.redirect(303,`${adminApplications}?saved=1`);
  });
  router.post('/admin/casting-applications/:id/emails/:mailId/retry',staff,async(req,res)=>{
-  const result=await rows(db,"UPDATE cms_email_outbox SET status='pending',attempts=0,available_at=UTC_TIMESTAMP(),claim_token=NULL,last_error=NULL WHERE id=? AND casting_application_id=? AND status='failed'",[req.params.mailId,req.params.id]);ensure(result.affectedRows,'Only failed emails belonging to this application can be retried.',409);await audit(db,req.user,'retry','casting_email',req.params.mailId);res.redirect(303,`/admin/casting-applications/${req.params.id}?saved=1`);
+  const result=await rows(db,"UPDATE cms_email_outbox SET status='pending',attempts=0,available_at=UTC_TIMESTAMP(),claim_token=NULL,last_error=NULL WHERE id=? AND casting_application_id=? AND status='failed'",[req.params.mailId,req.params.id]);ensure(result.affectedRows,'Only failed emails belonging to this application can be retried.',409);await audit(db,req.user,'retry','casting_email',req.params.mailId);wakeMailWorker(db);res.redirect(303,`/admin/casting-applications/${req.params.id}?saved=1`);
  });
  return router;
 }

@@ -7,6 +7,12 @@ import { rows,json } from './db.js';
 import { gatewayTransport } from './godaddy-email.js';
 
 const mailProvider=env=>env.EMAIL_TRANSPORT || (env.NODE_ENV==='production'?'godaddy':'smtp');
+const workers=new WeakMap();
+
+// Call after the outbox transaction commits so the worker can see the new row.
+export function wakeMailWorker(db, campaign=false) {
+  workers.get(db)?.[campaign?'campaign':'individual']();
+}
 
 export function receipt(kind, id, name, details={}) {
   const reference=`${kind==='application'?'APP':'KEM'}-${String(id).padStart(6,'0')}`;
@@ -34,8 +40,9 @@ export async function saveWithReceipt(db, kind, name, email, save, details={}) {
     await connection.beginTransaction();
     const result=await save(connection);
     const mail=receipt(kind,result.insertId,name,details);
-    await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,available_at) VALUES(?,?,?,?,UTC_TIMESTAMP())',[mail.reference,email,mail.subject,mail.body]);
+    await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,available_at,created_at) VALUES(?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())',[mail.reference,email,mail.subject,mail.body]);
     await connection.commit();
+    wakeMailWorker(db);
     return mail.reference;
   } catch(error) {await connection.rollback();throw error;}
   finally {connection.release();}
@@ -44,7 +51,7 @@ export async function saveWithReceipt(db, kind, name, email, save, details={}) {
 export async function queueTalentReceipt(connection, account, {reference, subject, message}) {
   const name=account.name.replace(/\s+/g,' ');
   const body=`Hello ${name},\n\n${message}\n\nYour reference: ${reference}\n\nKemsor Studios`;
-  await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,talent_account_id,available_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())',
+  await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,talent_account_id,available_at,created_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())',
     [reference,account.email,`${subject} | ${reference}`,body,account.id ?? null]);
 }
 
@@ -119,12 +126,13 @@ export async function verifyMailConnection(env=process.env, suppliedTransport) {
   finally{if(!suppliedTransport)transport?.close();}
 }
 
-export async function deliverReceipt(db, transport, from) {
-  await rows(db,"UPDATE cms_email_outbox SET status='failed',claim_token=NULL,last_error='Delivery was interrupted during its final attempt.' WHERE status='sending' AND attempts>=5 AND available_at<=UTC_TIMESTAMP()");
+export async function deliverReceipt(db, transport, from, lane) {
+  const campaignFilter={individual:' AND campaign_id IS NULL',campaign:' AND campaign_id IS NOT NULL'}[lane] || '';
+  await rows(db,"UPDATE cms_email_outbox SET status='failed',claim_token=NULL,last_error='Delivery was interrupted during its final attempt.' WHERE status='sending' AND attempts>=5 AND available_at<=UTC_TIMESTAMP()"+campaignFilter);
   const claim=randomUUID();
   // Atomic claim also allows another process to recover an interrupted delivery.
   const result=await rows(db,`UPDATE cms_email_outbox SET status='sending',claim_token=?,attempts=attempts+1,available_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 5 MINUTE)
-    WHERE attempts<5 AND available_at<=UTC_TIMESTAMP() AND status IN ('pending','sending') ORDER BY id LIMIT 1`,[claim]);
+    WHERE attempts<5 AND available_at<=UTC_TIMESTAMP() AND status IN ('pending','sending')${campaignFilter} ORDER BY id LIMIT 1`,[claim]);
   if(!result.affectedRows)return false;
   const mail=(await rows(db,'SELECT * FROM cms_email_outbox WHERE claim_token=?',[claim]))[0];
   try {
@@ -152,11 +160,15 @@ export async function deliverReceipt(db, transport, from) {
       const superseded=event?(await rows(db,'SELECT id FROM casting_application_events WHERE application_id=? AND id>? AND status<>? LIMIT 1',[mail.casting_application_id,mail.casting_event_id,event.status])).length:false;
       if(!application||application.account_status==='suspended'||(mail.casting_event_id&&(!event||application.status!==event.status||superseded))){await rows(db,"UPDATE cms_email_outbox SET status='cancelled',claim_token=NULL,last_error='Casting application decision is no longer current or account unavailable.' WHERE id=? AND claim_token=?",[mail.id,claim]);return true;}
     }
+    const handoffStarted=performance.now();
     const result=await transport.sendMail({from,to:mail.recipient,subject:mail.subject,text:mail.body,html:castingMailHtml(mail)||confirmationHtml({reference:mail.receipt_key,body:mail.body})||studioMessageHtml(mail)});
+    const providerMs=Math.round(performance.now()-handoffStarted);
     if(result?.rejected?.length && !result.accepted?.length)throw Object.assign(new Error('Recipient rejected'),{code:'EENVELOPE'});
     const messageId=typeof result?.messageId==='string'?result.messageId.slice(0,255):null;
     await rows(db,"UPDATE cms_email_outbox SET status='sent',sent_at=UTC_TIMESTAMP(),claim_token=NULL,last_error=NULL,provider_message_id=? WHERE id=? AND claim_token=?",[messageId,mail.id,claim]);
-    console.info('Email service accepted confirmation:',JSON.stringify({reference:mail.receipt_key,messageId}));
+    const createdMs=Date.parse(mail.created_at?.replace(' ','T')+'Z');
+    const elapsedMs=Number.isFinite(createdMs)?Date.now()-createdMs:undefined;
+    console.info('Email service accepted confirmation:',JSON.stringify({reference:mail.receipt_key,messageId,providerMs,elapsedMs}));
   } catch(error) {
     const reason=mailError(error);
     await rows(db,"UPDATE cms_email_outbox SET status=IF(attempts>=5,'failed','pending'),available_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 5 MINUTE),claim_token=NULL,last_error=? WHERE id=? AND claim_token=?",[reason,mail.id,claim]);
@@ -165,18 +177,42 @@ export async function deliverReceipt(db, transport, from) {
   return true;
 }
 
-export function startMailWorker(db, env=process.env) {
+export function startMailWorker(db, env=process.env, transportOverride) {
   const configuration=mailConfiguration(env);
   if(!configuration.enabled){console.log(`Email receipts are queued. ${configuration.message}`);return async()=>{};}
-  const transport=createMailTransport(configuration,env);
+  const transport=transportOverride || createMailTransport(configuration,env);
   const verification=verifyMailConnection(env,transport).then(result=>console.log(`Email startup check: ${result.message}`));
-  let stopped=false, running=null;
-  const tick=()=>{
-    if(stopped || running)return;
-    const from=configuration.provider==='relay'?'Kemsor Studios <info@kemsorstudio.com>':configuration.provider==='smtp'?`Kemsor Studios <${env.SMTP_USER}>`:undefined;
-    running=(async()=>{for(let i=0;i<10 && !stopped;i++)if(!await deliverReceipt(db,transport,from))break;})()
-      .catch(()=>console.error('Email queue unavailable; delivery will retry.')).finally(()=>{running=null;});
+  const from=configuration.provider==='relay'?'Kemsor Studios <info@kemsorstudio.com>':configuration.provider==='smtp'?`Kemsor Studios <${env.SMTP_USER}>`:undefined;
+  let stopped=false;
+  const createLane=(name)=>{
+    let running=null, requested=false;
+    const wake=()=>{
+      if(stopped)return;
+      requested=true;
+      if(running)return;
+      running=(async()=>{
+        requested=false;
+        for(let i=0;i<10&&!stopped;i++){
+          if(!await deliverReceipt(db,transport,from,name))return;
+        }
+        if(name==='individual')requested=true;
+      })().catch(()=>console.error('Email queue unavailable; delivery will retry.')).finally(()=>{
+        running=null;
+        if(requested)wake();
+      });
+    };
+    return {wake,done:()=>running};
   };
-  const timer=setInterval(tick,5000);timer.unref();tick();
-  return async()=>{stopped=true;clearInterval(timer);await Promise.all([running,verification]);transport.close();};
+  const individual=createLane('individual'),campaign=createLane('campaign');
+  workers.set(db,{individual:individual.wake,campaign:campaign.wake});
+  // Poll for scheduled retries, interrupted deliveries, and work queued by another process.
+  const poll=()=>{individual.wake();campaign.wake();};
+  const timer=setInterval(poll,5000);timer.unref();poll();
+  return async()=>{
+    stopped=true;
+    workers.delete(db);
+    clearInterval(timer);
+    await Promise.all([individual.done(),campaign.done(),verification]);
+    transport.close();
+  };
 }

@@ -1,3 +1,4 @@
+import {wakeMailWorker} from './mail.js';
 import {Router} from 'express';
 import {randomBytes,randomUUID,createHmac} from 'node:crypto';
 import {rows,audit} from './db.js';
@@ -9,7 +10,7 @@ const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&l
 const validToken=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const acknowledgement={message:'Please check your inbox for a confirmation link. Your preferences will be activated after you confirm your email.'};
 const page=(title,body)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${escape(title)} | Kemsor Studios</title><link rel="stylesheet" href="/api/newsletter/styles.css"></head><body><main class="news-alert-confirm"><p>KEMSOR STUDIOS</p><h1>${escape(title)}</h1>${body}<p><a href="/news/">Back to News</a> · <a href="/privacy-policy/">Privacy Policy</a></p></main></body></html>`;
-async function queueMail(connection,email,subject,body){await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,available_at) VALUES(?,?,?,?,UTC_TIMESTAMP())',[`NEWS-${randomUUID()}`,email,subject,body]);}
+async function queueMail(connection,email,subject,body){await rows(connection,'INSERT INTO cms_email_outbox(receipt_key,recipient,subject,body,available_at,created_at) VALUES(?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())',[`NEWS-${randomUUID()}`,email,subject,body]);}
 export function newsAlertsRouter(db) {
  const router=Router();
  router.get('/api/newsletter/styles.css',(req,res)=>res.sendFile(new URL('../public/news-alerts.css',import.meta.url).pathname));
@@ -32,7 +33,7 @@ export function newsAlertsRouter(db) {
    await rows(connection,'UPDATE cms_news_subscriptions SET pending_topics=?,confirmation_hash=?,confirmation_expires_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 48 HOUR),pending_consent_at=UTC_TIMESTAMP() WHERE id=?',[JSON.stringify(requested),digest(confirmation),id]);
    const url=new URL(`/api/newsletter/confirm?token=${confirmation}`,process.env.WEBSITE_URL||'http://127.0.0.1:3007').href;
    await queueMail(connection,email,'Confirm your KEMSOR news alerts',`You requested KEMSOR Studios news alerts for: ${requested.join(', ')}.\n\nConfirm your email within 48 hours:\n${url}\n\nIf you did not request this, ignore this email. You will not be subscribed by this request.\n\nKEMSOR Studios`);
-   await connection.commit();res.status(202).json(acknowledgement);
+   await connection.commit();wakeMailWorker(db);res.status(202).json(acknowledgement);
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
  });
  for(const action of ['confirm','unsubscribe'])router.get(`/api/newsletter/${action}`,async(req,res)=>{
@@ -56,7 +57,7 @@ export function newsAlertsRouter(db) {
    await rows(connection,'UPDATE cms_news_subscriptions SET status="active",topics=pending_topics,pending_topics=NULL,confirmation_hash=NULL,confirmation_expires_at=NULL,unsubscribe_hash=?,consent_at=pending_consent_at,unsubscribed_at=NULL,consent_version="news-alerts-v1" WHERE id=?',[digest(unsubscribe),record.id]);
    const url=new URL(`/api/newsletter/unsubscribe?token=${unsubscribe}`,process.env.WEBSITE_URL||'http://127.0.0.1:3007').href;
    await queueMail(connection,record.email,'Your KEMSOR news preferences are confirmed',`Your email and topic preferences are confirmed.\n\nYou can unsubscribe at any time:\n${url}\n\nKEMSOR Studios`);
-   await connection.commit();res.type('html').send(page('You’re subscribed','<p>Your email preferences are confirmed. A message with your unsubscribe link has been queued.</p>'));
+   await connection.commit();wakeMailWorker(db);res.type('html').send(page('You’re subscribed','<p>Your email preferences are confirmed. A message with your unsubscribe link has been queued.</p>'));
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
  });
  router.post('/api/newsletter/unsubscribe',async(req,res)=>{

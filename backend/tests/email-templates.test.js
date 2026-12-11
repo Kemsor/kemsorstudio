@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {confirmationHtml,studioMessageHtml} from '../src/email-templates.js';
-import {receipt,deliverReceipt} from '../src/mail.js';
+import {receipt,deliverReceipt,startMailWorker,wakeMailWorker} from '../src/mail.js';
 import {sendEmail} from '../src/godaddy-email.js';
 import {categories} from '../src/enquiry-options.js';
 
@@ -55,6 +55,53 @@ test('Queued receipt reaches the gateway with both designed HTML and plain text'
  })};
  assert.equal(await deliverReceipt(db,transport),true);
  assert(sent);assert(markedSent);
+});
+
+test('A newly queued individual email can send immediately during a campaign delivery',{timeout:2000},async()=>{
+ const campaignStarted=Promise.withResolvers();
+ const finishCampaign=Promise.withResolvers();
+ const individualSent=Promise.withResolvers();
+ const pollIdle=Promise.withResolvers();
+ const queued=[{id:1,campaign_id:1,receipt_key:'CAM-1-1',recipient:'campaign@example.test',subject:'News',body:'Studio news'}];
+ const claimed=new Map();
+ const db={execute:async(sql,values)=>{
+  if(sql.startsWith('SELECT *'))return [[claimed.get(values[0])]];
+  if(sql.includes("SET status='sending'")){
+   const campaign=sql.includes('campaign_id IS NOT NULL');
+   assert.ok(campaign||sql.includes('campaign_id IS NULL'));
+   const index=queued.findIndex(mail=>Boolean(mail.campaign_id)===campaign);
+   if(index===-1){
+    if(!campaign)pollIdle.resolve();
+    return [{affectedRows:0}];
+   }
+   claimed.set(values[0],queued.splice(index,1)[0]);
+   return [{affectedRows:1}];
+  }
+  return [{affectedRows:1}];
+ }};
+ const transport={
+  verify:async()=>true,
+  close(){},
+  async sendMail(message){
+   if(message.to==='campaign@example.test'){
+    campaignStarted.resolve();
+    await finishCampaign.promise;
+   }else{
+    individualSent.resolve(message.to);
+   }
+   return {messageId:'test'};
+  }
+ };
+ const stop=startMailWorker(db,{EMAIL_TRANSPORT:'godaddy'},transport);
+ try{
+  await Promise.all([campaignStarted.promise,pollIdle.promise]);
+  queued.push({id:2,receipt_key:'KEM-000002',recipient:'enquiry@example.test',subject:'Enquiry',body:'Thanks'});
+  wakeMailWorker(db);
+  assert.equal(await individualSent.promise,'enquiry@example.test');
+ }finally{
+  finishCampaign.resolve();
+  await stop();
+ }
 });
 
 test('Studio replies, news confirmations and campaigns use the shared design and preserve their links',()=>{
