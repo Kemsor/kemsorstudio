@@ -1,15 +1,12 @@
-import callingCodes from '../../shared/country-calling-codes.json' with {type:'json'};
+import {enquiryNumber,enquiryPhoneError} from '../../shared/enquiry-phone-validation.js';
 
-const validCodes=new Set(Object.values(callingCodes).map(code=>`+${code}`));
-
-function readNumber(code,number,label,field){
- const validInput=typeof number==='string'&&number.length<=30&&/^[\d ()-]+$/.test(number);
- const digits=validInput?number.replace(/\D/g,''):'';
- if(!validCodes.has(code)||digits.length<4||code.length+digits.length>16){
-  const message=`Choose a country code and enter a valid ${label} without the country code.`;
+function readNumber(body,field,label){
+ const value=enquiryNumber(body[field+'_code'],body[field],body[field+'_country']);
+ if(!value){
+  const message=enquiryPhoneError(label);
   throw Object.assign(new Error(message),{status:422,fields:{[field]:message}});
  }
- return code+digits;
+ return value;
 }
 
 export function enquiryPhones(body){
@@ -19,7 +16,7 @@ export function enquiryPhones(body){
  const whatsapp=body.whatsapp;
  const hasWhatsApp=whatsapp!=null&&(typeof whatsapp!=='string'||whatsapp.trim()!=='');
  return {
-  contactPhone:readNumber(body.contact_phone_code,body.contact_phone,'contact number','contact_phone'),
-  whatsapp:hasWhatsApp?readNumber(body.whatsapp_code,whatsapp,'WhatsApp number','whatsapp'):null
+  contactPhone:readNumber(body,'contact_phone','contact number'),
+  whatsapp:hasWhatsApp?readNumber(body,'whatsapp','WhatsApp number'):null
  };
 }

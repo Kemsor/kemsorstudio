@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {CTA,TextLink} from './PageUI';
+import {CTA} from './PageUI';
 import './casting-calls.css';
 
 const applicationDate=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
@@ -45,6 +45,6 @@ export default function CastingCalls(){
    </article>)}</div>:<p>No casting calls are currently announced. Check back for new opportunities.</p>}
    <CastingPages page={page} hasMore={data.hasMore} setPage={setPage}/>
   </>}
-  <p><TextLink href="/careers/#openings">Explore studio careers</TextLink></p>
+  <CTA className="cta-white casting-careers-cta" href="/careers/#openings">Explore studio careers</CTA>
  </section>;
 }

@@ -94,3 +94,20 @@ html body #top.creative-site #main.inner-page .section-submenu-links>a[aria-curr
   transition:top 360ms cubic-bezier(.22,.61,.36,1);
  }
 }
+
+html body #top.creative-site #main.inner-page .production-layout[data-service-page="casting"] > .section-submenu .section-submenu-links {
+  min-width: 0;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+html body #top.creative-site #main.inner-page .production-layout[data-service-page="casting"] > .section-submenu .section-submenu-links > a {
+  max-width: 100%;
+  flex: 0 1 auto;
+  white-space: normal;
+  text-align: center;
+}
+@media(max-width:600px) {
+  html body #top.creative-site #main.inner-page .production-layout[data-service-page="casting"] > .section-submenu {
+    position: static;
+  }
+}

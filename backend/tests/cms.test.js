@@ -373,30 +373,34 @@ test('Contact enquiries save independent international numbers and include them 
  const guest=request.agent(app),csrf=(await guest.get('/api/csrf')).body.token;
  const email='contact-number-test@example.test';
  const enquiry={category:'general',name:'Contact test',email,subject:'Phone details',message:'Test only',consent:true,source:'/contact/',
-  contact_phone_code:'+91',contact_phone:'98765 43210',whatsapp_code:'+44',whatsapp:'7700-900123'};
+  contact_phone_code:'+91',contact_phone:'98765 43210',whatsapp_code:'+44',whatsapp:'20 7946 0958'};
  const submit=fields=>guest.post('/api/enquiries').set('X-CSRF-Token',csrf).send({...enquiry,...fields});
  try{
   await rows(db,'DELETE FROM cms_rate_limits');
   await submit({whatsapp_code:''}).expect(422);
   await submit({contact_phone:'+919876543210'}).expect(422);
   await submit({contact_phone_code:'+999'}).expect(422);
-  const result=await submit({}).expect(201);
+  await submit({contact_phone:'98765432101',contact_phone_country:'IN'}).expect(422).expect(/valid contact number/);
+  await submit({contact_phone:'9999999999',contact_phone_country:'IN'}).expect(422).expect(/valid contact number/);
+  await rows(db,'DELETE FROM cms_rate_limits');
+  await submit({contact_phone_country:'GB'}).expect(422);
+  const result=await submit({contact_phone_country:'IN',whatsapp_country:'GB',whatsapp:'020 7946 0958'}).expect(201);
   const [record]=await rows(db,'SELECT id,contact_phone,whatsapp FROM cms_enquiries WHERE email=?',[email]);
   assert.equal(record.contact_phone,'+919876543210');
-  assert.equal(record.whatsapp,'+447700900123');
+  assert.equal(record.whatsapp,'+442079460958');
   const inbox=await manager.get('/admin/enquiries?q=contact-number-test').expect(200);
   assert.match(inbox.text,/<th scope="col">Contact number<\/th><th scope="col">WhatsApp number<\/th>/);
   assert.match(inbox.text,/href="tel:\+919876543210"/);
-  assert.match(inbox.text,/href="https:\/\/wa.me\/447700900123"/);
+  assert.match(inbox.text,/href="https:\/\/wa.me\/442079460958"/);
   const viewLink=inbox.text.match(/class="enquiry-view" href="([^"]+)"/)?.[1];
   assert.ok(viewLink);
   const detail=await manager.get(viewLink.replaceAll('&amp;','&')).expect(200);
   assert.match(detail.text,/Contact test/);
   assert.match(detail.text,/href="tel:\+919876543210"/);
-  assert.match(detail.text,/href="https:\/\/wa.me\/447700900123"/);
+  assert.match(detail.text,/href="https:\/\/wa.me\/442079460958"/);
   const delivered=await checkFormEmail(result.body.reference,email);
   assert.match(delivered.text,/Contact number: \+919876543210/);
-  assert.match(delivered.text,/WhatsApp number: \+447700900123/);
+  assert.match(delivered.text,/WhatsApp number: \+442079460958/);
   await rows(db,'DELETE FROM cms_rate_limits');
   const omitted=await submit({whatsapp:undefined,whatsapp_code:undefined}).expect(201);
   await submit({whatsapp:'',whatsapp_code:'+44'}).expect(201);
@@ -491,6 +495,12 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  const artistLinks={instagram:'https://www.instagram.com/exampleartist/',youtube:'https://www.youtube.com/@exampleartist'};
  const directorLinks={linkedin:'https://www.linkedin.com/in/exampledirector/'};
  const artistProfile={name:'Test Artist',profession:'Actor',city:'Mumbai',languages:'Hindi',skills:'Dance',bio:'Synthetic test profile',visible:true};
+ const invalidProfile=await post(artist,'/api/talent/profile',{...artistProfile,name:'123456',city:'999',bio:'A'});
+ assert.equal(invalidProfile.status,422);
+ assert.deepEqual(Object.keys(invalidProfile.body.fields).sort(),['bio','city','name']);
+ assert.equal((await artist.get('/api/talent/session').expect(200)).body.user.name,artistProfile.name);
+ assert.equal((await post(artist,'/api/talent/profile',{...artistProfile,name:'A'})).status,422);
+ assert.equal((await post(artist,'/api/talent/profile',{...artistProfile,profession:'3D Animator',credits:'1917'})).status,200);
  await post(artist,'/api/talent/profile',{...artistProfile,social_links:{instagram:'https://instagram.com.example.test/profile'}}).then(r=>assert.equal(r.status,422));
  await post(artist,'/api/talent/profile',{...artistProfile,social_links:artistLinks}).then(r=>assert.equal(r.status,200));
  await post(artist,'/api/talent/profile',artistProfile).then(r=>assert.equal(r.status,200));
@@ -3802,5 +3812,41 @@ test('Artists and directors can recover passwords without disclosing account exi
   }
  }finally{
   for(const id of created)await rows(db,'DELETE FROM talent_accounts WHERE id=?',[id]);
+ }
+});
+
+test('Members can change their password while staying signed in on the current browser',async()=>{
+ const path='/api/talent/password/change';
+ const currentPassword='Original-password!234',password='New-Member!Password456';
+ const email='member-change-password@example.test';
+ const {insertId:id}=await rows(db,`INSERT INTO talent_accounts(name,email,password_hash,role,email_verified_at)
+  VALUES(?,?,?,'hirer',UTC_TIMESTAMP())`,['Director password change',email,await hashPassword(currentPassword)]);
+ const submit=async(agent,url,body)=>{
+  const {token}= (await agent.get('/api/csrf')).body;
+  return agent.post(url).set('X-CSRF-Token',token).send(body);
+ };
+ const login=(agent,password)=>submit(agent,'/api/talent/login',{email,role:'hirer',password});
+ const change=(agent,fields={})=>submit(agent,path,{currentPassword,password,confirmation:password,...fields});
+ try{
+  const current=request.agent(app),other=request.agent(app),anonymous=request.agent(app);
+  assert.equal((await change(anonymous)).status,401);
+  assert.equal((await login(current,currentPassword)).status,200);
+  assert.equal((await login(other,currentPassword)).status,200);
+  assert.equal((await current.post(path).send({currentPassword,password,confirmation:password})).status,403);
+  assert.match((await change(current,{currentPassword:'wrong password'})).body.error,/current password is incorrect/);
+  assert.match((await change(current,{password:'weak',confirmation:'weak'})).body.error,/15 characters/);
+  assert.match((await change(current,{confirmation:currentPassword})).body.error,/do not match/);
+  assert.equal((await submit(anonymous,'/api/talent/password/forgot',{email,role:'hirer'})).status,202);
+  assert.equal((await change(current)).status,200);
+  assert.equal((await current.get('/api/talent/session').expect(200)).body.user.id,id);
+  assert.equal((await other.get('/api/talent/session').expect(200)).body.user,null);
+  const [account]=await rows(db,'SELECT password_reset_hash,password_reset_expires_at FROM talent_accounts WHERE id=?',[id]);
+  assert.deepEqual(account,{password_reset_hash:null,password_reset_expires_at:null});
+  const [notice]=await rows(db,'SELECT subject FROM cms_email_outbox WHERE talent_account_id=? AND receipt_key LIKE ?',[id,'TALENT-PASSWORD-CHANGED-%']);
+  assert.match(notice.subject,/password was changed/);
+  assert.equal((await login(other,currentPassword)).status,401);
+  assert.equal((await login(other,password)).status,200);
+ }finally{
+  await rows(db,'DELETE FROM talent_accounts WHERE id=?',[id]);
  }
 });

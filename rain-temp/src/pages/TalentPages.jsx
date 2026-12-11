@@ -12,7 +12,7 @@ import SiteIcon from '../SiteIcon';
 import React,{useEffect,useState} from 'react';
 import {api,siteLink,publicPreview,previewMessage} from '../talent-api';
 import '../talent.css';
-import {useMember} from '../MemberSession';
+import {useMember,WorkspaceReturnLink} from '../MemberSession';
 import {getSiteModule} from '../siteContent';
 import './talent-directory.css';
 import './talent-discovery.css';
@@ -269,7 +269,7 @@ function TalentProfilePage({id}){
   <div className="talent-directory directory-workspace talent-profile-page">
    <header className="directory-heading">
     <div><a className="talent-profile-back" href={directoryPath}><SiteIcon name="arrow-left" size={16}/>Back to Talent Hunt</a></div>
-    <a href={link('profile')} className="directory-join">My workspace</a>
+    <a href={link('profile')} className="directory-join">Back to workspace</a>
    </header>
    <section className="talent-profile-content">
     <Notice error={error} message={message}/>
@@ -330,6 +330,7 @@ function TalentDirectoryPage(){
   <ManagedHero title="Talent Hunt" description="Search by discipline, location and language."
    image={defaultHeroImages['talent-hunt']} responsiveCmsImage/>
   <section className="directory-content" id="talent-results">
+   <WorkspaceReturnLink/>
    <form className="directory-filters" onSubmit={event=>{event.preventDefault();search();}}>
     <Field label="Search talent" name="q" placeholder="Name or skill…" value={filters.q} onChange={event=>setFilters({...filters,q:event.target.value})}/>
     {[['profession','Discipline'],['city','Location'],['language','Language']].map(([key,label])=><label className="talent-field" key={key}>{label}

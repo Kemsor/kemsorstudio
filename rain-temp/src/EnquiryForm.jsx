@@ -22,7 +22,7 @@ function PhoneFields({ name, label, autoComplete, required = true }) {
     <legend>{label}{!required && ' (optional)'}</legend>
     <div className="enquiry-phone-inputs">
       <label htmlFor={`${id}-country`}>Country code
-        <select id={`${id}-country`} aria-label={`${label} country code`} value={country} onChange={event => setCountry(event.target.value)} autoComplete={autoComplete ? 'tel-country-code' : 'off'} required={required}>
+        <select id={`${id}-country`} name={`${name}_country`} aria-label={`${label} country code`} value={country} onChange={event => setCountry(event.target.value)} autoComplete={autoComplete ? 'tel-country-code' : 'off'} required={required}>
           {countryOptions.map(option => <option key={option.country} value={option.country}>{option.code} {option.name}</option>)}
         </select>
       </label>
@@ -56,6 +56,19 @@ export default function EnquiryForm({ standalone = false, title = 'Studio enquir
     const form = event.currentTarget, data = new FormData(form);
     setBusy(true); setProgress(0); setResult(null); setError('');
     try {
+      if(data.has('contact_phone')){
+        const {enquiryNumber,enquiryPhoneError}=await import('../../shared/enquiry-phone-validation.js');
+        if(!mounted.current)return;
+        const fields={};
+        for(const [field,label] of [['contact_phone','contact number'],['whatsapp','WhatsApp number']]){
+          if(field==='whatsapp'&&!data.get(field)?.trim())continue;
+          if(!enquiryNumber(data.get(field+'_code'),data.get(field),data.get(field+'_country')))fields[field]=enquiryPhoneError(label);
+        }
+        if(Object.keys(fields).length){
+          if(!window.formValidation.serverErrors(form,fields))setError(Object.values(fields)[0]);
+          return;
+        }
+      }
       const csrf = await fetch(`${cmsApi}/csrf`, { credentials: 'same-origin', signal: AbortSignal.timeout(10000) });
       if (!csrf.ok) throw new Error('Could not prepare the enquiry. Please try again.');
       const { token } = await csrf.json(); if (!mounted.current) return;

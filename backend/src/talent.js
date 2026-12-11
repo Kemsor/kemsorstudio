@@ -1,12 +1,13 @@
 import {registerFilmDeskRoutes} from './filmdesk.js';
 import departments from '../../shared/professional-roles.json' with {type:'json'};
 import {memberSocialPlatforms} from '../../shared/member-social-platforms.js';
+import {memberProfileErrors} from '../../shared/member-profile-validation.js';
 import { Router } from 'express';
 import {tableView} from './admin-tables.js';
 import { rows, json, audit, settings } from './db.js';
 import {queueTalentReceipt,wakeMailWorker} from './mail.js';
 import {notifyMember} from './member-notifications.js';
-import {registerMemberPasswordReset} from './member-password-reset.js';
+import {registerMemberPasswordRoutes} from './member-password-reset.js';
 import {defaultSiteUrl} from '../../rain-temp/src/seo.js';
 import { digest, hashPassword, verifyPassword, rateLimited, token } from './security.js';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
@@ -54,8 +55,8 @@ async function queueVerification(conn,account,next){
 export function talentRouter(db,{imageKind}){
  const router=Router();
  router.use(async(req,res,next)=>{try{req.member=req.session.memberId?(await rows(db,`SELECT ${fields},email FROM talent_accounts WHERE id=? AND session_version=? AND status!='suspended' AND email_verified_at IS NOT NULL`,[req.session.memberId,req.session.memberSessionVersion??0]))[0]:null;next();}catch(e){next(e);}});
- registerMemberPasswordReset(router,db);
  const member=(req,res,next)=>req.member?next():next(Object.assign(new Error('Sign in to continue.'),{status:401}));
+ registerMemberPasswordRoutes(router,db,member);
  const hirer=(req,res,next)=>req.member?.role==='hirer'&&req.member.status==='approved'&&req.member.contact_checked?next():next(Object.assign(new Error('An approved hirer account with checked contact details is required.'),{status:403}));
  router.get('/api/talent/session',(req,res)=>res.json({user:req.member?{...req.member,social_links:socialLinks(req.member.social_links)}:null,analysisAvailable:false}));
  router.get('/api/talent/notifications',member,async(req,res)=>{
@@ -124,7 +125,13 @@ export function talentRouter(db,{imageKind}){
   const links=validateSocialLinks(b.social_links);
   const department=b.department===undefined?req.member.department:value(b.department,100),specialty=b.specialty===undefined?req.member.specialty:value(b.specialty,150);
   if(req.member.role==='hirer'&&(req.member.department||req.member.specialty||b.department!==undefined||b.specialty!==undefined))fail(departments.find(item=>item.name===department)?.roles.some(item=>item.name===specialty),'Choose a role from your department.');
-  const data=[value(b.name,100),value(b.city,100),req.member.role==='hirer'?(specialty||value(b.profession,100)):value(b.profession,100),value(b.languages,300),value(b.skills,500),value(b.organisation,150),value(b.bio,3000),value(b.credits,3000),value(b.availability,300),showreel,b.visible===true?1:0];fail(data[0],'Name is required.');
+  const profile={
+   name:value(b.name,100),city:value(b.city,100),profession:req.member.role==='hirer'?(specialty||value(b.profession,100)):value(b.profession,100),
+   languages:value(b.languages,300),skills:value(b.skills,500),organisation:value(b.organisation,150),bio:value(b.bio,3000),credits:value(b.credits,3000),
+  };
+  const errors=memberProfileErrors(profile);
+  if(Object.keys(errors).length)throw Object.assign(new Error('Check the highlighted profile fields.'),{status:422,fields:errors});
+  const data=[...Object.values(profile),value(b.availability,300),showreel,b.visible===true?1:0];
   await rows(db,"UPDATE talent_accounts SET name=?,city=?,profession=?,languages=?,skills=?,organisation=?,bio=?,credits=?,availability=?,showreel=?,visible=?,social_links=COALESCE(?,social_links),department=?,specialty=?,status='pending' WHERE id=?",[...data,links,req.member.role==='hirer'?department:'',req.member.role==='hirer'?specialty:'',req.member.id]);await audit(db,null,'profile_update','talent',req.member.id);res.json({ok:true,message:'Profile saved and submitted for review.'});
  });
  router.post('/api/talent/photo',member,async(req,res)=>{

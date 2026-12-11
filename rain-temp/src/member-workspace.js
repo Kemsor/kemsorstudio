@@ -1,4 +1,4 @@
-export const memberTabs=['overview','profile','saved','messages','applications'];
+export const memberTabs=['overview','profile','saved','messages','applications','password'];
 export function memberTab(hash,role){
  const tab=String(hash||'').replace(/^#/,'');
  return memberTabs.includes(tab)&&!(role==='artist'&&tab==='saved')&&!(role==='hirer'&&tab==='applications')?tab:'overview';

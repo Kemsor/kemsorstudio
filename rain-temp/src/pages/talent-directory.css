@@ -67,3 +67,8 @@ html body #top.creative-site #main.inner-page .inner-page-banner .talent-gate-si
  text-decoration:underline;
  text-underline-offset:.25em;
 }
+
+.directory-content > .workspace-return-link {
+  display: inline-flex;
+  margin-bottom: 18px;
+}

@@ -45,3 +45,8 @@ html body #top.creative-site.site-page-contact #main.inner-page .ep-hero .ep-her
 @media(max-width:500px){
  html body #top.creative-site.site-page-contact #main.inner-page .contact-simple .form-fields{grid-template-columns:minmax(0,1fr)}
 }
+
+.contact-simple-grid > .workspace-return-link {
+  grid-column: 1 / -1;
+  justify-self: start;
+}

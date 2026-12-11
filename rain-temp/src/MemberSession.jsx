@@ -15,3 +15,8 @@ export function MemberSessionProvider({children}){
 }
 export const useMember=()=>useContext(Context);
 export function LogoutButton({className=''}){const {logout,loggingOut}=useMember();return <button type="button" className={className} onClick={logout} disabled={loggingOut}>{loggingOut?'Logging out…':'Logout'}</button>}
+
+export function WorkspaceReturnLink(){
+ const {user}=useMember();
+ return user?<a className="line-link workspace-return-link" href={siteLink('profile')}>← Back to workspace</a>:null;
+}

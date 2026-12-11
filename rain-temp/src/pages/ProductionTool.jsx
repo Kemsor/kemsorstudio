@@ -87,7 +87,7 @@ function FilmDesk({user,loading=false,settings,demo=false,visitorSetup,onVisitor
     <div className="fd-actions"><a className="fd-profile-link" href={siteLink('script-to-production')}>Back to FilmDesk</a></div>
    </aside>:!loading&&<div className="fd-actions fd-banner-actions">
     <a className="fd-primary" href={user?`${siteLink('script-to-production')}?demo=1`:'#fd-visitor-plan'}>{user?'Try the demo':'Start a FilmDesk plan'} <SiteIcon name="arrow" size={18}/></a>
-    {user&&<a className="fd-profile-link" href={siteLink('profile')}>My profile <SiteIcon name="arrow" size={16}/></a>}
+    {user&&<a className="fd-profile-link" href={siteLink('profile')}>Back to workspace <SiteIcon name="arrow" size={16}/></a>}
    </div>}
    {previewOnly&&<p role="status">{previewMessage}</p>}{error&&<p className="fd-notice fd-error" role="alert">{error}</p>}{message&&<p className="fd-notice" role="status">{message}</p>}
    {loading?<p role="status">Opening FilmDesk…</p>:!user?<><FilmDeskVisitor disabled={previewOnly} onSignIn={details=>{

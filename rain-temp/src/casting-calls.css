@@ -3,7 +3,7 @@
 
 .casting-board-grid article h3{margin-top:0}
 .casting-board-grid article>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
-.casting-board>p:last-child{margin-top:24px}
+.casting-board > .casting-careers-cta{margin-top:24px}
 .casting-detail{width:min(760px,calc(100% - 40px));margin:0 auto;padding:clamp(100px,14vw,168px) 0 72px;overflow-wrap:anywhere}
 .inner-page-banner + .casting-detail{padding-top:clamp(24px,4vw,52px)}
 .casting-detail-header,.casting-detail>section{margin-top:36px}
