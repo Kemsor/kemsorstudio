@@ -214,7 +214,8 @@ export function FindTalentPage(){
   const next=directoryDestination(id);
   const hero=getSiteModule('hero:talent-hunt',{});
   return <InnerPageBanner headingId="talent-gate-title" video={hero.video} media={
-   <ResponsiveHeroImage src={hero.image||defaultHeroImages['talent-hunt']} alt={hero.imageAlt||''}/>
+   <ResponsiveHeroImage src={hero.image||defaultHeroImages['talent-hunt']} alt={hero.imageAlt||''}
+    fallbackSrc={defaultHeroImages['talent-hunt']}/>
   }>
     <h1 id="talent-gate-title">{hero.title||'Talent Hunt'}</h1>
     <p>{hero.description||'Log in or create an account to browse artists, search by craft and view profiles.'}</p>

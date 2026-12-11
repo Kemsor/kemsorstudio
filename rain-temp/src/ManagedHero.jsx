@@ -66,12 +66,17 @@ export function InnerPageBanner({headingId, className, media, video, breadcrumb,
   </section>;
 }
 
-export function ResponsiveHeroImage({src,alt}) {
+export function ResponsiveHeroImage({src,alt,fallbackSrc}) {
+  const [failedSrc,setFailedSrc]=useState(null);
+  if(failedSrc===src&&fallbackSrc) {
+    return <StudioImage src={fallbackSrc} alt="" fetchPriority="high" sizes="100vw"/>;
+  }
+  const onError=fallbackSrc&&fallbackSrc!==src?()=>setFailedSrc(src):undefined;
   const desktopSrc=mediaImageUrl(src,'banner');
-  if(desktopSrc===src)return <StudioImage src={src} alt={alt} fetchPriority="high" sizes="100vw"/>;
+  if(desktopSrc===src)return <StudioImage src={src} alt={alt} fetchPriority="high" sizes="100vw" onError={onError}/>;
   return <picture className="inner-page-hero-picture">
     <source media={compactHeroImageMedia} srcSet={mediaImageUrl(src,'article')}/>
-    <img src={desktopSrc} alt={alt} fetchPriority="high" decoding="async"/>
+    <img src={desktopSrc} alt={alt} fetchPriority="high" decoding="async" onError={onError}/>
   </picture>;
 }
 
@@ -88,7 +93,7 @@ export default function ManagedHero({children, heading, title, description, imag
   const backdrop=image||authored.image||defaultHeroImages[pageKey];
   const media=settings.image
     ?responsiveCmsImage
-      ?<ResponsiveHeroImage src={settings.image} alt={settings.imageAlt||''}/>
+      ?<ResponsiveHeroImage src={settings.image} alt={settings.imageAlt||''} fallbackSrc={typeof backdrop==='string'?backdrop:undefined}/>
       :<img src={resolveAsset(settings.image)} alt={settings.imageAlt||''} fetchPriority="high"/>
     :typeof backdrop==='string'
       ?<StudioImage src={backdrop} alt="" fetchPriority="high" sizes="100vw"/>
