@@ -586,7 +586,7 @@ export function createApp(db, options={}) {
       if(!hasModule(req.user,'talent')){
         const permitted=owner&&owner.status!=='suspended'&&(owner.id===req.session.memberId||
           (owner.role==='artist'&&owner.status==='approved'&&owner.visible&&owner.contact_checked));
-        if(!permitted||!req.session.memberId||!(await rows(db,"SELECT id FROM talent_accounts WHERE id=? AND status<>'suspended'",[req.session.memberId])).length)return res.status(404).end();
+        if(!permitted||!req.session.memberId||!(await rows(db,"SELECT id FROM talent_accounts WHERE id=? AND session_version=? AND status<>'suspended'",[req.session.memberId,req.session.memberSessionVersion??0])).length)return res.status(404).end();
       }
     }
     if(image.mime==='application/pdf'&&!hasModule(req.user,'production')){

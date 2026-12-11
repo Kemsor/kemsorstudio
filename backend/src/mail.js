@@ -128,6 +128,15 @@ export async function deliverReceipt(db, transport, from) {
   if(!result.affectedRows)return false;
   const mail=(await rows(db,'SELECT * FROM cms_email_outbox WHERE claim_token=?',[claim]))[0];
   try {
+    const passwordReset=mail.receipt_key?.match(/^TALENT-RESET-([1-9]\d*)-([a-f0-9]{16})$/);
+    if(passwordReset){
+      const [account]=await rows(db,`SELECT id FROM talent_accounts WHERE id=? AND LEFT(password_reset_hash,16)=?
+       AND password_reset_expires_at>UTC_TIMESTAMP() AND status<>'suspended'`,[passwordReset[1],passwordReset[2]]);
+      if(!account){
+        await rows(db,"UPDATE cms_email_outbox SET status='cancelled',claim_token=NULL,last_error='Password reset link is no longer active.' WHERE id=? AND claim_token=?",[mail.id,claim]);
+        return true;
+      }
+    }
     const reviewVerification=mail.receipt_key?.match(/^PRV-VERIFY-([1-9]\d*)$/);
     if(reviewVerification){
       const [review]=await rows(db,"SELECT id FROM studio_press_reviews WHERE id=? AND status='unverified' AND confirmation_expires_at>UTC_TIMESTAMP()",[reviewVerification[1]]);

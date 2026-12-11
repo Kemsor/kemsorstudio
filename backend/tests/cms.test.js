@@ -84,7 +84,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql','067_press_reviews.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql','067_press_reviews.sql','068_talent_password_reset.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -3746,4 +3746,61 @@ test('Press review Turnstile test mode is limited to loopback development',async
  assert.equal((await local.get(summary).set('Host','127.0.0.1:3007').expect(200)).body.submissionsOpen,true);
  assert.equal((await local.get(summary).set('Host','kemsor.example.test').expect(200)).body.submissionsOpen,false);
  assert.equal((await live.get(summary).set('Host','127.0.0.1:3007').expect(200)).body.submissionsOpen,false);
+});
+
+test('Artists and directors can recover passwords without disclosing account existence or retaining old sessions',async()=>{
+ const forgot='/api/talent/password/forgot',reset='/api/talent/password/reset';
+ const recovery=request.agent(app);
+ const csrf=(await recovery.get('/api/csrf')).body.token;
+ const submit=(path,body)=>recovery.post(path).set('X-CSRF-Token',csrf).send(body);
+ const generic=(await submit(forgot,{email:'missing-recovery@example.test',role:'artist'}).expect(202)).body;
+ const oldPassword='Original-password!234';
+ const newPassword='New-Reset!Password456';
+ const created=[];
+ try{
+  for(const [role,route] of [['artist','artist'],['hirer','director']]){
+   const email=`reset-${role}@example.test`;
+   const {insertId:id}=await rows(db,`INSERT INTO talent_accounts(name,email,password_hash,role,email_verified_at)
+    VALUES(?,?,?,?,UTC_TIMESTAMP())`,[`${role} recovery`,email,await hashPassword(oldPassword),role]);
+   created.push(id);
+   const signedIn=request.agent(app);
+   const login=async(agent,password,status)=>{
+    const {token}= (await agent.get('/api/csrf')).body;
+    return agent.post('/api/talent/login').set('X-CSRF-Token',token).send({email,role,password}).expect(status);
+   };
+   await login(signedIn,oldPassword,200);
+   const wrongRole=role==='artist'?'hirer':'artist';
+   assert.deepEqual((await submit(forgot,{email,role:wrongRole}).expect(202)).body,generic);
+   assert.deepEqual((await submit(forgot,{email:email.toUpperCase(),role}).expect(202)).body,generic);
+   await submit(forgot,{email,role}).expect(202);
+   const messages=await rows(db,'SELECT receipt_key,body FROM cms_email_outbox WHERE talent_account_id=? AND receipt_key LIKE ?', [id,'TALENT-RESET-%']);
+   assert.equal(messages.length,1);
+   const {body,receipt_key}=messages[0];
+   assert.match(body,new RegExp('/login/'+route+'/#reset='));
+   const code=body.match(/#reset=([a-f0-9]{64})/)[1];
+   const mail=await checkFormEmail(receipt_key,email);
+   assert.match(mail.html,/Create a new password/);
+   if(role==='artist'){
+    await rows(db,'UPDATE talent_accounts SET password_reset_expires_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 SECOND) WHERE id=?',[id]);
+    await submit(reset,{token:code,password:newPassword,confirmation:newPassword}).expect(422).expect(/expired/);
+    await rows(db,'UPDATE talent_accounts SET password_reset_expires_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 10 MINUTE) WHERE id=?',[id]);
+   }
+   await submit(reset,{token:code,password:'weaksimplepassword',confirmation:'weaksimplepassword'}).expect(422);
+   await submit(reset,{token:code,password:newPassword,confirmation:oldPassword}).expect(422);
+   const attempts=await Promise.all([submit(reset,{token:code,password:newPassword,confirmation:newPassword}),submit(reset,{token:code,password:newPassword,confirmation:newPassword})]);
+   assert.deepEqual(attempts.map(item=>item.status).sort(),[200,422]);
+   assert.equal((await signedIn.get('/api/talent/session').expect(200)).body.user,null);
+   if(role==='artist')await signedIn.get('/api/casting-applications').expect(401);
+   const [notice]=await rows(db,'SELECT receipt_key,subject FROM cms_email_outbox WHERE talent_account_id=? AND receipt_key LIKE ?',[id,'TALENT-PASSWORD-CHANGED-%']);
+   assert.match(notice.subject,/password was changed/);
+   const confirmation=await checkFormEmail(notice.receipt_key,email);
+   assert.match(confirmation.text,/changed successfully/);
+   const fresh=request.agent(app);
+   await login(fresh,oldPassword,401);
+   await login(fresh,newPassword,200);
+   assert.equal((await fresh.get('/api/talent/session').expect(200)).body.user.id,id);
+  }
+ }finally{
+  for(const id of created)await rows(db,'DELETE FROM talent_accounts WHERE id=?',[id]);
+ }
 });

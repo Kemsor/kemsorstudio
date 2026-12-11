@@ -2,6 +2,7 @@ import ManagedHero, {InnerPageBanner,ResponsiveHeroImage} from '../ManagedHero';
 import {defaultHeroImages} from '../default-hero-images';
 import {mediaImageUrl} from '../../../shared/media-images.js';
 import {memberSocialPlatforms} from '../../../shared/member-social-platforms.js';
+import {memberPasswordMinLength,memberPasswordMaxLength,memberPasswordRequirements,validMemberPassword} from '../../../shared/member-password.js';
 import CastingCalls from '../CastingCalls';
 import PageBreadcrumbs from '../PageBreadcrumbs';
 import StudioImage from '../StudioImage';
@@ -52,13 +53,14 @@ const accountTypes = {
 };
 const directorDepartment=departments.find(department=>department.roles.some(role=>role.name==='Director'));
 
-function AuthShell({joining,type,verifying,children}){
+function AuthShell({joining,type,verifying,recoveryTitle,children}){
  const {user,loading}=useMember();
- useEffect(()=>{if(user&&!verifying)location.replace(memberDestination());},[user,verifying]);
- if(loading||(user&&!verifying))return <p className="talent-section" role="status">Opening your workspace…</p>;
+ const canStay=verifying||Boolean(recoveryTitle);
+ useEffect(()=>{if(user&&!canStay)location.replace(memberDestination());},[user,canStay]);
+ if(loading||(user&&!canStay))return <p className="talent-section" role="status">Opening your workspace…</p>;
  const account=accountTypes[type];
  const action=joining?'registration':'login';
- const title=verifying?'Verify your email':account?`${account.label} ${action}`:joining?'Join the talent network':'Member login';
+ const title=recoveryTitle||(verifying?'Verify your email':account?`${account.label} ${action}`:joining?'Join the talent network':'Member login');
  return <section className={`auth-page auth-page-single ${joining?'auth-register':'auth-login'}`} aria-labelledby="auth-title">
   <div className="auth-panel">
    <a className="auth-back" href={link('talent-hunt')}>Back to Talent Hunt</a>
@@ -66,7 +68,7 @@ function AuthShell({joining,type,verifying,children}){
    {publicPreview&&<p className="talent-notice" role="status">{previewMessage}</p>}
    {joining ? (!account&&<ul className="registration-links">
     {Object.entries(accountTypes).map(([key,option])=><li key={key}><a href={authLink(`join/${key}`)}>{option.label} registration</a></li>)}
-   </ul>) : <nav className="login-paths" aria-label="Sign-in type">
+   </ul>) : !recoveryTitle&&<nav className="login-paths" aria-label="Sign-in type">
     {Object.entries(accountTypes).map(([key,option])=><a key={key} href={authLink(`login/${key}`)} aria-current={type===key?'page':undefined}>{option.label} login</a>)}
    </nav>}
    {children}
@@ -129,8 +131,59 @@ export function JoinPage({type}){
   </form>:<p>Already registered? <a href={authLink('login')}>Choose where to log in</a>.</p>}
  </AuthShell>;
 }
+function PasswordRecovery({type,resetToken,forgotHref,loginHref}){
+ const [error,setError]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[changed,setChanged]=useState(false);
+ const resetting=resetToken!==null;
+ async function submit(event){
+  event.preventDefault();
+  const values=formObject(event.currentTarget);
+  setError('');
+  if(resetting&&!validMemberPassword(values.password)){
+   setError(memberPasswordRequirements+' Start and end with a character other than a space.');
+   return;
+  }
+  if(resetting&&values.password!==values.confirmation){setError('The passwords do not match.');return;}
+  setBusy(true);
+  try{
+   if(resetting){
+    await api('/api/talent/password/reset',{token:resetToken,password:values.password,confirmation:values.confirmation});
+    history.replaceState(history.state,'',location.pathname+location.search);
+    setChanged(true);
+   }else{
+    const response=await api('/api/talent/password/forgot',{email:values.email,role:accountTypes[type].role});
+    setMessage(response.message);
+   }
+  }catch(error){setError(error.message);}finally{setBusy(false);}
+ }
+ const back=<p><a href={loginHref}>Back to {accountTypes[type].label} login</a></p>;
+ return <AuthShell type={type} recoveryTitle={changed?'Password changed':resetting?'Create a new password':'Forgot password?'}>
+  {changed?<div className="talent-form"><Notice message="Your password was changed successfully. Sign in again with your new password."/>{back}</div>:
+   <form className="talent-form" onSubmit={submit}>
+    {resetting?<>
+     <p id="member-reset-password-rules">{memberPasswordRequirements}</p>
+     <Field label="New password" name="password" type="password" visibilityLabel="new password" autoComplete="new-password" aria-describedby="member-reset-password-rules" minLength={memberPasswordMinLength} maxLength={memberPasswordMaxLength} required/>
+     <Field label="Confirm new password" name="confirmation" type="password" visibilityLabel="confirmation password" autoComplete="new-password" minLength={memberPasswordMinLength} maxLength={memberPasswordMaxLength} required/>
+    </>:<Field label="Registered email address" name="email" type="email" autoComplete="email" maxLength={254} required/>}
+    <Notice error={error} message={message}/>
+    <button className="talent-button" disabled={busy||publicPreview}>{busy?'Please wait…':resetting?'Change password':'Send reset link'}</button>
+    {resetting&&<p><a href={forgotHref}>Request a new reset link</a></p>}
+    {back}
+   </form>}
+ </AuthShell>;
+}
+const readResetToken=()=>new URLSearchParams(location.hash.slice(1)).get('reset');
 export function LoginPage({type}){
  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [resetToken,setResetToken]=useState(readResetToken);
+ useEffect(()=>{
+  const update=()=>setResetToken(readResetToken());
+  window.addEventListener('hashchange',update);
+  return ()=>window.removeEventListener('hashchange',update);
+ },[]);
+ const loginHref=authLink(type?`login/${type}`:'login');
+ const recoveryUrl=new URL(loginHref,location.origin);
+ recoveryUrl.searchParams.set('password','forgot');
+ const forgotHref=recoveryUrl.pathname+recoveryUrl.search;
  async function submit(event){
   event.preventDefault();
   setBusy(true);
@@ -140,10 +193,12 @@ export function LoginPage({type}){
    location.assign(memberDestination());
   }catch(error){setError(error.message);setBusy(false);}
  }
+ if(type&&(resetToken!==null||new URLSearchParams(location.search).get('password')==='forgot'))return <PasswordRecovery key={resetToken??'forgot'} type={type} resetToken={resetToken} forgotHref={forgotHref} loginHref={loginHref}/>;
  return <AuthShell type={type}>
   {type?<form className="talent-form" onSubmit={submit}>
    <Field label="Email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required/>
    <Field label="Password" name="password" type="password" placeholder="Enter your password" autoComplete="current-password" required/>
+   <p><a href={forgotHref}>Forgot password?</a></p>
    <Notice error={error}/>
    <button className="talent-button" disabled={busy||publicPreview}>{busy?'Signing in…':'Sign in'}</button>
    <div className="auth-register-prompt"><p>New to KEMSOR?</p><a className="auth-register-button" href={authLink(`join/${type}`)}>Create an account</a></div>

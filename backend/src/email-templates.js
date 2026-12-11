@@ -54,6 +54,16 @@ export function brandedEmail({section,title,body,details=[],detailsLabel='REFERE
 }
 
 export function confirmationHtml({reference,body}){
+ if(/^TALENT-RESET-\d+-[a-f0-9]{16}$/.test(reference||'')){
+  const paragraphs=splitBody(body);
+  const href=safeEmailUrl(paragraphs[2],url=>/^\/login\/(artist|director)\/$/.test(url.pathname)&&/^#reset=[a-f0-9]{64}$/.test(url.hash));
+  return brandedEmail({title:'Reset your password',section:'TALENT NETWORK',
+   body:paragraphs.filter((part,index)=>!(href&&index===2)&&!part.startsWith('Your reference:')).join('\n\n'),
+   action:href?{label:'Create a new password',href}:undefined});
+ }
+ if(/^TALENT-PASSWORD-CHANGED-\d+-\d+$/.test(reference||''))return brandedEmail({
+  title:'Your password was changed',section:'TALENT NETWORK',body,
+ });
  if(/^TALENT-VERIFY-\d+-[a-f0-9]{16}$/.test(reference||'')){
   const paragraphs=splitBody(body);
   const href=safeEmailUrl(paragraphs.at(-1),url=>/^\/join\/(artist|director)\/$/.test(url.pathname)&&/^#verify=[a-f0-9]{64}$/.test(url.hash));

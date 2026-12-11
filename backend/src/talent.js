@@ -6,6 +6,7 @@ import {tableView} from './admin-tables.js';
 import { rows, json, audit, settings } from './db.js';
 import {queueTalentReceipt} from './mail.js';
 import {notifyMember} from './member-notifications.js';
+import {registerMemberPasswordReset} from './member-password-reset.js';
 import {defaultSiteUrl} from '../../rain-temp/src/seo.js';
 import { digest, hashPassword, verifyPassword, rateLimited, token } from './security.js';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
@@ -52,7 +53,8 @@ async function queueVerification(conn,account,next){
 }
 export function talentRouter(db,{imageKind}){
  const router=Router();
- router.use(async(req,res,next)=>{try{req.member=req.session.memberId?(await rows(db,`SELECT ${fields},email FROM talent_accounts WHERE id=? AND status!='suspended' AND email_verified_at IS NOT NULL`,[req.session.memberId]))[0]:null;next();}catch(e){next(e);}});
+ router.use(async(req,res,next)=>{try{req.member=req.session.memberId?(await rows(db,`SELECT ${fields},email FROM talent_accounts WHERE id=? AND session_version=? AND status!='suspended' AND email_verified_at IS NOT NULL`,[req.session.memberId,req.session.memberSessionVersion??0]))[0]:null;next();}catch(e){next(e);}});
+ registerMemberPasswordReset(router,db);
  const member=(req,res,next)=>req.member?next():next(Object.assign(new Error('Sign in to continue.'),{status:401}));
  const hirer=(req,res,next)=>req.member?.role==='hirer'&&req.member.status==='approved'&&req.member.contact_checked?next():next(Object.assign(new Error('An approved hirer account with checked contact details is required.'),{status:403}));
  router.get('/api/talent/session',(req,res)=>res.json({user:req.member?{...req.member,social_links:socialLinks(req.member.social_links)}:null,analysisAvailable:false}));
@@ -88,7 +90,7 @@ export function talentRouter(db,{imageKind}){
    await audit(connection,null,'register','talent',id);
    await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
-  if(req.session.memberId){delete req.session.memberId;await save(req);}
+  if(req.session.memberId){delete req.session.memberId;delete req.session.memberSessionVersion;await save(req);}
   res.status(201).json({ok:true});
  });
  router.post('/api/talent/verify-email',async(req,res)=>{
@@ -104,7 +106,7 @@ export function talentRouter(db,{imageKind}){
   const email=value(req.body.email,254).toLowerCase();fail(!(await rateLimited(db,`talent-login:${req.ip}`,25,900))&&!(await rateLimited(db,`talent-email:${email}`,10,900)),'Too many attempts. Try again in 15 minutes.',429);
   const role=req.body.role;
   fail(role===undefined||['artist','hirer'].includes(role),'Choose Artist or Director sign-in.');
-  const user=(await rows(db,'SELECT id,name,email,password_hash,status,role,email_verified_at FROM talent_accounts WHERE email=?',[email]))[0];const valid=await verifyPassword(value(req.body.password,200),user?.password_hash||await hashPassword('invalid-account-dummy'));
+  const user=(await rows(db,'SELECT id,name,email,password_hash,status,role,email_verified_at,session_version FROM talent_accounts WHERE email=?',[email]))[0];const valid=await verifyPassword(value(req.body.password,200),user?.password_hash||await hashPassword('invalid-account-dummy'));
   const message=role?'Sign-in failed. Check your email, password and account type.':'Email or password is incorrect.';
   fail(user&&valid&&user.status!=='suspended'&&(role===undefined||user.role===role),message,401);
   if(!user.email_verified_at){
@@ -113,9 +115,9 @@ export function talentRouter(db,{imageKind}){
    catch(error){await conn.rollback();throw error;}finally{conn.release();}
    fail(false,'Verify your email before signing in. Check your inbox for the latest verification link.',403);
   }
-  await audit(db,null,'member_login','talent',user.id);await renew(req);req.session.memberId=user.id;req.session.csrf=token();await save(req);res.json({ok:true});
+  await audit(db,null,'member_login','talent',user.id);await renew(req);req.session.memberId=user.id;req.session.memberSessionVersion=user.session_version;req.session.csrf=token();await save(req);res.json({ok:true});
  });
- router.post('/api/talent/logout',member,async(req,res)=>{await audit(db,null,'member_logout','talent',req.member.id);delete req.session.memberId;req.session.csrf=token();await save(req);res.json({ok:true});});
+ router.post('/api/talent/logout',member,async(req,res)=>{await audit(db,null,'member_logout','talent',req.member.id);delete req.session.memberId;delete req.session.memberSessionVersion;req.session.csrf=token();await save(req);res.json({ok:true});});
  router.post('/api/talent/profile',member,async(req,res)=>{
   const b=req.body,showreel=value(b.showreel,500);if(showreel){let u;try{u=new URL(showreel);}catch{}fail(u?.protocol==='https:'&&!u.username&&!u.password,'Use an HTTPS portfolio or showreel URL.');}
   const links=validateSocialLinks(b.social_links);

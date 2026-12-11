@@ -87,7 +87,7 @@ export function castingApplicationsRouter(db){
  router.param('id',(req,res,next,id)=>{ensure(/^[1-9]\d{0,9}$/.test(id),'Record not found.',404);next();});
  const staff=(req,res,next)=>canEdit(req.user)?next():next(Object.assign(new Error('Casting review access required.'),{status:403}));
  const administrator=(req,res,next)=>req.user?.role==='admin'?next():next(Object.assign(new Error('Administrator access required.'),{status:403}));
- const artist=async(req,res,next)=>{const account=req.session.memberId?(await rows(db,"SELECT * FROM talent_accounts WHERE id=? AND role='artist' AND status!='suspended'",[req.session.memberId]))[0]:null;ensure(account,'Sign in with a talent account to continue.',401);req.castingApplicant=account;next();};
+ const artist=async(req,res,next)=>{const account=req.session.memberId?(await rows(db,"SELECT * FROM talent_accounts WHERE id=? AND session_version=? AND role='artist' AND status!='suspended'",[req.session.memberId,req.session.memberSessionVersion??0]))[0]:null;ensure(account,'Sign in with a talent account to continue.',401);req.castingApplicant=account;next();};
  router.get('/api/casting-application-settings',async(req,res)=>{
   const [setting]=await rows(db,applicationTerms);const enabled=Boolean(setting?.enabled&&setting.terms_version&&setting.terms);
   res.set('Cache-Control','no-store').json(enabled?{enabled,terms:setting.terms,version:setting.terms_version}:{enabled:false});
