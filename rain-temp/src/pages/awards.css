@@ -1,38 +1,51 @@
 .awards-directory {
   width: min(1160px, calc(100% - 2 * var(--inner-content-gutter, 24px)));
   margin-inline: auto;
-  padding-block: clamp(36px, 7vw, 90px);
+  padding-block: clamp(30px, 5vw, 64px);
 }
-.awards-year {
+.awards-grid {
   display: grid;
-  grid-template-columns: minmax(100px, 1fr) 4fr;
-  gap: clamp(20px, 6vw, 88px);
-  padding-block: clamp(20px, 4vw, 46px);
-  border-block-start: 1px solid #cfb88c;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(26px, 4vw, 52px) clamp(20px, 3vw, 38px);
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
-.awards-year h2,
-.awards-year article p { margin: 0; }
-.awards-year ul { padding: 0; margin: 0; list-style: none; }
-.awards-year li + li { border-block-start: 1px solid #e4d7bf; margin-top: 26px; padding-top: 26px; }
-.awards-year .award-copy { display: grid; gap: 7px; justify-items: start; }
-.award-with-image {
+.awards-grid .award-copy {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
-  align-items: start;
-  gap: clamp(16px, 3vw, 32px);
+  gap: 7px;
+  justify-items: start;
+  padding-block-start: 15px;
+  overflow-wrap: anywhere;
 }
-.award-image {
-  width: 100%;
+.award-artwork {
+  position: relative;
+  display: grid;
+  place-items: center;
   aspect-ratio: 4 / 3;
-  object-fit: contain;
+  color: #805b2a;
   background: #f5efe4;
 }
-.awards-year .award-kind { color: #74511f; font-weight: 700; }
-.awards-year .award-recipient { font-weight: 700; }
-.awards-year .award-description { white-space: pre-wrap; }
-.awards-year a { text-decoration: underline; text-underline-offset: .2em; }
-.awards-year .award-source { margin-block-start: 5px; }
-@media (max-width: 620px) {
-  .awards-year, .award-with-image { grid-template-columns: 1fr; }
-  .award-image { max-width: 22rem; }
+.award-artwork .award-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.awards-grid :is(h2, p) { margin: 0; }
+html body #top.creative-site #main#main.inner-page .awards-grid h2 {
+  font-size: clamp(20px, 2vw, 27px) !important;
+}
+.awards-grid .award-kind { color: #74511f; font-weight: 700; }
+.awards-grid .award-recipient { font-weight: 700; }
+.awards-grid .award-description { white-space: pre-wrap; }
+.awards-grid a { text-decoration: underline; text-underline-offset: .2em; }
+.awards-grid .award-source { margin-block-start: 5px; }
+@media (max-width: 960px) {
+  .awards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 580px) {
+  .awards-grid { grid-template-columns: minmax(0, 1fr); }
 }

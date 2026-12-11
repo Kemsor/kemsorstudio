@@ -1,13 +1,15 @@
 import {rows} from './db.js';
 import {retentionPolicy,runRetention,processFileDeletions} from './retention.js';
 import {createBackup,cleanupBackupWork} from './backup.js';
+import {clearExpiredPressReviews} from './press-reviews.js';
 
 export async function housekeeping(db,env=process.env) {
  const sessions=await rows(db,'DELETE FROM cms_sessions WHERE expires_at<UTC_TIMESTAMP()');
  const limits=await rows(db,'DELETE FROM cms_rate_limits WHERE expires_at<UTC_TIMESTAMP()');
+ const expiredPressReviews=await clearExpiredPressReviews(db);
  const files=await processFileDeletions(db);
  const backupWork=await cleanupBackupWork(env);
- return {expiredSessions:sessions.affectedRows,expiredRateLimits:limits.affectedRows,files,backupWork};
+ return {expiredSessions:sessions.affectedRows,expiredRateLimits:limits.affectedRows,expiredPressReviews,files,backupWork};
 }
 export async function operation(db,job,task,{intervalMinutes=0}={}) {
  const connection=await db.getConnection();let id,locked=false;

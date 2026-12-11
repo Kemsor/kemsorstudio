@@ -17,7 +17,8 @@ export default function PressResourcesPage(){
  const {email:studioEmail}=getStudioContacts(settings);
 
  return <div className="press-resources-page">
-  <InnerPageBanner headingId="press-resources-title" breadcrumb={<PageBreadcrumbs page="press-resources" parentPage="news"/>}>
+  <InnerPageBanner className="inner-page-banner-compact" headingId="press-resources-title"
+   breadcrumb={<PageBreadcrumbs page="press-resources" parentPage="news"/>}>
    <h1 id="press-resources-title">Press resources</h1>
    <p>Download electronic press kits and approved media from KEMSOR Studios.</p>
   </InnerPageBanner>

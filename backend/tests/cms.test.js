@@ -84,7 +84,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql','067_press_reviews.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -3655,4 +3655,95 @@ test('Admins can clear both log views while preserving audit records and actiona
  assert.equal(Number((await rows(db,"SELECT COUNT(*) AS total FROM cms_audit WHERE action='clear_log' AND target_type='email_delivery'"))[0].total),1);
  await rows(db,"UPDATE cms_email_outbox SET status='sent',sent_at=UTC_TIMESTAMP() WHERE receipt_key='LOG-CLEAR-pending'");
  await admin.get('/admin/email').expect(200).expect(/LOG-CLEAR-pending/);
+});
+
+test('Press reviews verify, deduplicate and moderate submissions before public display',async()=>{
+ const publicPath='/api/press-reviews',adminPath='/admin/press-reviews';
+ const production=(await rows(db,`INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,published_at)
+  VALUES('production','Review Test Film','review-test-film','','','{}','published',UTC_TIMESTAMP())`)).insertId;
+ const fixtureApp=createApp(db,{
+  cookieName:'kemsor.press.test',dummyHash:await hashPassword('fixture-password'),
+  smtpEnvironment:{SMTP_ENABLED:'true',SMTP_HOST:'smtp.example.test',SMTP_USER:'test@example.test',SMTP_PASSWORD:'fixture'},
+  pressReviews:{env:{WEBSITE_URL:'https://kemsorstudio.example.test',PRESS_REVIEW_TURNSTILE_SITE_KEY:'fixture-key',PRESS_REVIEW_TURNSTILE_SECRET_KEY:'fixture-secret'},
+   verifyChallenge:async challenge=>challenge.startsWith('passed-')},
+ });
+ const guest=request.agent(fixtureApp);
+ const csrf=(await guest.get('/api/csrf').expect(200)).body.token;
+ const form={
+  _csrf:csrf,production_id:String(production),title:'A film worth seeing',critic:'Test Critic',publication:'Test Publication',
+  source_url:'https://reviews.example.test/feature?utm_source=test',review_date:'2026-12-01',
+  excerpt:'Plain text <marked>',rating:'4.5/5',email:'reviewer@example.test',consent:'on',
+ };
+ const submit=fields=>guest.post(publicPath+'/submit').type('form').send({...form,...fields});
+ const confirm=code=>guest.post(publicPath+'/confirm').type('form').send({_csrf:csrf,token:code});
+ const [managerAgent]=await login('enquiry_manager');
+ try{
+  for(const publisher of [admin,editor]){
+   await publisher.get('/admin').expect(200).expect(/href="\/admin\/press-reviews"[^>]*>.*?Press Reviews<\/a>/s);
+   await publisher.get(adminPath).expect(200).expect(/href="\/admin\/press-reviews"\s+aria-current="page"/);
+  }
+  await managerAgent.get('/admin').expect(200).expect(response=>assert.doesNotMatch(response.text,/href="\/admin\/press-reviews"/));
+  await managerAgent.get(adminPath).expect(403);
+  await guest.get(publicPath+'/submit').expect(200).expect(/cf-turnstile/);
+  await guest.post(publicPath+'/submit').field('title','Unexpected multipart').expect(415);
+  await submit({'cf-turnstile-response':'invalid'}).expect(403);
+  assert.equal((await rows(db,'SELECT id FROM studio_press_reviews WHERE production_id=?',[production])).length,0);
+
+  await Promise.all([
+   submit({'cf-turnstile-response':'passed-original'}).expect(202),
+   submit({'cf-turnstile-response':'passed-duplicate',source_url:'https://reviews.example.test/feature#section',email:'second-reviewer@example.test'}).expect(202),
+  ]);
+  await submit({'cf-turnstile-response':'passed-original',source_url:'https://reviews.example.test/another'}).expect(429);
+  const records=await rows(db,'SELECT id,status FROM studio_press_reviews WHERE production_id=?',[production]);
+  assert.equal(records.length,1);
+  assert.equal(records[0].status,'unverified');
+  const id=records[0].id;
+  await editor.get(adminPath+'/'+id).expect(404);
+  assert.equal((await guest.get(publicPath).expect(200)).body.reviews.length,0);
+  const mails=await rows(db,'SELECT body FROM cms_email_outbox WHERE receipt_key=?',[`PRV-VERIFY-${id}`]);
+  assert.equal(mails.length,1);
+  const code=mails[0].body.match(/token=([a-f0-9]{64})/)[1];
+  await guest.get(publicPath+'/confirm?token='+code).expect(200).expect(/Confirm your review/);
+  assert.equal((await rows(db,'SELECT status FROM studio_press_reviews WHERE id=?',[id]))[0].status,'unverified');
+  await confirm(code).expect(200);
+  await confirm(code).expect(404);
+  await editor.get(adminPath+'/'+id).expect(200).expect(/Saved review preview/);
+  assert.equal((await guest.get(publicPath).expect(200)).body.reviews.length,0);
+
+  const save=(status,revision,extra={})=>editor.post(adminPath+'/save').type('form')
+   .send({...form,_csrf:csrfEditor,id,revision,status,...extra});
+  await save('changes_requested',1,{correction:'Please confirm the original rating.'}).expect(303);
+  assert.equal((await rows(db,'SELECT id FROM cms_email_outbox WHERE receipt_key=?',[`PRV-CORRECTION-${id}-2`])).length,1);
+  await save('published',1).expect(409);
+  await save('published',2).expect(303);
+  const {reviews}=(await guest.get(publicPath+'?production='+production).expect(200)).body;
+  assert.equal(reviews.length,1);
+  assert.equal(reviews[0].rating,'4.5/5');
+  assert.equal(reviews[0].email,undefined);
+  assert.equal(reviews[0].excerpt,'Plain text <marked>');
+  await request(fixtureApp).get('/productions/review-test-film/').expect(200)
+   .expect(/Critical Reception/).expect(/Plain text &lt;marked&gt;/).expect(response=>{
+    assert.doesNotMatch(response.text,/reviewer@example\.test/);
+   });
+
+  await save('archived',3).expect(303);
+  assert.equal((await guest.get(publicPath).expect(200)).body.reviews.length,0);
+  await editor.post(adminPath+'/save').type('form').send({...form,_csrf:csrfEditor,status:'draft',source_url:'https://reviews.example.test/staff-entry'}).expect(303);
+  assert.equal((await rows(db,"SELECT id FROM studio_press_reviews WHERE production_id=? AND status='draft'",[production])).length,1);
+ }finally{
+  await rows(db,'DELETE FROM cms_entries WHERE id=?',[production]);
+  await rows(db,"DELETE FROM cms_email_outbox WHERE receipt_key LIKE 'PRV-%' AND recipient IN (?,?)",['reviewer@example.test','second-reviewer@example.test']);
+ }
+});
+
+test('Press review Turnstile test mode is limited to loopback development',async()=>{
+ const summary='/api/press-reviews?summary=1';
+ const env={WEBSITE_URL:'http://127.0.0.1:3007',NODE_ENV:'development',PRESS_REVIEW_TURNSTILE_TEST_MODE:'true'};
+ const mailEnv={SMTP_ENABLED:'true',SMTP_HOST:'smtp.example.test',SMTP_USER:'test@example.test',SMTP_PASSWORD:'fixture'};
+ const options={dummyHash:await hashPassword('fixture-password')};
+ const local=request(createApp(db,{...options,pressReviews:{env,mailEnv}}));
+ const live=request(createApp(db,{...options,pressReviews:{env:{...env,NODE_ENV:'production'},mailEnv}}));
+ assert.equal((await local.get(summary).set('Host','127.0.0.1:3007').expect(200)).body.submissionsOpen,true);
+ assert.equal((await local.get(summary).set('Host','kemsor.example.test').expect(200)).body.submissionsOpen,false);
+ assert.equal((await live.get(summary).set('Host','127.0.0.1:3007').expect(200)).body.submissionsOpen,false);
 });

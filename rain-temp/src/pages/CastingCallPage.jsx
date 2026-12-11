@@ -34,7 +34,7 @@ export default function CastingCallPage(){
   return ()=>cancelAnimationFrame(frame);
  },[canApply]);
  return <>
-  {call&&!error&&<ManagedHero title={call.title} description={call.summary} usePageSettings={false}
+  {call&&!error&&<ManagedHero className="inner-page-banner-compact" title={call.title} description={call.summary} usePageSettings={false}
    breadcrumb={<PageBreadcrumbs label={call.title} parentPage="casting"/>}/>}
   <div className="casting-detail">
   <TextLink href="/produce/casting/#casting-calls">Back to casting calls</TextLink>

@@ -81,11 +81,20 @@ export function NewsPage() {
  const {entries,settings,connected}=useCms();
  const {email:studioEmail}=getStudioContacts(settings);
  const [category,setCategory]=useState('All'),[search,setSearch]=useState(''),[count,setCount]=useState(6),[stage,setStage]=useState('all');
+ const [hasPressReviews,setHasPressReviews]=useState(false);
  const news=publishedNews(entries);
  const categories=['All',...new Set([...news.flatMap(categoriesOf),...(category==='All'?[]:[category])])];
  const filtered=news.filter(entry=>(category==='All'||categoriesOf(entry).some(name=>clean(name)===clean(category)))&&`${entry.title} ${entry.summary} ${entry.body}`.toLowerCase().includes(search.trim().toLowerCase()));
  const productions=entries.filter(entry=>entry.type==='production'&&(stage==='all'||entry.metadata?.production_stage===stage));
  useEffect(()=>{setCount(6);},[category,search]);
+ useEffect(()=>{
+  const controller=new AbortController();
+  fetch('/api/press-reviews?summary=1',{signal:controller.signal})
+   .then(response=>response.ok?response.json():null)
+   .then(data=>{if(data&&!controller.signal.aborted)setHasPressReviews(data.available||data.submissionsOpen);})
+   .catch(()=>{});
+  return ()=>controller.abort();
+ },[]);
  useEffect(()=>{
   const oldSlug = new URLSearchParams(location.search).get('post');
   const hash = location.hash.slice(1);
@@ -106,6 +115,7 @@ export function NewsPage() {
     <nav className="newsroom-jump-nav" aria-label="News sections">
      <a href="#latest">Latest news</a>
      {entries.some(isPressResource)&&<a href={`${import.meta.env.BASE_URL}press-resources/`}>Press resources</a>}
+     {hasPressReviews&&<a href={`${import.meta.env.BASE_URL}press-reviews/`}>Press Reviews</a>}
      <a href="#slate-tracker">{cmsText("NewsPage","958f39ad8d0f1ae6","Slate Tracker")}</a>
      <a href="#get-alerts">{cmsText("NewsPage","d2c2d17fbf5dca18","Get Alerts")}</a>
     </nav>

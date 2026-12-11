@@ -1,0 +1,20 @@
+<div class="field-grid press-review-fields">
+ <label>Production
+  <select name="production_id" required>
+   <option value="">Choose a production</option>
+   <% if(values.production_title&&!productions.some(item=>item.id===values.production_id)){ %>
+    <option value="<%= values.production_id %>" selected><%= values.production_title %> (currently private)</option>
+   <% } %>
+   <% for(const production of productions){ %>
+    <option value="<%= production.id %>" <%= String(values.production_id)===String(production.id)?'selected':'' %>><%= production.title %></option>
+   <% } %>
+  </select>
+ </label>
+ <label>Review title<input name="title" required maxlength="200" value="<%= values.title||'' %>"></label>
+ <label>Critic or author<input name="critic" <%= isSubmission?'required':'' %> maxlength="120" value="<%= values.critic||'' %>"></label>
+ <label>Publication<input name="publication" required maxlength="150" value="<%= values.publication||'' %>"></label>
+ <label>Original review link<input name="source_url" type="url" required maxlength="1500" value="<%= values.source_url||'' %>" placeholder="https://"></label>
+ <label>Publication date (optional)<input name="review_date" type="date" value="<%= values.review_date||'' %>"></label>
+ <label>Original rating (optional)<input name="rating" maxlength="40" value="<%= values.rating||'' %>" placeholder="4.5/5 or 8/10"></label>
+</div>
+<label>Short excerpt (optional)<textarea name="excerpt" maxlength="600" rows="4"><%= values.excerpt||'' %></textarea></label>

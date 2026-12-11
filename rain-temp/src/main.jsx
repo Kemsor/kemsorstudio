@@ -82,6 +82,8 @@ const routes={
  gallery:lazy(()=>import('./pages/GalleryPage')),
  awards:lazy(()=>import('./pages/AwardsPage')),
  'press-resources':lazy(()=>import('./pages/PressResourcesPage')),
+ 'press-reviews':lazy(()=>import('./pages/PressReviewsPage')),
+ 'press-review-form':lazy(()=>import('./pages/PressReviewFormPage')),
  'news-article':lazy(()=>import('./pages/NewsPage').then(module=>({default:module.NewsArticlePage}))),
  'sitemap':lazy(()=>import('./pages/SitemapPage')),
  'privacy-policy':lazy(()=>import('./pages/PrivacyPolicyPage')),

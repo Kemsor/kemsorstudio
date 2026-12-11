@@ -4,6 +4,7 @@ import {InnerPageBanner} from '../ManagedHero';
 import PageBreadcrumbs from '../PageBreadcrumbs';
 import {ProductionCredits,ProductionRights,ProductionMedia,ProductionEvents} from '../ProductionExtras';
 import ProductionGallery from '../ProductionGallery';
+import PressReviewList from '../PressReviewList';
 import {CmsText} from '../CmsContent';
 import CmsVideo from '../CmsVideo';
 import {productionDetailFacts} from '../../../shared/production-detail.js';
@@ -37,7 +38,8 @@ export default function ProductionDetailPage(){
  const hasPress=Boolean(meta.epk_url||meta.epk_structured);
  const hasEvents=Boolean(meta.awards?.length||meta.screenings?.length);
  const hasRights=Boolean(meta.rights_summary||meta.rights_holder||meta.rights_status||meta.rights_territories||meta.platform_links?.length);
- const sections=[record.summary&&hasOverview&&['overview','Overview'],hasCredits&&['credits','Credits'],hasMedia&&['media','Media'],hasEvents&&['events','Awards & screenings'],hasRights&&['availability','Availability'],hasPress&&['press','Press kit']].filter(Boolean);
+ const reviews=record.reviews||[];
+ const sections=[record.summary&&hasOverview&&['overview','Overview'],hasCredits&&['credits','Credits'],hasMedia&&['media','Media'],hasEvents&&['events','Awards & screenings'],hasRights&&['availability','Availability'],reviews.length>0&&['reviews','Reviews'],hasPress&&['press','Press kit']].filter(Boolean);
 
  return <article className="production-feature">
   <InnerPageBanner className="pf-hero" headingId="production-title"
@@ -64,7 +66,7 @@ export default function ProductionDetailPage(){
      </figure>}
     </div>
   </InnerPageBanner>
-  {sections.length>1&&<nav className="pf-section-nav" aria-label="Production sections"><div className="pf-shell">
+  {(sections.length>1||reviews.length>0)&&<nav className="pf-section-nav" aria-label="Production sections"><div className="pf-shell">
    {sections.map(([id,label])=><a key={id} href={`#${id}`}>{label}</a>)}
   </div></nav>}
   {sections.length>0&&<div className="production-detail pf-content">
@@ -82,6 +84,10 @@ export default function ProductionDetailPage(){
    </div>}
    {hasEvents&&<div className="pf-section" id="events"><ProductionEvents metadata={meta}/></div>}
    {hasRights&&<div className="pf-section" id="availability"><ProductionRights metadata={meta}/></div>}
+   {reviews.length>0&&<section className="press-reception" id="reviews" aria-labelledby="press-reception-title">
+    <h2 id="press-reception-title">Critical Reception</h2>
+    <PressReviewList reviews={reviews}/>
+   </section>}
    {hasPress&&<section className="production-press-kit" id="press"><h2>Press kit</h2><p>Official media materials for {record.title}.</p><div className="pf-press-actions">
     {meta.epk_structured&&<a href={`/productions/${record.slug}/press-kit/`} className="production-epk-download">View press kit <ArrowUpRight size={16} aria-hidden="true"/></a>}
     {meta.epk_url&&<a href={`/productions/${record.slug}/press-kit.pdf`} download className="production-epk-download">Download PDF</a>}

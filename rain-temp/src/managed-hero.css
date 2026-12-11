@@ -19,6 +19,9 @@ html body #top.creative-site #main#main.inner-page .inner-page-banner {
   background-color:#1d2027!important;
   color:#fffaf0;
 }
+html body #top.creative-site #main#main.inner-page .inner-page-banner:not(:has(> .inner-page-banner-media, > .inner-page-banner-copy img, > .inner-page-banner-copy video)) {
+  background-color: #341e09 !important;
+}
 html body #top.creative-site #main#main.inner-page .inner-page-banner > .page-breadcrumb-row {
   padding-block:0;
 }
@@ -104,6 +107,13 @@ html body #top.creative-site #main#main.inner-page .inner-page-banner p:where(:n
 
 html body #top.creative-site #main.inner-page .inner-page-banner :is(h1,p) {
   text-align:start;
+}
+html body #top.creative-site #main#main.inner-page .inner-page-banner.inner-page-banner-compact {
+  --inner-banner-title-size: clamp(2.25rem, 4vw, 3.5rem);
+  grid-template-rows: auto auto;
+  min-height: 0;
+  gap: 14px;
+  padding-block: clamp(26px, 4vw, 52px) clamp(20px, 3vw, 32px);
 }
 .inner-page-banner + .production-detail,
 .inner-page-banner + .privacy-policy-page {

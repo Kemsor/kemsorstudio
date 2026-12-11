@@ -13,6 +13,7 @@
 <% if(['admin','editor'].includes(user.role)){ %>
 <p class="nav-label">Publishing</p><% [['news','News posts']].forEach(([key,label])=>{ %><a href="/admin/content?type=<%= key %>" <%- isCurrent('/admin/content',key)?'aria-current="page"':'' %>><%- include('icon',{name:key}) %><%= label %></a><% }); %>
 <a href="/admin/awards" <%- isWithin('/admin/awards')?'aria-current="page"':'' %>><%- include('icon',{name:'award'}) %>Awards</a>
+<a href="/admin/press-reviews" <%- isWithin('/admin/press-reviews')?'aria-current="page"':'' %>><%- include('icon',{name:'review'}) %>Press Reviews</a>
 <a href="/admin/news-categories/manage" <%- currentPath.startsWith('/admin/news-categories')?'aria-current="page"':'' %>><%- include('icon',{name:'news'}) %>News categories</a><% if(user.role==='admin'){ %><a href="/admin/gallery" <%- isWithin('/admin/gallery')?'aria-current="page"':'' %>><%- include('icon',{name:'media'}) %>Gallery</a><% } %>
 <p class="nav-label">Website</p><% if(user.role==='admin'){ %><a href="/admin/pages" <%- (isWithin('/admin/pages')||isWithin('/admin/site-content')||isWithin('/admin/manage/hero'))?'aria-current="page"':'' %>><%- include('icon',{name:'page'}) %>Website pages</a><% } %>
 <a href="/admin/media" <%- isWithin('/admin/media')?'aria-current="page"':'' %>><%- include('icon',{name:'media'}) %>Media library</a>

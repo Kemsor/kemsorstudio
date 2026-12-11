@@ -13,6 +13,7 @@ export const adminModules=[
  ['Publishing','news_categories','News categories','/admin/news-categories/manage','news',publishing],
  ['Publishing','gallery','Gallery','/admin/gallery','media',administrators],
  ['Publishing','awards','Awards','/admin/awards','award',publishing],
+ ['Publishing','press_reviews','Press Reviews','/admin/press-reviews','review',publishing],
  ['Website pages','site_content','Website pages','/admin/pages','page',publishing],
  ['Website pages','pages','Additional page entries','/admin/pages','page',publishing],
  ['Website pages','production','Productions','/admin/content?type=production','production',publishing],
@@ -80,7 +81,7 @@ export async function canAccessEnquiry(db,user,id){
 
 const pathModules={
  'news-categories':'news_categories','blog-categories':'news_categories',gallery:'gallery',showreels:'gallery',
- awards:'awards',
+ awards:'awards','press-reviews':'press_reviews',
  'site-content':'site_content',pages:'pages',news:'news',career:'career',applications:'applications',
  casting:'casting','casting-applications':'casting_applications','casting-application-settings':'casting_settings',
  enquiries:'enquiries',filmdesk:'filmdesk',settings:'settings','news-campaigns':'news_campaigns',

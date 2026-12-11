@@ -1,0 +1,34 @@
+<%- include('head') %>
+<p><a href="/admin/press-reviews">Back to Press Reviews</a></p>
+<h1><%= review.id?'Edit review':'Add a review' %></h1>
+<% if(review.id){ %>
+ <section class="panel" aria-labelledby="saved-review-preview">
+  <h2 id="saved-review-preview">Saved review preview</h2>
+  <p><strong><%= review.title %></strong><% if(review.rating){ %> · <%= review.rating %><% } %></p>
+  <% if(review.excerpt){ %><blockquote><%= review.excerpt %></blockquote><% } %>
+  <p><%= [review.critic,review.publication,review.review_date].filter(Boolean).join(' · ') %></p>
+  <p><a href="<%= review.source_url %>" target="_blank" rel="noopener noreferrer">Read original review</a></p>
+  <% if(review.verified_at){ %><p>Verified submitter email (private) · <%= review.email %></p><% } %>
+ </section>
+<% } %>
+<form class="panel editor" method="post" action="/admin/press-reviews/save">
+ <input type="hidden" name="_csrf" value="<%= csrf %>">
+ <% if(review.id){ %>
+  <input type="hidden" name="id" value="<%= review.id %>">
+  <input type="hidden" name="revision" value="<%= review.revision %>">
+ <% } %>
+ <%- include('press-review-fields',{values:review,productions,isSubmission:false}) %>
+ <label>Status<select name="status" required>
+  <% for(const [value,label] of Object.entries(statuses)){ %>
+   <% if(value==='changes_requested'&&!review.verified_at)continue; %>
+   <option value="<%= value %>" <%= review.status===value?'selected':'' %>><%= label %></option>
+  <% } %>
+ </select></label>
+ <% if(review.verified_at){ %>
+  <label>Message to the submitter<textarea name="correction" rows="3" maxlength="1200"></textarea>
+   <small>Required when choosing Changes requested. Saving with that status emails this message to the verified submitter.</small>
+  </label>
+ <% } %>
+ <button class="admin-save">Save review</button>
+</form>
+<%- include('foot') %>

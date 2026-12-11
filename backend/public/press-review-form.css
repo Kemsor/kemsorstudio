@@ -1,0 +1,23 @@
+.press-review-form-page {
+  max-width: 46rem;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: clamp(20px, 5vw, 56px) var(--inner-content-gutter, 20px);
+  color: #241a12;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+.press-review-form-page h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
+.press-review-form-page nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.press-review-form-page a { color: #75430f; text-underline-offset: .2em; }
+.press-review-form-page :is(form, .press-review-fields) { display: grid; gap: 1rem; }
+.press-review-form-page .press-review-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.press-review-form-page label { display: grid; gap: .35rem; font-weight: 600; }
+.press-review-form-page :is(input:not([type=checkbox]), select, textarea) { width: 100%; box-sizing: border-box; min-height: 44px; border: 1px solid #967e66; border-radius: .45rem; background: #fff; padding: .55rem .7rem; color: inherit; font: inherit; font-weight: 400; }
+.press-review-form-page small { font-weight: 400; }
+.press-review-form-page .consent { display: flex; align-items: start; gap: .6rem; }
+.press-review-form-page .consent label { display: block; font-weight: 400; }
+.press-review-form-page .consent input { margin-top: .32rem; flex: none; }
+.press-review-form-page button { justify-self: start; padding: .7rem 1.1rem; border: 0; border-radius: 999px; background: #341e09; color: #fff; font: inherit; cursor: pointer; }
+.press-review-form-page :focus-visible { outline: 2px solid #75430f; outline-offset: 3px; }
+.press-review-form-page .form-error { color: #8b2020; font-weight: 650; }
+@media (max-width: 560px) { .press-review-form-page .press-review-fields { grid-template-columns: minmax(0, 1fr); } }

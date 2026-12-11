@@ -1,0 +1,52 @@
+<% if(standalone){ %><!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="robots" content="noindex, nofollow">
+ <title><%= screen==='submit'?'Submit a review':screen==='confirm'?'Confirm your review':title %> | KEMSOR Studios</title>
+ <link rel="stylesheet" href="/press-review-form.css">
+ <% if(screen==='submit'&&enabled&&productions.length){ %>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
+ <% } %>
+</head>
+<body>
+<% } %>
+ <div id="press-review-content" class="press-review-form-page" <%- standalone?'role="main"':'' %>>
+  <nav aria-label="Breadcrumb"><a href="/">KEMSOR Studios</a> <span aria-hidden="true">/</span> <a href="/press-reviews/">Press Reviews</a></nav>
+  <% if(screen==='submit'){ %>
+   <h1>Submit a review</h1>
+   <% if(error){ %><p role="alert" class="form-error"><%= error %></p><% } %>
+   <% if(enabled&&productions.length){ %>
+    <% if(localTest){ %><p><strong>Local testing.</strong> Use your own email address for a test submission.</p><% } %>
+    <p>Share a published review of a KEMSOR production. We’ll verify your email and review your submission before it appears on the website.</p>
+    <form method="post" action="/api/press-reviews/submit">
+     <input type="hidden" name="_csrf" value="<%= csrf %>">
+     <%- include('press-review-fields',{values,productions,isSubmission:true}) %>
+     <label>Work email<input name="email" type="email" required autocomplete="email" maxlength="254" value="<%= values.email||'' %>">
+      <small>Used for verification and follow-up. Your email stays private.</small>
+     </label>
+     <div hidden><label>Leave this field blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
+     <div class="consent"><input type="checkbox" id="review-consent" name="consent" required <%= values.consent==='on'?'checked':'' %>>
+      <label for="review-consent">I agree to the <a href="/privacy-policy/">Privacy Policy</a> and confirm the details accurately reflect the original review.</label>
+     </div>
+     <div class="cf-turnstile" data-sitekey="<%= siteKey %>" data-action="press_review" data-size="compact" data-theme="light"></div>
+     <button>Send verification email</button>
+    </form>
+   <% }else{ %><p>Online submissions are currently unavailable. For press enquiries, email <a href="mailto:info@kemsorstudio.com">info@kemsorstudio.com</a>.</p><% } %>
+  <% }else if(screen==='confirm'){ %>
+   <h1>Confirm your review</h1>
+   <p>Confirm your email to send the review to the studio.</p>
+   <form method="post" action="/api/press-reviews/confirm">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="token" value="<%= code %>">
+    <button>Confirm email</button>
+   </form>
+  <% }else{ %>
+   <h1><%= title %></h1><p><%= copy %></p>
+  <% } %>
+ </div>
+<% if(standalone){ %>
+</body>
+</html>
+<% } %>

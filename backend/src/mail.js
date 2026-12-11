@@ -128,6 +128,14 @@ export async function deliverReceipt(db, transport, from) {
   if(!result.affectedRows)return false;
   const mail=(await rows(db,'SELECT * FROM cms_email_outbox WHERE claim_token=?',[claim]))[0];
   try {
+    const reviewVerification=mail.receipt_key?.match(/^PRV-VERIFY-([1-9]\d*)$/);
+    if(reviewVerification){
+      const [review]=await rows(db,"SELECT id FROM studio_press_reviews WHERE id=? AND status='unverified' AND confirmation_expires_at>UTC_TIMESTAMP()",[reviewVerification[1]]);
+      if(!review){
+        await rows(db,"UPDATE cms_email_outbox SET status='cancelled',claim_token=NULL,last_error='Review confirmation is no longer active.' WHERE id=? AND claim_token=?",[mail.id,claim]);
+        return true;
+      }
+    }
     if(mail.subscription_id){const [subscription]=await rows(db,'SELECT status,topics FROM cms_news_subscriptions WHERE id=?',[mail.subscription_id]);const [campaign]=await rows(db,'SELECT c.status,c.topics,e.status AS news_status,(e.published_at<=UTC_TIMESTAMP()) AS live FROM cms_news_campaigns c JOIN cms_entries e ON e.id=c.news_id WHERE c.id=?',[mail.campaign_id]);if(subscription?.status!=='active'||campaign?.status!=='queued'||campaign.news_status!=='published'||!campaign.live||!json(subscription.topics).some(topic=>json(campaign.topics).includes(topic))){await rows(db,"UPDATE cms_email_outbox SET status='cancelled',claim_token=NULL,last_error='Subscriber or campaign no longer eligible' WHERE id=? AND claim_token=?",[mail.id,claim]);return true;}}
     if(mail.casting_application_id){
       const application=(await rows(db,'SELECT a.status,t.status AS account_status FROM casting_applications a LEFT JOIN talent_accounts t ON t.id=a.account_id WHERE a.id=?',[mail.casting_application_id]))[0];

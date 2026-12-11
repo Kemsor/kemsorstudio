@@ -7,14 +7,24 @@ import './smooth-scroll.css';
 // Native touch, keyboard, nested panels and reduced-motion scrolling are preserved.
 export function useSmoothScroll(disabled) {
   useEffect(() => {
-    if (disabled) return;
     const pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const main = document.getElementById('main');
+    const root = document.scrollingElement;
     let cleanup;
+    let short;
     const connect = () => {
-      const root = document.scrollingElement;
-      // Leave a small gap between entry and exit so layout changes cannot toggle inertia at the cutoff.
-      const requiredRange = root ? root.clientHeight * (cleanup ? 0.9 : 1) : 0;
-      if (!pointer.matches || !root || root.scrollHeight - root.clientHeight < requiredRange) {
+      if (!root || !main) return;
+      // A long footer does not make a short page a good candidate for inertia.
+      // Ignore the header's reserved space so header size changes do not flip the mode.
+      const content = main.scrollHeight - (parseFloat(getComputedStyle(main).paddingTop) || 0);
+      const threshold = root.clientHeight * (short === false ? 0.9 : 1);
+      const nextShort = Math.min(content, root.scrollHeight - root.clientHeight) < threshold;
+      if (nextShort !== short) {
+        short = nextShort;
+        document.documentElement.toggleAttribute('data-short-page', short);
+        window.dispatchEvent(new Event('kemsor:scroll-mode'));
+      }
+      if (disabled || !pointer.matches || short) {
         cleanup?.();
         cleanup = undefined;
         return;
@@ -49,6 +59,7 @@ export function useSmoothScroll(disabled) {
     // CMS content, images and disclosures can change how far the page scrolls.
     const dimensions = new ResizeObserver(connect);
     dimensions.observe(document.body);
+    if (main) dimensions.observe(main);
     connect();
     window.addEventListener('resize', connect);
     pointer.addEventListener('change', connect);
@@ -57,6 +68,7 @@ export function useSmoothScroll(disabled) {
       window.removeEventListener('resize', connect);
       pointer.removeEventListener('change', connect);
       cleanup?.();
+      document.documentElement.removeAttribute('data-short-page');
     };
   }, [disabled]);
 }

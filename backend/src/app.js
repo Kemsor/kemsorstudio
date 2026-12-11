@@ -7,6 +7,7 @@ import {publicPeopleRouter,productionPeopleRouter} from './production-people.js'
 import {castingApplicationsRouter} from './casting-applications.js';
 import {castingCallsRouter} from './casting-calls.js';
 import {studioAwardsRouter} from './studio-awards.js';
+import {pressReviewsRouter} from './press-reviews.js';
 import {publicProductionsRouter,renderProductionDetail} from './public-productions.js';
 import {publicNewsRouter} from './public-news.js';
 import {productionMetadata,publicProductionMetadata} from './production-records.js';
@@ -111,6 +112,11 @@ export function createApp(db, options={}) {
     next();
   });
   app.use(express.static(path.join(root,'public'),{maxAge:'1h'}));
+  app.use(['/api/press-reviews/submit','/api/press-reviews/confirm'],(req,res,next)=>{
+    if(req.method!=='POST')return next();
+    if(!req.is('application/x-www-form-urlencoded'))return res.status(415).json({error:'Submit this form as text fields.'});
+    return express.urlencoded({extended:false,limit:'16kb',parameterLimit:16})(req,res,next);
+  });
   app.use(express.urlencoded({extended:false,limit:'500kb'}));app.use(express.json({limit:'500kb'}));
   ensure((process.env.SESSION_SECRET || '').length>=32,'Set a random SESSION_SECRET of at least 32 characters.',500);
   app.use(session({name:options.cookieName || 'kemsor.cms',secret:process.env.SESSION_SECRET,store:new MysqlSessionStore(db),resave:false,saveUninitialized:false,rolling:true,cookie:{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:60*60*1000}}));
@@ -785,6 +791,7 @@ export function createApp(db, options={}) {
   app.use(castingApplicationsRouter(db));
   app.use(castingCallsRouter(db));
   app.use(studioAwardsRouter(db));
+  app.use(pressReviewsRouter(db,{mailEnv:options.smtpEnvironment||process.env,frontendDirectory:options.frontendDirectory,...options.pressReviews}));
   app.use(talentRouter(db,{imageKind}));
   app.use(websiteNotFound(options.frontendDirectory));
   app.use((req,res)=>res.status(404).render('error',{message:'Page not found.',status:404}));

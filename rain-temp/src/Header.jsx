@@ -35,12 +35,13 @@ export default function Header({ page = 'home' } = {}) {
     setHidden(false);
     const update=()=>{
       frame=null;
-      const blocked=page==='profile'||scrollRange()<window.innerHeight||drawerOpen||(!drawerMode&&Boolean(activePanel))||accountOpen||(headerRef.current?.contains(document.activeElement)&&document.activeElement?.matches(':focus-visible'));
+      const blocked=page==='profile'||document.documentElement.hasAttribute('data-short-page')||scrollRange()<window.innerHeight||drawerOpen||(!drawerMode&&Boolean(activePanel))||accountOpen||(headerRef.current?.contains(document.activeElement)&&document.activeElement?.matches(':focus-visible'));
       setHidden(decide(measureScroll(),performance.now(),blocked));
     };
     const scroll=()=>{if(!frame)frame=requestAnimationFrame(update)};
     window.addEventListener('scroll',scroll,{passive:true});
-    return()=>{window.removeEventListener('scroll',scroll);cancelAnimationFrame(frame)};
+    window.addEventListener('kemsor:scroll-mode',scroll);
+    return()=>{window.removeEventListener('scroll',scroll);window.removeEventListener('kemsor:scroll-mode',scroll);cancelAnimationFrame(frame)};
   },[page,drawerMode,drawerOpen,activePanel,accountOpen]);
   const [currentHash, setCurrentHash] = useState(() => typeof window !== 'undefined' ? window.location?.hash || '' : '');
   const headerRef = useRef(null);
@@ -72,7 +73,7 @@ export default function Header({ page = 'home' } = {}) {
     const update = () => {
       frame = 0;
       const current = Math.max(0, window.scrollY);
-      const next = compact ? current > 12 : current >= 48;
+      const next = !document.documentElement.hasAttribute('data-short-page') && (compact ? current > 12 : current >= 48);
       if (next !== compact) {
         compact = next;
         setScrolled(next);
@@ -82,8 +83,11 @@ export default function Header({ page = 'home' } = {}) {
       if (!frame) frame = requestAnimationFrame(update);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('kemsor:scroll-mode', onScroll);
+    onScroll();
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('kemsor:scroll-mode', onScroll);
       cancelAnimationFrame(frame);
     };
   }, []);
