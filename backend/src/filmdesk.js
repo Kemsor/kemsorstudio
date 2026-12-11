@@ -1,5 +1,6 @@
 import {rows,json,settings,audit} from './db.js';
 import {queueTalentReceipt} from './mail.js';
+import {notifyMember} from './member-notifications.js';
 import {rateLimited} from './security.js';
 import departments from '../../shared/professional-roles.json' with {type:'json'};
 import {filmDeskGoals,filmDeskMaterials,filmDeskRoles,filmDeskTools,filmDeskVisitorQuestions} from '../../shared/filmdesk.js';
@@ -103,6 +104,7 @@ export function registerFilmDeskRoutes(router,db,{member,administrator,imageKind
    let scriptName=null;if(req.body.include_script===true){fail(p.script_filename,'No document is attached.');copied=`${randomUUID()}${path.extname(p.script_filename)}`;await copyFile(new URL(p.script_filename,storage),new URL(copied,storage));scriptName=p.script_name;}
    const snapshot={title:p.title,revision:p.revision,plan:Object.fromEntries(selected.map(key=>[key,plan[key]]))};
    const result=await rows(conn,'INSERT INTO filmdesk_submissions(project_id,account_id,project_revision,title,snapshot,script_filename,script_name,terms_version,terms_text) VALUES(?,?,?,?,?,?,?,?,?)',[p.id,req.member.id,p.revision,p.title,JSON.stringify(snapshot),copied||null,scriptName,config.script_terms_version,config.script_terms]);
+   await notifyMember(conn,req.member.id,'FilmDesk submission received',p.title,`/filmdesk/?project=${p.id}#submission-${result.insertId}`,{filmdeskSubmissionId:result.insertId});
    await queueTalentReceipt(conn,req.member,{reference:`FD-${result.insertId}`,subject:'We received your FilmDesk submission',message:'Kemsor Studios has received the material you chose to share. Sign in to FilmDesk to follow its review status.'});
    return result.insertId;
   });res.status(201).json({id,reference:`FD-${id}`,status:'received'});}catch(e){if(copied)await unlink(new URL(copied,storage)).catch(()=>{});throw e;}
@@ -113,5 +115,24 @@ export function registerFilmDeskRoutes(router,db,{member,administrator,imageKind
   FROM filmdesk_submissions s LEFT JOIN talent_accounts a ON a.id=s.account_id ORDER BY s.id DESC LIMIT 200`);res.render('filmdesk-submissions',{submissions,submission:null,tools:filmDeskTools});});
  router.get('/admin/filmdesk/:id',administrator,async(req,res)=>{const submission=(await rows(db,'SELECT s.*,a.name,a.email FROM filmdesk_submissions s LEFT JOIN talent_accounts a ON a.id=s.account_id WHERE s.id=?',[req.params.id]))[0];fail(submission,'Submission not found.',404);submission.snapshot=json(submission.snapshot);res.render('filmdesk-submissions',{submissions:[],submission,tools:filmDeskTools});});
  router.get('/admin/filmdesk/:id/document',administrator,async(req,res)=>{const record=(await rows(db,'SELECT script_filename,script_name FROM filmdesk_submissions WHERE id=?',[req.params.id]))[0];fail(record?.script_filename,'Shared document not found.',404);res.set('Cache-Control','no-store').download(path.join(storage.pathname,record.script_filename),record.script_name);});
- router.post('/admin/filmdesk/:id',administrator,async(req,res)=>{fail(['received','reviewing','responded','closed'].includes(req.body.status),'Choose a valid review status.');const note=text(req.body.studio_note,3000);const updated=await rows(db,'UPDATE filmdesk_submissions SET status=?,studio_note=? WHERE id=?',[req.body.status,note,req.params.id]);fail(updated.affectedRows,'Submission not found.',404);await audit(db,req.user,'review','filmdesk_submission',req.params.id);res.redirect(`/admin/filmdesk/${Number(req.params.id)}?saved=1`);});
+ router.post('/admin/filmdesk/:id',administrator,async(req,res)=>{
+  const {status}=req.body;
+  const titles={received:'FilmDesk submission received',reviewing:'FilmDesk submission under review',responded:'Studio responded to your FilmDesk submission',closed:'FilmDesk submission closed'};
+  fail(typeof status==='string'&&Object.hasOwn(titles,status),'Choose a valid review status.');
+  const note=text(req.body.studio_note,3000);
+  const connection=await db.getConnection();
+  try{
+   await connection.beginTransaction();
+   const [submission]=await rows(connection,'SELECT id,account_id,project_id,title,status,studio_note FROM filmdesk_submissions WHERE id=? FOR UPDATE',[req.params.id]);
+   fail(submission,'Submission not found.',404);
+   await rows(connection,'UPDATE filmdesk_submissions SET status=?,studio_note=? WHERE id=?',[status,note,submission.id]);
+   if(submission.account_id&&submission.project_id&&(status!==submission.status||note!==(submission.studio_note||''))){
+    const title=status===submission.status?'Studio updated your FilmDesk submission':titles[status];
+    await notifyMember(connection,submission.account_id,title,submission.title,`/filmdesk/?project=${submission.project_id}#submission-${submission.id}`,{filmdeskSubmissionId:submission.id});
+   }
+   await audit(connection,req.user,'review','filmdesk_submission',submission.id);
+   await connection.commit();
+  }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+  res.redirect(`/admin/filmdesk/${Number(req.params.id)}?saved=1`);
+ });
 }

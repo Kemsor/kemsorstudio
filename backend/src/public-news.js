@@ -5,6 +5,7 @@ import { rows, json } from './db.js';
 import { websiteDirectory } from './website.js';
 import { richTextHtml, safeRichLink } from '../public/rich-text-core.js';
 import { studioNewsHref } from '../../shared/press-releases.js';
+import { compactHeroImageMedia, mediaImageUrl } from '../../shared/media-images.js';
 import { pageSeo, schemaJson } from '../../rain-temp/src/seo.js';
 import { renderSeoHead } from './seo-html.js';
 
@@ -53,9 +54,11 @@ function articleSeo(story) {
 
 function articleHtml(story) {
   const { metadata } = story;
-  const image = story.image_url ? `<img src="${story.image_url}" alt="${escape(story.image_alt)}">` : '';
+  const image = story.image_url
+    ? `<picture><source media="${compactHeroImageMedia}" srcset="${mediaImageUrl(story.image_url, 'article')}"><img src="${mediaImageUrl(story.image_url, 'banner')}" alt="${escape(story.image_alt)}" fetchpriority="high" decoding="async"></picture>`
+    : '';
   const photo = /^\/media\/\d+$/.test(metadata.article_photo_url || '')
-    ? `<figure><img src="${metadata.article_photo_url}" alt="${escape(metadata.article_photo_alt)}" loading="lazy"></figure>` : '';
+    ? `<figure><img src="${mediaImageUrl(metadata.article_photo_url, 'article')}" alt="${escape(metadata.article_photo_alt)}" loading="lazy" decoding="async"></figure>` : '';
   const pdf = safeRichLink(metadata.pdf_url);
   return `<main><article class="news-article"><a href="/news/">Back to News</a><h1>${escape(story.title)}</h1>${story.summary ? `<p>${escape(story.summary)}</p>` : ''}${image}${articleBody(story)}${photo}${pdf ? `<a href="${escape(pdf)}">Download PDF</a>` : ''}</article></main>`;
 }

@@ -76,14 +76,14 @@ export default function ProducePage() {
       <Label>{cmsText("ProducePage","37a2d4eb804f6bf6","PRODUCTION SERVICES")}</Label>
       <div className="produce-section-head"><MotionHeading as="h2" id="produce-services-title">{cmsText("ProducePage","8101df4fecc6ed2e","Six services,")}<br /><em>{cmsText("ProducePage","e4695fed31525d15","one production partner.")}</em></MotionHeading></div>
       <div className="produce-service-grid">{services.map((service, index) => <a className="produce-service" href={service.href} key={service.title}>
-        <div className="produce-service-image"><StudioImage mediaSlot="ProducePage-2" src={service.image} srcSet={service.image.endsWith('-960.webp')?[640,960,1600].map(width=>`${service.image.replace('-960.webp',`-${width}.webp`)} ${width}w`).join(', '):undefined} sizes="(max-width: 480px) 90vw, (max-width: 1050px) 44vw, 30vw" alt="" loading="lazy" decoding="async" width="960" height="540"/></div>
+        <div className="produce-service-image"><StudioImage mediaSlot="ProducePage-2" src={service.image} srcSet={service.image.endsWith('-960.webp')?[640,960,1600].map(width=>`${service.image.replace('-960.webp',`-${width}.webp`)} ${width}w`).join(', '):undefined} sizes="auto, (max-width: 480px) 90vw, (max-width: 1050px) 44vw, 30vw" alt="" loading="lazy" decoding="async" width="960" height="540"/></div>
         <div className="produce-service-body"><h3>{service.title}</h3><p>{service.description}</p><span className="produce-card-link">{cmsText("ProducePage","790112deede67562","Explore service ")}<Arrow /></span></div>
       </a>)}</div>
     </section>
 
     <ProduceProcess actionHref={null} className="produce-stage-timeline" id="produce-process" aria-labelledby="produce-process-title" title={cmsText("ProducePage","3cb85b423a4cd273","How we work.")} steps={steps}/>
 
-    <AudienceCollage id="produce-audiences-title" label={cmsText("ProducePage","47804cf4de4a66ea","WHO IT’S FOR")} heading={cmsText("ProducePage","05e2d55bbb495b0d","Who it’s for.")} audiences={audiences} images={["/assets/supplied/editorial/performer-in-red-jacket.webp","/assets/supplied/editorial/train-seats-in-sunlight.webp"]} eyebrow="STORY · PEOPLE · PLAN"/>
+    <AudienceCollage smallImageSizes="auto, (max-width: 700px) 35vw, 20vw" largeImageSizes="auto, (max-width: 700px) 50vw, 27vw" id="produce-audiences-title" label={cmsText("ProducePage","47804cf4de4a66ea","WHO IT’S FOR")} heading={cmsText("ProducePage","05e2d55bbb495b0d","Who it’s for.")} audiences={audiences} images={["/assets/supplied/editorial/performer-in-red-jacket.webp","/assets/supplied/editorial/train-seats-in-sunlight.webp"]} eyebrow="STORY · PEOPLE · PLAN"/>
 
     {/* No project title, year or production credit was supplied. Keep unverified
         project cards out of the page; the productions archive remains accessible. */}
@@ -92,6 +92,7 @@ export default function ProducePage() {
     <div className="produce-related-faq-group">
     <RelatedServicesShowcase
       id="produce-related-title"
+      imageSizes="auto, (max-width: 660px) 77vw, (max-width: 1000px) 45vw, 22vw"
       label={cmsText("ProducePage","b29fbe5967528721","CONNECTED CAPABILITIES")}
       heading={cmsText("ProducePage","018bcd75038dcdf7","Related services.")}
       intro="Production works best when development, finance, on-set delivery and India production support stay connected from the same plan."

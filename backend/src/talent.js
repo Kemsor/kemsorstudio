@@ -1,9 +1,11 @@
 import {registerFilmDeskRoutes} from './filmdesk.js';
 import departments from '../../shared/professional-roles.json' with {type:'json'};
+import {memberSocialPlatforms} from '../../shared/member-social-platforms.js';
 import { Router } from 'express';
 import {tableView} from './admin-tables.js';
 import { rows, json, audit, settings } from './db.js';
 import {queueTalentReceipt} from './mail.js';
+import {notifyMember} from './member-notifications.js';
 import {defaultSiteUrl} from '../../rain-temp/src/seo.js';
 import { digest, hashPassword, verifyPassword, rateLimited, token } from './security.js';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
@@ -12,8 +14,23 @@ import path from 'node:path';
 const storage=new URL('../storage/uploads/',import.meta.url);
 const fail=(ok,message,status=422)=>{if(!ok)throw Object.assign(new Error(message),{status});};
 const value=(v,max=500)=>{fail(v===undefined || typeof v==='string','Invalid field.');const t=(v||'').trim();fail(t.length<=max,`Use at most ${max} characters.`);return t;};
-const fields='id,name,role,status,department,specialty,city,profession,languages,skills,organisation,bio,credits,availability,showreel,image_id,visible,contact_checked';
+const fields='id,name,role,status,department,specialty,city,profession,languages,skills,organisation,bio,credits,availability,showreel,social_links,image_id,visible,contact_checked';
 const publicFields='id,name,city,profession,languages,skills,bio,credits,availability,showreel,image_id';
+const socialLinks=encoded=>json(encoded)||{};
+function validateSocialLinks(input){
+ if(input===undefined)return null;
+ fail(input&&typeof input==='object'&&!Array.isArray(input),'Enter social links by platform.');
+ const links={};
+ for(const {id,label,hostnames} of memberSocialPlatforms){
+  const link=value(input[id],500);
+  if(!link)continue;
+  const parsed=URL.parse(link);
+  fail(parsed?.protocol==='https:'&&!parsed.username&&!parsed.password&&!parsed.port&&
+   hostnames.includes(parsed.hostname.replace(/^www\./,''))&&parsed.pathname!=='/',`Enter a valid HTTPS ${label} profile link.`);
+  links[id]=parsed.href;
+ }
+ return JSON.stringify(links);
+}
 const save=req=>new Promise((resolve,reject)=>req.session.save(e=>e?reject(e):resolve()));
 const renew=req=>new Promise((resolve,reject)=>req.session.regenerate(e=>e?reject(e):resolve()));
 async function queueVerification(conn,account,next){
@@ -38,7 +55,21 @@ export function talentRouter(db,{imageKind}){
  router.use(async(req,res,next)=>{try{req.member=req.session.memberId?(await rows(db,`SELECT ${fields},email FROM talent_accounts WHERE id=? AND status!='suspended' AND email_verified_at IS NOT NULL`,[req.session.memberId]))[0]:null;next();}catch(e){next(e);}});
  const member=(req,res,next)=>req.member?next():next(Object.assign(new Error('Sign in to continue.'),{status:401}));
  const hirer=(req,res,next)=>req.member?.role==='hirer'&&req.member.status==='approved'&&req.member.contact_checked?next():next(Object.assign(new Error('An approved hirer account with checked contact details is required.'),{status:403}));
- router.get('/api/talent/session',(req,res)=>res.json({user:req.member||null,analysisAvailable:false}));
+ router.get('/api/talent/session',(req,res)=>res.json({user:req.member?{...req.member,social_links:socialLinks(req.member.social_links)}:null,analysisAvailable:false}));
+ router.get('/api/talent/notifications',member,async(req,res)=>{
+  const accountId=req.member.id;
+  const items=await rows(db,'SELECT id,title,message,href,created_at,read_at FROM member_notifications WHERE account_id=? ORDER BY id DESC LIMIT 50',[accountId]);
+  const [{unread}]=await rows(db,'SELECT COUNT(*) AS unread FROM member_notifications WHERE account_id=? AND read_at IS NULL',[accountId]);
+  res.set('Cache-Control','no-store').json({items,unread:Number(unread)});
+ });
+ router.post('/api/talent/notifications/read',member,async(req,res)=>{
+  const id=req.body?.id;
+  fail(id==='all'||Number.isSafeInteger(id)&&id>0&&id<=4294967295,'Choose a notification.');
+  const single=id==='all'?'':' AND id=?';
+  const params=id==='all'?[req.member.id]:[req.member.id,id];
+  await rows(db,'UPDATE member_notifications SET read_at=UTC_TIMESTAMP() WHERE account_id=? AND read_at IS NULL'+single,params);
+  res.set('Cache-Control','no-store').json({ok:true});
+ });
  router.post('/api/talent/register',async(req,res)=>{
   fail(!(await rateLimited(db,`talent-register:${req.ip}`,5,3600)),'Too many registrations. Try later.',429);
   const b=req.body,name=value(b.name,100),email=value(b.email,254).toLowerCase(),password=value(b.password,200);
@@ -87,10 +118,11 @@ export function talentRouter(db,{imageKind}){
  router.post('/api/talent/logout',member,async(req,res)=>{await audit(db,null,'member_logout','talent',req.member.id);delete req.session.memberId;req.session.csrf=token();await save(req);res.json({ok:true});});
  router.post('/api/talent/profile',member,async(req,res)=>{
   const b=req.body,showreel=value(b.showreel,500);if(showreel){let u;try{u=new URL(showreel);}catch{}fail(u?.protocol==='https:'&&!u.username&&!u.password,'Use an HTTPS portfolio or showreel URL.');}
+  const links=validateSocialLinks(b.social_links);
   const department=b.department===undefined?req.member.department:value(b.department,100),specialty=b.specialty===undefined?req.member.specialty:value(b.specialty,150);
   if(req.member.role==='hirer'&&(req.member.department||req.member.specialty||b.department!==undefined||b.specialty!==undefined))fail(departments.find(item=>item.name===department)?.roles.some(item=>item.name===specialty),'Choose a role from your department.');
   const data=[value(b.name,100),value(b.city,100),req.member.role==='hirer'?(specialty||value(b.profession,100)):value(b.profession,100),value(b.languages,300),value(b.skills,500),value(b.organisation,150),value(b.bio,3000),value(b.credits,3000),value(b.availability,300),showreel,b.visible===true?1:0];fail(data[0],'Name is required.');
-  await rows(db,"UPDATE talent_accounts SET name=?,city=?,profession=?,languages=?,skills=?,organisation=?,bio=?,credits=?,availability=?,showreel=?,visible=?,department=?,specialty=?,status='pending' WHERE id=?",[...data,req.member.role==='hirer'?department:'',req.member.role==='hirer'?specialty:'',req.member.id]);await audit(db,null,'profile_update','talent',req.member.id);res.json({ok:true,message:'Profile saved and submitted for review.'});
+  await rows(db,"UPDATE talent_accounts SET name=?,city=?,profession=?,languages=?,skills=?,organisation=?,bio=?,credits=?,availability=?,showreel=?,visible=?,social_links=COALESCE(?,social_links),department=?,specialty=?,status='pending' WHERE id=?",[...data,links,req.member.role==='hirer'?department:'',req.member.role==='hirer'?specialty:'',req.member.id]);await audit(db,null,'profile_update','talent',req.member.id);res.json({ok:true,message:'Profile saved and submitted for review.'});
  });
  router.post('/api/talent/photo',member,async(req,res)=>{
   const file=req.files?.image?.[0];fail(file,'Choose a portrait photo.');const kind=imageKind(file);fail(kind,'Use a valid PNG, JPEG or WebP photo.');await mkdir(storage,{recursive:true});const filename=`${randomUUID()}.${kind[0]}`;await writeFile(new URL(filename,storage),file.buffer,{mode:0o600});
@@ -103,9 +135,9 @@ export function talentRouter(db,{imageKind}){
  });
  router.get('/api/talent/person/:id',member,async(req,res)=>{
   fail(/^[1-9]\d{0,9}$/.test(req.params.id),'Profile not found.',404);
-  const [person]=await rows(db,`SELECT ${publicFields} FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1`,[req.params.id]);
+  const [person]=await rows(db,`SELECT ${publicFields},social_links FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1`,[req.params.id]);
   fail(person,'Profile not found.',404);
-  res.json({person});
+  res.json({person:{...person,social_links:socialLinks(person.social_links)}});
  });
  router.get('/api/talent/workspace',member,async(req,res)=>{
   const saved=req.member.role==='hirer'?await rows(db,`SELECT a.${publicFields.replaceAll(',',',a.')} FROM talent_shortlists s JOIN talent_accounts a ON a.id=s.artist_id WHERE s.account_id=? AND a.status='approved' AND a.visible=1 AND a.contact_checked=1`,[req.member.id]):[];
@@ -124,13 +156,29 @@ export function talentRouter(db,{imageKind}){
    const [artist]=await rows(connection,"SELECT id FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1",[req.body.artistId]);
    fail(artist,'Profile not available.',404);
    const {insertId}=await rows(connection,'INSERT INTO talent_enquiries(sender_id,artist_id,project,message) VALUES(?,?,?,?)',[sender.id,artist.id,project,message]);
+   await notifyMember(connection,artist.id,'New enquiry from a director',project,`/profile/?enquiry=${insertId}#messages`,{enquiryId:insertId});
    await queueTalentReceipt(connection,sender,{reference:`TE-${insertId}`,subject:'Your talent enquiry was submitted',message:'Your talent enquiry is available in your workspace. Sign in to check for a response.'});
    await connection.commit();
   }catch(error){await connection.rollback();throw error;}
   finally{connection.release();}
   res.status(201).json({ok:true});
  });
- router.post('/api/talent/enquiries/:id',member,async(req,res)=>{fail(['interested','declined'].includes(req.body.status),'Choose a valid response.');const result=await rows(db,'UPDATE talent_enquiries SET status=? WHERE id=? AND artist_id=?',[req.body.status,req.params.id,req.member.id]);fail(result.affectedRows,'Enquiry not found.',404);res.json({ok:true});});
+ router.post('/api/talent/enquiries/:id',member,async(req,res)=>{
+  const {status}=req.body;
+  fail(['interested','declined'].includes(status),'Choose a valid response.');
+  const connection=await db.getConnection();
+  try{
+   await connection.beginTransaction();
+   const [enquiry]=await rows(connection,'SELECT id,sender_id,status,project FROM talent_enquiries WHERE id=? AND artist_id=? FOR UPDATE',[req.params.id,req.member.id]);
+   fail(enquiry,'Enquiry not found.',404);
+   if(enquiry.status!==status){
+    await rows(connection,'UPDATE talent_enquiries SET status=? WHERE id=?',[status,enquiry.id]);
+    await notifyMember(connection,enquiry.sender_id,status==='interested'?'Artist is interested':'Artist declined your enquiry',enquiry.project,`/profile/?enquiry=${enquiry.id}#messages`,{enquiryId:enquiry.id});
+   }
+   await connection.commit();
+  }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+  res.json({ok:true});
+ });
  const administrator=(req,res,next)=>req.user?.role==='admin'?next():next(Object.assign(new Error('Administrator access required.'),{status:403}));
  router.get('/admin/talent',administrator,async(req,res)=>{
   const search=value(req.query.q,100),state=['pending','approved','suspended'].includes(req.query.status)?req.query.status:'',role=['artist','hirer'].includes(req.query.role)?req.query.role:'';
@@ -146,14 +194,31 @@ export function talentRouter(db,{imageKind}){
  });
  registerFilmDeskRoutes(router,db,{member,administrator,imageKind});
  router.get('/admin/talent/:id',administrator,async(req,res)=>{
-  const account=(await rows(db,`SELECT ${fields},email,created_at FROM talent_accounts WHERE id=?`,[req.params.id]))[0];fail(account,'Member not found.',404);res.render('talent-detail',{account});
+  const account=(await rows(db,`SELECT ${fields},email,created_at FROM talent_accounts WHERE id=?`,[req.params.id]))[0];fail(account,'Member not found.',404);
+  const links=socialLinks(account.social_links);
+  res.render('talent-detail',{account,memberSocialLinks:memberSocialPlatforms.filter(({id})=>links[id]).map(({id,label})=>({label,href:links[id]}))});
  });
  router.post('/admin/talent/:id',administrator,async(req,res)=>{
-  fail(['pending','approved','suspended'].includes(req.body.status),'Choose a valid status.');fail(req.body.status!=='approved'||req.body.contact_checked==='on','Check contact details before approval.');
-  fail((await rows(db,'SELECT id FROM talent_accounts WHERE id=?',[req.params.id])).length,'Registration not found.',404);
-  await rows(db,'UPDATE talent_accounts SET status=?,contact_checked=? WHERE id=?',[req.body.status,req.body.contact_checked==='on'?1:0,req.params.id]);
-  if(req.body.status==='suspended')await rows(db,"DELETE FROM cms_sessions WHERE JSON_EXTRACT(data,'$.memberId')=?",[Number(req.params.id)]);
-  await audit(db,req.user,'review','talent',req.params.id);res.redirect(`/admin/talent/${req.params.id}?saved=1`);
+  const requestChanges=req.body.action==='request_changes';
+  const status=requestChanges?'pending':req.body.status;
+  const note=requestChanges?value(req.body.review_message,2000):'';
+  fail(!requestChanges||note,'Tell the member what needs to change.');
+  fail(['pending','approved','suspended'].includes(status),'Choose a valid status.');
+  fail(status!=='approved'||req.body.contact_checked==='on','Check contact details before approval.');
+  const connection=await db.getConnection();
+  try{
+   await connection.beginTransaction();
+   const [account]=await rows(connection,'SELECT id,status FROM talent_accounts WHERE id=? FOR UPDATE',[req.params.id]);
+   fail(account,'Registration not found.',404);
+   fail(!requestChanges||account.status!=='suspended','Restore this member before requesting changes.',409);
+   await rows(connection,'UPDATE talent_accounts SET status=?,contact_checked=? WHERE id=?',[status,!requestChanges&&req.body.contact_checked==='on'?1:0,account.id]);
+   if(requestChanges)await notifyMember(connection,account.id,'Profile changes requested',note,'/profile/#profile');
+   else if(status==='approved'&&account.status!=='approved')await notifyMember(connection,account.id,'Profile approved','The studio has reviewed and approved your profile.','/profile/#profile');
+   if(status==='suspended')await rows(connection,"DELETE FROM cms_sessions WHERE JSON_EXTRACT(data,'$.memberId')=?",[account.id]);
+   await audit(connection,req.user,'review','talent',account.id);
+   await connection.commit();
+  }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+  res.redirect(`/admin/talent/${req.params.id}?saved=1`);
  });
  return router;
 }

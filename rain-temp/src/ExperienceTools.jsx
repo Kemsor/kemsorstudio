@@ -40,7 +40,7 @@ export default function ExperienceTools({ page, ready }) {
     <StudioChat visible={chatVisible}/>
     <div className="experience-floating-actions">
       {whatsappHref&&<a className="experience-whatsapp" href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Chat with Kemsor Studios on WhatsApp" title="Chat on WhatsApp">
-        <img src={`${import.meta.env.BASE_URL}assets/icons/whatsapp-floating.png`} alt="" width="96" height="64" />
+        <img src={`${import.meta.env.BASE_URL}assets/icons/whatsapp-floating.webp`} alt="" width="96" height="64" />
       </a>}
       <button className={`experience-top experience-top-floating${topVisible ? ' is-visible' : ''}`} type="button" aria-label="Back to top" title={cmsText("ExperienceTools","11841fba5791f174","Back to top")} disabled={!topVisible} onClick={() => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}><SiteIcon name="arrow-up" size={20}/></button>
     </div>

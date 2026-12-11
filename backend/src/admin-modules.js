@@ -135,6 +135,6 @@ export async function adminRequestAllowed(db,user,path,query={},body={},method='
 
 export async function filterAdminNotifications(db,user,items){
  if(user.module_access==null)return items;
- const allowed=await Promise.all(items.map(item=>adminRequestAllowed(db,user,item.href.split('?')[0])));
+ const allowed=await Promise.all(items.map(item=>adminRequestAllowed(db,user,item.href.split(/[?#]/)[0])));
  return items.filter((_,index)=>allowed[index]);
 }

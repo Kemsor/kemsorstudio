@@ -258,6 +258,11 @@
     "srcSet": "/assets/supplied/collection/city-location-640.webp 640w, /assets/supplied/collection/city-location-960.webp 960w, /assets/supplied/collection/city-location-1600.webp 987w",
     "alt": "Narrow city street with brick buildings and warm lights"
   },
+  "/produce/locations-logistics/|LocationsLogisticsPage-2|/assets/stills/work-forest-set": {
+    "src": "/assets/locations-logistics/forest-crew-720.webp",
+    "srcSet": "/assets/locations-logistics/forest-crew-480.webp 480w, /assets/locations-logistics/forest-crew-720.webp 720w, /assets/locations-logistics/forest-crew-960.webp 960w",
+    "alt": "Illustrative production crew filming on a forest location"
+  },
   "/produce/locations-logistics/|VisualChapters-locations-logistics-0|/assets/stills/daylight-valley-production": {
     "src": "/assets/supplied/collection/waterside-crew-1600.webp",
     "srcSet": "/assets/supplied/collection/waterside-crew-640.webp 640w, /assets/supplied/collection/waterside-crew-960.webp 960w, /assets/supplied/collection/waterside-crew-1600.webp 987w",
@@ -705,23 +710,23 @@
     "alt": "A filmmaker annotating a printed script during project preparation"
   },
   "/|DesignerServices-2|/assets/designer-services/finance": {
-    "src": "/assets/supplied/refresh/creative-collaboration-1600.webp",
-    "srcSet": "/assets/supplied/refresh/creative-collaboration-640.webp 640w, /assets/supplied/refresh/creative-collaboration-960.webp 960w, /assets/supplied/refresh/creative-collaboration-1600.webp 1600w",
+    "src": "/assets/homepage/services-finance-640.webp",
+    "srcSet": "/assets/homepage/services-finance-480.webp 480w, /assets/homepage/services-finance-640.webp 640w, /assets/homepage/services-finance-720.webp 720w, /assets/homepage/services-finance-960.webp 960w",
     "alt": "Producer and vocalist preparing a recording"
   },
   "/|DesignerServices-2|/assets/designer-services/casting": {
-    "src": "/assets/supplied/refresh/production-workshop-1600.webp",
-    "srcSet": "/assets/supplied/refresh/production-workshop-640.webp 640w, /assets/supplied/refresh/production-workshop-960.webp 960w, /assets/supplied/refresh/production-workshop-1600.webp 1600w",
+    "src": "/assets/homepage/services-casting-640.webp",
+    "srcSet": "/assets/homepage/services-casting-480.webp 480w, /assets/homepage/services-casting-640.webp 640w, /assets/homepage/services-casting-720.webp 720w, /assets/homepage/services-casting-960.webp 960w",
     "alt": "Filmmaking workshop with crew and lighting equipment"
   },
   "/|DesignerServices-2|/assets/designer-services/post": {
-    "src": "/assets/supplied/refresh/sound-controls-1600.webp",
-    "srcSet": "/assets/supplied/refresh/sound-controls-640.webp 640w, /assets/supplied/refresh/sound-controls-960.webp 960w, /assets/supplied/refresh/sound-controls-1600.webp 1600w",
+    "src": "/assets/homepage/services-post-640.webp",
+    "srcSet": "/assets/homepage/services-post-480.webp 480w, /assets/homepage/services-post-640.webp 640w, /assets/homepage/services-post-720.webp 720w, /assets/homepage/services-post-960.webp 960w",
     "alt": "Sound engineer adjusting studio audio controls"
   },
   "/|DesignerServices-2|/assets/designer-services/valley": {
-    "src": "/assets/supplied/refresh/interior-camera-1600.webp",
-    "srcSet": "/assets/supplied/refresh/interior-camera-640.webp 640w, /assets/supplied/refresh/interior-camera-960.webp 960w, /assets/supplied/refresh/interior-camera-1600.webp 1600w",
+    "src": "/assets/homepage/services-locations-640.webp",
+    "srcSet": "/assets/homepage/services-locations-480.webp 480w, /assets/homepage/services-locations-640.webp 640w, /assets/homepage/services-locations-720.webp 720w, /assets/homepage/services-locations-960.webp 960w",
     "alt": "Camera operator filming an interior scene"
   },
   "/productions/|EditorialPage-1|/assets/stills/fort-helicopter-action": {
@@ -901,5 +906,10 @@
     "src": "/assets/supplied/collection/camera-collaboration-1600.webp",
     "srcSet": "/assets/supplied/collection/camera-collaboration-640.webp 640w, /assets/supplied/collection/camera-collaboration-960.webp 960w, /assets/supplied/collection/camera-collaboration-1600.webp 1600w",
     "alt": "Two crew members reviewing a shot on a cinema camera"
+  },
+  "/artist-digital-media-studio/|EditorialPage-1|/assets/stills/work-camera-crew": {
+    "src": "/assets/artist-digital-media-studio/camera-crew-800.webp",
+    "srcSet": "/assets/artist-digital-media-studio/camera-crew-480.webp 480w, /assets/artist-digital-media-studio/camera-crew-800.webp 800w, /assets/artist-digital-media-studio/camera-crew-1120.webp 1120w, /assets/artist-digital-media-studio/camera-crew-1440.webp 1440w, /assets/artist-digital-media-studio/camera-crew-1600.webp 1600w",
+    "alt": "Film crew working with a production camera"
   }
 }

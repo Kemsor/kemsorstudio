@@ -83,6 +83,8 @@ test('Inner pages preload the published hero image when it replaces the default'
   await writeFile(path.join(directory,'contact/index.html'),'<head><title>Contact</title><link rel="canonical" href="https://kemsorstudio.com/contact/"><link rel="preload" as="image" imagesrcset="/assets/contact.webp 800w" data-page-hero-preload="default"></head>');
   await mkdir(path.join(directory,'shoot-in-uttarakhand'));
   await writeFile(path.join(directory,'shoot-in-uttarakhand/index.html'),'<head><title>Shoot in Uttarakhand</title><link rel="preload" as="image" imagesrcset="/assets/foothill-lake.webp 768w" data-page-hero-preload="default"></head>');
+  await mkdir(path.join(directory,'talent-hunt'));
+  await writeFile(path.join(directory,'talent-hunt/index.html'),'<head><title>Talent Hunt</title><link rel="preload" as="image" imagesrcset="/assets/talent.webp 800w" data-page-hero-preload="default"></head>');
   const modules={'seo:contact':{title:'Studio enquiries'}};
   const db={execute:async (_sql,keys)=>[keys.filter(key=>modules[key]).map(module_key=>({module_key,published:JSON.stringify(modules[module_key])}))]};
   const app=express();app.use(website(directory,db));
@@ -105,6 +107,16 @@ test('Inner pages preload the published hero image when it replaces the default'
    assert.doesNotMatch(res.text,/foothill-lake\.webp/);
    const [,initialHero]=res.text.match(/id="initial-page-hero">(.+?)<\/script>/);
    assert.deepEqual(JSON.parse(initialHero),{'hero:shoot-in-uttarakhand':modules['hero:shoot-in-uttarakhand']});
+  });
+  modules['hero:talent-hunt']={image:'/media/789'};
+  await request(app).get('/talent-hunt/').expect(200).then(res=>{
+   assert.match(res.text,/href="\/media\/789\?view=article" fetchpriority="high" media="\(max-width: 700px\)"/);
+   assert.match(res.text,/href="\/media\/789\?view=banner" fetchpriority="high" media="not all and \(max-width: 700px\)"/);
+   assert.doesNotMatch(res.text,/data-page-hero-preload="default"/);
+  });
+  await request(app).get('/talent-hunt/?id=12').expect(200).then(res=>{
+   assert.doesNotMatch(res.text,/rel="preload"/);
+   assert.match(res.text,/id="initial-page-hero"/);
   });
  }finally{await rm(directory,{recursive:true,force:true});}
 });

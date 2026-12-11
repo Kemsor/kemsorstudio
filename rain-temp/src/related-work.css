@@ -1,19 +1,19 @@
 /* Each page can set a photo while sharing the same Related Work layout. */
-.creative-site.site-page-develop{--related-work-photo:url('/assets/supplied/editorial/vintage-camera-and-film.webp')}
-.creative-site.site-page-budgeting-scheduling{--related-work-photo:url('/assets/supplied/editorial/box-camera-and-prints.webp')}
-.creative-site.site-page-packaging-talent{--related-work-photo:url('/assets/supplied/editorial/performer-with-chessboard.webp')}
-.creative-site.site-page-story-script{--related-work-photo:url('/assets/supplied/editorial/backlit-film-negative.webp')}
-.creative-site.site-page-finance{--related-work-photo:url('/assets/supplied/editorial/blue-home-projection.webp')}
-.creative-site.site-page-finance-structuring{--related-work-photo:url('/assets/supplied/editorial/cinema-popcorn.webp')}
-.creative-site.site-page-co-production{--related-work-photo:url('/assets/supplied/editorial/film-countdown-at-sunset.webp')}
-.creative-site.site-page-international-co-productions{--related-work-photo:url('/assets/supplied/editorial/gold-film-award-illustration.webp')}
-.creative-site.site-page-produce{--related-work-photo:url('/assets/supplied/editorial/analog-camera-in-hand.webp')}
-.creative-site.site-page-casting{--related-work-photo:url('/assets/supplied/editorial/close-up-performer-portrait.webp')}
-.creative-site.site-page-line-production{--related-work-photo:url('/assets/supplied/editorial/bridge-from-above.webp')}
-.creative-site.site-page-crew-equipment{--related-work-photo:url('/assets/supplied/editorial/camera-and-spare-lens.webp')}
+.creative-site.site-page-develop{--related-work-photo:url('/assets/develop/vintage-camera-and-film-960.webp')}
+.creative-site.site-page-budgeting-scheduling{--related-work-photo:url('/assets/budgeting-scheduling/box-camera-and-prints-960.webp')}
+.creative-site.site-page-packaging-talent{--related-work-photo:url('/assets/packaging-talent/performer-with-chessboard-960.webp')}
+.creative-site.site-page-story-script{--related-work-photo:url('/assets/story-script/backlit-film-negative-960.webp')}
+.creative-site.site-page-finance{--related-work-photo:url('/assets/finance/blue-projection-960.webp')}
+.creative-site.site-page-finance-structuring{--related-work-photo:url('/assets/finance-structuring/cinema-popcorn-960.webp')}
+.creative-site.site-page-co-production{--related-work-photo:url('/assets/co-production/film-countdown-960.webp')}
+.creative-site.site-page-international-co-productions{--related-work-photo:url('/assets/international-co-productions/film-award-960.webp')}
+.creative-site.site-page-produce{--related-work-photo:url('/assets/produce/analog-camera-960.webp')}
+.creative-site.site-page-casting{--related-work-photo:url('/assets/casting/performer-close-up-960.webp')}
+.creative-site.site-page-line-production{--related-work-photo:url('/assets/line-production/bridge-from-above-960.webp')}
+.creative-site.site-page-crew-equipment{--related-work-photo:url('/assets/crew-equipment/camera-and-spare-lens-960.webp')}
 .creative-site.site-page-locations-logistics{--related-work-photo:url('/assets/supplied/editorial/scouting-camera-on-the-beach.webp')}
-.creative-site.site-page-set-production-design{--related-work-photo:url('/assets/supplied/editorial/western-street-set.webp')}
-.creative-site.site-page-shooting-on-location{--related-work-photo:url('/assets/supplied/editorial/photographer-in-yellow-studio.webp')}
+.creative-site.site-page-set-production-design{--related-work-photo:url('/assets/set-production-design/western-street-960.webp')}
+.creative-site.site-page-shooting-on-location{--related-work-photo:url('/assets/shooting-on-location/yellow-studio-853.webp')}
 html body #top.creative-site #main#main.inner-page .produce-work{
  position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;
  padding:44px!important;min-height:240px!important;border:1px solid #59432b!important;border-radius:18px!important;

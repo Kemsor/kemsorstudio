@@ -1,4 +1,4 @@
-import PrincipleSteps from '../PrincipleSteps';
+import ProcessRoadmap from '../ProcessRoadmap';
 import FaqPanel from '../FaqPanel';
 import StudioImage from '../StudioImage';
 import {cmsText,cmsData} from '../siteContent';
@@ -19,15 +19,110 @@ const steps=cmsData(()=>([[cmsText("DistributionReleasePage","d4e40eabe828978a",
 const audiences=cmsData(()=>([cmsText("DistributionReleasePage","31e9d020789c52a2","Producers with a finished film"),cmsText("DistributionReleasePage","7f1a65ad89a24384","Platforms that need a reliable delivery partner"),cmsText("DistributionReleasePage","0cab35278b459feb","Co-producers releasing across territories"),cmsText("DistributionReleasePage","3653051bd18dd50d","Filmmakers planning their first release")]));
 const questions=cmsData(()=>([[cmsText("DistributionReleasePage","64bae6b6fef19683","Do you negotiate distribution deals?"),cmsText("DistributionReleasePage","7d97f7df01a3be02","We coordinate with platforms and distributors and prepare everything they need. Rights holders and buyers agree on commercial terms, with their own legal advisors.")],[cmsText("DistributionReleasePage","99f0bfedca168ae0","Can you deliver to a platform’s specification?"),cmsText("DistributionReleasePage","f75af1ee00b39cdf","Yes. We build and check deliverables against the specification each platform or distributor provides.")],[cmsText("DistributionReleasePage","19340904953bd798","Do you make the trailer and poster?"),cmsText("DistributionReleasePage","ab8ab81e3c27c3f3","We plan and coordinate marketing materials with the right creative teams, so they’re ready on time and to spec.")],[cmsText("DistributionReleasePage","760bcbd325a53550","What if a delivery fails QC?"),cmsText("DistributionReleasePage","c5d9c3bf7bd4fb2e","We work through the QC notes, fix what’s needed, and redeliver.")]]));
 function Label({children}){return <p className="release-label">{children}</p>}
-function ReleaseBoard(){return <figure className="distribution-board"><div className="distribution-board-scroll" tabIndex="0" role="region" aria-label="Illustrative release plan across four quarters"><div className="distribution-board-grid"><span className="distribution-board-key">{cmsText("DistributionReleasePage","4dc4cfc2c292d832","RELEASE PLAN")}</span>{[cmsText("DistributionReleasePage","fa81a3c290ea9e35","Q1"),cmsText("DistributionReleasePage","599cd9795a00e179","Q2"),cmsText("DistributionReleasePage","d354119192cef357","Q3"),cmsText("DistributionReleasePage","e5ab575028a579da","Q4")].map(q=><span className="distribution-quarter" key={q}>{q}</span>)}{[cmsText("DistributionReleasePage","73f030329a21b9c0","Festivals"),cmsText("DistributionReleasePage","fd172c23e32c1fd2","Theatrical"),cmsText("DistributionReleasePage","b00e13f2e5064697","Streaming / OTT"),cmsText("DistributionReleasePage","6bac72801bf2a570","Broadcast"),cmsText("DistributionReleasePage","4ba4d229f96e480d","Marketing")].map((lane,i)=><React.Fragment key={lane}><span className="distribution-lane" style={{gridRow:i+2}}>{lane}</span><span className="distribution-plan-track" style={{gridRow:i+2,gridColumn:'2 / 6'}} aria-hidden="true"><i style={{left:`${[0,25,50,75,0][i]}%`,width:`${i===4?100:25}%`}}/></span></React.Fragment>)}</div></div><figcaption>{cmsText("DistributionReleasePage","56beaec6181e191c","Illustrative release plan. Timing and windows depend on the film and its agreements.")}</figcaption></figure>}
-export default function DistributionReleasePage(){return <PageVisuals page="distribution-release"><div className="release-page distribution-page">
-<nav className="release-breadcrumb release-width" aria-label="Breadcrumb"><a href="/">{cmsText("DistributionReleasePage","9b9e672490210335","Kemsor Studios")}</a><span aria-hidden="true">/</span><a href="/release/">{cmsText("DistributionReleasePage","df5452be3fbb31f4","Release")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("DistributionReleasePage","e0bb4988da32e9eb","Distribution & Release Support")}</span></nav>
-<section className="inner-hero distribution-hero release-width" aria-labelledby="distribution-title"><div><Label>{cmsText("DistributionReleasePage","3a2918f55222296e","05 · RELEASE · DISTRIBUTION")}</Label><MotionHeading as="h1" id="distribution-title">{cmsText("DistributionReleasePage","986118a5c1018d9a","Distribution & Release Support.")}<em>{cmsText("DistributionReleasePage","2a1310023a67cd34","From final master to every screen.")}</em></MotionHeading><MotionCopy>{cmsText("DistributionReleasePage","0df615c47166ebca","Platforms and distributors don’t just want a good film. They want it delivered to spec, with the right materials, paperwork, and timing. Kemsor prepares the materials and coordinates the release with the partners involved.")}</MotionCopy><div className="release-actions"><CTA href="/contact/?category=creative#project-brief">{cmsText("DistributionReleasePage","e84cf40be6707352","Plan my release")}</CTA><TextLink href="#release-plan">{cmsText("DistributionReleasePage","da1037b2498b9d2f","See the release plan")}</TextLink></div></div><ReleaseBoard/></section>
-<SectionSubmenu section="release" page="distribution-release"/>
-<section className="release-section release-width" id="release-windows" aria-labelledby="windows-title"><Label>{cmsText("DistributionReleasePage","a98e6eed6674f8fc","RELEASE WINDOWS")}</Label><div className="distribution-window-intro"><div className="release-section-intro"><MotionHeading as="h2" id="windows-title">{cmsText("DistributionReleasePage","7eb15e5c41c4f452","Where, and in what order. ")}<em>{cmsText("DistributionReleasePage","b7a83fd19d00b33f","The sequence is a strategy.")}</em></MotionHeading><MotionCopy>{cmsText("DistributionReleasePage","2a6b0be0eec0df86","A film can reach audiences in several places. The order matters; each window can affect the next. We help plan a sequence that fits the film and its partners.")}</MotionCopy></div><figure><StudioImage mediaSlot="DistributionReleasePage-audience" src="/assets/supplied/collection/cinema-audience-960.webp" alt="An audience watching a film in a cinema" loading="lazy" width="960" height="640"/></figure></div><ol className="distribution-windows">{windows.map(([title,description],i)=><li key={title}><span className="distribution-card-icon" aria-hidden="true"><SiteIcon name={['guide','film','video','people'][i]} size={24}/></span><h3>{title}</h3><p>{description}</p></li>)}</ol><p className="release-note">{cmsText("DistributionReleasePage","756dde74f33b8d10","Every agreement sets its own windows. The plan always follows the contracts.")}</p></section>
-<section className="release-section release-width" id="release-ready" aria-labelledby="ready-title"><Label>{cmsText("DistributionReleasePage","986e8b1f77152d76","RELEASE-READY")}</Label><MotionHeading as="h2" id="ready-title">{cmsText("DistributionReleasePage","6e043af635b585b4","Three kinds of ready. ")}<em>{cmsText("DistributionReleasePage","ba9c8d124011d49e","All three before release day.")}</em></MotionHeading><div className="distribution-checklists">{checklists.map(([title,items],group)=><fieldset key={title}><legend><span className="distribution-card-icon" aria-hidden="true"><SiteIcon name={['check','film','script'][group]} size={22}/></span>{title}</legend><ul role="list">{items.map(item=><li key={item}><SiteIcon name="check" size={17} aria-hidden="true"/><span>{item}</span></li>)}</ul></fieldset>)}</div><p className="release-note">{cmsText("DistributionReleasePage","a0f8b7b0a3b8c5db","Use this checklist for your film. Kemsor works through the full list on each release.")}</p></section>
-<section className="release-section release-width" id="release-plan" aria-labelledby="plan-title"><Label>{cmsText("DistributionReleasePage","3e01114e063801d2","HOW WE SUPPORT A RELEASE")}</Label><MotionHeading as="h2" id="plan-title">{cmsText("DistributionReleasePage","f456513e6dbb4623","Five steps ")}<em>{cmsText("DistributionReleasePage","bacc78bd8c14929a","to opening day.")}</em></MotionHeading><div className="distribution-process-layout"><figure><StudioImage mediaSlot="DistributionReleasePage-launch" src="/assets/motion-films/theatre-facade-960.webp" alt="A cinema ready to welcome its audience" loading="lazy" width="960" height="640"/></figure><PrincipleSteps as="ol" items={steps} showImages={false}/></div></section>
-<section className="release-section release-width" id="who-its-for" aria-label="Who it’s for"><Label>{cmsText("DistributionReleasePage","df400ade6d218be1","WHO IT’S FOR")}</Label><ul className="release-awards-list">{audiences.map((audience,i)=><li key={audience}><span className="distribution-card-icon" aria-hidden="true"><SiteIcon name={['film','video','partnership','people'][i]} size={22}/></span><span>{audience}</span></li>)}</ul></section>
-<section data-managed-faq className="standard-faq-simple" id="questions" aria-labelledby="distribution-questions-title"><FaqPanel heading={<> <Label>{cmsText("DistributionReleasePage","131e0f180b77e4a4","QUESTIONS")}</Label><MotionHeading as="h2" id="distribution-questions-title">{cmsText("DistributionReleasePage","37724ebba7fe5308","Release questions, ")}<em>{cmsText("DistributionReleasePage","7a9d6e00242a5b0f","answered plainly.")}</em></MotionHeading> </>}> <div className="standard-faq-list">{questions.map(([question,answer])=><details key={question}><summary>{question}<span aria-hidden="true"><SiteIcon name="chevron" size={16} /></span></summary><p>{answer}</p></details>)}</div> </FaqPanel></section>
-<section className="release-section release-closing release-width inner-closing" aria-labelledby="distribution-closing-title"><Label>{cmsText("DistributionReleasePage","9f725296f0db828b","05 · RELEASE")}</Label><div className="release-section-intro"><MotionHeading as="h2" id="distribution-closing-title">{cmsText("DistributionReleasePage","09b8248b54eeeaee","Ready for ")}<em>{cmsText("DistributionReleasePage","39f58cd4fccceb04","every screen.")}</em></MotionHeading><div><MotionCopy>{cmsText("DistributionReleasePage","ade65f0fe1d3dea3","Bring us your finished film or one still in post. We’ll plan the release and prepare the materials it needs.")}</MotionCopy><div className="release-actions"><CTA href="/contact/?category=creative#project-brief">{cmsText("DistributionReleasePage","c1c9a5b1a8faa91f","Plan my release")}</CTA><TextLink href="/release/festival-awards-strategy/">{cmsText("DistributionReleasePage","0adaa0d40371523e","Festival & Awards Strategy")}</TextLink></div></div></div></section>
-</div></PageVisuals>}
+function ReleaseBoard(){
+ const quarters=[
+  cmsText("DistributionReleasePage","fa81a3c290ea9e35","Q1"),
+  cmsText("DistributionReleasePage","599cd9795a00e179","Q2"),
+  cmsText("DistributionReleasePage","d354119192cef357","Q3"),
+  cmsText("DistributionReleasePage","e5ab575028a579da","Q4"),
+ ];
+ const lanes=[
+  [cmsText("DistributionReleasePage","73f030329a21b9c0","Festivals"),0],
+  [cmsText("DistributionReleasePage","fd172c23e32c1fd2","Theatrical"),1],
+  [cmsText("DistributionReleasePage","b00e13f2e5064697","Streaming / OTT"),2],
+  [cmsText("DistributionReleasePage","6bac72801bf2a570","Broadcast"),3],
+  [cmsText("DistributionReleasePage","4ba4d229f96e480d","Marketing"),null],
+ ];
+ return <figure className="distribution-board">
+  <table aria-describedby="distribution-chart-caption">
+   <thead><tr><th scope="col">{cmsText("DistributionReleasePage","4dc4cfc2c292d832","RELEASE PLAN")}</th>{quarters.map(quarter=><th scope="col" key={quarter}>{quarter}</th>)}</tr></thead>
+   <tbody>{lanes.map(([label,firstQuarter])=><tr key={label}>
+    <th scope="row">{label}</th>
+    {quarters.map((quarter,index)=><td key={quarter} className={firstQuarter===null?'distribution-chart-marketing':firstQuarter===index?'distribution-chart-window':undefined}>
+     <span className="distribution-chart-reading">{firstQuarter===null||firstQuarter===index?'Active':'—'}</span>
+    </td>)}
+   </tr>)}</tbody>
+  </table>
+  <figcaption id="distribution-chart-caption">{cmsText("DistributionReleasePage","56beaec6181e191c","Illustrative release plan. Timing and windows depend on the film and its agreements.")}</figcaption>
+ </figure>;
+}
+
+export default function DistributionReleasePage(){
+ return <PageVisuals page="distribution-release"><div className="release-page distribution-page">
+  <nav className="release-breadcrumb release-width" aria-label="Breadcrumb">
+   <a href="/">{cmsText("DistributionReleasePage","9b9e672490210335","Kemsor Studios")}</a><span aria-hidden="true">/</span>
+   <a href="/release/">{cmsText("DistributionReleasePage","df5452be3fbb31f4","Release")}</a><span aria-hidden="true">/</span>
+   <span aria-current="page">{cmsText("DistributionReleasePage","e0bb4988da32e9eb","Distribution & Release Support")}</span>
+  </nav>
+  <section className="inner-hero distribution-hero release-width" aria-labelledby="distribution-title">
+   <div>
+    <MotionHeading as="h1" id="distribution-title">{cmsText("DistributionReleasePage","986118a5c1018d9a","Distribution & Release Support.")}<em>{cmsText("DistributionReleasePage","2a1310023a67cd34","From final master to every screen.")}</em></MotionHeading>
+    <MotionCopy>{cmsText("DistributionReleasePage","0df615c47166ebca","Platforms and distributors don’t just want a good film. They want it delivered to spec, with the right materials, paperwork, and timing. Kemsor prepares the materials and coordinates the release with the partners involved.")}</MotionCopy>
+   </div>
+  </section>
+  <SectionSubmenu section="release" page="distribution-release"/>
+
+  <div className="distribution-paper">
+   <section className="distribution-chapter" id="release-windows" aria-labelledby="windows-title">
+    <div className="distribution-spread">
+     <div className="distribution-copy">
+      <Label>{cmsText("DistributionReleasePage","a98e6eed6674f8fc","RELEASE WINDOWS")}</Label>
+      <MotionHeading as="h2" id="windows-title">{cmsText("DistributionReleasePage","7eb15e5c41c4f452","Where, and in what order. ")}<em>{cmsText("DistributionReleasePage","b7a83fd19d00b33f","The sequence is a strategy.")}</em></MotionHeading>
+      <MotionCopy>{cmsText("DistributionReleasePage","2a6b0be0eec0df86","A film can reach audiences in several places. The order matters; each window can affect the next. We help plan a sequence that fits the film and its partners.")}</MotionCopy>
+      <TextLink href="#release-plan">{cmsText("DistributionReleasePage","da1037b2498b9d2f","See the release plan")}</TextLink>
+     </div>
+     <figure className="distribution-image"><StudioImage mediaSlot="DistributionReleasePage-audience" sizes="auto, (max-width:760px) 92vw, 45vw" src="/assets/supplied/collection/cinema-audience-960.webp" alt="An audience watching a film in a cinema" loading="lazy" width="960" height="640"/></figure>
+    </div>
+    <ol className="distribution-window-list" role="list">{windows.map(([title,description],index)=><li key={title}>
+     <span aria-hidden="true"><SiteIcon name={['guide','film','video','people'][index]} size={20}/></span>
+     <h3>{title}</h3><p>{description}</p>
+    </li>)}</ol>
+    <p className="distribution-note">{cmsText("DistributionReleasePage","756dde74f33b8d10","Every agreement sets its own windows. The plan always follows the contracts.")}</p>
+    <ReleaseBoard/>
+   </section>
+  </div>
+
+  <section className="distribution-chapter" id="release-ready" aria-labelledby="ready-title">
+   <Label>{cmsText("DistributionReleasePage","986e8b1f77152d76","RELEASE-READY")}</Label>
+   <MotionHeading as="h2" id="ready-title">{cmsText("DistributionReleasePage","6e043af635b585b4","Three kinds of ready. ")}<em>{cmsText("DistributionReleasePage","ba9c8d124011d49e","All three before release day.")}</em></MotionHeading>
+   <div className="distribution-readiness">{checklists.map(([title,items])=><div className="distribution-checklist" key={title}>
+    <h3>{title}</h3>
+    <ul role="list">{items.map(item=><li key={item}><SiteIcon name="check" size={16} aria-hidden="true"/><span>{item}</span></li>)}</ul>
+   </div>)}</div>
+   <p className="distribution-note">{cmsText("DistributionReleasePage","a0f8b7b0a3b8c5db","Use this checklist for your film. Kemsor works through the full list on each release.")}</p>
+  </section>
+
+  <div className="distribution-paper">
+   <section className="distribution-chapter distribution-roadmap" id="release-plan" aria-labelledby="plan-title">
+    <Label>{cmsText("DistributionReleasePage","3e01114e063801d2","HOW WE SUPPORT A RELEASE")}</Label>
+    <MotionHeading as="h2" id="plan-title">{cmsText("DistributionReleasePage","f456513e6dbb4623","Five steps ")}<em>{cmsText("DistributionReleasePage","bacc78bd8c14929a","to opening day.")}</em></MotionHeading>
+    <ProcessRoadmap steps={steps} icons={['target','guide','script','partnership','film']}/>
+   </section>
+  </div>
+
+  <section className="distribution-chapter distribution-spread" id="who-its-for" aria-labelledby="distribution-audience-title">
+   <figure className="distribution-image distribution-launch-image"><StudioImage mediaSlot="DistributionReleasePage-launch" sizes="auto, (max-width:760px) 92vw, 45vw" src="/assets/motion-films/theatre-facade-960.webp" alt="A cinema ready to welcome its audience" loading="lazy" width="960" height="540"/></figure>
+   <div>
+    <MotionHeading as="h2" id="distribution-audience-title">{cmsText("DistributionReleasePage","df400ade6d218be1","Who it’s for")}</MotionHeading>
+    <ul className="distribution-audience" role="list">{audiences.map(audience=><li key={audience}>{audience}</li>)}</ul>
+   </div>
+  </section>
+
+  <section data-managed-faq className="standard-faq-simple" id="questions" aria-labelledby="distribution-questions-title">
+   <FaqPanel heading={<><Label>{cmsText("DistributionReleasePage","131e0f180b77e4a4","QUESTIONS")}</Label><MotionHeading as="h2" id="distribution-questions-title">{cmsText("DistributionReleasePage","37724ebba7fe5308","Release questions, ")}<em>{cmsText("DistributionReleasePage","7a9d6e00242a5b0f","answered plainly.")}</em></MotionHeading></>}>
+    <div className="standard-faq-list">{questions.map(([question,answer])=><details key={question}><summary>{question}<span aria-hidden="true"><SiteIcon name="chevron" size={16}/></span></summary><p>{answer}</p></details>)}</div>
+   </FaqPanel>
+  </section>
+
+  <section className="distribution-chapter distribution-closing distribution-spread inner-closing" aria-labelledby="distribution-closing-title">
+   <div>
+    <Label>{cmsText("DistributionReleasePage","9f725296f0db828b","05 · RELEASE")}</Label>
+    <MotionHeading as="h2" id="distribution-closing-title">{cmsText("DistributionReleasePage","09b8248b54eeeaee","Ready for ")}<em>{cmsText("DistributionReleasePage","39f58cd4fccceb04","every screen.")}</em></MotionHeading>
+   </div>
+   <div>
+    <MotionCopy>{cmsText("DistributionReleasePage","ade65f0fe1d3dea3","Bring us your finished film or one still in post. We’ll plan the release and prepare the materials it needs.")}</MotionCopy>
+    <div className="release-actions"><CTA href="/contact/?category=creative#project-brief">{cmsText("DistributionReleasePage","c1c9a5b1a8faa91f","Plan my release")}</CTA><TextLink href="/release/festival-awards-strategy/">{cmsText("DistributionReleasePage","0adaa0d40371523e","Festival & Awards Strategy")}</TextLink></div>
+   </div>
+  </section>
+ </div></PageVisuals>;
+}

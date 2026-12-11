@@ -25,7 +25,7 @@ import {operationsRouter} from './operations-admin.js';
 import {deletePersonalRecord} from './retention.js';
 import {reportsRouter} from './reports.js';
 import {kpiRouter} from './kpi-admin.js';
-import {optimizeImage} from './image-optimizer.js';
+import {mediaImagePreview,optimizeImage} from './image-optimizer.js';
 import {categories,statuses,enquiryListScope} from './enquiry-options.js';
 import {partnershipEnquiryCategories,partnershipOnlyCategories} from '../../shared/partnership-enquiry.js';
 import {artistStudioEnquiryPath,artistStudioEnquirySubject,artistStudioShootGoals} from '../../shared/artist-studio-enquiry.js';
@@ -60,6 +60,7 @@ import {staffAccessRouter,staffRoles,permissionGuide} from './staff-access.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const bundledNewsPhotos = new Set(['kemsor-dehradun-opening-ceremony.jpg','kemsor-dehradun-opening-guests.jpg']);
+const mediaPreviewSizes = new Map([['gallery',720],['card',720],['article',1120],['banner',1600]]);
 export const types = { news:'News', media_partner:'Media partners', career:'Careers', team:'Leadership & team', home:'Homepage & promotions', page:'Page content', legal:'Legal centre', production:'Productions', press_asset:'Press resources' };
 export {categories,statuses} from './enquiry-options.js';
 const text = (value, max, label, required = false) => {
@@ -198,7 +199,8 @@ export function createApp(db, options={}) {
     const view=['all','unread','read','history'].includes(req.query.view)?req.query.view:'all';
     const feedUnread=res.locals.unreadCount;
     if(view==='history')res.locals.notifications=await filterAdminNotifications(db,req.user,await notifications(db,req.user,{includeMuted:true}));
-    res.render('notifications',{view,kind:['all','enquiry','application','draft','talent','setup'].includes(req.query.kind)?req.query.kind:'all',preferences:await notificationPreferences(db,req.user),feedUnread});
+    const kind=typeof req.query.kind==='string'&&Object.hasOwn(notificationCategories(req.user),req.query.kind)?req.query.kind:'all';
+    res.render('notifications',{view,kind,preferences:await notificationPreferences(db,req.user),feedUnread});
   });
   app.post('/admin/notifications/preferences',async(req,res)=>{
     const conn=await db.getConnection();try{await conn.beginTransaction();for(const category of Object.keys(notificationCategories(req.user)))await rows(conn,'INSERT INTO cms_notification_preferences(user_id,category,enabled) VALUES(?,?,?) ON DUPLICATE KEY UPDATE enabled=VALUES(enabled)',[req.user.id,category,req.body[`pref_${category}`]==='on'?1:0]);await conn.commit();}catch(error){await conn.rollback();throw error;}finally{conn.release();}
@@ -588,7 +590,16 @@ export function createApp(db, options={}) {
     const suffix=req.path.split('/').at(-1);const expected={'video.mp4':'video/mp4','document.pdf':'application/pdf','captions.vtt':'text/vtt'}[suffix];ensure(!expected||image.mime===expected,'Media not found.',404);
     if(image.mime==='application/pdf')res.set('Content-Disposition','attachment; filename="kemsor-resource.pdf"');
     const directory=bundledNewsPhotos.has(image.filename)?'public/news-assets':'storage/uploads';
-    res.set({'Content-Type':image.mime,'Cache-Control':talentPortrait?'private, no-store':'public, max-age=86400'});res.sendFile(path.join(root,directory,image.filename));
+    const filename=path.join(root,directory,image.filename);
+    res.set({'Content-Type':image.mime,'Cache-Control':talentPortrait?'private, no-store':'public, max-age=86400'});
+    const maxDimension=talentPortrait
+      ?(req.query.view==='avatar'?320:undefined)
+      :mediaPreviewSizes.get(req.query.view);
+    if(maxDimension&&!expected&&['image/jpeg','image/png','image/webp'].includes(image.mime)){
+      const preview=await mediaImagePreview(filename,maxDimension).catch(()=>null);
+      if(preview)return res.type('webp').send(preview);
+    }
+    res.sendFile(filename);
   });
   app.get('/admin/enquiries',manager,async(req,res)=>{
     const {section,state,where:scope,params:scopeParams}=enquiryListScope(req.query),workflow=workflowFilters(req.query,req.user.id,'enquiry');

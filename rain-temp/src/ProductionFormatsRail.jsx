@@ -70,7 +70,7 @@ export default function ProductionFormatsRail({formats,formatLabel,exploreLabel}
   <div className="production-formats-track">
    {[0,1,2].map(copy=><div className="production-formats-group" key={copy} ref={copy===1?group:undefined} data-copy={copy!==1?'true':undefined} aria-hidden={copy!==1?true:undefined}>
     {formats.map(([id,title,text,image])=><article className="production-format-slide" key={id} id={copy===1?id:undefined}>
-     <a href={pageHref(id)} tabIndex={-1} aria-hidden="true" className="production-format-photo"><StudioImage mediaSlot={`ProductionFormatsRail-${id}`} src={`/assets/stills/${image}-960.webp`} alt="" loading="lazy" width="960" height="540" draggable={false}/></a>
+     <a href={pageHref(id)} tabIndex={-1} aria-hidden="true" className="production-format-photo"><StudioImage mediaSlot={`ProductionFormatsRail-${id}`} src={`/assets/stills/${image}-960.webp`} alt="" loading="lazy" sizes="auto, (max-width: 600px) min(82vw, 360px), clamp(300px, 31vw, 420px)" width="960" height="540" draggable={false}/></a>
      <div className="production-format-copy"><span className="produce-label">{formatLabel}</span><h3>{title}</h3><p>{text}</p><CTA href={pageHref(id)} tabIndex={copy===1?undefined:-1}>{exploreLabel}{title}</CTA></div>
     </article>)}
    </div>)}

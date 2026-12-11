@@ -7,6 +7,7 @@ import {defaultHeroImages} from './default-hero-images';
 import {currentPageContentKey,getSiteModule} from './siteContent';
 import {isTextElement} from './TextMotion';
 import {removeTrailingTitlePeriods} from './hero-title';
+import {compactHeroImageMedia,mediaImageUrl} from '../../shared/media-images.js';
 import './managed-hero.css';
 
 function copyText(node) {
@@ -65,7 +66,16 @@ export function InnerPageBanner({headingId, className, media, video, breadcrumb,
   </section>;
 }
 
-export default function ManagedHero({children, heading, title, description, image, id, breadcrumb, usePageSettings=true}) {
+export function ResponsiveHeroImage({src,alt}) {
+  const desktopSrc=mediaImageUrl(src,'banner');
+  if(desktopSrc===src)return <StudioImage src={src} alt={alt} fetchPriority="high" sizes="100vw"/>;
+  return <picture className="inner-page-hero-picture">
+    <source media={compactHeroImageMedia} srcSet={mediaImageUrl(src,'article')}/>
+    <img src={desktopSrc} alt={alt} fetchPriority="high" decoding="async"/>
+  </picture>;
+}
+
+export default function ManagedHero({children, heading, title, description, image, id, breadcrumb, usePageSettings=true, responsiveCmsImage=false}) {
   const fallbackId=useId();
   const source=children?Children.only(children):null;
   const authored=source?authoredBanner(source):{};
@@ -77,7 +87,9 @@ export default function ManagedHero({children, heading, title, description, imag
   const headingId=id||authoredHeading?.props?.id||fallbackId;
   const backdrop=image||authored.image||defaultHeroImages[pageKey];
   const media=settings.image
-    ?<img src={resolveAsset(settings.image)} alt={settings.imageAlt||''} fetchPriority="high"/>
+    ?responsiveCmsImage
+      ?<ResponsiveHeroImage src={settings.image} alt={settings.imageAlt||''}/>
+      :<img src={resolveAsset(settings.image)} alt={settings.imageAlt||''} fetchPriority="high"/>
     :typeof backdrop==='string'
       ?<StudioImage src={backdrop} alt="" fetchPriority="high" sizes="100vw"/>
       :isValidElement(backdrop)?cloneElement(backdrop,{sizes:'100vw',fetchPriority:'high'}):null;

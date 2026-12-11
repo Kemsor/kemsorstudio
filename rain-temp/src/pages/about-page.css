@@ -90,9 +90,27 @@ html body #top.creative-site #main.inner-page .studio-introduction #about-who-ti
   min-height: 126px;
   padding: 18px clamp(16px, 2.2vw, 30px);
   border: 0;
-  background: linear-gradient(90deg, #15110dde 0%, #15110dae 53%, #15110d1a 100%), var(--studio-step-image) center 42% / cover no-repeat;
+  isolation: isolate;
+  background: #211812;
 }
-.studio-editorial-pair .studio-method-steps li::before { content: none; }
+.studio-method-image,
+.studio-editorial-pair .studio-method-steps li::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.studio-method-image {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 42%;
+}
+.studio-editorial-pair .studio-method-steps li::before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(90deg, #15110dde 0%, #15110dae 53%, #15110d1a 100%);
+}
 html body #top.creative-site #main#main.inner-page .studio-editorial-pair .studio-method-steps :is(h3, p) {
   color: #fff !important;
   -webkit-text-fill-color: currentColor !important;

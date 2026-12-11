@@ -1,51 +1,39 @@
-.distribution-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:6%;align-items:center;padding-block:55px}
-.distribution-hero h1 em{display:block;font-style:italic;font-weight:400;margin-top:10px}
-.distribution-hero p:not(.release-label){line-height:1.8;max-width:680px}
-.distribution-board{margin:0;min-width:0}.distribution-board-scroll{overflow:auto;padding:22px;border:1px solid #28282829;scrollbar-width:thin}
-.distribution-board-grid{display:grid;grid-template-columns:110px repeat(4,minmax(45px,1fr));grid-template-rows:32px repeat(5,47px);min-width:330px}
-.distribution-board-key,.distribution-quarter{font-size:10px;letter-spacing:.06em;border-bottom:1px solid #28282829;color:#575757}.distribution-quarter{text-align:center}
-.distribution-lane{grid-column:1;align-self:center;font-size:12px}.distribution-plan-track{position:relative;border-bottom:1px solid #28282815;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#28282815 calc(25% - 1px),#28282815 25%)}
-.distribution-plan-track i{position:absolute;top:15px;height:14px;border:1px solid #8e8e8e;border-left:3px solid #686868}
-.distribution-board figcaption{font-size:11px;line-height:1.7;color:#5f5f5f;margin-top:12px}
-.distribution-board-scroll:focus-visible{outline:2px solid #686868;outline-offset:4px}
-.distribution-windows{counter-reset:window;list-style:none;padding:0;margin:35px 0 0}.distribution-windows li{counter-increment:window;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;padding:24px 0;border-top:1px solid #28282829;align-items:baseline}.distribution-windows li:before{content:'0' counter(window);font-size:11px;color:#686868}.distribution-windows p{margin:0;line-height:1.8}
-.distribution-checklists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:35px;margin-top:35px}.distribution-checklists fieldset{min-width:0;padding:0;border:0}.distribution-checklists legend{font:500 20px/1.4 Manrope,sans-serif;padding:0 0 20px}
-.distribution-steps p{line-height:1.8;margin-bottom:0}.distribution-steps h3{overflow-wrap:anywhere}
-@media(max-width:1000px){.distribution-hero{grid-template-columns:1fr;gap:35px}.distribution-board{max-width:700px;width:100%}.distribution-checklists{gap:20px}}
-@media(max-width:700px){.distribution-hero{padding-block:35px}.distribution-hero .release-actions{align-items:flex-start;flex-direction:column}.distribution-board-scroll{padding:14px}.distribution-windows li{grid-template-columns:minmax(0,1fr);gap:12px}.distribution-windows p{grid-column:1}.distribution-checklists{grid-template-columns:1fr;gap:28px}.distribution-steps{grid-template-columns:1fr}.distribution-checklists legend{padding-bottom:15px}.distribution-board-grid{min-width:310px}}
-
-.distribution-windows h3{min-width:0;word-break:normal;overflow-wrap:normal}
-
-html body #top.creative-site #main.inner-page .release-page #release-windows{
- --release-windows-background:#f2e8d7;
- background:var(--release-windows-background)!important;
- box-shadow:0 0 0 100vmax var(--release-windows-background)!important;
- clip-path:inset(0 -100vmax);
+/* The release calendar is one continuous table, with a lane for each window. */
+.distribution-board {min-width:0;margin:36px 0 0}
+.distribution-board table {
+ width:100%;
+ table-layout:fixed;
+ border-collapse:collapse;
+ color:#372d24;
 }
-
-#release-plan .principle-timeline {
- --principle-gap: clamp(18px, 3vw, 34px);
- --principle-marker-top: 12px;
- align-self: stretch;
- align-content: space-between;
+.distribution-board :is(th,td) {border-bottom:1px solid var(--distribution-rule);padding:10px 6px}
+.distribution-board thead th {
+ border-top:1px solid var(--distribution-rule);
+ color:#63482e;
+ font-size:12px;
+ letter-spacing:.04em;
+ text-align:center;
 }
-
-#release-plan .principle-timeline-step {
- display: flex;
- flex-direction: column;
+.distribution-board th:first-child {width:30%;padding-inline-start:0;text-align:left}
+.distribution-board tbody th {font-size:clamp(11px,1.4vw,14px);line-height:1.35;overflow-wrap:anywhere}
+.distribution-board td {height:40px;border-left:1px solid var(--distribution-rule);position:relative}
+.distribution-board td:last-child {border-right:1px solid var(--distribution-rule)}
+.distribution-chart-reading {
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
 }
-
-html body #top.creative-site #main#main.inner-page #release-plan .principle-timeline-card {
- padding: 0;
- border: 0;
- border-radius: 0;
- background: transparent !important;
+.distribution-board :is(.distribution-chart-window,.distribution-chart-marketing)::before {
+ content:"";
+ position:absolute;
+ inset:calc(50% - 5px) 5px;
+ border-radius:2px;
+ background:#926437;
 }
-
-#release-plan .principle-timeline {
- grid-template-rows: repeat(4, minmax(auto, 1fr)) auto;
-}
-
-#release-plan .principle-timeline-card p {
- margin: 0;
+.distribution-board .distribution-chart-marketing::before {inset-inline:-1px;background:#c6a574;border-radius:0}
+.distribution-board .distribution-chart-marketing:nth-child(2)::before {inset-inline-start:5px;border-radius:2px 0 0 2px}
+.distribution-board .distribution-chart-marketing:last-child::before {inset-inline-end:5px;border-radius:0 2px 2px 0}
+.distribution-board figcaption {margin-top:12px;font-size:13px;color:#634d36}
+@media(max-width:480px){
+ .distribution-board th:first-child {width:37%}
+ .distribution-board thead th {font-size:10px}
+ .distribution-board :is(th,td) {padding-block:8px}
 }

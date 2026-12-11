@@ -7,10 +7,18 @@ import { rows,json } from './db.js';
 import { renderSeoHead } from './seo-html.js';
 import { pageSeo,defaultSiteUrl,schemaJson } from '../../rain-temp/src/seo.js';
 import { showreelCategory } from '../../shared/gallery-categories.js';
+import { compactHeroImageMedia,mediaImageUrl } from '../../shared/media-images.js';
 import { sitePages } from '../../rain-temp/src/sitePages.js';
 
 export const websiteDirectory=fileURLToPath(new URL('../../rain-temp/dist/',import.meta.url));
 const metadataPages=new Map(sitePages.map(page=>[page.href,page.key]));
+const defaultHeroPreload=/<link\b[^>]*\bdata-(?:page|contact)-hero-preload="default"[^>]*>/i;
+
+function heroPreload(image,page) {
+  const link=(url,media='')=>`<link rel="preload" as="image" href="${url}" fetchpriority="high"${media? ` media="${media}"`:''}>`;
+  if(page!=='talent-hunt')return link(image);
+  return link(mediaImageUrl(image,'article'),compactHeroImageMedia)+'\n'+link(mediaImageUrl(image,'banner'),`not all and ${compactHeroImageMedia}`);
+}
 
 // Hosting the built website beside the API keeps cookies, uploads and CSRF on one origin.
 export function website(directory=websiteDirectory,db) {
@@ -52,13 +60,16 @@ export function website(directory=websiteDirectory,db) {
           const metadata=published[metadataKey];
           const hero=published[heroKey];
           const heroImage=hero?.image;
-          if(metadata?.title||metadata?.description||heroImage){
+          const talentProfile=page==='talent-hunt'&&Boolean(new URLSearchParams(query).get('id'));
+          if(metadata?.title||metadata?.description||heroImage||talentProfile){
             let html=await readFile(filename,'utf8');
             if(heroImage){
               const preload=/^\/media\/\d+$/.test(heroImage)
-                ? `<link rel="preload" as="image" href="${heroImage}" fetchpriority="high">\n<script type="application/json" id="initial-page-hero">${schemaJson({[heroKey]:{image:heroImage,imageAlt:hero.imageAlt}})}</script>`
+                ? `${talentProfile?'':heroPreload(heroImage,page)}\n<script type="application/json" id="initial-page-hero">${schemaJson({[heroKey]:{image:heroImage,imageAlt:hero.imageAlt}})}</script>`
                 : '';
-              html=html.replace(/<link\b[^>]*\bdata-(?:page|contact)-hero-preload="default"[^>]*>/i,preload);
+              html=html.replace(defaultHeroPreload,preload);
+            }else if(talentProfile){
+              html=html.replace(defaultHeroPreload,'');
             }
             if(metadata?.title||metadata?.description){
               const canonical=html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["']/i)?.[1];

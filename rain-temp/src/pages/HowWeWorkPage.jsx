@@ -92,7 +92,7 @@ export default function HowWeWorkPage() {
           className="engagement-ground-image"
           src={`/assets/supplied/collection/${engagementImages[index]}-960.webp`}
           srcSet={[640, 960, 1600].map(width => `/assets/supplied/collection/${engagementImages[index]}-${width}.webp ${width}w`).join(', ')}
-          sizes="(max-width: 800px) 100vw, (max-width: 1440px) 30vw, 420px"
+          sizes="auto, (max-width: 800px) 90vw, (max-width: 1440px) 30vw, 420px"
           alt="" aria-hidden="true" loading="lazy" decoding="async"
         />
         <div className="engagement-ground-content">

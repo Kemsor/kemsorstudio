@@ -8,13 +8,13 @@ import StudioImage from '../StudioImage';
 import {cmsDocument,getSiteModule} from '../siteContent';
 import {removeTrailingTitlePeriods} from '../hero-title';
 import defaults from '../../../shared/leadership-content.json';
+import {mediaImageUrl} from '../../../shared/media-images.js';
 import './leadership-page.css';
 import './leadership-refinement.css';
 const content=cmsDocument('leadership',defaults);
 export default function LeadershipPage(){
  const {entries}=useCms();
  const board=entries.filter(entry=>entry.type==='team'&&entry.metadata?.board_member===true);
- const suppliedPortrait=content.portrait===defaults.portrait;
  const {title}=getSiteModule('hero:leadership',{});
  const heading=removeTrailingTitlePeriods(typeof title==='string'&&title ? title : content.pageTitle);
  return <div className="leadership-page">
@@ -25,7 +25,9 @@ export default function LeadershipPage(){
   <SectionSubmenu section="studio" page="leadership"/>
   <div className="leadership-width">
    <section className="leadership-profile" aria-labelledby="founder-name">
-    <figure className="leadership-portrait"><StudioImage mediaSlot="LeadershipPortrait" src={content.portrait} srcSet={suppliedPortrait?[480,768,1023].map(width=>`/assets/leadership/dev-raturi-${width}.webp ${width}w`).join(', '):undefined} sizes="(max-width:760px) 90vw, 43vw" alt={content.portraitAlt} width="1023" height="1537" fetchPriority="high" decoding="async"/><figcaption><span>MR. {content.name.toUpperCase()}</span><span>{content.role}</span></figcaption></figure>
+    <figure className="leadership-portrait"><StudioImage mediaSlot="LeadershipPortrait" src={content.portrait}
+     sizes="(max-width: 760px) min(354px, calc(100vw - 66px)), (max-width: 1000px) calc(39.1vw - 39px), 394px"
+     alt={content.portraitAlt} width="1023" height="1537" fetchPriority="high" decoding="async"/><figcaption><span>MR. {content.name.toUpperCase()}</span><span>{content.role}</span></figcaption></figure>
     <div className="leadership-biography"><p className="leadership-kicker leadership-role"><span/>{content.role}</p><h2 id="founder-name">{content.name}</h2><p className="leadership-tagline">{content.tagline}</p><div className="leadership-biography-copy">{content.paragraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}</div><a className="leadership-text-link" href="#screen-work">Selected screen work <ArrowRight size={17} aria-hidden="true"/></a></div>
    </section>
   </div>
@@ -39,7 +41,7 @@ export default function LeadershipPage(){
    <h2 id="leadership-board-heading">Board of Directors</h2>
    <div className="leadership-board-grid">
     {board.map(member=><article className="leadership-board-profile" id={`board-${member.slug}`} key={member.id}>
-     {member.image_url&&<figure className="leadership-board-portrait"><StudioImage src={member.image_url} alt={member.image_alt||member.title} loading="lazy" decoding="async" width="640" height="800"/></figure>}
+     {member.image_url&&<figure className="leadership-board-portrait"><StudioImage src={mediaImageUrl(member.image_url,'article')} alt={member.image_alt||member.title} loading="lazy" decoding="async" width="640" height="800"/></figure>}
      <div>
       {member.metadata?.role&&<p className="leadership-kicker leadership-role"><span/>{member.metadata.role}</p>}
       <h3>{member.title}</h3>

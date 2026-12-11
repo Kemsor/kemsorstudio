@@ -1,4 +1,5 @@
 import {queueCastingMail} from './casting-mail.js';
+import {notifyMember} from './member-notifications.js';
 import {Router} from 'express';
 import {rows,json,audit} from './db.js';
 import {canEdit,rateLimited} from './security.js';
@@ -58,6 +59,10 @@ function guestContact(body,today){
 const applicantEmail='COALESCE(t.email,a.guest_email)';
 const applicantName="COALESCE(t.name,JSON_UNQUOTE(JSON_EXTRACT(a.profile_snapshot,'$.name')))";
 const adminApplications='/admin/casting-applications';
+const castingAlertTitles={submitted:'Casting application received',reviewing:'Casting application under review',shortlisted:'Casting application shortlisted',rejected:'Casting application declined'};
+const notifyCastingApplicant=(connection,application,status)=>notifyMember(connection,application.account_id,
+ castingAlertTitles[status],[application.call_title,application.role_name].filter(Boolean).join(' · '),
+ `/profile/?application=${application.id}#applications`,{castingApplicationId:application.id});
 const recordableCalls="status IN ('published','archived') AND published_at IS NOT NULL";
 const applicationTerms='SELECT enabled,terms_version,terms FROM casting_application_settings WHERE id=1';
 
@@ -74,6 +79,7 @@ async function saveApplication(connection,{call,role,accountId=null,guestEmail=n
   [call?.id??null,accountId,guestEmail,role?castingRoleKey(role.name):'',call?.title??'',role?.name??'',role?.eligibility||'',JSON.stringify(snapshot),message,JSON.stringify(links),terms.terms_version,terms.terms,'']);
  const id=result.insertId;
  await rows(connection,"INSERT INTO casting_application_events(application_id,status,note,user_id) VALUES(?,'submitted',?,?)",[id,staffId?'Recorded by staff.':'',staffId]);
+ await notifyCastingApplicant(connection,{id,account_id:accountId,call_title:call?.title,role_name:role?.name},'submitted');
  return id;
 }
 export function castingApplicationsRouter(db){
@@ -88,6 +94,10 @@ export function castingApplicationsRouter(db){
  });
  router.get('/api/casting-applications',artist,async(req,res)=>{
   const page=Math.max(1,Math.min(10000,Number.parseInt(req.query.page,10)||1));
+  if(typeof req.query.id==='string'&&/^[1-9]\d{0,9}$/.test(req.query.id)){
+   const applications=await rows(db,'SELECT id,call_id,call_title,role_name,status,created_at,updated_at FROM casting_applications WHERE account_id=? AND id=?',[req.castingApplicant.id,req.query.id]);
+   return res.set('Cache-Control','no-store').json({applications,page:1,hasMore:false});
+  }
   const applications=await rows(db,'SELECT id,call_id,call_title,role_name,status,created_at,updated_at FROM casting_applications WHERE account_id=? ORDER BY id DESC LIMIT 31 OFFSET ?',[req.castingApplicant.id,(page-1)*30]);
   res.set('Cache-Control','no-store').json({applications:applications.slice(0,30),page,hasMore:applications.length>30});
  });
@@ -188,7 +198,12 @@ export function castingApplicationsRouter(db){
  router.post('/admin/casting-applications/:id',staff,async(req,res)=>{
   ensure(applicationStates.includes(req.body.status),'Choose a valid application status.');const note=text(req.body.note||'',4000,'Reviewer note');const connection=await db.getConnection();
   try{await connection.beginTransaction();const application=(await rows(connection,`SELECT a.*,${applicantEmail} AS email,${applicantName} AS name FROM casting_applications a LEFT JOIN talent_accounts t ON t.id=a.account_id WHERE a.id=? FOR UPDATE`,[req.params.id]))[0];ensure(application,'Application not found.',404);ensure(application.status===req.body.expected_status,'Another reviewer updated this application. Reload before saving.',409);
-   await rows(connection,'UPDATE casting_applications SET status=?,reviewer_note=?,updated_by=? WHERE id=?',[req.body.status,note,req.user.id,req.params.id]);const event=await rows(connection,'INSERT INTO casting_application_events(application_id,status,note,user_id) VALUES(?,?,?,?)',[req.params.id,req.body.status,note,req.user.id]);if(application.call_id!==null&&application.status!==req.body.status&&['shortlisted','rejected'].includes(req.body.status))await queueCastingMail(connection,application,application,req.body.status,event.insertId);await audit(connection,req.user,'review','casting_application',req.params.id);await connection.commit();
+   await rows(connection,'UPDATE casting_applications SET status=?,reviewer_note=?,updated_by=? WHERE id=?',[req.body.status,note,req.user.id,req.params.id]);const event=await rows(connection,'INSERT INTO casting_application_events(application_id,status,note,user_id) VALUES(?,?,?,?)',[req.params.id,req.body.status,note,req.user.id]);
+   if(application.status!==req.body.status){
+    await notifyCastingApplicant(connection,application,req.body.status);
+    if(application.call_id!==null&&['shortlisted','rejected'].includes(req.body.status))await queueCastingMail(connection,application,application,req.body.status,event.insertId);
+   }
+   await audit(connection,req.user,'review','casting_application',req.params.id);await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}res.redirect(303,`/admin/casting-applications/${req.params.id}?saved=1`);
  });
  router.post('/admin/casting-applications/:id/delete',administrator,async(req,res)=>{

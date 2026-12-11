@@ -44,22 +44,22 @@ const extraPhotos = [
   ['ridge-road', 'A winding road through forested hills'],
   ['temple-bells', 'Bronze bells hanging from chains at a temple'],
   ['lakeside-boats', 'Colourful boats moored on a mountain lake'],
-  ['green-terraces', 'Bright green terraces on the side of a wooded valley'],
+  ['green-terraces', 'Bright green terraces on the side of a wooded valley', 640],
   ['snow-temple', 'A temple gateway and stone tower surrounded by snow'],
-  ['river-valley-town', 'A turquoise river flowing through a town between steep slopes'],
+  ['river-valley-town', 'A turquoise river flowing through a town between steep slopes', 640],
   ['valley-camp', 'Colourful tents below a forested mountain slope'],
   ['alpine-meadow', 'An open hillside meadow below cloud-covered mountains'],
   ['mountain-pilgrimage', 'Visitors gathered outside a stone temple beneath rocky peaks'],
   ['evening-terraces', 'Terraced fields beneath wooded ridges at dusk'],
-  ['river-rafts', 'Rafts on a river below a temple and wooded hills'],
+  ['river-rafts', 'Rafts on a river below a temple and wooded hills', 640],
   ['hillside-village', 'Colourful buildings clustered on a hillside'],
   ['snowy-valley', 'A snow-covered valley beneath a cloudy sky'],
-  ['rugged-valley', 'A settlement on a rocky ridge above a wide riverbed'],
+  ['rugged-valley', 'A settlement on a rocky ridge above a wide riverbed', 640],
   ['clouded-mountains', 'Clouds hanging low over a hillside village and mountain ridges'],
-].map(([name, alt]) => ({
+].map(([name, alt, compactWidth]) => ({
   name,
   alt,
-  thumbnail: `${photoPath}${name}.webp`,
+  thumbnail: `${photoPath}${name}${compactWidth ? '-' + compactWidth : ''}.webp`,
   src: `${photoPath}${name}-detail.webp`,
 }));
 
@@ -107,7 +107,7 @@ function LocationPhoto({name, sizes, children}) {
   const photoClass = `uttarakhand-photo uttarakhand-photo--${name}`;
   const image = <StudioImage
     src={`${photoPath}${name}-1120.webp`}
-    srcSet={`${photoPath}${name}-640.webp 640w, ${photoPath}${name}-1120.webp 1120w`}
+    srcSet={[640, 800, 1120].map(width => `${photoPath}${name}-${width}.webp ${width}w`).join(', ')}
     sizes={sizes}
     alt={alt}
   />;

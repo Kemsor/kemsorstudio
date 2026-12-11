@@ -63,7 +63,7 @@ if(dropdown){
  const list=dropdown.querySelector('.notification-items');
  const error=dropdown.querySelector('.notification-dropdown-error');
  let pending=false,items=null,actionPending=false;
- const iconNames={enquiry:'enquiries',draft:'page',talent:'team',application:'career',setup:'settings'};
+ const iconNames={enquiry:'enquiries',draft:'page',talent:'team',application:'career',casting:'career',talent_enquiry:'enquiries',script_submission:'page',setup:'settings'};
  function render(){
   if(!items)return;
   const shown=items.slice(0,4);

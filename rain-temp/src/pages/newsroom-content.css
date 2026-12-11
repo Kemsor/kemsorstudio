@@ -203,6 +203,7 @@ html .creative-site #main.inner-page .newsroom-information .news-alert-error {co
 /* Article pages */
 .news-story-photo {margin:24px 0 0}
 .news-story-photo img {display:block;width:100%;height:auto}
+.news-article-picture {position:absolute;inset:0}
 .news-article-image[data-story="kemsor-studios-opens-in-dehradun"] {filter:brightness(1.045) saturate(1.035);object-position:44% 43%}
 
 .news-article-page{width:min(1080px,calc(100% - 48px));margin-inline:auto;padding-block:clamp(32px,5vw,64px) clamp(56px,8vw,104px);color:#282828}

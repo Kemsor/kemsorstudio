@@ -12,8 +12,9 @@ export function useSmoothScroll(disabled) {
     let cleanup;
     const connect = () => {
       const root = document.scrollingElement;
-      // Use native wheel scrolling when the document has less than a screen to travel.
-      if (!pointer.matches || !root || root.scrollHeight - root.clientHeight < root.clientHeight) {
+      // Leave a small gap between entry and exit so layout changes cannot toggle inertia at the cutoff.
+      const requiredRange = root ? root.clientHeight * (cleanup ? 0.9 : 1) : 0;
+      if (!pointer.matches || !root || root.scrollHeight - root.clientHeight < requiredRange) {
         cleanup?.();
         cleanup = undefined;
         return;

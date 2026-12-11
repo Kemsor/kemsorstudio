@@ -21,7 +21,7 @@ for(const {key,href,indexable} of sitePages) {
  const canonical = tags(html,'link').filter(tag=>tag.rel==='canonical');
  assert.equal(canonical.length,1,`${href}: canonical count`);
  assert.equal(canonical[0].href,expected.canonical);
- if(['about','services','shoot-in-uttarakhand','productions','contact','careers','career-application','script-to-production'].includes(key)){
+ if(['about','services','shoot-in-uttarakhand','productions','contact','careers','career-application','script-to-production','develop','story-script','packaging-talent','budgeting-scheduling','how-we-work','partner-with-us','artist-digital-media-studio','produce','line-production','casting','locations-logistics','crew-equipment','set-production-design','shooting-on-location','finance','finance-structuring','co-production','international-co-productions','what-we-make','documentaries','feature-films','series-ott','short-films','post-production','release','distribution-release','festival-awards','legal','privacy-policy','sitemap','talent-hunt'].includes(key)){
   const preloads=tags(html,'link').filter(tag=>tag['data-page-hero-preload']==='default');
   assert.equal(preloads.length,1,`${href}: hero preload count`);
   const [preload]=preloads;

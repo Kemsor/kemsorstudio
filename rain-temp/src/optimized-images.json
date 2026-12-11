@@ -1,4 +1,10 @@
 {
+  "/assets/supplied/editorial/cinema-camera-with-monitor.webp": {
+    "src": "/assets/profile/camera-800.webp",
+    "srcSet": "/assets/profile/camera-640.webp 640w, /assets/profile/camera-800.webp 800w, /assets/profile/camera-1280.webp 1280w",
+    "width": 1280,
+    "height": 720
+  },
   "/assets/chair/turn-back.webp": {
     "src": "/assets/optimized/0f362a5e2edfb534-800.webp",
     "srcSet": "/assets/optimized/0f362a5e2edfb534-480.webp 480w, /assets/optimized/0f362a5e2edfb534-800.webp 800w, /assets/optimized/0f362a5e2edfb534-1280.webp 1280w, /assets/optimized/0f362a5e2edfb534-1600.webp 1600w",
@@ -30,14 +36,14 @@
     "height": 408
   },
   "/assets/designer-services/crew.webp": {
-    "src": "/assets/optimized/fc18d9384ba9822c-800.webp",
-    "srcSet": "/assets/optimized/fc18d9384ba9822c-480.webp 480w, /assets/optimized/fc18d9384ba9822c-800.webp 800w, /assets/optimized/fc18d9384ba9822c-960.webp 960w",
+    "src": "/assets/homepage/services-crew-640.webp",
+    "srcSet": "/assets/homepage/services-crew-480.webp 480w, /assets/homepage/services-crew-640.webp 640w, /assets/homepage/services-crew-720.webp 720w, /assets/homepage/services-crew-960.webp 960w",
     "width": 960,
-    "height": 1440
+    "height": 1200
   },
   "/assets/designer-services/services-background.webp": {
-    "src": "/assets/optimized/757ee9189b118234-736.webp",
-    "srcSet": "/assets/optimized/757ee9189b118234-480.webp 480w, /assets/optimized/757ee9189b118234-736.webp 736w",
+    "src": "/assets/homepage/services-background-736.webp",
+    "srcSet": "/assets/optimized/757ee9189b118234-480.webp 480w, /assets/homepage/services-background-736.webp 736w",
     "width": 736,
     "height": 451
   },
@@ -96,8 +102,8 @@
     "height": 900
   },
   "/assets/hero-films/martial-arts.jpg": {
-    "src": "/assets/optimized/ad34336f679a645a-800.webp",
-    "srcSet": "/assets/optimized/ad34336f679a645a-480.webp 480w, /assets/optimized/ad34336f679a645a-800.webp 800w, /assets/optimized/ad34336f679a645a-1280.webp 1280w",
+    "src": "/assets/careers/martial-arts-800.webp",
+    "srcSet": "/assets/careers/martial-arts-480.webp 480w, /assets/careers/martial-arts-800.webp 800w, /assets/careers/martial-arts-1120.webp 1120w, /assets/careers/martial-arts-1280.webp 1280w",
     "width": 1280,
     "height": 720
   },
@@ -384,8 +390,8 @@
     "height": 1480
   },
   "/assets/leadership/dev-raturi-1023.webp": {
-    "src": "/assets/optimized/c7e1196d22432a07-800.webp",
-    "srcSet": "/assets/optimized/c7e1196d22432a07-480.webp 480w, /assets/optimized/c7e1196d22432a07-800.webp 800w, /assets/optimized/c7e1196d22432a07-1023.webp 1023w",
+    "src": "/assets/leadership/founder-portrait-720.webp",
+    "srcSet": "/assets/leadership/founder-portrait-416.webp 416w, /assets/leadership/founder-portrait-720.webp 720w, /assets/leadership/founder-portrait-840.webp 840w, /assets/leadership/founder-portrait-1023.webp 1023w",
     "width": 1023,
     "height": 1537
   },
@@ -433,25 +439,25 @@
   },
   "/assets/services/casting-1600.webp": {
     "src": "/assets/optimized/107b1a3e43cfa81e-800.webp",
-    "srcSet": "/assets/optimized/107b1a3e43cfa81e-480.webp 480w, /assets/optimized/107b1a3e43cfa81e-800.webp 800w, /assets/optimized/107b1a3e43cfa81e-1280.webp 1280w, /assets/optimized/107b1a3e43cfa81e-1600.webp 1600w",
+    "srcSet": "/assets/optimized/107b1a3e43cfa81e-480.webp 480w, /assets/capabilities/casting-640.webp 640w, /assets/optimized/107b1a3e43cfa81e-800.webp 800w, /assets/optimized/107b1a3e43cfa81e-1280.webp 1280w, /assets/optimized/107b1a3e43cfa81e-1600.webp 1600w",
     "width": 1600,
     "height": 900
   },
   "/assets/services/casting-640.webp": {
     "src": "/assets/optimized/107b1a3e43cfa81e-800.webp",
-    "srcSet": "/assets/optimized/107b1a3e43cfa81e-480.webp 480w, /assets/optimized/107b1a3e43cfa81e-800.webp 800w, /assets/optimized/107b1a3e43cfa81e-1280.webp 1280w, /assets/optimized/107b1a3e43cfa81e-1600.webp 1600w",
+    "srcSet": "/assets/optimized/107b1a3e43cfa81e-480.webp 480w, /assets/capabilities/casting-640.webp 640w, /assets/optimized/107b1a3e43cfa81e-800.webp 800w, /assets/optimized/107b1a3e43cfa81e-1280.webp 1280w, /assets/optimized/107b1a3e43cfa81e-1600.webp 1600w",
     "width": 1600,
     "height": 900
   },
   "/assets/services/casting-960.webp": {
     "src": "/assets/optimized/107b1a3e43cfa81e-800.webp",
-    "srcSet": "/assets/optimized/107b1a3e43cfa81e-480.webp 480w, /assets/optimized/107b1a3e43cfa81e-800.webp 800w, /assets/optimized/107b1a3e43cfa81e-1280.webp 1280w, /assets/optimized/107b1a3e43cfa81e-1600.webp 1600w",
+    "srcSet": "/assets/optimized/107b1a3e43cfa81e-480.webp 480w, /assets/capabilities/casting-640.webp 640w, /assets/optimized/107b1a3e43cfa81e-800.webp 800w, /assets/optimized/107b1a3e43cfa81e-1280.webp 1280w, /assets/optimized/107b1a3e43cfa81e-1600.webp 1600w",
     "width": 1600,
     "height": 900
   },
   "/assets/services/casting.webp": {
     "src": "/assets/optimized/107b1a3e43cfa81e-800.webp",
-    "srcSet": "/assets/optimized/107b1a3e43cfa81e-480.webp 480w, /assets/optimized/107b1a3e43cfa81e-800.webp 800w, /assets/optimized/107b1a3e43cfa81e-1280.webp 1280w, /assets/optimized/107b1a3e43cfa81e-1600.webp 1600w",
+    "srcSet": "/assets/optimized/107b1a3e43cfa81e-480.webp 480w, /assets/capabilities/casting-640.webp 640w, /assets/optimized/107b1a3e43cfa81e-800.webp 800w, /assets/optimized/107b1a3e43cfa81e-1280.webp 1280w, /assets/optimized/107b1a3e43cfa81e-1600.webp 1600w",
     "width": 1600,
     "height": 900
   },
@@ -505,37 +511,37 @@
   },
   "/assets/services/financing.webp": {
     "src": "/assets/optimized/61f8a609d5714ca5-800.webp",
-    "srcSet": "/assets/optimized/61f8a609d5714ca5-480.webp 480w, /assets/optimized/61f8a609d5714ca5-800.webp 800w, /assets/optimized/61f8a609d5714ca5-1280.webp 1280w, /assets/optimized/61f8a609d5714ca5-1600.webp 1600w",
+    "srcSet": "/assets/optimized/61f8a609d5714ca5-480.webp 480w, /assets/capabilities/financing-640.webp 640w, /assets/optimized/61f8a609d5714ca5-800.webp 800w, /assets/optimized/61f8a609d5714ca5-1280.webp 1280w, /assets/optimized/61f8a609d5714ca5-1600.webp 1600w",
     "width": 1600,
     "height": 900
   },
   "/assets/services/planning-1600.webp": {
-    "src": "/assets/optimized/339fa08045f8f4b9-800.webp",
-    "srcSet": "/assets/optimized/339fa08045f8f4b9-480.webp 480w, /assets/optimized/339fa08045f8f4b9-800.webp 800w, /assets/optimized/339fa08045f8f4b9-1280.webp 1280w, /assets/optimized/339fa08045f8f4b9-1600.webp 1600w",
+    "src": "/assets/budgeting-scheduling/planning-800.webp",
+    "srcSet": "/assets/budgeting-scheduling/planning-480.webp 480w, /assets/budgeting-scheduling/planning-800.webp 800w, /assets/budgeting-scheduling/planning-1120.webp 1120w, /assets/budgeting-scheduling/planning-1440.webp 1440w, /assets/budgeting-scheduling/planning-1600.webp 1600w",
     "width": 1600,
-    "height": 900
+    "height": 901
   },
   "/assets/services/planning-640.webp": {
-    "src": "/assets/optimized/339fa08045f8f4b9-800.webp",
-    "srcSet": "/assets/optimized/339fa08045f8f4b9-480.webp 480w, /assets/optimized/339fa08045f8f4b9-800.webp 800w, /assets/optimized/339fa08045f8f4b9-1280.webp 1280w, /assets/optimized/339fa08045f8f4b9-1600.webp 1600w",
+    "src": "/assets/budgeting-scheduling/planning-800.webp",
+    "srcSet": "/assets/budgeting-scheduling/planning-480.webp 480w, /assets/budgeting-scheduling/planning-800.webp 800w, /assets/budgeting-scheduling/planning-1120.webp 1120w, /assets/budgeting-scheduling/planning-1440.webp 1440w, /assets/budgeting-scheduling/planning-1600.webp 1600w",
     "width": 1600,
-    "height": 900
+    "height": 901
   },
   "/assets/services/planning-960.webp": {
-    "src": "/assets/optimized/339fa08045f8f4b9-800.webp",
-    "srcSet": "/assets/optimized/339fa08045f8f4b9-480.webp 480w, /assets/optimized/339fa08045f8f4b9-800.webp 800w, /assets/optimized/339fa08045f8f4b9-1280.webp 1280w, /assets/optimized/339fa08045f8f4b9-1600.webp 1600w",
+    "src": "/assets/budgeting-scheduling/planning-800.webp",
+    "srcSet": "/assets/budgeting-scheduling/planning-480.webp 480w, /assets/budgeting-scheduling/planning-800.webp 800w, /assets/budgeting-scheduling/planning-1120.webp 1120w, /assets/budgeting-scheduling/planning-1440.webp 1440w, /assets/budgeting-scheduling/planning-1600.webp 1600w",
     "width": 1600,
-    "height": 900
+    "height": 901
   },
   "/assets/services/planning.webp": {
-    "src": "/assets/optimized/339fa08045f8f4b9-800.webp",
-    "srcSet": "/assets/optimized/339fa08045f8f4b9-480.webp 480w, /assets/optimized/339fa08045f8f4b9-800.webp 800w, /assets/optimized/339fa08045f8f4b9-1280.webp 1280w, /assets/optimized/339fa08045f8f4b9-1600.webp 1600w",
+    "src": "/assets/budgeting-scheduling/planning-800.webp",
+    "srcSet": "/assets/budgeting-scheduling/planning-480.webp 480w, /assets/budgeting-scheduling/planning-800.webp 800w, /assets/budgeting-scheduling/planning-1120.webp 1120w, /assets/budgeting-scheduling/planning-1440.webp 1440w, /assets/budgeting-scheduling/planning-1600.webp 1600w",
     "width": 1600,
-    "height": 900
+    "height": 901
   },
   "/assets/services/post.webp": {
     "src": "/assets/optimized/2a0bd8828f589ca1-800.webp",
-    "srcSet": "/assets/optimized/2a0bd8828f589ca1-480.webp 480w, /assets/optimized/2a0bd8828f589ca1-800.webp 800w, /assets/optimized/2a0bd8828f589ca1-1280.webp 1280w, /assets/optimized/2a0bd8828f589ca1-1600.webp 1600w",
+    "srcSet": "/assets/optimized/2a0bd8828f589ca1-480.webp 480w, /assets/capabilities/post-production-640.webp 640w, /assets/optimized/2a0bd8828f589ca1-800.webp 800w, /assets/optimized/2a0bd8828f589ca1-1280.webp 1280w, /assets/optimized/2a0bd8828f589ca1-1600.webp 1600w",
     "width": 1600,
     "height": 900
   },
@@ -582,8 +588,8 @@
     "height": 640
   },
   "/assets/stills/costume-portrait.webp": {
-    "src": "/assets/optimized/12e4bcf9687a890b-800.webp",
-    "srcSet": "/assets/optimized/12e4bcf9687a890b-480.webp 480w, /assets/optimized/12e4bcf9687a890b-800.webp 800w, /assets/optimized/12e4bcf9687a890b-959.webp 959w",
+    "src": "/assets/about/costume-portrait-800.webp",
+    "srcSet": "/assets/about/costume-portrait-480.webp 480w, /assets/about/costume-portrait-800.webp 800w, /assets/optimized/12e4bcf9687a890b-959.webp 959w",
     "width": 959,
     "height": 1280
   },
@@ -876,10 +882,10 @@
     "height": 1986
   },
   "/assets/stills/work-action-set-960.webp": {
-    "src": "/assets/optimized/c486b5f8f85c8522-800.webp",
-    "srcSet": "/assets/optimized/c486b5f8f85c8522-480.webp 480w, /assets/optimized/c486b5f8f85c8522-800.webp 800w, /assets/optimized/c486b5f8f85c8522-1280.webp 1280w, /assets/optimized/c486b5f8f85c8522-1600.webp 1600w",
-    "width": 1600,
-    "height": 1986
+    "src": "/assets/produce/line-production-720.webp",
+    "srcSet": "/assets/produce/line-production-480.webp 480w, /assets/produce/line-production-720.webp 720w, /assets/produce/line-production-960.webp 960w, /assets/produce/line-production-1280.webp 1280w",
+    "width": 1280,
+    "height": 853
   },
   "/assets/stills/work-action-set.png": {
     "src": "/assets/optimized/c486b5f8f85c8522-800.webp",
@@ -906,10 +912,10 @@
     "height": 2400
   },
   "/assets/stills/work-celebration-set-1600.webp": {
-    "src": "/assets/optimized/628fe26d41ae2e4a-800.webp",
-    "srcSet": "/assets/optimized/628fe26d41ae2e4a-480.webp 480w, /assets/optimized/628fe26d41ae2e4a-800.webp 800w, /assets/optimized/628fe26d41ae2e4a-1280.webp 1280w, /assets/optimized/628fe26d41ae2e4a-1600.webp 1600w",
-    "width": 1600,
-    "height": 1981
+    "src": "/assets/co-production/celebration-set-720.webp",
+    "srcSet": "/assets/co-production/celebration-set-480.webp 480w, /assets/co-production/celebration-set-640.webp 640w, /assets/co-production/celebration-set-720.webp 720w, /assets/co-production/celebration-set-960.webp 960w",
+    "width": 960,
+    "height": 480
   },
   "/assets/stills/work-celebration-set-640.webp": {
     "src": "/assets/optimized/628fe26d41ae2e4a-800.webp",
@@ -996,10 +1002,10 @@
     "height": 2400
   },
   "/assets/stills/work-motorcycle-set-1600.webp": {
-    "src": "/assets/optimized/65a61e630bf2e201-800.webp",
-    "srcSet": "/assets/optimized/65a61e630bf2e201-480.webp 480w, /assets/optimized/65a61e630bf2e201-800.webp 800w, /assets/optimized/65a61e630bf2e201-1280.webp 1280w, /assets/optimized/65a61e630bf2e201-1600.webp 1600w",
-    "width": 1600,
-    "height": 1976
+    "src": "/assets/finance/motorcycle-set-720.webp",
+    "srcSet": "/assets/finance/motorcycle-set-480.webp 480w, /assets/finance/motorcycle-set-720.webp 720w, /assets/finance/motorcycle-set-960.webp 960w, /assets/finance/motorcycle-set-1280.webp 1280w",
+    "width": 1280,
+    "height": 720
   },
   "/assets/stills/work-motorcycle-set-640.webp": {
     "src": "/assets/optimized/65a61e630bf2e201-800.webp",
@@ -1171,19 +1177,19 @@
   },
   "/assets/supplied/collection/camera-detail-1600.webp": {
     "src": "/assets/optimized/6b122194fddf2aef-800.webp",
-    "srcSet": "/assets/optimized/6b122194fddf2aef-480.webp 480w, /assets/optimized/6b122194fddf2aef-800.webp 800w, /assets/optimized/6b122194fddf2aef-987.webp 987w",
+    "srcSet": "/assets/optimized/6b122194fddf2aef-480.webp 480w, /assets/capabilities/camera-detail-640.webp 640w, /assets/optimized/6b122194fddf2aef-800.webp 800w, /assets/optimized/6b122194fddf2aef-987.webp 987w",
     "width": 987,
     "height": 1481
   },
   "/assets/supplied/collection/camera-detail-640.webp": {
     "src": "/assets/optimized/6b122194fddf2aef-800.webp",
-    "srcSet": "/assets/optimized/6b122194fddf2aef-480.webp 480w, /assets/optimized/6b122194fddf2aef-800.webp 800w, /assets/optimized/6b122194fddf2aef-987.webp 987w",
+    "srcSet": "/assets/optimized/6b122194fddf2aef-480.webp 480w, /assets/capabilities/camera-detail-640.webp 640w, /assets/optimized/6b122194fddf2aef-800.webp 800w, /assets/optimized/6b122194fddf2aef-987.webp 987w",
     "width": 987,
     "height": 1481
   },
   "/assets/supplied/collection/camera-detail-960.webp": {
     "src": "/assets/optimized/6b122194fddf2aef-800.webp",
-    "srcSet": "/assets/optimized/6b122194fddf2aef-480.webp 480w, /assets/optimized/6b122194fddf2aef-800.webp 800w, /assets/optimized/6b122194fddf2aef-987.webp 987w",
+    "srcSet": "/assets/optimized/6b122194fddf2aef-480.webp 480w, /assets/capabilities/camera-detail-640.webp 640w, /assets/optimized/6b122194fddf2aef-800.webp 800w, /assets/optimized/6b122194fddf2aef-987.webp 987w",
     "width": 987,
     "height": 1481
   },
@@ -1225,19 +1231,19 @@
   },
   "/assets/supplied/collection/camera-table-1600.webp": {
     "src": "/assets/optimized/2a3099b8c632c6cf-800.webp",
-    "srcSet": "/assets/optimized/2a3099b8c632c6cf-480.webp 480w, /assets/optimized/2a3099b8c632c6cf-800.webp 800w, /assets/optimized/2a3099b8c632c6cf-1280.webp 1280w, /assets/optimized/2a3099b8c632c6cf-1600.webp 1600w",
+    "srcSet": "/assets/optimized/2a3099b8c632c6cf-480.webp 480w, /assets/capabilities/camera-table-640.webp 640w, /assets/optimized/2a3099b8c632c6cf-800.webp 800w, /assets/optimized/2a3099b8c632c6cf-1280.webp 1280w, /assets/optimized/2a3099b8c632c6cf-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/camera-table-640.webp": {
     "src": "/assets/optimized/2a3099b8c632c6cf-800.webp",
-    "srcSet": "/assets/optimized/2a3099b8c632c6cf-480.webp 480w, /assets/optimized/2a3099b8c632c6cf-800.webp 800w, /assets/optimized/2a3099b8c632c6cf-1280.webp 1280w, /assets/optimized/2a3099b8c632c6cf-1600.webp 1600w",
+    "srcSet": "/assets/optimized/2a3099b8c632c6cf-480.webp 480w, /assets/capabilities/camera-table-640.webp 640w, /assets/optimized/2a3099b8c632c6cf-800.webp 800w, /assets/optimized/2a3099b8c632c6cf-1280.webp 1280w, /assets/optimized/2a3099b8c632c6cf-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/camera-table-960.webp": {
     "src": "/assets/optimized/2a3099b8c632c6cf-800.webp",
-    "srcSet": "/assets/optimized/2a3099b8c632c6cf-480.webp 480w, /assets/optimized/2a3099b8c632c6cf-800.webp 800w, /assets/optimized/2a3099b8c632c6cf-1280.webp 1280w, /assets/optimized/2a3099b8c632c6cf-1600.webp 1600w",
+    "srcSet": "/assets/optimized/2a3099b8c632c6cf-480.webp 480w, /assets/capabilities/camera-table-640.webp 640w, /assets/optimized/2a3099b8c632c6cf-800.webp 800w, /assets/optimized/2a3099b8c632c6cf-1280.webp 1280w, /assets/optimized/2a3099b8c632c6cf-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
@@ -1260,20 +1266,20 @@
     "height": 1066
   },
   "/assets/supplied/collection/car-scene-1600.webp": {
-    "src": "/assets/optimized/6efd21cef4ca9079-800.webp",
-    "srcSet": "/assets/optimized/6efd21cef4ca9079-480.webp 480w, /assets/optimized/6efd21cef4ca9079-800.webp 800w, /assets/optimized/6efd21cef4ca9079-1280.webp 1280w, /assets/optimized/6efd21cef4ca9079-1600.webp 1600w",
+    "src": "/assets/shooting-on-location/car-scene-800.webp",
+    "srcSet": "/assets/shooting-on-location/car-scene-480.webp 480w, /assets/shooting-on-location/car-scene-800.webp 800w, /assets/shooting-on-location/car-scene-1120.webp 1120w, /assets/shooting-on-location/car-scene-1440.webp 1440w, /assets/shooting-on-location/car-scene-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/car-scene-640.webp": {
-    "src": "/assets/optimized/6efd21cef4ca9079-800.webp",
-    "srcSet": "/assets/optimized/6efd21cef4ca9079-480.webp 480w, /assets/optimized/6efd21cef4ca9079-800.webp 800w, /assets/optimized/6efd21cef4ca9079-1280.webp 1280w, /assets/optimized/6efd21cef4ca9079-1600.webp 1600w",
+    "src": "/assets/shooting-on-location/car-scene-800.webp",
+    "srcSet": "/assets/shooting-on-location/car-scene-480.webp 480w, /assets/shooting-on-location/car-scene-800.webp 800w, /assets/shooting-on-location/car-scene-1120.webp 1120w, /assets/shooting-on-location/car-scene-1440.webp 1440w, /assets/shooting-on-location/car-scene-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/car-scene-960.webp": {
-    "src": "/assets/optimized/6efd21cef4ca9079-800.webp",
-    "srcSet": "/assets/optimized/6efd21cef4ca9079-480.webp 480w, /assets/optimized/6efd21cef4ca9079-800.webp 800w, /assets/optimized/6efd21cef4ca9079-1280.webp 1280w, /assets/optimized/6efd21cef4ca9079-1600.webp 1600w",
+    "src": "/assets/shooting-on-location/car-scene-800.webp",
+    "srcSet": "/assets/shooting-on-location/car-scene-480.webp 480w, /assets/shooting-on-location/car-scene-800.webp 800w, /assets/shooting-on-location/car-scene-1120.webp 1120w, /assets/shooting-on-location/car-scene-1440.webp 1440w, /assets/shooting-on-location/car-scene-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
@@ -1308,10 +1314,10 @@
     "height": 1280
   },
   "/assets/supplied/collection/cinema-audience-960.webp": {
-    "src": "/assets/optimized/5b325ff732ea976c-800.webp",
-    "srcSet": "/assets/optimized/5b325ff732ea976c-480.webp 480w, /assets/optimized/5b325ff732ea976c-800.webp 800w, /assets/optimized/5b325ff732ea976c-1280.webp 1280w, /assets/optimized/5b325ff732ea976c-1600.webp 1600w",
-    "width": 1600,
-    "height": 1280
+    "src": "/assets/release/cinema-audience-640.webp",
+    "srcSet": "/assets/release/cinema-audience-480.webp 480w, /assets/release/cinema-audience-640.webp 640w, /assets/release/cinema-audience-720.webp 720w, /assets/release/cinema-audience-960.webp 960w",
+    "width": 960,
+    "height": 540
   },
   "/assets/supplied/collection/cinema-camera-1600.webp": {
     "src": "/assets/optimized/ec6d46f10b521367-800.webp",
@@ -1344,10 +1350,10 @@
     "height": 1067
   },
   "/assets/supplied/collection/cinema-front-960.webp": {
-    "src": "/assets/optimized/6889c17f2af2c689-800.webp",
-    "srcSet": "/assets/optimized/6889c17f2af2c689-480.webp 480w, /assets/optimized/6889c17f2af2c689-800.webp 800w, /assets/optimized/6889c17f2af2c689-1280.webp 1280w, /assets/optimized/6889c17f2af2c689-1600.webp 1600w",
-    "width": 1600,
-    "height": 1067
+    "src": "/assets/release/cinema-front-640.webp",
+    "srcSet": "/assets/release/cinema-front-480.webp 480w, /assets/release/cinema-front-640.webp 640w, /assets/release/cinema-front-720.webp 720w, /assets/release/cinema-front-960.webp 960w",
+    "width": 960,
+    "height": 540
   },
   "/assets/supplied/collection/cinema-lens-1600.webp": {
     "src": "/assets/optimized/7a8bab490cc9c8a8-800.webp",
@@ -1368,22 +1374,22 @@
     "height": 1319
   },
   "/assets/supplied/collection/city-location-1600.webp": {
-    "src": "/assets/optimized/17f347348f8d7792-800.webp",
-    "srcSet": "/assets/optimized/17f347348f8d7792-480.webp 480w, /assets/optimized/17f347348f8d7792-800.webp 800w, /assets/optimized/17f347348f8d7792-987.webp 987w",
-    "width": 987,
-    "height": 1480
+    "src": "/assets/locations-logistics/city-location-800.webp",
+    "srcSet": "/assets/locations-logistics/city-location-480.webp 480w, /assets/locations-logistics/city-location-800.webp 800w, /assets/locations-logistics/city-location-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/city-location-640.webp": {
-    "src": "/assets/optimized/17f347348f8d7792-800.webp",
-    "srcSet": "/assets/optimized/17f347348f8d7792-480.webp 480w, /assets/optimized/17f347348f8d7792-800.webp 800w, /assets/optimized/17f347348f8d7792-987.webp 987w",
-    "width": 987,
-    "height": 1480
+    "src": "/assets/locations-logistics/city-location-800.webp",
+    "srcSet": "/assets/locations-logistics/city-location-480.webp 480w, /assets/locations-logistics/city-location-800.webp 800w, /assets/locations-logistics/city-location-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/city-location-960.webp": {
-    "src": "/assets/optimized/17f347348f8d7792-800.webp",
-    "srcSet": "/assets/optimized/17f347348f8d7792-480.webp 480w, /assets/optimized/17f347348f8d7792-800.webp 800w, /assets/optimized/17f347348f8d7792-987.webp 987w",
-    "width": 987,
-    "height": 1480
+    "src": "/assets/locations-logistics/city-location-800.webp",
+    "srcSet": "/assets/locations-logistics/city-location-480.webp 480w, /assets/locations-logistics/city-location-800.webp 800w, /assets/locations-logistics/city-location-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/classic-camera-1600.webp": {
     "src": "/assets/optimized/e6414cd9ab114509-800.webp",
@@ -1638,20 +1644,20 @@
     "height": 1064
   },
   "/assets/supplied/collection/director-and-performer-1600.webp": {
-    "src": "/assets/optimized/d2bf5f77a63c4774-800.webp",
-    "srcSet": "/assets/optimized/d2bf5f77a63c4774-480.webp 480w, /assets/optimized/d2bf5f77a63c4774-800.webp 800w, /assets/optimized/d2bf5f77a63c4774-1280.webp 1280w, /assets/optimized/d2bf5f77a63c4774-1600.webp 1600w",
+    "src": "/assets/co-production/director-and-performer-800.webp",
+    "srcSet": "/assets/co-production/director-and-performer-480.webp 480w, /assets/co-production/director-and-performer-800.webp 800w, /assets/co-production/director-and-performer-1120.webp 1120w, /assets/co-production/director-and-performer-1440.webp 1440w, /assets/co-production/director-and-performer-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/director-and-performer-640.webp": {
-    "src": "/assets/optimized/d2bf5f77a63c4774-800.webp",
-    "srcSet": "/assets/optimized/d2bf5f77a63c4774-480.webp 480w, /assets/optimized/d2bf5f77a63c4774-800.webp 800w, /assets/optimized/d2bf5f77a63c4774-1280.webp 1280w, /assets/optimized/d2bf5f77a63c4774-1600.webp 1600w",
+    "src": "/assets/co-production/director-and-performer-800.webp",
+    "srcSet": "/assets/co-production/director-and-performer-480.webp 480w, /assets/co-production/director-and-performer-800.webp 800w, /assets/co-production/director-and-performer-1120.webp 1120w, /assets/co-production/director-and-performer-1440.webp 1440w, /assets/co-production/director-and-performer-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/director-and-performer-960.webp": {
-    "src": "/assets/optimized/d2bf5f77a63c4774-800.webp",
-    "srcSet": "/assets/optimized/d2bf5f77a63c4774-480.webp 480w, /assets/optimized/d2bf5f77a63c4774-800.webp 800w, /assets/optimized/d2bf5f77a63c4774-1280.webp 1280w, /assets/optimized/d2bf5f77a63c4774-1600.webp 1600w",
+    "src": "/assets/co-production/director-and-performer-800.webp",
+    "srcSet": "/assets/co-production/director-and-performer-480.webp 480w, /assets/co-production/director-and-performer-800.webp 800w, /assets/co-production/director-and-performer-1120.webp 1120w, /assets/co-production/director-and-performer-1440.webp 1440w, /assets/co-production/director-and-performer-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
@@ -1800,22 +1806,22 @@
     "height": 968
   },
   "/assets/supplied/collection/film-collection-1600.webp": {
-    "src": "/assets/optimized/0e9f099cde4594f4-800.webp",
-    "srcSet": "/assets/optimized/0e9f099cde4594f4-480.webp 480w, /assets/optimized/0e9f099cde4594f4-800.webp 800w, /assets/optimized/0e9f099cde4594f4-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/what-we-make/film-collection-800.webp",
+    "srcSet": "/assets/what-we-make/film-collection-480.webp 480w, /assets/what-we-make/film-collection-800.webp 800w, /assets/what-we-make/film-collection-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/film-collection-640.webp": {
-    "src": "/assets/optimized/0e9f099cde4594f4-800.webp",
-    "srcSet": "/assets/optimized/0e9f099cde4594f4-480.webp 480w, /assets/optimized/0e9f099cde4594f4-800.webp 800w, /assets/optimized/0e9f099cde4594f4-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/what-we-make/film-collection-800.webp",
+    "srcSet": "/assets/what-we-make/film-collection-480.webp 480w, /assets/what-we-make/film-collection-800.webp 800w, /assets/what-we-make/film-collection-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/film-collection-960.webp": {
-    "src": "/assets/optimized/0e9f099cde4594f4-800.webp",
-    "srcSet": "/assets/optimized/0e9f099cde4594f4-480.webp 480w, /assets/optimized/0e9f099cde4594f4-800.webp 800w, /assets/optimized/0e9f099cde4594f4-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/what-we-make/film-collection-800.webp",
+    "srcSet": "/assets/what-we-make/film-collection-480.webp 480w, /assets/what-we-make/film-collection-800.webp 800w, /assets/what-we-make/film-collection-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/film-countdown-1600.webp": {
     "src": "/assets/optimized/480c287bfc80be68-800.webp",
@@ -1836,20 +1842,20 @@
     "height": 1091
   },
   "/assets/supplied/collection/film-posters-1600.webp": {
-    "src": "/assets/optimized/5915e286e6671576-800.webp",
-    "srcSet": "/assets/optimized/5915e286e6671576-480.webp 480w, /assets/optimized/5915e286e6671576-800.webp 800w, /assets/optimized/5915e286e6671576-1280.webp 1280w, /assets/optimized/5915e286e6671576-1600.webp 1600w",
+    "src": "/assets/sitemap/film-posters-800.webp",
+    "srcSet": "/assets/sitemap/film-posters-480.webp 480w, /assets/sitemap/film-posters-800.webp 800w, /assets/sitemap/film-posters-1120.webp 1120w, /assets/sitemap/film-posters-1440.webp 1440w, /assets/sitemap/film-posters-1600.webp 1600w",
     "width": 1600,
     "height": 1063
   },
   "/assets/supplied/collection/film-posters-640.webp": {
-    "src": "/assets/optimized/5915e286e6671576-800.webp",
-    "srcSet": "/assets/optimized/5915e286e6671576-480.webp 480w, /assets/optimized/5915e286e6671576-800.webp 800w, /assets/optimized/5915e286e6671576-1280.webp 1280w, /assets/optimized/5915e286e6671576-1600.webp 1600w",
+    "src": "/assets/sitemap/film-posters-800.webp",
+    "srcSet": "/assets/sitemap/film-posters-480.webp 480w, /assets/sitemap/film-posters-800.webp 800w, /assets/sitemap/film-posters-1120.webp 1120w, /assets/sitemap/film-posters-1440.webp 1440w, /assets/sitemap/film-posters-1600.webp 1600w",
     "width": 1600,
     "height": 1063
   },
   "/assets/supplied/collection/film-posters-960.webp": {
-    "src": "/assets/optimized/5915e286e6671576-800.webp",
-    "srcSet": "/assets/optimized/5915e286e6671576-480.webp 480w, /assets/optimized/5915e286e6671576-800.webp 800w, /assets/optimized/5915e286e6671576-1280.webp 1280w, /assets/optimized/5915e286e6671576-1600.webp 1600w",
+    "src": "/assets/sitemap/film-posters-800.webp",
+    "srcSet": "/assets/sitemap/film-posters-480.webp 480w, /assets/sitemap/film-posters-800.webp 800w, /assets/sitemap/film-posters-1120.webp 1120w, /assets/sitemap/film-posters-1440.webp 1440w, /assets/sitemap/film-posters-1600.webp 1600w",
     "width": 1600,
     "height": 1063
   },
@@ -1890,40 +1896,40 @@
     "height": 1481
   },
   "/assets/supplied/collection/gimbal-motor-detail-1600.webp": {
-    "src": "/assets/optimized/fb5b8653c50f2d1f-800.webp",
-    "srcSet": "/assets/optimized/fb5b8653c50f2d1f-480.webp 480w, /assets/optimized/fb5b8653c50f2d1f-800.webp 800w, /assets/optimized/fb5b8653c50f2d1f-1280.webp 1280w, /assets/optimized/fb5b8653c50f2d1f-1600.webp 1600w",
+    "src": "/assets/finance-structuring/gimbal-motor-800.webp",
+    "srcSet": "/assets/finance-structuring/gimbal-motor-480.webp 480w, /assets/finance-structuring/gimbal-motor-800.webp 800w, /assets/finance-structuring/gimbal-motor-1120.webp 1120w, /assets/finance-structuring/gimbal-motor-1440.webp 1440w, /assets/finance-structuring/gimbal-motor-1600.webp 1600w",
     "width": 1600,
     "height": 1280
   },
   "/assets/supplied/collection/gimbal-motor-detail-640.webp": {
-    "src": "/assets/optimized/fb5b8653c50f2d1f-800.webp",
-    "srcSet": "/assets/optimized/fb5b8653c50f2d1f-480.webp 480w, /assets/optimized/fb5b8653c50f2d1f-800.webp 800w, /assets/optimized/fb5b8653c50f2d1f-1280.webp 1280w, /assets/optimized/fb5b8653c50f2d1f-1600.webp 1600w",
+    "src": "/assets/finance-structuring/gimbal-motor-800.webp",
+    "srcSet": "/assets/finance-structuring/gimbal-motor-480.webp 480w, /assets/finance-structuring/gimbal-motor-800.webp 800w, /assets/finance-structuring/gimbal-motor-1120.webp 1120w, /assets/finance-structuring/gimbal-motor-1440.webp 1440w, /assets/finance-structuring/gimbal-motor-1600.webp 1600w",
     "width": 1600,
     "height": 1280
   },
   "/assets/supplied/collection/gimbal-motor-detail-960.webp": {
-    "src": "/assets/optimized/fb5b8653c50f2d1f-800.webp",
-    "srcSet": "/assets/optimized/fb5b8653c50f2d1f-480.webp 480w, /assets/optimized/fb5b8653c50f2d1f-800.webp 800w, /assets/optimized/fb5b8653c50f2d1f-1280.webp 1280w, /assets/optimized/fb5b8653c50f2d1f-1600.webp 1600w",
+    "src": "/assets/finance-structuring/gimbal-motor-800.webp",
+    "srcSet": "/assets/finance-structuring/gimbal-motor-480.webp 480w, /assets/finance-structuring/gimbal-motor-800.webp 800w, /assets/finance-structuring/gimbal-motor-1120.webp 1120w, /assets/finance-structuring/gimbal-motor-1440.webp 1440w, /assets/finance-structuring/gimbal-motor-1600.webp 1600w",
     "width": 1600,
     "height": 1280
   },
   "/assets/supplied/collection/golden-auditorium-1600.webp": {
-    "src": "/assets/optimized/c85040aab1646910-800.webp",
-    "srcSet": "/assets/optimized/c85040aab1646910-480.webp 480w, /assets/optimized/c85040aab1646910-800.webp 800w, /assets/optimized/c85040aab1646910-1280.webp 1280w, /assets/optimized/c85040aab1646910-1600.webp 1600w",
-    "width": 1600,
-    "height": 1200
+    "src": "/assets/what-we-make/golden-auditorium-720.webp",
+    "srcSet": "/assets/what-we-make/golden-auditorium-480.webp 480w, /assets/what-we-make/golden-auditorium-720.webp 720w, /assets/what-we-make/golden-auditorium-960.webp 960w, /assets/what-we-make/golden-auditorium-1280.webp 1280w",
+    "width": 1280,
+    "height": 826
   },
   "/assets/supplied/collection/golden-auditorium-640.webp": {
-    "src": "/assets/optimized/c85040aab1646910-800.webp",
-    "srcSet": "/assets/optimized/c85040aab1646910-480.webp 480w, /assets/optimized/c85040aab1646910-800.webp 800w, /assets/optimized/c85040aab1646910-1280.webp 1280w, /assets/optimized/c85040aab1646910-1600.webp 1600w",
-    "width": 1600,
-    "height": 1200
+    "src": "/assets/what-we-make/golden-auditorium-720.webp",
+    "srcSet": "/assets/what-we-make/golden-auditorium-480.webp 480w, /assets/what-we-make/golden-auditorium-720.webp 720w, /assets/what-we-make/golden-auditorium-960.webp 960w, /assets/what-we-make/golden-auditorium-1280.webp 1280w",
+    "width": 1280,
+    "height": 826
   },
   "/assets/supplied/collection/golden-auditorium-960.webp": {
-    "src": "/assets/optimized/c85040aab1646910-800.webp",
-    "srcSet": "/assets/optimized/c85040aab1646910-480.webp 480w, /assets/optimized/c85040aab1646910-800.webp 800w, /assets/optimized/c85040aab1646910-1280.webp 1280w, /assets/optimized/c85040aab1646910-1600.webp 1600w",
-    "width": 1600,
-    "height": 1200
+    "src": "/assets/what-we-make/golden-auditorium-720.webp",
+    "srcSet": "/assets/what-we-make/golden-auditorium-480.webp 480w, /assets/what-we-make/golden-auditorium-720.webp 720w, /assets/what-we-make/golden-auditorium-960.webp 960w, /assets/what-we-make/golden-auditorium-1280.webp 1280w",
+    "width": 1280,
+    "height": 826
   },
   "/assets/supplied/collection/handheld-camera-operator-1600.webp": {
     "src": "/assets/optimized/ec5df49461c5b890-800.webp",
@@ -1944,22 +1950,22 @@
     "height": 1380
   },
   "/assets/supplied/collection/historical-performers-1600.webp": {
-    "src": "/assets/optimized/38d7a9b50803f9bb-800.webp",
-    "srcSet": "/assets/optimized/38d7a9b50803f9bb-480.webp 480w, /assets/optimized/38d7a9b50803f9bb-800.webp 800w, /assets/optimized/38d7a9b50803f9bb-986.webp 986w",
+    "src": "/assets/what-we-make/historical-performers-720.webp",
+    "srcSet": "/assets/what-we-make/historical-performers-480.webp 480w, /assets/what-we-make/historical-performers-720.webp 720w, /assets/what-we-make/historical-performers-986.webp 986w",
     "width": 986,
-    "height": 1483
+    "height": 636
   },
   "/assets/supplied/collection/historical-performers-640.webp": {
-    "src": "/assets/optimized/38d7a9b50803f9bb-800.webp",
-    "srcSet": "/assets/optimized/38d7a9b50803f9bb-480.webp 480w, /assets/optimized/38d7a9b50803f9bb-800.webp 800w, /assets/optimized/38d7a9b50803f9bb-986.webp 986w",
+    "src": "/assets/what-we-make/historical-performers-720.webp",
+    "srcSet": "/assets/what-we-make/historical-performers-480.webp 480w, /assets/what-we-make/historical-performers-720.webp 720w, /assets/what-we-make/historical-performers-986.webp 986w",
     "width": 986,
-    "height": 1483
+    "height": 636
   },
   "/assets/supplied/collection/historical-performers-960.webp": {
-    "src": "/assets/optimized/38d7a9b50803f9bb-800.webp",
-    "srcSet": "/assets/optimized/38d7a9b50803f9bb-480.webp 480w, /assets/optimized/38d7a9b50803f9bb-800.webp 800w, /assets/optimized/38d7a9b50803f9bb-986.webp 986w",
+    "src": "/assets/what-we-make/historical-performers-720.webp",
+    "srcSet": "/assets/what-we-make/historical-performers-480.webp 480w, /assets/what-we-make/historical-performers-720.webp 720w, /assets/what-we-make/historical-performers-986.webp 986w",
     "width": 986,
-    "height": 1483
+    "height": 636
   },
   "/assets/supplied/collection/historical-scene-1600.webp": {
     "src": "/assets/optimized/778ce675ef84fb79-800.webp",
@@ -1980,20 +1986,20 @@
     "height": 1483
   },
   "/assets/supplied/collection/interior-lighting-set-1600.webp": {
-    "src": "/assets/optimized/6182db2c5b472128-800.webp",
-    "srcSet": "/assets/optimized/6182db2c5b472128-480.webp 480w, /assets/optimized/6182db2c5b472128-800.webp 800w, /assets/optimized/6182db2c5b472128-1280.webp 1280w, /assets/optimized/6182db2c5b472128-1600.webp 1600w",
+    "src": "/assets/set-production-design/interior-lighting-800.webp",
+    "srcSet": "/assets/set-production-design/interior-lighting-480.webp 480w, /assets/set-production-design/interior-lighting-800.webp 800w, /assets/set-production-design/interior-lighting-1120.webp 1120w, /assets/set-production-design/interior-lighting-1440.webp 1440w, /assets/set-production-design/interior-lighting-1600.webp 1600w",
     "width": 1600,
     "height": 1069
   },
   "/assets/supplied/collection/interior-lighting-set-640.webp": {
-    "src": "/assets/optimized/6182db2c5b472128-800.webp",
-    "srcSet": "/assets/optimized/6182db2c5b472128-480.webp 480w, /assets/optimized/6182db2c5b472128-800.webp 800w, /assets/optimized/6182db2c5b472128-1280.webp 1280w, /assets/optimized/6182db2c5b472128-1600.webp 1600w",
+    "src": "/assets/set-production-design/interior-lighting-800.webp",
+    "srcSet": "/assets/set-production-design/interior-lighting-480.webp 480w, /assets/set-production-design/interior-lighting-800.webp 800w, /assets/set-production-design/interior-lighting-1120.webp 1120w, /assets/set-production-design/interior-lighting-1440.webp 1440w, /assets/set-production-design/interior-lighting-1600.webp 1600w",
     "width": 1600,
     "height": 1069
   },
   "/assets/supplied/collection/interior-lighting-set-960.webp": {
-    "src": "/assets/optimized/6182db2c5b472128-800.webp",
-    "srcSet": "/assets/optimized/6182db2c5b472128-480.webp 480w, /assets/optimized/6182db2c5b472128-800.webp 800w, /assets/optimized/6182db2c5b472128-1280.webp 1280w, /assets/optimized/6182db2c5b472128-1600.webp 1600w",
+    "src": "/assets/set-production-design/interior-lighting-800.webp",
+    "srcSet": "/assets/set-production-design/interior-lighting-480.webp 480w, /assets/set-production-design/interior-lighting-800.webp 800w, /assets/set-production-design/interior-lighting-1120.webp 1120w, /assets/set-production-design/interior-lighting-1440.webp 1440w, /assets/set-production-design/interior-lighting-1600.webp 1600w",
     "width": 1600,
     "height": 1069
   },
@@ -2052,38 +2058,38 @@
     "height": 1067
   },
   "/assets/supplied/collection/interview-direction-1600.webp": {
-    "src": "/assets/optimized/2b8a6e6e4bc6ff8d-800.webp",
-    "srcSet": "/assets/optimized/2b8a6e6e4bc6ff8d-480.webp 480w, /assets/optimized/2b8a6e6e4bc6ff8d-800.webp 800w, /assets/optimized/2b8a6e6e4bc6ff8d-1280.webp 1280w, /assets/optimized/2b8a6e6e4bc6ff8d-1600.webp 1600w",
+    "src": "/assets/packaging-talent/interview-direction-800.webp",
+    "srcSet": "/assets/packaging-talent/interview-direction-480.webp 480w, /assets/packaging-talent/interview-direction-800.webp 800w, /assets/packaging-talent/interview-direction-1120.webp 1120w, /assets/packaging-talent/interview-direction-1440.webp 1440w, /assets/packaging-talent/interview-direction-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/interview-direction-640.webp": {
-    "src": "/assets/optimized/2b8a6e6e4bc6ff8d-800.webp",
-    "srcSet": "/assets/optimized/2b8a6e6e4bc6ff8d-480.webp 480w, /assets/optimized/2b8a6e6e4bc6ff8d-800.webp 800w, /assets/optimized/2b8a6e6e4bc6ff8d-1280.webp 1280w, /assets/optimized/2b8a6e6e4bc6ff8d-1600.webp 1600w",
+    "src": "/assets/packaging-talent/interview-direction-800.webp",
+    "srcSet": "/assets/packaging-talent/interview-direction-480.webp 480w, /assets/packaging-talent/interview-direction-800.webp 800w, /assets/packaging-talent/interview-direction-1120.webp 1120w, /assets/packaging-talent/interview-direction-1440.webp 1440w, /assets/packaging-talent/interview-direction-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/interview-direction-960.webp": {
-    "src": "/assets/optimized/2b8a6e6e4bc6ff8d-800.webp",
-    "srcSet": "/assets/optimized/2b8a6e6e4bc6ff8d-480.webp 480w, /assets/optimized/2b8a6e6e4bc6ff8d-800.webp 800w, /assets/optimized/2b8a6e6e4bc6ff8d-1280.webp 1280w, /assets/optimized/2b8a6e6e4bc6ff8d-1600.webp 1600w",
+    "src": "/assets/packaging-talent/interview-direction-800.webp",
+    "srcSet": "/assets/packaging-talent/interview-direction-480.webp 480w, /assets/packaging-talent/interview-direction-800.webp 800w, /assets/packaging-talent/interview-direction-1120.webp 1120w, /assets/packaging-talent/interview-direction-1440.webp 1440w, /assets/packaging-talent/interview-direction-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/interview-set-1600.webp": {
-    "src": "/assets/optimized/4867ec48809ce9cf-800.webp",
-    "srcSet": "/assets/optimized/4867ec48809ce9cf-480.webp 480w, /assets/optimized/4867ec48809ce9cf-800.webp 800w, /assets/optimized/4867ec48809ce9cf-1280.webp 1280w, /assets/optimized/4867ec48809ce9cf-1600.webp 1600w",
+    "src": "/assets/contact/interview-set-800.webp",
+    "srcSet": "/assets/contact/interview-set-480.webp 480w, /assets/contact/interview-set-800.webp 800w, /assets/contact/interview-set-1120.webp 1120w, /assets/contact/interview-set-1440.webp 1440w, /assets/contact/interview-set-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/interview-set-640.webp": {
-    "src": "/assets/optimized/4867ec48809ce9cf-800.webp",
-    "srcSet": "/assets/optimized/4867ec48809ce9cf-480.webp 480w, /assets/optimized/4867ec48809ce9cf-800.webp 800w, /assets/optimized/4867ec48809ce9cf-1280.webp 1280w, /assets/optimized/4867ec48809ce9cf-1600.webp 1600w",
+    "src": "/assets/contact/interview-set-800.webp",
+    "srcSet": "/assets/contact/interview-set-480.webp 480w, /assets/contact/interview-set-800.webp 800w, /assets/contact/interview-set-1120.webp 1120w, /assets/contact/interview-set-1440.webp 1440w, /assets/contact/interview-set-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/interview-set-960.webp": {
-    "src": "/assets/optimized/4867ec48809ce9cf-800.webp",
-    "srcSet": "/assets/optimized/4867ec48809ce9cf-480.webp 480w, /assets/optimized/4867ec48809ce9cf-800.webp 800w, /assets/optimized/4867ec48809ce9cf-1280.webp 1280w, /assets/optimized/4867ec48809ce9cf-1600.webp 1600w",
+    "src": "/assets/contact/interview-set-800.webp",
+    "srcSet": "/assets/contact/interview-set-480.webp 480w, /assets/contact/interview-set-800.webp 800w, /assets/contact/interview-set-1120.webp 1120w, /assets/contact/interview-set-1440.webp 1440w, /assets/contact/interview-set-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
@@ -2124,22 +2130,22 @@
     "height": 900
   },
   "/assets/supplied/collection/light-and-shadow-1600.webp": {
-    "src": "/assets/optimized/c9019929f42e313d-800.webp",
-    "srcSet": "/assets/optimized/c9019929f42e313d-480.webp 480w, /assets/optimized/c9019929f42e313d-800.webp 800w, /assets/optimized/c9019929f42e313d-987.webp 987w",
+    "src": "/assets/what-we-make/light-and-shadow-720.webp",
+    "srcSet": "/assets/what-we-make/light-and-shadow-480.webp 480w, /assets/what-we-make/light-and-shadow-720.webp 720w, /assets/what-we-make/light-and-shadow-987.webp 987w",
     "width": 987,
-    "height": 1480
+    "height": 637
   },
   "/assets/supplied/collection/light-and-shadow-640.webp": {
-    "src": "/assets/optimized/c9019929f42e313d-800.webp",
-    "srcSet": "/assets/optimized/c9019929f42e313d-480.webp 480w, /assets/optimized/c9019929f42e313d-800.webp 800w, /assets/optimized/c9019929f42e313d-987.webp 987w",
+    "src": "/assets/what-we-make/light-and-shadow-720.webp",
+    "srcSet": "/assets/what-we-make/light-and-shadow-480.webp 480w, /assets/what-we-make/light-and-shadow-720.webp 720w, /assets/what-we-make/light-and-shadow-987.webp 987w",
     "width": 987,
-    "height": 1480
+    "height": 637
   },
   "/assets/supplied/collection/light-and-shadow-960.webp": {
-    "src": "/assets/optimized/c9019929f42e313d-800.webp",
-    "srcSet": "/assets/optimized/c9019929f42e313d-480.webp 480w, /assets/optimized/c9019929f42e313d-800.webp 800w, /assets/optimized/c9019929f42e313d-987.webp 987w",
+    "src": "/assets/what-we-make/light-and-shadow-720.webp",
+    "srcSet": "/assets/what-we-make/light-and-shadow-480.webp 480w, /assets/what-we-make/light-and-shadow-720.webp 720w, /assets/what-we-make/light-and-shadow-987.webp 987w",
     "width": 987,
-    "height": 1480
+    "height": 637
   },
   "/assets/supplied/collection/lighting-preparation-1600.webp": {
     "src": "/assets/optimized/57eef8549c3e8100-800.webp",
@@ -2160,28 +2166,28 @@
     "height": 1481
   },
   "/assets/supplied/collection/location-camera-team-1600.webp": {
-    "src": "/assets/optimized/bc80139b1e9020c3-800.webp",
-    "srcSet": "/assets/optimized/bc80139b1e9020c3-480.webp 480w, /assets/optimized/bc80139b1e9020c3-800.webp 800w, /assets/optimized/bc80139b1e9020c3-986.webp 986w",
-    "width": 986,
-    "height": 1482
+    "src": "/assets/finance/location-camera-team-800.webp",
+    "srcSet": "/assets/finance/location-camera-team-480.webp 480w, /assets/finance/location-camera-team-800.webp 800w, /assets/finance/location-camera-team-980.webp 980w",
+    "width": 980,
+    "height": 1473
   },
   "/assets/supplied/collection/location-camera-team-640.webp": {
-    "src": "/assets/optimized/bc80139b1e9020c3-800.webp",
-    "srcSet": "/assets/optimized/bc80139b1e9020c3-480.webp 480w, /assets/optimized/bc80139b1e9020c3-800.webp 800w, /assets/optimized/bc80139b1e9020c3-986.webp 986w",
-    "width": 986,
-    "height": 1482
+    "src": "/assets/finance/location-camera-team-800.webp",
+    "srcSet": "/assets/finance/location-camera-team-480.webp 480w, /assets/finance/location-camera-team-800.webp 800w, /assets/finance/location-camera-team-980.webp 980w",
+    "width": 980,
+    "height": 1473
   },
   "/assets/supplied/collection/location-camera-team-960.webp": {
-    "src": "/assets/optimized/bc80139b1e9020c3-800.webp",
-    "srcSet": "/assets/optimized/bc80139b1e9020c3-480.webp 480w, /assets/optimized/bc80139b1e9020c3-800.webp 800w, /assets/optimized/bc80139b1e9020c3-986.webp 986w",
-    "width": 986,
-    "height": 1482
+    "src": "/assets/finance/location-camera-team-800.webp",
+    "srcSet": "/assets/finance/location-camera-team-480.webp 480w, /assets/finance/location-camera-team-800.webp 800w, /assets/finance/location-camera-team-980.webp 980w",
+    "width": 980,
+    "height": 1473
   },
   "/assets/supplied/collection/location-crew-collaboration-1600.webp": {
-    "src": "/assets/optimized/ae5ec80b07bd4c04-800.webp",
-    "srcSet": "/assets/optimized/ae5ec80b07bd4c04-480.webp 480w, /assets/optimized/ae5ec80b07bd4c04-800.webp 800w, /assets/optimized/ae5ec80b07bd4c04-1280.webp 1280w, /assets/optimized/ae5ec80b07bd4c04-1600.webp 1600w",
-    "width": 1600,
-    "height": 1200
+    "src": "/assets/produce/casting-720.webp",
+    "srcSet": "/assets/produce/casting-480.webp 480w, /assets/produce/casting-720.webp 720w, /assets/produce/casting-960.webp 960w, /assets/produce/casting-1280.webp 1280w",
+    "width": 1280,
+    "height": 853
   },
   "/assets/supplied/collection/location-crew-collaboration-640.webp": {
     "src": "/assets/optimized/ae5ec80b07bd4c04-800.webp",
@@ -2250,22 +2256,22 @@
     "height": 720
   },
   "/assets/supplied/collection/monitoring-the-shot-1600.webp": {
-    "src": "/assets/optimized/619e85a6fcdae969-800.webp",
-    "srcSet": "/assets/optimized/619e85a6fcdae969-480.webp 480w, /assets/optimized/619e85a6fcdae969-800.webp 800w, /assets/optimized/619e85a6fcdae969-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/how-we-work/monitoring-the-shot-800.webp",
+    "srcSet": "/assets/how-we-work/monitoring-the-shot-480.webp 480w, /assets/how-we-work/monitoring-the-shot-800.webp 800w, /assets/how-we-work/monitoring-the-shot-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/monitoring-the-shot-640.webp": {
-    "src": "/assets/optimized/619e85a6fcdae969-800.webp",
-    "srcSet": "/assets/optimized/619e85a6fcdae969-480.webp 480w, /assets/optimized/619e85a6fcdae969-800.webp 800w, /assets/optimized/619e85a6fcdae969-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/how-we-work/monitoring-the-shot-800.webp",
+    "srcSet": "/assets/how-we-work/monitoring-the-shot-480.webp 480w, /assets/how-we-work/monitoring-the-shot-800.webp 800w, /assets/how-we-work/monitoring-the-shot-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/monitoring-the-shot-960.webp": {
-    "src": "/assets/optimized/619e85a6fcdae969-800.webp",
-    "srcSet": "/assets/optimized/619e85a6fcdae969-480.webp 480w, /assets/optimized/619e85a6fcdae969-800.webp 800w, /assets/optimized/619e85a6fcdae969-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/how-we-work/monitoring-the-shot-800.webp",
+    "srcSet": "/assets/how-we-work/monitoring-the-shot-480.webp 480w, /assets/how-we-work/monitoring-the-shot-800.webp 800w, /assets/how-we-work/monitoring-the-shot-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/monochrome-camera-operator-1600.webp": {
     "src": "/assets/optimized/369b4f86759886fb-800.webp",
@@ -2358,20 +2364,20 @@
     "height": 1280
   },
   "/assets/supplied/collection/open-air-screening-1600.webp": {
-    "src": "/assets/optimized/74fb6f9c9f669fd1-800.webp",
-    "srcSet": "/assets/optimized/74fb6f9c9f669fd1-480.webp 480w, /assets/optimized/74fb6f9c9f669fd1-800.webp 800w, /assets/optimized/74fb6f9c9f669fd1-1280.webp 1280w, /assets/optimized/74fb6f9c9f669fd1-1600.webp 1600w",
+    "src": "/assets/festival-awards-strategy/open-air-screening-800.webp",
+    "srcSet": "/assets/festival-awards-strategy/open-air-screening-480.webp 480w, /assets/festival-awards-strategy/open-air-screening-800.webp 800w, /assets/festival-awards-strategy/open-air-screening-1120.webp 1120w, /assets/festival-awards-strategy/open-air-screening-1440.webp 1440w, /assets/festival-awards-strategy/open-air-screening-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/open-air-screening-640.webp": {
-    "src": "/assets/optimized/74fb6f9c9f669fd1-800.webp",
-    "srcSet": "/assets/optimized/74fb6f9c9f669fd1-480.webp 480w, /assets/optimized/74fb6f9c9f669fd1-800.webp 800w, /assets/optimized/74fb6f9c9f669fd1-1280.webp 1280w, /assets/optimized/74fb6f9c9f669fd1-1600.webp 1600w",
+    "src": "/assets/festival-awards-strategy/open-air-screening-800.webp",
+    "srcSet": "/assets/festival-awards-strategy/open-air-screening-480.webp 480w, /assets/festival-awards-strategy/open-air-screening-800.webp 800w, /assets/festival-awards-strategy/open-air-screening-1120.webp 1120w, /assets/festival-awards-strategy/open-air-screening-1440.webp 1440w, /assets/festival-awards-strategy/open-air-screening-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
   "/assets/supplied/collection/open-air-screening-960.webp": {
-    "src": "/assets/optimized/74fb6f9c9f669fd1-800.webp",
-    "srcSet": "/assets/optimized/74fb6f9c9f669fd1-480.webp 480w, /assets/optimized/74fb6f9c9f669fd1-800.webp 800w, /assets/optimized/74fb6f9c9f669fd1-1280.webp 1280w, /assets/optimized/74fb6f9c9f669fd1-1600.webp 1600w",
+    "src": "/assets/festival-awards-strategy/open-air-screening-800.webp",
+    "srcSet": "/assets/festival-awards-strategy/open-air-screening-480.webp 480w, /assets/festival-awards-strategy/open-air-screening-800.webp 800w, /assets/festival-awards-strategy/open-air-screening-1120.webp 1120w, /assets/festival-awards-strategy/open-air-screening-1440.webp 1440w, /assets/festival-awards-strategy/open-air-screening-1600.webp 1600w",
     "width": 1600,
     "height": 1067
   },
@@ -2503,19 +2509,19 @@
   },
   "/assets/supplied/collection/production-lamp-1600.webp": {
     "src": "/assets/optimized/c94e6bfaf4c79e1a-800.webp",
-    "srcSet": "/assets/optimized/c94e6bfaf4c79e1a-480.webp 480w, /assets/optimized/c94e6bfaf4c79e1a-800.webp 800w, /assets/optimized/c94e6bfaf4c79e1a-1280.webp 1280w, /assets/optimized/c94e6bfaf4c79e1a-1600.webp 1600w",
+    "srcSet": "/assets/optimized/c94e6bfaf4c79e1a-480.webp 480w, /assets/capabilities/production-lamp-640.webp 640w, /assets/optimized/c94e6bfaf4c79e1a-800.webp 800w, /assets/optimized/c94e6bfaf4c79e1a-1280.webp 1280w, /assets/optimized/c94e6bfaf4c79e1a-1600.webp 1600w",
     "width": 1600,
     "height": 936
   },
   "/assets/supplied/collection/production-lamp-640.webp": {
     "src": "/assets/optimized/c94e6bfaf4c79e1a-800.webp",
-    "srcSet": "/assets/optimized/c94e6bfaf4c79e1a-480.webp 480w, /assets/optimized/c94e6bfaf4c79e1a-800.webp 800w, /assets/optimized/c94e6bfaf4c79e1a-1280.webp 1280w, /assets/optimized/c94e6bfaf4c79e1a-1600.webp 1600w",
+    "srcSet": "/assets/optimized/c94e6bfaf4c79e1a-480.webp 480w, /assets/capabilities/production-lamp-640.webp 640w, /assets/optimized/c94e6bfaf4c79e1a-800.webp 800w, /assets/optimized/c94e6bfaf4c79e1a-1280.webp 1280w, /assets/optimized/c94e6bfaf4c79e1a-1600.webp 1600w",
     "width": 1600,
     "height": 936
   },
   "/assets/supplied/collection/production-lamp-960.webp": {
     "src": "/assets/optimized/c94e6bfaf4c79e1a-800.webp",
-    "srcSet": "/assets/optimized/c94e6bfaf4c79e1a-480.webp 480w, /assets/optimized/c94e6bfaf4c79e1a-800.webp 800w, /assets/optimized/c94e6bfaf4c79e1a-1280.webp 1280w, /assets/optimized/c94e6bfaf4c79e1a-1600.webp 1600w",
+    "srcSet": "/assets/optimized/c94e6bfaf4c79e1a-480.webp 480w, /assets/capabilities/production-lamp-640.webp 640w, /assets/optimized/c94e6bfaf4c79e1a-800.webp 800w, /assets/optimized/c94e6bfaf4c79e1a-1280.webp 1280w, /assets/optimized/c94e6bfaf4c79e1a-1600.webp 1600w",
     "width": 1600,
     "height": 936
   },
@@ -2610,22 +2616,22 @@
     "height": 1380
   },
   "/assets/supplied/collection/red-camera-rig-1600.webp": {
-    "src": "/assets/optimized/3a3009064aff1eab-800.webp",
-    "srcSet": "/assets/optimized/3a3009064aff1eab-480.webp 480w, /assets/optimized/3a3009064aff1eab-800.webp 800w, /assets/optimized/3a3009064aff1eab-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/crew-equipment/red-camera-rig-800.webp",
+    "srcSet": "/assets/crew-equipment/red-camera-rig-480.webp 480w, /assets/crew-equipment/red-camera-rig-800.webp 800w, /assets/crew-equipment/red-camera-rig-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/red-camera-rig-640.webp": {
-    "src": "/assets/optimized/3a3009064aff1eab-800.webp",
-    "srcSet": "/assets/optimized/3a3009064aff1eab-480.webp 480w, /assets/optimized/3a3009064aff1eab-800.webp 800w, /assets/optimized/3a3009064aff1eab-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/crew-equipment/red-camera-rig-800.webp",
+    "srcSet": "/assets/crew-equipment/red-camera-rig-480.webp 480w, /assets/crew-equipment/red-camera-rig-800.webp 800w, /assets/crew-equipment/red-camera-rig-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/red-camera-rig-960.webp": {
-    "src": "/assets/optimized/3a3009064aff1eab-800.webp",
-    "srcSet": "/assets/optimized/3a3009064aff1eab-480.webp 480w, /assets/optimized/3a3009064aff1eab-800.webp 800w, /assets/optimized/3a3009064aff1eab-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/crew-equipment/red-camera-rig-800.webp",
+    "srcSet": "/assets/crew-equipment/red-camera-rig-480.webp 480w, /assets/crew-equipment/red-camera-rig-800.webp 800w, /assets/crew-equipment/red-camera-rig-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/red-interior-set-1600.webp": {
     "src": "/assets/optimized/989880cdc22c5dbf-800.webp",
@@ -2682,20 +2688,20 @@
     "height": 2400
   },
   "/assets/supplied/collection/reel-machine-1600.webp": {
-    "src": "/assets/optimized/e7fd31eae90e6868-800.webp",
-    "srcSet": "/assets/optimized/e7fd31eae90e6868-480.webp 480w, /assets/optimized/e7fd31eae90e6868-800.webp 800w, /assets/optimized/e7fd31eae90e6868-1280.webp 1280w, /assets/optimized/e7fd31eae90e6868-1600.webp 1600w",
+    "src": "/assets/release/reel-machine-800.webp",
+    "srcSet": "/assets/release/reel-machine-480.webp 480w, /assets/release/reel-machine-800.webp 800w, /assets/release/reel-machine-1120.webp 1120w, /assets/release/reel-machine-1440.webp 1440w, /assets/release/reel-machine-1600.webp 1600w",
     "width": 1600,
     "height": 900
   },
   "/assets/supplied/collection/reel-machine-640.webp": {
-    "src": "/assets/optimized/e7fd31eae90e6868-800.webp",
-    "srcSet": "/assets/optimized/e7fd31eae90e6868-480.webp 480w, /assets/optimized/e7fd31eae90e6868-800.webp 800w, /assets/optimized/e7fd31eae90e6868-1280.webp 1280w, /assets/optimized/e7fd31eae90e6868-1600.webp 1600w",
+    "src": "/assets/release/reel-machine-800.webp",
+    "srcSet": "/assets/release/reel-machine-480.webp 480w, /assets/release/reel-machine-800.webp 800w, /assets/release/reel-machine-1120.webp 1120w, /assets/release/reel-machine-1440.webp 1440w, /assets/release/reel-machine-1600.webp 1600w",
     "width": 1600,
     "height": 900
   },
   "/assets/supplied/collection/reel-machine-960.webp": {
-    "src": "/assets/optimized/e7fd31eae90e6868-800.webp",
-    "srcSet": "/assets/optimized/e7fd31eae90e6868-480.webp 480w, /assets/optimized/e7fd31eae90e6868-800.webp 800w, /assets/optimized/e7fd31eae90e6868-1280.webp 1280w, /assets/optimized/e7fd31eae90e6868-1600.webp 1600w",
+    "src": "/assets/release/reel-machine-800.webp",
+    "srcSet": "/assets/release/reel-machine-480.webp 480w, /assets/release/reel-machine-800.webp 800w, /assets/release/reel-machine-1120.webp 1120w, /assets/release/reel-machine-1440.webp 1440w, /assets/release/reel-machine-1600.webp 1600w",
     "width": 1600,
     "height": 900
   },
@@ -2772,20 +2778,20 @@
     "height": 1381
   },
   "/assets/supplied/collection/slate-and-workspace-1600.webp": {
-    "src": "/assets/optimized/1bdb89c0ba54c65a-800.webp",
-    "srcSet": "/assets/optimized/1bdb89c0ba54c65a-480.webp 480w, /assets/optimized/1bdb89c0ba54c65a-800.webp 800w, /assets/optimized/1bdb89c0ba54c65a-1280.webp 1280w, /assets/optimized/1bdb89c0ba54c65a-1422.webp 1422w",
+    "src": "/assets/career-application/slate-and-workspace-800.webp",
+    "srcSet": "/assets/career-application/slate-and-workspace-480.webp 480w, /assets/career-application/slate-and-workspace-800.webp 800w, /assets/career-application/slate-and-workspace-1120.webp 1120w, /assets/career-application/slate-and-workspace-1422.webp 1422w",
     "width": 1422,
     "height": 1580
   },
   "/assets/supplied/collection/slate-and-workspace-640.webp": {
-    "src": "/assets/optimized/1bdb89c0ba54c65a-800.webp",
-    "srcSet": "/assets/optimized/1bdb89c0ba54c65a-480.webp 480w, /assets/optimized/1bdb89c0ba54c65a-800.webp 800w, /assets/optimized/1bdb89c0ba54c65a-1280.webp 1280w, /assets/optimized/1bdb89c0ba54c65a-1422.webp 1422w",
+    "src": "/assets/career-application/slate-and-workspace-800.webp",
+    "srcSet": "/assets/career-application/slate-and-workspace-480.webp 480w, /assets/career-application/slate-and-workspace-800.webp 800w, /assets/career-application/slate-and-workspace-1120.webp 1120w, /assets/career-application/slate-and-workspace-1422.webp 1422w",
     "width": 1422,
     "height": 1580
   },
   "/assets/supplied/collection/slate-and-workspace-960.webp": {
-    "src": "/assets/optimized/1bdb89c0ba54c65a-800.webp",
-    "srcSet": "/assets/optimized/1bdb89c0ba54c65a-480.webp 480w, /assets/optimized/1bdb89c0ba54c65a-800.webp 800w, /assets/optimized/1bdb89c0ba54c65a-1280.webp 1280w, /assets/optimized/1bdb89c0ba54c65a-1422.webp 1422w",
+    "src": "/assets/career-application/slate-and-workspace-800.webp",
+    "srcSet": "/assets/career-application/slate-and-workspace-480.webp 480w, /assets/career-application/slate-and-workspace-800.webp 800w, /assets/career-application/slate-and-workspace-1120.webp 1120w, /assets/career-application/slate-and-workspace-1422.webp 1422w",
     "width": 1422,
     "height": 1580
   },
@@ -2862,58 +2868,58 @@
     "height": 1481
   },
   "/assets/supplied/collection/stabilised-production-rig-1600.webp": {
-    "src": "/assets/optimized/480bcbf7086a7f1e-800.webp",
-    "srcSet": "/assets/optimized/480bcbf7086a7f1e-480.webp 480w, /assets/optimized/480bcbf7086a7f1e-800.webp 800w, /assets/optimized/480bcbf7086a7f1e-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/international-co-productions/camera-rig-800.webp",
+    "srcSet": "/assets/international-co-productions/camera-rig-480.webp 480w, /assets/international-co-productions/camera-rig-800.webp 800w, /assets/international-co-productions/camera-rig-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/stabilised-production-rig-640.webp": {
-    "src": "/assets/optimized/480bcbf7086a7f1e-800.webp",
-    "srcSet": "/assets/optimized/480bcbf7086a7f1e-480.webp 480w, /assets/optimized/480bcbf7086a7f1e-800.webp 800w, /assets/optimized/480bcbf7086a7f1e-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/international-co-productions/camera-rig-800.webp",
+    "srcSet": "/assets/international-co-productions/camera-rig-480.webp 480w, /assets/international-co-productions/camera-rig-800.webp 800w, /assets/international-co-productions/camera-rig-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/stabilised-production-rig-960.webp": {
-    "src": "/assets/optimized/480bcbf7086a7f1e-800.webp",
-    "srcSet": "/assets/optimized/480bcbf7086a7f1e-480.webp 480w, /assets/optimized/480bcbf7086a7f1e-800.webp 800w, /assets/optimized/480bcbf7086a7f1e-987.webp 987w",
-    "width": 987,
-    "height": 1481
+    "src": "/assets/international-co-productions/camera-rig-800.webp",
+    "srcSet": "/assets/international-co-productions/camera-rig-480.webp 480w, /assets/international-co-productions/camera-rig-800.webp 800w, /assets/international-co-productions/camera-rig-980.webp 980w",
+    "width": 980,
+    "height": 1470
   },
   "/assets/supplied/collection/stabiliser-studio-1600.webp": {
-    "src": "/assets/optimized/84418717b744b2d4-800.webp",
-    "srcSet": "/assets/optimized/84418717b744b2d4-480.webp 480w, /assets/optimized/84418717b744b2d4-800.webp 800w, /assets/optimized/84418717b744b2d4-1065.webp 1065w",
-    "width": 1065,
-    "height": 1331
+    "src": "/assets/develop/stabiliser-studio-800.webp",
+    "srcSet": "/assets/develop/stabiliser-studio-480.webp 480w, /assets/develop/stabiliser-studio-800.webp 800w, /assets/develop/stabiliser-studio-1056.webp 1056w",
+    "width": 1056,
+    "height": 1320
   },
   "/assets/supplied/collection/stabiliser-studio-640.webp": {
-    "src": "/assets/optimized/84418717b744b2d4-800.webp",
-    "srcSet": "/assets/optimized/84418717b744b2d4-480.webp 480w, /assets/optimized/84418717b744b2d4-800.webp 800w, /assets/optimized/84418717b744b2d4-1065.webp 1065w",
-    "width": 1065,
-    "height": 1331
+    "src": "/assets/develop/stabiliser-studio-800.webp",
+    "srcSet": "/assets/develop/stabiliser-studio-480.webp 480w, /assets/develop/stabiliser-studio-800.webp 800w, /assets/develop/stabiliser-studio-1056.webp 1056w",
+    "width": 1056,
+    "height": 1320
   },
   "/assets/supplied/collection/stabiliser-studio-960.webp": {
-    "src": "/assets/optimized/84418717b744b2d4-800.webp",
-    "srcSet": "/assets/optimized/84418717b744b2d4-480.webp 480w, /assets/optimized/84418717b744b2d4-800.webp 800w, /assets/optimized/84418717b744b2d4-1065.webp 1065w",
-    "width": 1065,
-    "height": 1331
+    "src": "/assets/develop/stabiliser-studio-800.webp",
+    "srcSet": "/assets/develop/stabiliser-studio-480.webp 480w, /assets/develop/stabiliser-studio-800.webp 800w, /assets/develop/stabiliser-studio-1056.webp 1056w",
+    "width": 1056,
+    "height": 1320
   },
   "/assets/supplied/collection/stacked-film-reels-1600.webp": {
-    "src": "/assets/optimized/4681d32cdff164df-800.webp",
-    "srcSet": "/assets/optimized/4681d32cdff164df-480.webp 480w, /assets/optimized/4681d32cdff164df-800.webp 800w, /assets/optimized/4681d32cdff164df-1035.webp 1035w",
-    "width": 1035,
-    "height": 1380
+    "src": "/assets/privacy-policy/stacked-film-reels-800.webp",
+    "srcSet": "/assets/privacy-policy/stacked-film-reels-480.webp 480w, /assets/privacy-policy/stacked-film-reels-800.webp 800w, /assets/privacy-policy/stacked-film-reels-1024.webp 1024w",
+    "width": 1024,
+    "height": 1365
   },
   "/assets/supplied/collection/stacked-film-reels-640.webp": {
-    "src": "/assets/optimized/4681d32cdff164df-800.webp",
-    "srcSet": "/assets/optimized/4681d32cdff164df-480.webp 480w, /assets/optimized/4681d32cdff164df-800.webp 800w, /assets/optimized/4681d32cdff164df-1035.webp 1035w",
-    "width": 1035,
-    "height": 1380
+    "src": "/assets/privacy-policy/stacked-film-reels-800.webp",
+    "srcSet": "/assets/privacy-policy/stacked-film-reels-480.webp 480w, /assets/privacy-policy/stacked-film-reels-800.webp 800w, /assets/privacy-policy/stacked-film-reels-1024.webp 1024w",
+    "width": 1024,
+    "height": 1365
   },
   "/assets/supplied/collection/stacked-film-reels-960.webp": {
-    "src": "/assets/optimized/4681d32cdff164df-800.webp",
-    "srcSet": "/assets/optimized/4681d32cdff164df-480.webp 480w, /assets/optimized/4681d32cdff164df-800.webp 800w, /assets/optimized/4681d32cdff164df-1035.webp 1035w",
-    "width": 1035,
-    "height": 1380
+    "src": "/assets/privacy-policy/stacked-film-reels-800.webp",
+    "srcSet": "/assets/privacy-policy/stacked-film-reels-480.webp 480w, /assets/privacy-policy/stacked-film-reels-800.webp 800w, /assets/privacy-policy/stacked-film-reels-1024.webp 1024w",
+    "width": 1024,
+    "height": 1365
   },
   "/assets/supplied/collection/stage-character-closeup-1600.webp": {
     "src": "/assets/optimized/1ffd54848b22e418-800.webp",
@@ -2970,38 +2976,38 @@
     "height": 1200
   },
   "/assets/supplied/collection/streaming-library-1600.webp": {
-    "src": "/assets/optimized/addec9222021e183-800.webp",
-    "srcSet": "/assets/optimized/addec9222021e183-480.webp 480w, /assets/optimized/addec9222021e183-800.webp 800w, /assets/optimized/addec9222021e183-1005.webp 1005w",
-    "width": 1005,
-    "height": 1440
+    "src": "/assets/distribution-release/streaming-library-800.webp",
+    "srcSet": "/assets/distribution-release/streaming-library-480.webp 480w, /assets/distribution-release/streaming-library-800.webp 800w, /assets/distribution-release/streaming-library-1000.webp 1000w",
+    "width": 1000,
+    "height": 1433
   },
   "/assets/supplied/collection/streaming-library-640.webp": {
-    "src": "/assets/optimized/addec9222021e183-800.webp",
-    "srcSet": "/assets/optimized/addec9222021e183-480.webp 480w, /assets/optimized/addec9222021e183-800.webp 800w, /assets/optimized/addec9222021e183-1005.webp 1005w",
-    "width": 1005,
-    "height": 1440
+    "src": "/assets/distribution-release/streaming-library-800.webp",
+    "srcSet": "/assets/distribution-release/streaming-library-480.webp 480w, /assets/distribution-release/streaming-library-800.webp 800w, /assets/distribution-release/streaming-library-1000.webp 1000w",
+    "width": 1000,
+    "height": 1433
   },
   "/assets/supplied/collection/streaming-library-960.webp": {
-    "src": "/assets/optimized/addec9222021e183-800.webp",
-    "srcSet": "/assets/optimized/addec9222021e183-480.webp 480w, /assets/optimized/addec9222021e183-800.webp 800w, /assets/optimized/addec9222021e183-1005.webp 1005w",
-    "width": 1005,
-    "height": 1440
+    "src": "/assets/distribution-release/streaming-library-800.webp",
+    "srcSet": "/assets/distribution-release/streaming-library-480.webp 480w, /assets/distribution-release/streaming-library-800.webp 800w, /assets/distribution-release/streaming-library-1000.webp 1000w",
+    "width": 1000,
+    "height": 1433
   },
   "/assets/supplied/collection/studio-camera-operator-1600.webp": {
-    "src": "/assets/optimized/a14c3d48b5991284-800.webp",
-    "srcSet": "/assets/optimized/a14c3d48b5991284-480.webp 480w, /assets/optimized/a14c3d48b5991284-800.webp 800w, /assets/optimized/a14c3d48b5991284-1280.webp 1280w, /assets/optimized/a14c3d48b5991284-1600.webp 1600w",
+    "src": "/assets/line-production/camera-operator-800.webp",
+    "srcSet": "/assets/line-production/camera-operator-480.webp 480w, /assets/line-production/camera-operator-800.webp 800w, /assets/line-production/camera-operator-1120.webp 1120w, /assets/line-production/camera-operator-1440.webp 1440w, /assets/line-production/camera-operator-1600.webp 1600w",
     "width": 1600,
     "height": 1066
   },
   "/assets/supplied/collection/studio-camera-operator-640.webp": {
-    "src": "/assets/optimized/a14c3d48b5991284-800.webp",
-    "srcSet": "/assets/optimized/a14c3d48b5991284-480.webp 480w, /assets/optimized/a14c3d48b5991284-800.webp 800w, /assets/optimized/a14c3d48b5991284-1280.webp 1280w, /assets/optimized/a14c3d48b5991284-1600.webp 1600w",
+    "src": "/assets/line-production/camera-operator-800.webp",
+    "srcSet": "/assets/line-production/camera-operator-480.webp 480w, /assets/line-production/camera-operator-800.webp 800w, /assets/line-production/camera-operator-1120.webp 1120w, /assets/line-production/camera-operator-1440.webp 1440w, /assets/line-production/camera-operator-1600.webp 1600w",
     "width": 1600,
     "height": 1066
   },
   "/assets/supplied/collection/studio-camera-operator-960.webp": {
-    "src": "/assets/optimized/a14c3d48b5991284-800.webp",
-    "srcSet": "/assets/optimized/a14c3d48b5991284-480.webp 480w, /assets/optimized/a14c3d48b5991284-800.webp 800w, /assets/optimized/a14c3d48b5991284-1280.webp 1280w, /assets/optimized/a14c3d48b5991284-1600.webp 1600w",
+    "src": "/assets/line-production/camera-operator-800.webp",
+    "srcSet": "/assets/line-production/camera-operator-480.webp 480w, /assets/line-production/camera-operator-800.webp 800w, /assets/line-production/camera-operator-1120.webp 1120w, /assets/line-production/camera-operator-1440.webp 1440w, /assets/line-production/camera-operator-1600.webp 1600w",
     "width": 1600,
     "height": 1066
   },
@@ -3060,22 +3066,22 @@
     "height": 1067
   },
   "/assets/supplied/collection/theatre-storytelling-1600.webp": {
-    "src": "/assets/optimized/f80324d07c28709b-800.webp",
-    "srcSet": "/assets/optimized/f80324d07c28709b-480.webp 480w, /assets/optimized/f80324d07c28709b-800.webp 800w, /assets/optimized/f80324d07c28709b-987.webp 987w",
+    "src": "/assets/what-we-make/theatre-storytelling-720.webp",
+    "srcSet": "/assets/what-we-make/theatre-storytelling-480.webp 480w, /assets/what-we-make/theatre-storytelling-720.webp 720w, /assets/what-we-make/theatre-storytelling-987.webp 987w",
     "width": 987,
-    "height": 1480
+    "height": 637
   },
   "/assets/supplied/collection/theatre-storytelling-640.webp": {
-    "src": "/assets/optimized/f80324d07c28709b-800.webp",
-    "srcSet": "/assets/optimized/f80324d07c28709b-480.webp 480w, /assets/optimized/f80324d07c28709b-800.webp 800w, /assets/optimized/f80324d07c28709b-987.webp 987w",
+    "src": "/assets/what-we-make/theatre-storytelling-720.webp",
+    "srcSet": "/assets/what-we-make/theatre-storytelling-480.webp 480w, /assets/what-we-make/theatre-storytelling-720.webp 720w, /assets/what-we-make/theatre-storytelling-987.webp 987w",
     "width": 987,
-    "height": 1480
+    "height": 637
   },
   "/assets/supplied/collection/theatre-storytelling-960.webp": {
-    "src": "/assets/optimized/f80324d07c28709b-800.webp",
-    "srcSet": "/assets/optimized/f80324d07c28709b-480.webp 480w, /assets/optimized/f80324d07c28709b-800.webp 800w, /assets/optimized/f80324d07c28709b-987.webp 987w",
+    "src": "/assets/what-we-make/theatre-storytelling-720.webp",
+    "srcSet": "/assets/what-we-make/theatre-storytelling-480.webp 480w, /assets/what-we-make/theatre-storytelling-720.webp 720w, /assets/what-we-make/theatre-storytelling-987.webp 987w",
     "width": 987,
-    "height": 1480
+    "height": 637
   },
   "/assets/supplied/collection/two-performer-scene-1600.webp": {
     "src": "/assets/optimized/370617f693d5053f-800.webp",
@@ -3167,15 +3173,51 @@
     "width": 1600,
     "height": 1200
   },
+  "/assets/supplied/editorial/balloon-above-desert-dunes.webp": {
+    "src": "/assets/legal/balloon-above-desert-dunes-800.webp",
+    "srcSet": "/assets/legal/balloon-above-desert-dunes-480.webp 480w, /assets/legal/balloon-above-desert-dunes-800.webp 800w, /assets/legal/balloon-above-desert-dunes-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/ohio-theatre-marquee.webp": {
+    "src": "/assets/feature-films/theatre-800.webp",
+    "srcSet": "/assets/feature-films/theatre-480.webp 480w, /assets/feature-films/theatre-800.webp 800w, /assets/feature-films/theatre-1120.webp 1120w, /assets/feature-films/theatre-1280.webp 1280w",
+    "width": 1280,
+    "height": 861
+  },
+  "/assets/supplied/editorial/people-in-a-sunlit-courtyard.webp": {
+    "src": "/assets/documentaries/courtyard-800.webp",
+    "srcSet": "/assets/documentaries/courtyard-480.webp 480w, /assets/documentaries/courtyard-800.webp 800w, /assets/documentaries/courtyard-1120.webp 1120w, /assets/documentaries/courtyard-1440.webp 1440w",
+    "width": 1440,
+    "height": 955
+  },
+  "/assets/supplied/editorial/performer-with-film-slate.webp": {
+    "src": "/assets/short-films/performer-with-film-slate-800.webp",
+    "srcSet": "/assets/short-films/performer-with-film-slate-480.webp 480w, /assets/short-films/performer-with-film-slate-800.webp 800w, /assets/short-films/performer-with-film-slate-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/speaker-in-listening-room.webp": {
+    "src": "/assets/post-production/listening-room-800.webp",
+    "srcSet": "/assets/post-production/listening-room-480.webp 480w, /assets/post-production/listening-room-800.webp 800w, /assets/post-production/listening-room-1120.webp 1120w, /assets/post-production/listening-room-1280.webp 1280w",
+    "width": 1280,
+    "height": 905
+  },
+  "/assets/supplied/editorial/streaming-apps-screen.webp": {
+    "src": "/assets/series-ott/streaming-apps-800.webp",
+    "srcSet": "/assets/series-ott/streaming-apps-480.webp 480w, /assets/series-ott/streaming-apps-800.webp 800w, /assets/series-ott/streaming-apps-1120.webp 1120w, /assets/series-ott/streaming-apps-1240.webp 1240w",
+    "width": 1240,
+    "height": 826
+  },
   "/assets/supplied/editorial/sunlit-colonnade.webp": {
-    "src": "/assets/optimized/91cf3e4cd1794c70-800.webp",
-    "srcSet": "/assets/optimized/91cf3e4cd1794c70-480.webp 480w, /assets/optimized/91cf3e4cd1794c70-800.webp 800w, /assets/optimized/91cf3e4cd1794c70-1280.webp 1280w, /assets/optimized/91cf3e4cd1794c70-1440.webp 1440w",
+    "src": "/assets/capabilities/sunlit-colonnade-800.webp",
+    "srcSet": "/assets/capabilities/sunlit-colonnade-480.webp 480w, /assets/capabilities/sunlit-colonnade-800.webp 800w, /assets/capabilities/sunlit-colonnade-1120.webp 1120w, /assets/capabilities/sunlit-colonnade-1440.webp 1440w",
     "width": 1440,
     "height": 965
   },
   "/assets/supplied/interior-camera-crew.webp": {
     "src": "/assets/optimized/c280958cdc03e563-800.webp",
-    "srcSet": "/assets/optimized/c280958cdc03e563-480.webp 480w, /assets/optimized/c280958cdc03e563-800.webp 800w, /assets/optimized/c280958cdc03e563-1280.webp 1280w",
+    "srcSet": "/assets/optimized/c280958cdc03e563-480.webp 480w, /assets/partner-with-us/interior-camera-crew-640.webp 640w, /assets/optimized/c280958cdc03e563-800.webp 800w, /assets/optimized/c280958cdc03e563-1280.webp 1280w",
     "width": 1280,
     "height": 1919
   },
@@ -3197,9 +3239,27 @@
     "width": 1170,
     "height": 1756
   },
+  "/assets/supplied/refresh/creative-collaboration-1600.webp": {
+    "src": "/assets/partner-with-us/creative-collaboration-800.webp",
+    "srcSet": "/assets/partner-with-us/creative-collaboration-480.webp 480w, /assets/partner-with-us/creative-collaboration-800.webp 800w, /assets/partner-with-us/creative-collaboration-1120.webp 1120w, /assets/partner-with-us/creative-collaboration-1440.webp 1440w, /assets/partner-with-us/creative-collaboration-1600.webp 1600w",
+    "width": 1600,
+    "height": 1067
+  },
+  "/assets/supplied/refresh/microphone-performance-960.webp": {
+    "src": "/assets/post-production/microphone-720.webp",
+    "srcSet": "/assets/post-production/microphone-360.webp 360w, /assets/post-production/microphone-720.webp 720w, /assets/post-production/microphone-960.webp 960w",
+    "width": 720,
+    "height": 400
+  },
+  "/assets/supplied/faq-refresh/script-recording-1600.webp": {
+    "src": "/assets/story-script/script-recording-800.webp",
+    "srcSet": "/assets/story-script/script-recording-480.webp 480w, /assets/story-script/script-recording-800.webp 800w, /assets/story-script/script-recording-1120.webp 1120w, /assets/story-script/script-recording-1440.webp 1440w, /assets/story-script/script-recording-1600.webp 1600w",
+    "width": 1600,
+    "height": 1067
+  },
   "/assets/supplied/refresh/cinema-entrance-1600.webp": {
-    "src": "/assets/optimized/75e2abab4b27353c-800.webp",
-    "srcSet": "/assets/optimized/75e2abab4b27353c-480.webp 480w, /assets/optimized/75e2abab4b27353c-800.webp 800w, /assets/optimized/75e2abab4b27353c-1280.webp 1280w, /assets/optimized/75e2abab4b27353c-1600.webp 1600w",
+    "src": "/assets/productions/cinema-entrance-800.webp",
+    "srcSet": "/assets/productions/cinema-entrance-480.webp 480w, /assets/productions/cinema-entrance-800.webp 800w, /assets/productions/cinema-entrance-1120.webp 1120w, /assets/productions/cinema-entrance-1440.webp 1440w, /assets/productions/cinema-entrance-1600.webp 1600w",
     "width": 1600,
     "height": 1280
   },
@@ -3226,5 +3286,407 @@
     "srcSet": "/assets/optimized/4549b9d424c6018c-480.webp 480w, /assets/optimized/4549b9d424c6018c-800.webp 800w, /assets/optimized/4549b9d424c6018c-1280.webp 1280w, /assets/optimized/4549b9d424c6018c-1600.webp 1600w",
     "width": 1600,
     "height": 1067
+  },
+  "/assets/supplied/editorial/hens-outside-a-barn.webp": {
+    "src": "/assets/locations-logistics/hens-640.webp",
+    "srcSet": "/assets/locations-logistics/hens-320.webp 320w, /assets/locations-logistics/hens-640.webp 640w, /assets/locations-logistics/hens-960.webp 960w",
+    "width": 960,
+    "height": 1448
+  },
+  "/assets/supplied/editorial/people-in-a-shop-doorway.webp": {
+    "src": "/assets/locations-logistics/shop-doorway-640.webp",
+    "srcSet": "/assets/locations-logistics/shop-doorway-320.webp 320w, /assets/locations-logistics/shop-doorway-640.webp 640w, /assets/locations-logistics/shop-doorway-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/red-staircase-with-white-rail.webp": {
+    "src": "/assets/locations-logistics/red-staircase-640.webp",
+    "srcSet": "/assets/locations-logistics/red-staircase-320.webp 320w, /assets/locations-logistics/red-staircase-640.webp 640w, /assets/locations-logistics/red-staircase-960.webp 960w",
+    "width": 960,
+    "height": 1282
+  },
+  "/assets/supplied/editorial/ferris-wheel-through-branches.webp": {
+    "src": "/assets/locations-logistics/ferris-wheel-640.webp",
+    "srcSet": "/assets/locations-logistics/ferris-wheel-320.webp 320w, /assets/locations-logistics/ferris-wheel-640.webp 640w, /assets/locations-logistics/ferris-wheel-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/timber-interior-location.webp": {
+    "src": "/assets/locations-logistics/timber-interior-720.webp",
+    "srcSet": "/assets/locations-logistics/timber-interior-360.webp 360w, /assets/locations-logistics/timber-interior-720.webp 720w, /assets/locations-logistics/timber-interior-960.webp 960w",
+    "width": 960,
+    "height": 640
+  },
+  "/assets/supplied/refresh/vocal-session-1600.webp": {
+    "src": "/assets/casting/vocal-session-800.webp",
+    "srcSet": "/assets/casting/vocal-session-480.webp 480w, /assets/casting/vocal-session-800.webp 800w, /assets/casting/vocal-session-1120.webp 1120w, /assets/casting/vocal-session-1440.webp 1440w, /assets/casting/vocal-session-1600.webp 1600w",
+    "width": 1600,
+    "height": 2258
+  },
+  "/assets/supplied/editorial/two-people-by-a-pickup.webp": {
+    "src": "/assets/casting/pickup-640.webp",
+    "srcSet": "/assets/casting/pickup-320.webp 320w, /assets/casting/pickup-640.webp 640w, /assets/casting/pickup-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/wood-stove-in-a-dark-room.webp": {
+    "src": "/assets/casting/wood-stove-640.webp",
+    "srcSet": "/assets/casting/wood-stove-320.webp 320w, /assets/casting/wood-stove-640.webp 640w, /assets/casting/wood-stove-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/portrait-against-neutral-wall.webp": {
+    "src": "/assets/casting/neutral-portrait-640.webp",
+    "srcSet": "/assets/casting/neutral-portrait-320.webp 320w, /assets/casting/neutral-portrait-640.webp 640w, /assets/casting/neutral-portrait-960.webp 960w",
+    "width": 960,
+    "height": 1200
+  },
+  "/assets/supplied/editorial/performer-against-blue-backdrop.webp": {
+    "src": "/assets/casting/blue-backdrop-640.webp",
+    "srcSet": "/assets/casting/blue-backdrop-320.webp 320w, /assets/casting/blue-backdrop-640.webp 640w, /assets/casting/blue-backdrop-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/page-refresh/blue-studio-camera-session-1600.webp": {
+    "src": "/assets/international-co-productions/blue-studio-640.webp",
+    "srcSet": "/assets/international-co-productions/blue-studio-480.webp 480w, /assets/international-co-productions/blue-studio-640.webp 640w, /assets/international-co-productions/blue-studio-800.webp 800w, /assets/international-co-productions/blue-studio-960.webp 960w",
+    "width": 960,
+    "height": 540
+  },
+  "/assets/supplied/page-refresh/voice-recording-session-1600.webp": {
+    "src": "/assets/international-co-productions/voice-recording-640.webp",
+    "srcSet": "/assets/international-co-productions/voice-recording-480.webp 480w, /assets/international-co-productions/voice-recording-640.webp 640w, /assets/international-co-productions/voice-recording-800.webp 800w, /assets/international-co-productions/voice-recording-960.webp 960w",
+    "width": 960,
+    "height": 540
+  },
+  "/assets/artist-digital-media-studio/artist-portfolio-800.webp": {
+    "src": "/assets/artist-digital-media-studio/artist-portfolio-800.webp",
+    "srcSet": "/assets/artist-digital-media-studio/artist-portfolio-480.webp 480w, /assets/artist-digital-media-studio/artist-portfolio-640.webp 640w, /assets/artist-digital-media-studio/artist-portfolio-800.webp 800w, /assets/artist-digital-media-studio/artist-portfolio-960.webp 960w",
+    "width": 960,
+    "height": 480
+  },
+  "/assets/artist-digital-media-studio/photoshoot-800.webp": {
+    "src": "/assets/artist-digital-media-studio/photoshoot-800.webp",
+    "srcSet": "/assets/artist-digital-media-studio/photoshoot-480.webp 480w, /assets/artist-digital-media-studio/photoshoot-640.webp 640w, /assets/artist-digital-media-studio/photoshoot-800.webp 800w, /assets/artist-digital-media-studio/photoshoot-960.webp 960w",
+    "width": 960,
+    "height": 480
+  },
+  "/assets/artist-digital-media-studio/reels-800.webp": {
+    "src": "/assets/artist-digital-media-studio/reels-800.webp",
+    "srcSet": "/assets/artist-digital-media-studio/reels-480.webp 480w, /assets/artist-digital-media-studio/reels-640.webp 640w, /assets/artist-digital-media-studio/reels-800.webp 800w, /assets/artist-digital-media-studio/reels-960.webp 960w",
+    "width": 960,
+    "height": 480
+  },
+  "/assets/artist-digital-media-studio/podcast-800.webp": {
+    "src": "/assets/artist-digital-media-studio/podcast-800.webp",
+    "srcSet": "/assets/artist-digital-media-studio/podcast-480.webp 480w, /assets/artist-digital-media-studio/podcast-640.webp 640w, /assets/artist-digital-media-studio/podcast-800.webp 800w, /assets/artist-digital-media-studio/podcast-1120.webp 1120w, /assets/artist-digital-media-studio/podcast-1280.webp 1280w",
+    "width": 1280,
+    "height": 640
+  },
+  "/assets/supplied/format-refresh/feature-camera-team-1600.webp": {
+    "src": "/assets/productions/feature-camera-team-640.webp",
+    "srcSet": "/assets/productions/feature-camera-team-480.webp 480w, /assets/productions/feature-camera-team-640.webp 640w, /assets/productions/feature-camera-team-800.webp 800w",
+    "width": 800,
+    "height": 640
+  },
+  "/assets/supplied/format-refresh/series-location-filming-1600.webp": {
+    "src": "/assets/productions/series-location-filming-640.webp",
+    "srcSet": "/assets/productions/series-location-filming-480.webp 480w, /assets/productions/series-location-filming-640.webp 640w, /assets/productions/series-location-filming-675.webp 675w",
+    "width": 675,
+    "height": 540
+  },
+  "/assets/supplied/format-refresh/documentary-camera-study-1600.webp": {
+    "src": "/assets/productions/documentary-camera-study-640.webp",
+    "srcSet": "/assets/productions/documentary-camera-study-480.webp 480w, /assets/productions/documentary-camera-study-640.webp 640w, /assets/productions/documentary-camera-study-720.webp 720w, /assets/productions/documentary-camera-study-960.webp 960w",
+    "width": 960,
+    "height": 768
+  },
+  "/assets/supplied/format-refresh/short-film-lighting-1600.webp": {
+    "src": "/assets/productions/short-film-lighting-640.webp",
+    "srcSet": "/assets/productions/short-film-lighting-480.webp 480w, /assets/productions/short-film-lighting-640.webp 640w, /assets/productions/short-film-lighting-720.webp 720w, /assets/productions/short-film-lighting-960.webp 960w",
+    "width": 960,
+    "height": 768
+  },
+  "/assets/supplied/editorial/subway-entrance-and-sign.webp": {
+    "src": "/assets/shooting-on-location/subway-640.webp",
+    "srcSet": "/assets/shooting-on-location/subway-320.webp 320w, /assets/shooting-on-location/subway-640.webp 640w, /assets/shooting-on-location/subway-960.webp 960w",
+    "width": 960,
+    "height": 1449
+  },
+  "/assets/supplied/editorial/city-skyline-at-dusk.webp": {
+    "src": "/assets/shooting-on-location/city-skyline-640.webp",
+    "srcSet": "/assets/shooting-on-location/city-skyline-320.webp 320w, /assets/shooting-on-location/city-skyline-640.webp 640w, /assets/shooting-on-location/city-skyline-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/performer-on-a-blue-court.webp": {
+    "src": "/assets/shooting-on-location/blue-court-640.webp",
+    "srcSet": "/assets/shooting-on-location/blue-court-320.webp 320w, /assets/shooting-on-location/blue-court-640.webp 640w, /assets/shooting-on-location/blue-court-960.webp 960w",
+    "width": 960,
+    "height": 1200
+  },
+  "/assets/supplied/editorial/hands-holding-a-shell.webp": {
+    "src": "/assets/shooting-on-location/seashell-640.webp",
+    "srcSet": "/assets/shooting-on-location/seashell-320.webp 320w, /assets/shooting-on-location/seashell-640.webp 640w, /assets/shooting-on-location/seashell-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/van-on-a-city-street.webp": {
+    "src": "/assets/shooting-on-location/street-van-480.webp",
+    "srcSet": "/assets/shooting-on-location/street-van-320.webp 320w, /assets/shooting-on-location/street-van-480.webp 480w, /assets/shooting-on-location/street-van-640.webp 640w",
+    "width": 640,
+    "height": 960
+  },
+  "/assets/supplied/refresh/audience-lights-1600.webp": {
+    "src": "/assets/festival-awards-strategy/audience-lights-720.webp",
+    "srcSet": "/assets/festival-awards-strategy/audience-lights-480.webp 480w, /assets/festival-awards-strategy/audience-lights-720.webp 720w, /assets/festival-awards-strategy/audience-lights-960.webp 960w",
+    "width": 960,
+    "height": 960
+  },
+  "/assets/supplied/faq-refresh/purple-studio-light-1600.webp": {
+    "src": "/assets/finance/purple-studio-720.webp",
+    "srcSet": "/assets/finance/purple-studio-480.webp 480w, /assets/finance/purple-studio-720.webp 720w, /assets/finance/purple-studio-960.webp 960w",
+    "width": 960,
+    "height": 540
+  },
+  "/assets/supplied/faq-refresh/orange-studio-production-1600.webp": {
+    "src": "/assets/finance/orange-studio-720.webp",
+    "srcSet": "/assets/finance/orange-studio-480.webp 480w, /assets/finance/orange-studio-720.webp 720w, /assets/finance/orange-studio-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/refresh/red-studio-1600.webp": {
+    "src": "/assets/produce/red-studio-800.webp",
+    "srcSet": "/assets/produce/red-studio-480.webp 480w, /assets/produce/red-studio-800.webp 800w, /assets/produce/red-studio-1120.webp 1120w, /assets/produce/red-studio-1440.webp 1440w, /assets/produce/red-studio-1600.webp 1600w",
+    "width": 1600,
+    "height": 1067
+  },
+  "/assets/supplied/editorial/performer-in-red-jacket.webp": {
+    "src": "/assets/produce/red-jacket-480.webp",
+    "srcSet": "/assets/produce/red-jacket-320.webp 320w, /assets/produce/red-jacket-480.webp 480w, /assets/produce/red-jacket-640.webp 640w",
+    "width": 640,
+    "height": 960
+  },
+  "/assets/supplied/editorial/train-seats-in-sunlight.webp": {
+    "src": "/assets/produce/train-seats-480.webp",
+    "srcSet": "/assets/produce/train-seats-320.webp 320w, /assets/produce/train-seats-480.webp 480w, /assets/produce/train-seats-640.webp 640w, /assets/produce/train-seats-960.webp 960w",
+    "width": 960,
+    "height": 1448
+  },
+  "/assets/supplied/editorial/silhouettes-through-a-window.webp": {
+    "src": "/assets/produce/window-silhouettes-640.webp",
+    "srcSet": "/assets/produce/window-silhouettes-320.webp 320w, /assets/produce/window-silhouettes-640.webp 640w, /assets/produce/window-silhouettes-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/spiral-staircase-in-gold.webp": {
+    "src": "/assets/produce/spiral-staircase-640.webp",
+    "srcSet": "/assets/produce/spiral-staircase-320.webp 320w, /assets/produce/spiral-staircase-640.webp 640w, /assets/produce/spiral-staircase-960.webp 960w",
+    "width": 960,
+    "height": 1536
+  },
+  "/assets/supplied/editorial/opera-house-facade.webp": {
+    "src": "/assets/produce/opera-house-640.webp",
+    "srcSet": "/assets/produce/opera-house-320.webp 320w, /assets/produce/opera-house-640.webp 640w, /assets/produce/opera-house-960.webp 960w",
+    "width": 960,
+    "height": 1280
+  },
+  "/assets/supplied/editorial/red-mushroom-in-forest.webp": {
+    "src": "/assets/produce/forest-mushroom-640.webp",
+    "srcSet": "/assets/produce/forest-mushroom-320.webp 320w, /assets/produce/forest-mushroom-640.webp 640w, /assets/produce/forest-mushroom-960.webp 960w",
+    "width": 960,
+    "height": 1279
+  },
+  "/assets/supplied/refresh/colour-set-1600.webp": {
+    "src": "/assets/set-production-design/colour-set-720.webp",
+    "srcSet": "/assets/set-production-design/colour-set-480.webp 480w, /assets/set-production-design/colour-set-720.webp 720w, /assets/set-production-design/colour-set-960.webp 960w",
+    "width": 960,
+    "height": 1200
+  },
+  "/assets/supplied/editorial/stone-alley-above-the-sea.webp": {
+    "src": "/assets/set-production-design/sea-alley-480.webp",
+    "srcSet": "/assets/set-production-design/sea-alley-320.webp 320w, /assets/set-production-design/sea-alley-480.webp 480w, /assets/set-production-design/sea-alley-640.webp 640w",
+    "width": 640,
+    "height": 960
+  },
+  "/assets/supplied/editorial/sunlit-stone-alley.webp": {
+    "src": "/assets/set-production-design/stone-alley-640.webp",
+    "srcSet": "/assets/set-production-design/stone-alley-320.webp 320w, /assets/set-production-design/stone-alley-640.webp 640w, /assets/set-production-design/stone-alley-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/subway-entrance-and-bags.webp": {
+    "src": "/assets/set-production-design/subway-640.webp",
+    "srcSet": "/assets/set-production-design/subway-320.webp 320w, /assets/set-production-design/subway-640.webp 640w, /assets/set-production-design/subway-960.webp 960w",
+    "width": 960,
+    "height": 1449
+  },
+  "/assets/supplied/editorial/brick-and-concrete-interior.webp": {
+    "src": "/assets/set-production-design/brick-interior-640.webp",
+    "srcSet": "/assets/set-production-design/brick-interior-480.webp 480w, /assets/set-production-design/brick-interior-640.webp 640w, /assets/set-production-design/brick-interior-690.webp 690w",
+    "width": 690,
+    "height": 640
+  },
+  "/assets/supplied/editorial/ornate-cafe-interior.webp": {
+    "src": "/assets/set-production-design/cafe-interior-640.webp",
+    "srcSet": "/assets/set-production-design/cafe-interior-480.webp 480w, /assets/set-production-design/cafe-interior-640.webp 640w, /assets/set-production-design/cafe-interior-690.webp 690w",
+    "width": 690,
+    "height": 640
+  },
+  "/assets/supplied/faq-refresh/magenta-performance-1600.webp": {
+    "src": "/assets/co-production/magenta-performance-720.webp",
+    "srcSet": "/assets/co-production/magenta-performance-480.webp 480w, /assets/co-production/magenta-performance-640.webp 640w, /assets/co-production/magenta-performance-720.webp 720w, /assets/co-production/magenta-performance-960.webp 960w",
+    "width": 960,
+    "height": 640
+  },
+  "/assets/supplied/page-refresh/director-studio-team-1600.webp": {
+    "src": "/assets/co-production/director-team-720.webp",
+    "srcSet": "/assets/co-production/director-team-480.webp 480w, /assets/co-production/director-team-640.webp 640w, /assets/co-production/director-team-720.webp 720w, /assets/co-production/director-team-960.webp 960w",
+    "width": 960,
+    "height": 640
+  },
+  "/assets/supplied/faq-refresh/studio-portrait-session-1600.webp": {
+    "src": "/assets/co-production/studio-portrait-720.webp",
+    "srcSet": "/assets/co-production/studio-portrait-480.webp 480w, /assets/co-production/studio-portrait-640.webp 640w, /assets/co-production/studio-portrait-720.webp 720w, /assets/co-production/studio-portrait-960.webp 960w",
+    "width": 960,
+    "height": 480
+  },
+  "/assets/supplied/page-refresh/cinema-projection-room-1600.webp": {
+    "src": "/assets/co-production/cinema-projection-720.webp",
+    "srcSet": "/assets/co-production/cinema-projection-480.webp 480w, /assets/co-production/cinema-projection-640.webp 640w, /assets/co-production/cinema-projection-720.webp 720w, /assets/co-production/cinema-projection-960.webp 960w",
+    "width": 960,
+    "height": 480
+  },
+  "/assets/supplied/page-refresh/sound-production-workspace-1600.webp": {
+    "src": "/assets/finance-structuring/sound-workspace-720.webp",
+    "srcSet": "/assets/finance-structuring/sound-workspace-480.webp 480w, /assets/finance-structuring/sound-workspace-640.webp 640w, /assets/finance-structuring/sound-workspace-720.webp 720w, /assets/finance-structuring/sound-workspace-960.webp 960w",
+    "width": 960,
+    "height": 640
+  },
+  "/assets/supplied/editorial/people-working-by-a-window.webp": {
+    "src": "/assets/finance-structuring/production-plans-720.webp",
+    "srcSet": "/assets/finance-structuring/production-plans-480.webp 480w, /assets/finance-structuring/production-plans-640.webp 640w, /assets/finance-structuring/production-plans-720.webp 720w, /assets/finance-structuring/production-plans-960.webp 960w",
+    "width": 960,
+    "height": 640
+  },
+  "/assets/supplied/editorial/film-on-television.webp": {
+    "src": "/assets/finance-structuring/film-on-television-720.webp",
+    "srcSet": "/assets/finance-structuring/film-on-television-480.webp 480w, /assets/finance-structuring/film-on-television-640.webp 640w, /assets/finance-structuring/film-on-television-720.webp 720w, /assets/finance-structuring/film-on-television-960.webp 960w, /assets/finance-structuring/film-on-television-1280.webp 1280w",
+    "width": 1280,
+    "height": 582
+  },
+  "/assets/supplied/page-refresh/creative-project-planning-960.webp": {
+    "src": "/assets/filmdesk/creative-project-planning-800.webp",
+    "srcSet": "/assets/filmdesk/creative-project-planning-480.webp 480w, /assets/filmdesk/creative-project-planning-800.webp 800w, /assets/filmdesk/creative-project-planning-960.webp 960w",
+    "width": 960,
+    "height": 540
+  },
+  "/assets/supplied/faq-refresh/young-vocalist-1600.webp": {
+    "src": "/assets/how-we-work/young-vocalist-720.webp",
+    "srcSet": "/assets/how-we-work/young-vocalist-480.webp 480w, /assets/how-we-work/young-vocalist-720.webp 720w, /assets/how-we-work/young-vocalist-960.webp 960w",
+    "width": 960,
+    "height": 600
+  },
+  "/assets/supplied/faq-refresh/microphone-headphones-1600.webp": {
+    "src": "/assets/how-we-work/microphone-headphones-720.webp",
+    "srcSet": "/assets/how-we-work/microphone-headphones-480.webp 480w, /assets/how-we-work/microphone-headphones-720.webp 720w, /assets/how-we-work/microphone-headphones-960.webp 960w",
+    "width": 960,
+    "height": 600
+  },
+  "/assets/supplied/refresh/cinema-popcorn-1600.webp": {
+    "src": "/assets/distribution-release/cinema-popcorn-720.webp",
+    "srcSet": "/assets/distribution-release/cinema-popcorn-480.webp 480w, /assets/distribution-release/cinema-popcorn-640.webp 640w, /assets/distribution-release/cinema-popcorn-720.webp 720w, /assets/distribution-release/cinema-popcorn-960.webp 960w",
+    "width": 960,
+    "height": 1280
+  },
+  "/assets/supplied/refresh/stage-microphone-1600.webp": {
+    "src": "/assets/distribution-release/stage-microphone-720.webp",
+    "srcSet": "/assets/distribution-release/stage-microphone-480.webp 480w, /assets/distribution-release/stage-microphone-640.webp 640w, /assets/distribution-release/stage-microphone-720.webp 720w, /assets/distribution-release/stage-microphone-960.webp 960w",
+    "width": 960,
+    "height": 639
+  },
+  "/assets/supplied/editorial/city-rooftop-at-sunset.webp": {
+    "src": "/assets/line-production/city-rooftop-640.webp",
+    "srcSet": "/assets/line-production/city-rooftop-320.webp 320w, /assets/line-production/city-rooftop-640.webp 640w, /assets/line-production/city-rooftop-960.webp 960w",
+    "width": 960,
+    "height": 1282
+  },
+  "/assets/supplied/editorial/concrete-steps-and-rails.webp": {
+    "src": "/assets/line-production/concrete-steps-640.webp",
+    "srcSet": "/assets/line-production/concrete-steps-320.webp 320w, /assets/line-production/concrete-steps-640.webp 640w, /assets/line-production/concrete-steps-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/waterfront-skyline-and-bridge.webp": {
+    "src": "/assets/line-production/waterfront-640.webp",
+    "srcSet": "/assets/line-production/waterfront-320.webp 320w, /assets/line-production/waterfront-640.webp 640w, /assets/line-production/waterfront-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/warm-interior-with-ceramics.webp": {
+    "src": "/assets/line-production/ceramics-640.webp",
+    "srcSet": "/assets/line-production/ceramics-320.webp 320w, /assets/line-production/ceramics-640.webp 640w, /assets/line-production/ceramics-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/tree-lined-city-street.webp": {
+    "src": "/assets/line-production/tree-lined-street-480.webp",
+    "srcSet": "/assets/line-production/tree-lined-street-320.webp 320w, /assets/line-production/tree-lined-street-480.webp 480w, /assets/line-production/tree-lined-street-640.webp 640w",
+    "width": 640,
+    "height": 960
+  },
+  "/assets/supplied/editorial/timber-barn-interior.webp": {
+    "src": "/assets/line-production/timber-barn-480.webp",
+    "srcSet": "/assets/line-production/timber-barn-320.webp 320w, /assets/line-production/timber-barn-480.webp 480w, /assets/line-production/timber-barn-640.webp 640w, /assets/line-production/timber-barn-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/hands-adjusting-jacket.webp": {
+    "src": "/assets/crew-equipment/adjusting-jacket-640.webp",
+    "srcSet": "/assets/crew-equipment/adjusting-jacket-320.webp 320w, /assets/crew-equipment/adjusting-jacket-640.webp 640w, /assets/crew-equipment/adjusting-jacket-960.webp 960w",
+    "width": 960,
+    "height": 1200
+  },
+  "/assets/supplied/editorial/cyclist-on-a-dirt-trail.webp": {
+    "src": "/assets/crew-equipment/dirt-trail-640.webp",
+    "srcSet": "/assets/crew-equipment/dirt-trail-320.webp 320w, /assets/crew-equipment/dirt-trail-640.webp 640w, /assets/crew-equipment/dirt-trail-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/seated-performer-in-white.webp": {
+    "src": "/assets/crew-equipment/seated-performer-640.webp",
+    "srcSet": "/assets/crew-equipment/seated-performer-320.webp 320w, /assets/crew-equipment/seated-performer-640.webp 640w, /assets/crew-equipment/seated-performer-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/illuminated-spire-at-night.webp": {
+    "src": "/assets/crew-equipment/illuminated-spire-640.webp",
+    "srcSet": "/assets/crew-equipment/illuminated-spire-320.webp 320w, /assets/crew-equipment/illuminated-spire-640.webp 640w, /assets/crew-equipment/illuminated-spire-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/editorial/vehicle-on-a-desert-track.webp": {
+    "src": "/assets/crew-equipment/desert-track-480.webp",
+    "srcSet": "/assets/crew-equipment/desert-track-320.webp 320w, /assets/crew-equipment/desert-track-480.webp 480w, /assets/crew-equipment/desert-track-640.webp 640w",
+    "width": 640,
+    "height": 1138
+  },
+  "/assets/supplied/collection/location-lighting-rig-960.webp": {
+    "src": "/assets/crew-equipment/lighting-rig-480.webp",
+    "srcSet": "/assets/crew-equipment/lighting-rig-320.webp 320w, /assets/crew-equipment/lighting-rig-480.webp 480w, /assets/crew-equipment/lighting-rig-640.webp 640w, /assets/crew-equipment/lighting-rig-960.webp 960w",
+    "width": 960,
+    "height": 1440
+  },
+  "/assets/supplied/refresh/film-projector-1600.webp": {
+    "src": "/assets/release/film-projector-640.webp",
+    "srcSet": "/assets/release/film-projector-480.webp 480w, /assets/release/film-projector-640.webp 640w, /assets/release/film-projector-720.webp 720w, /assets/release/film-projector-960.webp 960w",
+    "width": 960,
+    "height": 540
+  },
+  "/assets/supplied/acting-school-actor-cutout.webp": {
+    "src": "/assets/homepage/acting-school-480.webp",
+    "srcSet": "/assets/homepage/acting-school-320.webp 320w, /assets/homepage/acting-school-480.webp 480w, /assets/homepage/acting-school-600.webp 600w",
+    "width": 600,
+    "height": 900
   }
 }

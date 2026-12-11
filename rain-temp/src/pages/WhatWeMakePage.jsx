@@ -55,7 +55,7 @@ function Label({ children, end }) {
 }
 function FormatImage({ name, alt, preview = false }) {
   const base = `/assets/stills/${name}`;
-  return <StudioImage mediaSlot={preview?"WhatWeMakePage-preview":"WhatWeMakePage-1"} src={`${base}-960.webp`} srcSet={[640, 960, 1600].map(width => `${base}-${width}.webp ${width}w`).join(', ')} sizes={preview ? "(max-width: 700px) 44vw, 23vw" : "(max-width: 700px) 90vw, 75vw"} alt={alt} width="960" height="540" loading={preview ? "eager" : "lazy"} decoding="async"/>;
+  return <StudioImage mediaSlot={preview?"WhatWeMakePage-preview":"WhatWeMakePage-1"} src={`${base}-960.webp`} srcSet={[640, 960, 1600].map(width => `${base}-${width}.webp ${width}w`).join(', ')} sizes={preview ? "(max-width: 700px) 44vw, 23vw" : "auto, (max-width: 700px) 90vw, 75vw"} alt={alt} width="960" height="540" loading={preview ? "eager" : "lazy"} decoding="async"/>;
 }
 
 Label.displayName = 'EditorialLabel';

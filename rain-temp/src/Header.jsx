@@ -29,18 +29,19 @@ export default function Header({ page = 'home' } = {}) {
   const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY >= 48);
   useEffect(()=>{
     let frame;
-    const measureScroll=()=>Math.max(0,Math.min(window.scrollY,Math.max(0,document.documentElement.scrollHeight-window.innerHeight)));
+    const scrollRange=()=>Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+    const measureScroll=()=>Math.max(0,Math.min(window.scrollY,scrollRange()));
     const decide=createHeaderScroll(measureScroll());
     setHidden(false);
     const update=()=>{
       frame=null;
-      const blocked=drawerOpen||(!drawerMode&&Boolean(activePanel))||accountOpen||(headerRef.current?.contains(document.activeElement)&&document.activeElement?.matches(':focus-visible'));
+      const blocked=page==='profile'||scrollRange()<window.innerHeight||drawerOpen||(!drawerMode&&Boolean(activePanel))||accountOpen||(headerRef.current?.contains(document.activeElement)&&document.activeElement?.matches(':focus-visible'));
       setHidden(decide(measureScroll(),performance.now(),blocked));
     };
     const scroll=()=>{if(!frame)frame=requestAnimationFrame(update)};
     window.addEventListener('scroll',scroll,{passive:true});
     return()=>{window.removeEventListener('scroll',scroll);cancelAnimationFrame(frame)};
-  },[drawerMode,drawerOpen,activePanel,accountOpen]);
+  },[page,drawerMode,drawerOpen,activePanel,accountOpen]);
   const [currentHash, setCurrentHash] = useState(() => typeof window !== 'undefined' ? window.location?.hash || '' : '');
   const headerRef = useRef(null);
   const navRef = useRef(null);

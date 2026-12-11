@@ -9,6 +9,12 @@ import PageBreadcrumbs from '../PageBreadcrumbs';
 import './gallery-page.css';
 
 const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const previewPosters=new Map([
+ ['/assets/motion-films/city-conversation.webp','/assets/gallery/city-stories.webp'],
+ ['/assets/motion-films/period-intrigue.webp','/assets/gallery/period-worlds.webp'],
+ ['/assets/motion-films/field-encounter.webp','/assets/gallery/stories-in-motion.webp'],
+ ['/assets/motion-films/theatre-facade-960.webp','/assets/gallery/big-screen.webp'],
+]);
 
 function GalleryCard({item,viewer}){
  const player=useRef(null);
@@ -18,7 +24,8 @@ function GalleryCard({item,viewer}){
  const available=url=>preferences?.externalMedia||!external(url);
  const picture=item.image_id?`/media/${item.image_id}`:clip?.poster;
  const imageUrl=available(picture)?picture:undefined;
- const photo=imageUrl&&<img src={imageUrl} alt={item.alt||''} loading="lazy" decoding="async"/>;
+ const previewUrl=imageUrl&&(item.image_id?`${imageUrl}?view=gallery`:previewPosters.get(imageUrl)||imageUrl);
+ const photo=previewUrl&&<img src={previewUrl} alt={item.alt||''} loading="lazy" decoding="async"/>;
  const date=dateFormat.format(new Date(item.item_date+'T00:00Z'));
  const video=item.kind==='video';
  const videoUrl=clip?.src||(item.video_id?`/media/${item.video_id}/video.mp4`:undefined);
@@ -32,7 +39,7 @@ function GalleryCard({item,viewer}){
  return <article className="studio-gallery-card">
   {videoUrl?<div className="studio-gallery-media">
    {available(videoUrl)?<>
-    <video ref={player} src={videoUrl} poster={imageUrl} controls controlsList="nofullscreen" playsInline preload="none" aria-label={title}>
+    <video ref={player} src={videoUrl} poster={previewUrl} controls controlsList="nofullscreen" playsInline preload="none" aria-label={title}>
      {captions&&<track kind="subtitles" src={captions} srcLang={clip.language||'en'} label={(clip.language||'en').toUpperCase()}/>}
     </video>
     <button type="button" className="studio-gallery-enlarge" aria-label={`Enlarge ${title}`} title="Enlarge video" onClick={enlarge}><SiteIcon name="expand" size={16}/></button>

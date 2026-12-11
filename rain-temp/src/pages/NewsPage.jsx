@@ -2,6 +2,7 @@ import {blogCategoryNames} from '../blogCategories.js';
 import {cmsText,cmsData} from "../siteContent.js";
 import React,{useEffect,useState} from 'react';
 import {studioNewsHref} from '../../../shared/press-releases.js';
+import {compactHeroImageMedia,mediaImageUrl} from '../../../shared/media-images.js';
 import StudioImage from '../StudioImage';
 import MotionHeading from '../TextMotion';
 import {TextLink} from '../PageUI';
@@ -43,6 +44,14 @@ function RelatedNews({story, entries, connected}) {
  </aside>;
 }
 
+function NewsHeroImage({story,fetchPriority}) {
+ return <picture className="news-article-picture">
+  <source media={compactHeroImageMedia} srcSet={mediaImageUrl(story.image_url,'article')}/>
+  <img className="news-article-image" data-story={story.slug} src={mediaImageUrl(story.image_url,'banner')}
+   alt={story.image_alt || ''} fetchPriority={fetchPriority} decoding="async"/>
+ </picture>;
+}
+
 export function NewsArticlePage() {
  const {entries, connected} = useCms();
  const story = JSON.parse(document.getElementById('news-record')?.textContent || 'null');
@@ -51,7 +60,7 @@ export function NewsArticlePage() {
  const photo = metadata.article_photo_url;
  return <>
   <ManagedHero title={story.title} description={story.summary} usePageSettings={false}
-   image={story.image_url ? <StudioImage className="news-article-image" data-story={story.slug} src={story.image_url} alt={story.image_alt || ''}/> : undefined}
+   image={story.image_url ? <NewsHeroImage story={story}/> : undefined}
    breadcrumb={<PageBreadcrumbs parentPage="news" label={story.title}/>}/>
   <div className="news-article-page">
    <div className="news-article-layout">
@@ -59,7 +68,7 @@ export function NewsArticlePage() {
      <p className="newsroom-story-meta">{categoryOf(story)}{story.published_at && <> · <time dateTime={story.published_at}>{date(story.published_at)}</time></>}</p>
      <div className="news-article-body">
       <CmsText text={story.body} richText={metadata.rich_text}/>
-      {typeof photo==='string' && /^\/media\/\d+$/.test(photo) && <figure className="news-story-photo"><StudioImage src={photo} alt={metadata.article_photo_alt || ''} loading="lazy"/></figure>}
+      {typeof photo==='string' && /^\/media\/\d+$/.test(photo) && <figure className="news-story-photo"><StudioImage src={mediaImageUrl(photo,'article')} alt={metadata.article_photo_alt || ''} loading="lazy"/></figure>}
       {metadata.pdf_url && <a className="line-link" href={metadata.pdf_url} target="_blank" rel="noopener noreferrer">{cmsText("NewsPage","052e6db4727e5920","Download PDF")}</a>}
      </div>
     </article>
@@ -123,7 +132,7 @@ export function NewsPage() {
     {filtered.length>0&&<div className="newsroom-card-grid">
      {filtered.slice(0,count).map(entry=><article className="newsroom-news-card" id={entry.slug} key={entry.id}>
       <a className="newsroom-card-story" href={storyHref(entry)} aria-labelledby={`news-title-${entry.id}`}>
-       {entry.image_url&&<StudioImage src={entry.image_url} alt="" loading="lazy"/>}
+       {entry.image_url&&<StudioImage src={mediaImageUrl(entry.image_url,'card')} alt="" loading="lazy"/>}
        <div className="newsroom-card-copy">
         <p className="newsroom-story-meta"><span>{categoryOf(entry)}</span>{entry.published_at&&<time dateTime={entry.published_at}>{date(entry.published_at)}</time>}</p>
         <h3 id={`news-title-${entry.id}`}>{entry.title}</h3>

@@ -174,7 +174,7 @@ function App({ entryPage }) {
  },[opening]);
  useHeroPhotoBackground(ready && page!=='home');
  const paused=switching;
- useSmoothScroll(reduced || opening || paused || !ready);
+ useSmoothScroll(reduced || opening || paused || !ready || page==='profile');
  useThemeMotion(ready && !opening && !reduced);
  useEffect(()=>{
   if(location.hash)return;

@@ -160,7 +160,7 @@ function Partners({reduced,paused}){
 
 function ActingSchool(){return <section id="acting-school" className="home-acting-school" aria-labelledby="acting-school-title">
  <div className="acting-school-card">
-  <div className="acting-school-portrait"><StudioImage mediaSlot="HomePage-acting-school-portrait" src="/assets/supplied/acting-school-actor-cutout.webp" alt="An aspiring actor standing in warm studio light, looking toward the right" width="600" height="900" loading="lazy" decoding="async"/></div>
+  <div className="acting-school-portrait"><StudioImage mediaSlot="HomePage-acting-school-portrait" sizes="auto, (max-width: 700px) 36vw, 600px" src="/assets/supplied/acting-school-actor-cutout.webp" alt="An aspiring actor standing in warm studio light, looking toward the right" width="600" height="900" loading="lazy" decoding="async"/></div>
   <div className="acting-school-copy"><p className="acting-school-kicker">Become an actor</p><h2 id="acting-school-title">Acting <span className="acting-school-title-accent">School.</span><em>Find your voice.<br/>Own the frame.</em></h2><p>A first scene. A new character. A little courage. Discover your expression and presence in front of the camera.</p><p className="acting-school-disciplines">Voice <span aria-hidden="true">/</span> Expression <span aria-hidden="true">/</span> Screen presence</p><CTA href="/contact/?category=creative&amp;subject=Acting%20School%20enquiry#project-brief">Enquire about acting</CTA></div>
  </div>
  </section>}

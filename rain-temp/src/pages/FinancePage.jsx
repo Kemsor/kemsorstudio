@@ -3,11 +3,11 @@ import {cmsText,cmsData} from '../siteContent';
 import StudioImage from '../StudioImage';
 import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
-import FinanceLayout from '../FinanceLayout';
+import PageVisuals from '../VisualChapters';
+import ProcessRoadmap from '../ProcessRoadmap';
+import SectionSubmenu from '../SectionSubmenu';
 import React from 'react';
 import { CTA, TextLink } from '../PageUI';
-import './produce-page.css';
-import './finance-page.css';
 import './finance-refinement.css';
 
 // Supplied copy: Kemsor_02_Finance_Main_Page_Content.docx.pdf.
@@ -68,40 +68,128 @@ const questions = cmsData(()=>([
   [cmsText("FinancePage","f5be3b5f8a331eff","Which finance service do I need?"), cmsText("FinancePage","b8af956a662f9a5a","Need a plan for how the project is funded? Start with Finance Structuring. Making it with another company? Co-Production. Partners in other countries? International Co-Productions. Not sure? Start a conversation and we’ll point you to the right one.")],
   [cmsText("FinancePage","547bb02ffca77d94","Does Kemsor give investment advice?"), cmsText("FinancePage","e943068992106d7a","No. We coordinate financing and production planning. Investors and creators should take their own financial, legal and tax advice.")],
 ]));
-function Label({ children, end }) {
-  return <div className="produce-label"><span>{children}</span>{end && <span>{end}</span>}</div>;
+function Label({children}) {
+ return <p className="finance-chapter-label">{children}</p>;
 }
 
-Label.displayName = 'EditorialLabel';
-
 export default function FinancePage() {
-  return <FinanceLayout page="finance"><div className="produce-hub finance-page">
-    <nav className="produce-breadcrumb" aria-label="Breadcrumb"><a href="/">{cmsText("FinancePage","8cc26e523fd76560","Kemsor Studios")}</a><span aria-hidden="true">/</span><a href="/capabilities/">{cmsText("FinancePage","c9e2773f6cffc58b","Capabilities")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("FinancePage","c3671a312e88b6b4","Finance")}</span></nav>
+ return <PageVisuals page="finance"><div className="finance-editorial">
+  <nav aria-label="Breadcrumb">
+   <a href="/">{cmsText("FinancePage","8cc26e523fd76560","Kemsor Studios")}</a><span aria-hidden="true">/</span>
+   <a href="/capabilities/">{cmsText("FinancePage","c9e2773f6cffc58b","Capabilities")}</a><span aria-hidden="true">/</span>
+   <span aria-current="page">{cmsText("FinancePage","c3671a312e88b6b4","Finance")}</span>
+  </nav>
+  <section className="inner-hero" aria-labelledby="finance-title">
+   <StudioImage mediaSlot="FinancePage-1" src="/assets/stills/financing-co-production-1600.webp" srcSet={[640,960,1600].map(width=>`/assets/stills/financing-co-production-${width}.webp ${width}w`).join(', ')} sizes="100vw" alt="" fetchPriority="high"/>
+   <MotionHeading as="h1" id="finance-title">{cmsText("FinancePage","bc44e74fcc086c0f","Finance.")}<span>{cmsText("FinancePage","6f633b7fb5beee02","Make the story")}<br/>{cmsText("FinancePage","7f70c29124fc604e","fundable.")}</span></MotionHeading>
+   <MotionCopy>{cmsText("FinancePage","bd0e8575a889c4c1","Financiers need a plan they can assess. Kemsor structures the finance, aligns co-production partners in India and abroad, and brings financiers and investors into the conversation with a clear production plan.")}</MotionCopy>
+  </section>
+  <SectionSubmenu section="finance" page="finance"/>
 
-    <section className="inner-hero produce-hero finance-hero" aria-labelledby="finance-title">
-      <figure className="produce-hero-image" aria-hidden="true"><StudioImage mediaSlot="FinancePage-1" src="/assets/stills/financing-co-production-1600.webp" srcSet={[640, 960, 1600].map(width => `/assets/stills/financing-co-production-${width}.webp ${width}w`).join(', ')} sizes="100vw" alt="" fetchPriority="high" decoding="async"/></figure>
-      <div className="finance-hero-grid"><div className="produce-hero-content"><p className="produce-kicker">{cmsText("FinancePage","fd269c1fe101f34a","02 · FINANCE")}</p><MotionHeading as="h1" id="finance-title">{cmsText("FinancePage","bc44e74fcc086c0f","Finance.")}<span>{cmsText("FinancePage","6f633b7fb5beee02","Make the story")}<br/>{cmsText("FinancePage","7f70c29124fc604e","fundable.")}</span></MotionHeading><MotionCopy>{cmsText("FinancePage","bd0e8575a889c4c1","Financiers need a plan they can assess. Kemsor structures the finance, aligns co-production partners in India and abroad, and brings financiers and investors into the conversation with a clear production plan.")}</MotionCopy><div className="produce-actions"><CTA href="#for-creators">{cmsText("FinancePage","0fe86c3cc97b5707","I’m raising finance")}</CTA><TextLink href="#for-financiers">{cmsText("FinancePage","56dd2d1079accdad","I’m looking to invest")}</TextLink></div></div>
-        <aside className="finance-pack" aria-labelledby="finance-pack-title"><div className="finance-pack-cover"><StudioImage mediaSlot="FinancePage-pack" src="/assets/services/planning-960.webp" alt="Production planning documents and team preparation" loading="lazy" width="960" height="640"/><div className="finance-pack-intro"><p className="finance-pack-label">{cmsText("FinancePage","780d1bf1111a4ff1","FINANCE-READY PACK")}</p><span>{cmsText("FinancePage","d66f084ca69cfc57","Built through Finance Structuring")}</span><MotionHeading as="h2" id="finance-pack-title">{cmsText("FinancePage","93d8c5dd537a0775","Your project title")}</MotionHeading><p className="finance-pack-example">{cmsText("FinancePage","6f1488376ce5f114","Illustrative pack contents")}</p></div></div><ol>{pack.map(([title, line], index) => <li key={title}><div><h3>{title}</h3><p>{line}</p></div></li>)}</ol></aside>
+  <div className="finance-paper">
+   <section className="finance-chapter" id="finance-chapter-3" aria-labelledby="finance-gap-title">
+    <div className="finance-spread">
+     <div className="finance-essay">
+      <Label>{cmsText("FinancePage","30c6d791cdd04ef1","THE FINANCE GAP")}</Label>
+      <MotionHeading as="h2" id="finance-gap-title">{cmsText("FinancePage","7db2cfc8ccb9dbf0","A story also needs a production plan.")}{' '}<em>{cmsText("FinancePage","c8824f41b13e1f13","We help prepare that plan.")}</em></MotionHeading>
+      <MotionCopy>{cmsText("FinancePage","8b04e625c0f6b325","A financier needs to know what the film will cost, how long it will take, who will make it and how it will reach an audience. Clear answers help the conversation move forward.")}</MotionCopy>
+      <div className="finance-editorial-actions">
+       <CTA href="#for-creators">{cmsText("FinancePage","0fe86c3cc97b5707","I’m raising finance")}</CTA>
+       <TextLink href="#for-financiers">{cmsText("FinancePage","56dd2d1079accdad","I’m looking to invest")}</TextLink>
       </div>
-    </section>
+     </div>
+     <figure className="finance-editorial-image"><StudioImage mediaSlot="FinancePage-gap" src="/assets/stills/work-location-lighting-960.webp" alt="Film crew coordinating a location shoot" sizes="auto, (max-width:760px) 92vw, 45vw" loading="lazy" width="960" height="640"/></figure>
+    </div>
+    <ul className="finance-question-list" role="list">{comparison.map(([bring,ask,answer])=><li key={bring}>
+     <h3>{bring}</h3><p className="finance-question-quote">{ask}</p><p>{answer}</p>
+    </li>)}</ul>
+   </section>
+  </div>
 
-    <nav className="finance-subnav" aria-label="Finance services"><span>{cmsText("FinancePage","dc1af006facad9f2","02 · FINANCE")}</span><a href="/finance/" aria-current="page">{cmsText("FinancePage","7a7999b6ada033ad","Overview")}</a>{services.map(service => <a href={`#${service.id}`} key={service.id}>{service.title}</a>)}</nav>
+  <section className="finance-chapter" id="finance-chapter-4" aria-labelledby="finance-services-title">
+   <div className="finance-essay">
+    <Label>{cmsText("FinancePage","c74e9aa1f51636f3","OUR FINANCE SERVICES")}</Label>
+    <MotionHeading as="h2" id="finance-services-title">{cmsText("FinancePage","6f55e1510cb5d97c","Three ways we finance")}{' '}<em>{cmsText("FinancePage","6cf1e34381e59a97","stories.")}</em></MotionHeading>
+    <MotionCopy>{cmsText("FinancePage","c470505f4aa824e1","Explore finance planning, co-production and international partnerships. Choose the service that fits your project’s current needs.")}</MotionCopy>
+   </div>
+   <div className="finance-service-rows">{services.map((service,index)=><article className="finance-service-row" id={service.id} key={service.id}>
+    <figure className="finance-editorial-image"><StudioImage sizes="auto, (max-width:760px) 92vw, 34vw" mediaSlot={`FinancePage-service-${index+1}`} src={`/assets/stills/${serviceVisuals[index][0]}-960.webp`} alt={serviceVisuals[index][1]} loading="lazy" width="960" height="540"/></figure>
+    <div>
+     <h3>{service.title}</h3>
+     <p className="finance-service-lead">{service.headline}</p>
+     <p>{service.description}</p>
+     <ul className="finance-inline-list" role="list">{service.highlights.map(highlight=><li key={highlight}>{highlight}</li>)}</ul>
+     <TextLink href={service.href}>{service.action}</TextLink>
+    </div>
+   </article>)}</div>
+  </section>
 
-    <section className="produce-section finance-gap" aria-labelledby="finance-gap-title"><Label end="WHAT STANDS BETWEEN A SCRIPT AND A GREENLIGHT">{cmsText("FinancePage","30c6d791cdd04ef1","THE FINANCE GAP")}</Label><div className="finance-gap-intro"><div className="finance-section-heading"><MotionHeading as="h2" id="finance-gap-title">{cmsText("FinancePage","7db2cfc8ccb9dbf0","A story also needs a production plan.")}<br/><em>{cmsText("FinancePage","c8824f41b13e1f13","We help prepare that plan.")}</em></MotionHeading><MotionCopy>{cmsText("FinancePage","8b04e625c0f6b325","A financier needs to know what the film will cost, how long it will take, who will make it and how it will reach an audience. Clear answers help the conversation move forward.")}</MotionCopy></div><figure className="finance-gap-photo"><StudioImage mediaSlot="FinancePage-gap" src="/assets/stills/work-location-lighting-960.webp" alt="Film crew coordinating a location shoot" loading="lazy" width="960" height="640"/></figure></div><div className="finance-comparison-cards">{comparison.map(([bring,ask,answer],index)=><article key={bring}><span className="finance-comparison-icon" aria-hidden="true"><SiteIcon name={['briefcase','people','film','guide'][index]} size={22}/></span><h3>{bring}</h3><p className="finance-comparison-label">A financier asks</p><p className="finance-comparison-question">{ask}</p><p className="finance-comparison-label">Kemsor answers with</p><p>{answer}</p></article>)}</div></section>
+  <div className="finance-paper">
+   <section className="finance-chapter finance-spread" id="finance-ready-pack" aria-labelledby="finance-pack-title">
+    <div className="finance-essay">
+     <Label>{cmsText("FinancePage","6f1488376ce5f114","Illustrative pack contents")}</Label>
+     <MotionHeading as="h2" id="finance-pack-title">{cmsText("FinancePage","780d1bf1111a4ff1","Finance-ready pack")}</MotionHeading>
+     <p><TextLink href="/finance/finance-structuring/">{cmsText("FinancePage","d66f084ca69cfc57","Built through Finance Structuring")}</TextLink></p>
+    </div>
+    <dl className="finance-pack-list">{pack.map(([title,line])=><div key={title}><dt>{title}</dt><dd>{line}</dd></div>)}</dl>
+   </section>
+  </div>
 
-    <section className="produce-section finance-services" aria-labelledby="finance-services-title"><Label end="THREE WAYS IN">{cmsText("FinancePage","c74e9aa1f51636f3","OUR FINANCE SERVICES")}</Label><div className="finance-section-heading"><MotionHeading as="h2" id="finance-services-title">{cmsText("FinancePage","6f55e1510cb5d97c","Three ways we finance")}<br/><em>{cmsText("FinancePage","6cf1e34381e59a97","stories.")}</em></MotionHeading><MotionCopy>{cmsText("FinancePage","c470505f4aa824e1","Explore finance planning, co-production and international partnerships. Choose the service that fits your project’s current needs.")}</MotionCopy></div><div className="finance-service-grid">{services.map((service, index) => <article className="finance-service-card" id={service.id} key={service.id}><StudioImage className="finance-service-photo" mediaSlot={`FinancePage-service-${index+1}`} src={`/assets/stills/${serviceVisuals[index][0]}-960.webp`} alt={serviceVisuals[index][1]} loading="lazy" width="960" height="540"/><div className="finance-service-copy"><p className="finance-service-name">{service.title}</p><h3>{service.headline}</h3><p>{service.description}</p><ul>{service.highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul><TextLink href={service.href}>{service.action}</TextLink></div></article>)}</div></section>
+  <section className="finance-chapter" id="finance-chapter-5" aria-labelledby="finance-audiences-title">
+   <Label>{cmsText("FinancePage","a6846855088516d7","TWO SIDES OF THE TABLE")}</Label>
+   <MotionHeading as="h2" id="finance-audiences-title">{cmsText("FinancePage","3712866ca1fc7f71","Two sides of the table.")}{' '}<em>{cmsText("FinancePage","3f9f564e33a0e5d3","One clear plan between them.")}</em></MotionHeading>
+   <div className="finance-audience-columns">
+    <article id="for-creators" aria-labelledby="finance-creators-title">
+     <Label>{cmsText("FinancePage","89ca5202bd516d1a","FOR CREATORS & PRODUCERS · RAISING FINANCE")}</Label>
+     <h3 id="finance-creators-title">{cmsText("FinancePage","7bc73eee807825cf","You have the story.")}{' '}{cmsText("FinancePage","0479c1b3ca6b7664","We help you make the case.")}</h3>
+     <ul className="finance-check-list" role="list">{creatorBenefits.map(line=><li key={line}><SiteIcon name="check" size={16} aria-hidden="true"/><span>{line}</span></li>)}</ul>
+     <CTA href="/contact/?category=creative#project-brief">{cmsText("FinancePage","c6f4cb7e68b8533a","Start with your project")}</CTA>
+    </article>
+    <article id="for-financiers" aria-labelledby="finance-investors-title">
+     <Label>{cmsText("FinancePage","65191246f0301f6c","FOR FINANCIERS & INVESTORS · LOOKING FOR PROJECTS")}</Label>
+     <h3 id="finance-investors-title">{cmsText("FinancePage","39b70e5bb9299095","You have the capital.")}{' '}{cmsText("FinancePage","5d2e893f921d5f27","We bring projects with a plan.")}</h3>
+     <ul className="finance-check-list" role="list">{financierBenefits.map(line=><li key={line}><SiteIcon name="check" size={16} aria-hidden="true"/><span>{line}</span></li>)}</ul>
+     <CTA href="/partner-with-us/?category=financing#partnership-enquiry">{cmsText("FinancePage","67bebc1cd1670a3e","Talk to us about investing")}</CTA>
+    </article>
+   </div>
+  </section>
 
-    <section className="produce-section finance-audiences" aria-labelledby="finance-audiences-title"><Label end="CREATORS · FINANCIERS">{cmsText("FinancePage","a6846855088516d7","TWO SIDES OF THE TABLE")}</Label><MotionHeading as="h2" id="finance-audiences-title">{cmsText("FinancePage","3712866ca1fc7f71","Two sides of the table.")}<br/><em>{cmsText("FinancePage","3f9f564e33a0e5d3","One clear plan between them.")}</em></MotionHeading><div className="finance-audience-grid"><article id="for-creators" className="finance-audience-card"><span className="finance-audience-icon" aria-hidden="true"><SiteIcon name="script" size={24}/></span><p className="finance-audience-label">{cmsText("FinancePage","89ca5202bd516d1a","FOR CREATORS & PRODUCERS · RAISING FINANCE")}</p><h3>{cmsText("FinancePage","7bc73eee807825cf","You have the story.")}<br/>{cmsText("FinancePage","0479c1b3ca6b7664","We help you make the case.")}</h3><ul>{creatorBenefits.map(line => <li key={line}>{line}</li>)}</ul><CTA href="/contact/?category=creative#project-brief">{cmsText("FinancePage","c6f4cb7e68b8533a","Start with your project")}</CTA></article><article id="for-financiers" className="finance-audience-card finance-audience-investors"><span className="finance-audience-icon" aria-hidden="true"><SiteIcon name="briefcase" size={24}/></span><p className="finance-audience-label">{cmsText("FinancePage","65191246f0301f6c","FOR FINANCIERS & INVESTORS · LOOKING FOR PROJECTS")}</p><h3>{cmsText("FinancePage","39b70e5bb9299095","You have the capital.")}<br/><span>{cmsText("FinancePage","5d2e893f921d5f27","We bring projects with a plan.")}</span></h3><ul>{financierBenefits.map(line => <li key={line}>{line}</li>)}</ul><CTA href="/partner-with-us/?category=financing#partnership-enquiry">{cmsText("FinancePage","67bebc1cd1670a3e","Talk to us about investing")}</CTA></article></div></section>
+  <div className="finance-paper">
+   <section className="finance-chapter finance-roadmap" id="finance-chapter-6" aria-labelledby="finance-process-title">
+    <Label>{cmsText("FinancePage","81720a5667dd43da","HOW IT WORKS")}</Label>
+    <MotionHeading as="h2" id="finance-process-title">{cmsText("FinancePage","bd19e28779bb0600","From first conversation")}{' '}<em>{cmsText("FinancePage","b71b6e4dab4b1428","to first shoot day.")}</em></MotionHeading>
+    <MotionCopy>{cmsText("FinancePage","6f7d51bb76b55613","Our production team carries the agreed finance plan into preparation and filming, tracking the budget, schedule and commitments made to partners.")}</MotionCopy>
+    <ProcessRoadmap steps={steps} icons={['target','briefcase','partnership','film']}/>
+   </section>
+  </div>
 
-    <section className="produce-section produce-process finance-process" aria-labelledby="finance-process-title"><Label end="FROM FIRST CONVERSATION TO FIRST SHOOT DAY">{cmsText("FinancePage","81720a5667dd43da","HOW IT WORKS")}</Label><MotionHeading as="h2" id="finance-process-title">{cmsText("FinancePage","bd19e28779bb0600","From first conversation")}<br/><em>{cmsText("FinancePage","b71b6e4dab4b1428","to first shoot day.")}</em></MotionHeading><div className="finance-process-layout"><figure className="finance-process-photo"><StudioImage mediaSlot="FinancePage-process" src="/assets/stills/work-camera-crew-960.webp" alt="Camera crew preparing equipment for a production" loading="lazy" width="960" height="1440"/></figure><div><MotionCopy className="finance-process-intro">{cmsText("FinancePage","6f7d51bb76b55613","Our production team carries the agreed finance plan into preparation and filming, tracking the budget, schedule and commitments made to partners.")}</MotionCopy><ol className="produce-steps finance-steps">{steps.map(([title, line], index) => <li key={title}><span className="finance-step-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><h3>{title}</h3><p>{line}</p></li>)}</ol></div></div></section>
+  <section className="finance-chapter" id="finance-chapter-7" aria-label="Our finance principles">
+   <dl className="finance-principle-list">{principles.map(([title,line])=><div key={title}><dt>{title}</dt><dd>{line}</dd></div>)}</dl>
+  </section>
 
-    <section className="produce-section finance-principles" aria-label="Our finance principles">{principles.map(([title, line],index) => <article key={title}><span className="finance-principle-icon" aria-hidden="true"><SiteIcon name={['briefcase','eye','script'][index]} size={24}/></span><h3>{title}</h3><p>{line}</p></article>)}</section>
+  <section className="finance-chapter finance-related-work" id="finance-chapter-8" aria-labelledby="finance-work-title">
+   <MotionHeading as="h2" id="finance-work-title">{cmsText("FinancePage","6a6614cc9b1751e8","Related work.")}</MotionHeading>
+   <TextLink href="/productions/">{cmsText("FinancePage","3a97545e05b0ad86","Explore productions")}</TextLink>
+  </section>
 
-    {/* No cleared project title, format, year, countries or finance credits supplied. */}
-    <section className="produce-section produce-work" aria-labelledby="finance-work-title"><Label>{cmsText("FinancePage","c97360cea2addc53","RELATED WORK · PROJECTS WE’VE HELPED FINANCE")}</Label><div><MotionHeading as="h2" id="finance-work-title">{cmsText("FinancePage","6a6614cc9b1751e8","Related work.")}</MotionHeading><TextLink href="/productions/">{cmsText("FinancePage","3a97545e05b0ad86","Explore productions")}</TextLink></div></section>
+  <section data-managed-faq className="standard-faq-simple" id="finance-chapter-9" aria-labelledby="finance-questions-title">
+   <FaqPanel heading={<><Label>{cmsText("FinancePage","68c175702a78f980","QUESTIONS · STRAIGHT ANSWERS ABOUT MONEY")}</Label><MotionHeading as="h2" id="finance-questions-title">{cmsText("FinancePage","c305b5fa42687dcc","Straight answers")}{' '}<em>{cmsText("FinancePage","29b6564db179b503","about money.")}</em></MotionHeading></>}>
+    <div className="standard-faq-list">{questions.map(([question,answer])=><details key={question}><summary>{question}<span aria-hidden="true"><SiteIcon name="chevron" size={16}/></span></summary><p>{answer}</p></details>)}</div>
+   </FaqPanel>
+  </section>
 
-    <section data-managed-faq className="produce-section produce-questions finance-questions standard-faq-simple" aria-labelledby="finance-questions-title"><FaqPanel heading={<> <div><Label>{cmsText("FinancePage","68c175702a78f980","QUESTIONS · STRAIGHT ANSWERS ABOUT MONEY")}</Label><MotionHeading as="h2" id="finance-questions-title">{cmsText("FinancePage","c305b5fa42687dcc","Straight answers")}<br/><em>{cmsText("FinancePage","29b6564db179b503","about money.")}</em></MotionHeading></div> </>}> <div className="standard-faq-list">{questions.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true"><SiteIcon name="chevron" size={16} /></span></summary><p>{answer}</p></details>)}</div> </FaqPanel></section>
-
-    <section className="produce-section produce-closing finance-closing inner-closing" aria-labelledby="finance-closing-title"><Label>{cmsText("FinancePage","21c8c43c9123a901","02 · FINANCE")}</Label><div><MotionHeading as="h2" id="finance-closing-title">{cmsText("FinancePage","e0ee9a67b3a9e8d1","Make the story")}<br/><em>{cmsText("FinancePage","d42f451f48db2695","fundable.")}</em></MotionHeading><div><MotionCopy>{cmsText("FinancePage","903d20f1aec9c6ab","Raising finance or looking for projects, it starts with a conversation. We’ll show you what a clear plan looks like.")}</MotionCopy><div className="produce-actions"><CTA href="#for-creators">{cmsText("FinancePage","2fa383e1f7267977","I’m raising finance")}</CTA><TextLink href="#for-financiers">{cmsText("FinancePage","fd747ce2bef65c06","I’m looking to invest")}</TextLink></div></div></div><MotionCopy className="finance-disclaimer">{cmsText("FinancePage","0472d6b4c0271280","Kemsor coordinates financing and co-production planning. It does not provide investment, legal or tax advice, and does not guarantee financing or returns.")}</MotionCopy></section>
-  </div></FinanceLayout>;
+  <section className="finance-chapter finance-editorial-closing inner-closing" id="finance-chapter-10" aria-labelledby="finance-closing-title">
+   <div className="finance-spread">
+    <MotionHeading as="h2" id="finance-closing-title">{cmsText("FinancePage","e0ee9a67b3a9e8d1","Make the story")}{' '}<em>{cmsText("FinancePage","d42f451f48db2695","fundable.")}</em></MotionHeading>
+    <div>
+     <MotionCopy>{cmsText("FinancePage","903d20f1aec9c6ab","Raising finance or looking for projects, it starts with a conversation. We’ll show you what a clear plan looks like.")}</MotionCopy>
+     <div className="finance-editorial-actions">
+      <CTA href="#for-creators">{cmsText("FinancePage","2fa383e1f7267977","I’m raising finance")}</CTA>
+      <TextLink href="#for-financiers">{cmsText("FinancePage","fd747ce2bef65c06","I’m looking to invest")}</TextLink>
+     </div>
+    </div>
+   </div>
+   <MotionCopy className="finance-disclosure">{cmsText("FinancePage","0472d6b4c0271280","Kemsor coordinates financing and co-production planning. It does not provide investment, legal or tax advice, and does not guarantee financing or returns.")}</MotionCopy>
+  </section>
+ </div></PageVisuals>;
 }

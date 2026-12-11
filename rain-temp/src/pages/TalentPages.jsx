@@ -1,4 +1,7 @@
-import ManagedHero, {InnerPageBanner} from '../ManagedHero';
+import ManagedHero, {InnerPageBanner,ResponsiveHeroImage} from '../ManagedHero';
+import {defaultHeroImages} from '../default-hero-images';
+import {mediaImageUrl} from '../../../shared/media-images.js';
+import {memberSocialPlatforms} from '../../../shared/member-social-platforms.js';
 import CastingCalls from '../CastingCalls';
 import PageBreadcrumbs from '../PageBreadcrumbs';
 import StudioImage from '../StudioImage';
@@ -38,9 +41,9 @@ const memberDestination=()=>readReturnPath()||link('profile');
 function Notice({error,message}){return <>{error&&<p className="talent-notice" role="alert">{error}</p>}{message&&<p className="talent-notice" role="status">{message}</p>}</>}
 function Field({label,name,type='text',...props}){return <label className="talent-field">{label}{type==='textarea'?<textarea name={name} {...props}/>:type==='password'?<PasswordInput name={name} {...props}/>:<input type={type} name={name} {...props}/>}</label>}
 const formObject=form=>Object.fromEntries(new FormData(form));
-function Portrait({person}){
+function Portrait({person,view}){
  return person.image_id
-  ? <StudioImage src={`/media/${person.image_id}`} alt={`${person.name} portfolio portrait`} loading="lazy"/>
+  ? <StudioImage src={mediaImageUrl(`/media/${person.image_id}`,view)} alt={`${person.name} portfolio portrait`} loading="lazy"/>
   : <div className="talent-initial" aria-hidden="true">{person.name?.slice(0,1)}</div>;
 }
 const accountTypes = {
@@ -156,7 +159,7 @@ export function FindTalentPage(){
   const next=directoryDestination(id);
   const hero=getSiteModule('hero:talent-hunt',{});
   return <InnerPageBanner headingId="talent-gate-title" video={hero.video} media={
-   <StudioImage src={hero.image||'/assets/stills/find-talent-team-1920.webp'} alt={hero.imageAlt||''} fetchPriority="high" sizes="100vw"/>
+   <ResponsiveHeroImage src={hero.image||defaultHeroImages['talent-hunt']} alt={hero.imageAlt||''}/>
   }>
     <h1 id="talent-gate-title">{hero.title||'Talent Hunt'}</h1>
     <p>{hero.description||'Log in or create an account to browse artists, search by craft and view profiles.'}</p>
@@ -222,6 +225,7 @@ function TalentProfilePage({id}){
       <h2>{person.name}</h2><p>{person.profession}</p><p><SiteIcon name="location" size={16}/>{person.city}</p>
       {canShortlist(user)&&<button className="talent-button" onClick={save} disabled={busy} aria-pressed={saved}><SiteIcon name="bookmark" size={17}/>{saved?'Remove from shortlist':'Save to shortlist'}</button>}
       {person.showreel&&<a href={person.showreel} target="_blank" rel="noopener noreferrer">View portfolio</a>}
+      {Object.keys(person.social_links||{}).length>0&&<ul className="talent-profile-socials" aria-label="Social profiles">{memberSocialPlatforms.filter(({id})=>person.social_links[id]).map(({id,label})=><li key={id}><a href={person.social_links[id]} target="_blank" rel="noopener noreferrer">{label}</a></li>)}</ul>}
      </aside>
      <div className="talent-profile-details">
       <h2>About {person.name.split(' ')[0]}</h2><p>{person.bio}</p>
@@ -267,7 +271,8 @@ function TalentDirectoryPage(){
  function reset(){setFilters(emptyFilters);search(emptyFilters);}
  const openProfile=person=>location.assign(directoryDestination(person.id));
  return <div className="talent-directory directory-workspace directory-discovery">
-  <ManagedHero title="Talent Hunt" description="Search by discipline, location and language." image="/assets/stills/find-talent-team-1920.webp"/>
+  <ManagedHero title="Talent Hunt" description="Search by discipline, location and language."
+   image={defaultHeroImages['talent-hunt']} responsiveCmsImage/>
   <section className="directory-content" id="talent-results">
    <form className="directory-filters" onSubmit={event=>{event.preventDefault();search();}}>
     <Field label="Search talent" name="q" placeholder="Name or skill…" value={filters.q} onChange={event=>setFilters({...filters,q:event.target.value})}/>

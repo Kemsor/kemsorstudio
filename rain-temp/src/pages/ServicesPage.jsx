@@ -109,7 +109,7 @@ const projectBrief='/contact/?category=creative#project-brief';
 
 function ServiceCard({chapter}){
  return <article className="svc-card" id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
-  <StudioImage className="svc-card-image" mediaSlot="ServicesPage-1" src={`/assets/services/${chapter.image}.webp`} alt={chapter.alt} width="640" height="360" sizes="(max-width: 640px) 90vw, (max-width: 980px) 45vw, 380px"/>
+  <StudioImage className="svc-card-image" mediaSlot="ServicesPage-1" src={`/assets/services/${chapter.image}.webp`} alt={chapter.alt} width="640" height="360" sizes="auto, (max-width: 640px) 90vw, (max-width: 980px) 45vw, 380px"/>
   <div className="svc-card-content">
    <h3 id={`${chapter.id}-title`}>{chapter.label}</h3>
    <p>{chapter.description}</p>

@@ -1,116 +1,116 @@
-.budgeting-intro{margin-top:26px;max-width:780px}
-.budgeting-example{padding:24px 0;flex:1}
-html .creative-site #main .budgeting-page .ep-file-card .budgeting-example-label{font-size:10px;line-height:1.6;letter-spacing:.06em;margin-bottom:16px}
-html .creative-site #main .budgeting-page .ep-file-card .budgeting-chart-title{margin-top:24px}
-.budgeting-stripboard{border:1px solid #28282844}
-.budgeting-stripboard>span{display:block;background:#282828;color:#ffffff;font-size:11px;padding:9px 12px}
-.budgeting-stripboard>div{display:flex;justify-content:space-between;gap:10px;padding:12px;font-size:10px;border-top:1px solid #28282833;background:#ffffff}
-.budgeting-stripboard>div[data-time="NIGHT"]{background:#282828;color:#ffffff}
-.budgeting-bars{padding:0;margin:0;list-style:none}
-.budgeting-bars li{font-size:11px;margin-top:12px}
-.budgeting-bars i{display:block;margin-top:6px;height:7px;background:#282828;width:var(--bar-size)}
-html .creative-site #main .budgeting-page .budgeting-small{display:block;font-size:11px;line-height:1.6;letter-spacing:.07em;font-weight:500;color:#636363;margin:0 0 14px}
-.budgeting-breakdown{margin-top:32px;border:1px solid var(--line);background:#fff;padding:30px}
-.budgeting-breakdown ul{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:26px 0}
-.budgeting-breakdown li{border:1px solid #9a9a9a60;background:#d2d2d218;padding:7px 12px;font-size:13px;line-height:1.6}
-.budgeting-breakdown>p:last-child{border-top:1px solid var(--line);padding-top:22px}
-.budgeting-costs{margin-top:32px}
-.budgeting-costs article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:22px;padding:24px 0;border-top:1px solid var(--line)}
-.budgeting-costs article>span{padding-top:5px}
-.budgeting-schedule{margin-top:32px;padding:28px;background:#d2d2d222;border:1px solid var(--line)}
-.budgeting-schedule ul{padding:0;margin:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
-.budgeting-schedule li{padding:16px 0;border-top:1px solid var(--line);line-height:1.7}
-.budgeting-scenarios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:32px}
-.budgeting-scenarios article{padding:26px 22px;background:#fff;border:1px solid var(--line)}
-.budgeting-scenarios article:nth-child(2){background:#d2d2d222}
-.budgeting-scenarios article>p:not(.budgeting-small){margin-top:18px}
-.budgeting-deliverables{padding:0;margin:28px 0 0;list-style:none;counter-reset:deliverable}
-.budgeting-deliverables li{counter-increment:deliverable;display:flex;gap:24px;padding:20px 0;border-top:1px solid var(--line);line-height:1.7}
-.budgeting-deliverables li::before{content:'0' counter(deliverable);font-size:11px;color:#636363;padding-top:4px}
-.budgeting-page .budgeting-intro a,.budgeting-page .produce-faqs a{text-decoration:underline;text-underline-offset:4px}
-@media(max-width:1000px){.budgeting-scenarios{grid-template-columns:1fr}}
-@media(max-width:700px){.budgeting-costs article{grid-template-columns:minmax(0,1fr);gap:12px}.budgeting-costs article>p{grid-column:1}}
-@media(max-width:600px){.budgeting-breakdown{padding:24px}.budgeting-schedule{padding:24px}.budgeting-schedule ul{grid-template-columns:1fr}.budgeting-scenarios article{padding:24px}}
-
-.budgeting-costs article>h3{min-width:0;word-break:normal;overflow-wrap:normal}
-
-#scenario-budgets .budgeting-scenarios {
- margin-top: clamp(34px, 5vw, 60px);
- row-gap: 36px;
+.budget-editorial {
+ --budget-paper:#f5eee4;
+ --budget-rule:#dbcfbe;
+ --budget-accent:#83501e;
+ --inner-type-section:clamp(28px,3vw,43px);
+ background:#fff;
 }
-
-@media (max-width: 800px) {
- html body #top.creative-site #main#main.inner-page .budgeting-page #scenario-budgets .budgeting-scenarios {
-  row-gap: 48px !important;
- }
+html body #top.creative-site #main#main.inner-page .budget-editorial .budget-chapter {
+ box-sizing:border-box;
+ width:calc(100% - var(--inner-content-gutter,24px) * 2);
+ max-width:var(--inner-content-width,1200px);
+ margin-inline:auto;
+ padding-inline:0!important;
+ padding-block:clamp(42px,6vw,80px)!important;
+ scroll-margin-top:calc(var(--inner-nav-bottom,80px) + 66px);
 }
-
-html body #top.creative-site #main#main.inner-page .budgeting-page #scenario-budgets .budgeting-scenarios > article {
- position: relative;
- overflow: visible;
- padding: 42px clamp(18px, 2.5vw, 30px) 26px !important;
- border: 1px solid #c7a46d !important;
- border-radius: 18px;
- background: var(--scenario-surface, #fff) !important;
- transition: background-color 180ms ease, box-shadow 180ms ease;
+.budget-paper {background:var(--budget-paper)}
+html body #top.creative-site #main#main.inner-page .budget-paper>.budget-chapter {background:transparent!important}
+.budget-spread {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+ align-items:center;
+ gap:24px clamp(26px,6vw,84px);
 }
-
-#scenario-budgets .budgeting-scenarios > article:nth-child(odd) {
- --scenario-surface: #302319;
- --scenario-hover: #422e20;
- --scenario-ink: #fff7e9;
+.budget-spread-top {align-items:start}
+.budget-editorial .budget-label {
+ color:var(--budget-accent);font-size:12px;font-weight:700;line-height:1.5;
+ letter-spacing:.09em;margin:0 0 15px;text-transform:uppercase;
 }
+.budget-copy p:not(.budget-label) {max-width:54ch;margin-block:14px 0}
+.budget-actions {display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px;margin-top:20px}
+.budget-copy a:not(.button) {text-underline-offset:4px}
 
-html body #top.creative-site #main#main.inner-page .budgeting-page #scenario-budgets .budgeting-scenarios > article :is(h3, p:not(.budgeting-small)) {
- color: var(--scenario-ink, #30251a) !important;
- -webkit-text-fill-color: currentColor !important;
+.budget-scene {
+ margin:0;border-block:1px solid #b18d60;
+ background:linear-gradient(90deg,#e9dac6 0 3px,transparent 3px);
+ padding:17px clamp(15px,3vw,24px) 18px;
 }
-
-html body #top.creative-site #main#main.inner-page .budgeting-page #scenario-budgets .budgeting-scenarios .budgeting-small {
- position: absolute;
- top: 0;
- left: 50%;
- width: max-content;
- max-width: calc(100% - 28px);
- margin: 0 !important;
- padding: 7px 14px;
- transform: translate(-50%, -50%);
- border-radius: 999px;
- background: #e5bf76;
- color: #30251a !important;
- -webkit-text-fill-color: #30251a !important;
- font-weight: 700;
- text-align: center;
+.budget-scene figcaption {color:#6b4f33;font:600 11px/1.5 monospace;letter-spacing:.08em}
+html body #top.creative-site #main#main.inner-page .budget-scene h3 {
+ font-family:monospace!important;font-size:clamp(14px,2vw,20px)!important;margin:8px 0 0;
 }
-
-html body #top.creative-site #main#main.inner-page .budgeting-page #scenario-budgets .budgeting-scenarios > article:hover {
- background: var(--scenario-hover, #faf6ef) !important;
- box-shadow: 0 8px 24px #57351f16;
+.budget-scene ul {
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px;list-style:none;
+ padding:12px 0;margin:13px 0 10px;border-block:1px solid var(--budget-rule);
 }
+.budget-scene li {font-size:13px;font-weight:600}
+.budget-scene p {margin:0;font-size:13px;color:#644e38}
 
-html body #top.creative-site #main#main.inner-page .budgeting-page :is(.budgeting-schedule, .budgeting-deliverables) {
- padding: clamp(18px, 3vw, 34px);
- border: 1px solid #d9ccba;
- border-radius: 14px;
- background: #fffaf1 !important;
+.budget-top-sheet {margin:0}
+.budget-top-sheet>div {
+ display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:6px 18px;
+ padding-block:13px;border-top:1px solid var(--budget-rule);
 }
+.budget-top-sheet>div:last-child {border-bottom:1px solid var(--budget-rule)}
+.budget-top-sheet dt {font-weight:700;color:#492e1c}
+.budget-top-sheet dd {margin:0}
 
-html body #top.creative-site #main#main.inner-page .budgeting-page :is(.budgeting-schedule, .budgeting-deliverables) li {
- display: flex;
- align-items: flex-start;
- gap: 12px;
- padding: 8px 0 !important;
- border: 0 !important;
- background: transparent !important;
- box-shadow: none;
+.budget-stripboard {margin:0;padding:clamp(16px,3vw,25px);background:#2f2520;color:#fff7e9}
+.budget-stripboard figcaption {color:#f1c993;font:600 11px/1.5 monospace;letter-spacing:.08em;margin-bottom:14px}
+html body #top.creative-site #main.inner-page .budget-stripboard p {
+ margin:0;padding:7px 10px;background:#5c442e;color:#fff7e9!important;-webkit-text-fill-color:#fff7e9!important;
+ font:700 13px/1.5 monospace!important;
 }
-
-.budgeting-page :is(.budgeting-schedule, .budgeting-deliverables) li::before {
- content: none !important;
+.budget-stripboard ol {list-style:none;margin:0;padding:0}
+.budget-stripboard li {
+ display:grid;grid-template-columns:1.1fr 1fr .8fr;gap:6px;padding:10px;
+ border-bottom:1px solid #b89874;background:#eee0c7;color:#352c21;font:600 13px/1.5 monospace;
 }
+.budget-stripboard li:nth-child(2) {background:#dfbc8d}
+.budget-stripboard li.budget-scene-night {background:#4c3e47;border-color:#78636c}
+html body #top.creative-site #main#main.inner-page .budget-stripboard .budget-scene-night>span {
+ color:#fff4e0!important;-webkit-text-fill-color:#fff4e0!important;
+}
+.budget-stripboard li>span:last-child {text-align:right}
+.budget-schedule-benefits {margin-top:26px;padding-top:13px;border-top:1px solid var(--budget-rule)}
+.budget-schedule-benefits h3 {margin:0 0 10px}
+.budget-checklist {list-style:none;margin:0;padding:0}
+.budget-checklist li {display:flex;align-items:flex-start;gap:9px;padding:7px 0}
+.budget-checklist svg {color:var(--budget-accent);flex:none;margin-top:.22em}
+.budget-schedule-benefits ul {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 16px}
 
-.budgeting-page :is(.budgeting-schedule, .budgeting-deliverables) .site-icon {
- flex-shrink: 0;
- margin-top: 3px;
- color: #89632d;
+.budget-options {margin:26px 0 0;padding:0;list-style:none}
+.budget-options li {
+ display:grid;grid-template-columns:minmax(65px,.28fr) minmax(0,.7fr) minmax(0,1.4fr);
+ align-items:center;gap:8px clamp(16px,4vw,52px);
+ padding:15px 0;border-top:1px solid var(--budget-rule);
+}
+.budget-options li:last-child {border-bottom:1px solid var(--budget-rule)}
+.budget-option-letter {
+ color:#82521c;font-size:clamp(24px,3vw,41px);font-weight:650;line-height:1.1;
+}
+.budget-option-letter small {display:block;font-size:10px;line-height:1.4;letter-spacing:.08em;font-weight:700}
+.budget-options li :is(h3,p) {margin:0}
+html body #top.creative-site #main#main.inner-page .budget-options li h3 {font-size:clamp(16px,2vw,23px)!important}
+
+.budget-handoff-list {margin:19px 0 0}
+.budget-handoff-list li {border-top:1px solid var(--budget-rule);padding-block:9px}
+.budget-handoff-photo {margin:0;aspect-ratio:4 / 3;overflow:hidden}
+.budget-handoff-photo img {display:block;width:100%;height:100%;object-fit:cover}
+html body #top.creative-site #main#main.inner-page .budget-editorial .budget-related-work {
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding-block:26px!important;
+}
+html body #top.creative-site #main#main.inner-page .budget-editorial .budget-closing {padding-inline:clamp(22px,4vw,56px)!important}
+
+@media(max-width:760px){
+ .budget-spread {grid-template-columns:minmax(0,1fr)}
+ .budget-schedule-benefits ul {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .budget-options li {grid-template-columns:55px minmax(0,1fr);align-items:start}
+ .budget-options li>p {grid-column:2}
+ .budget-option-letter {grid-row:span 2}
+}
+@media(max-width:420px){
+ .budget-scene ul {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .budget-schedule-benefits ul {grid-template-columns:1fr}
 }

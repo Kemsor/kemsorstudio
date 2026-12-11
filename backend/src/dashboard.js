@@ -1,16 +1,39 @@
 import { rows, settings } from './db.js';
 import { canEdit, canEnquire } from './security.js';
+import {hasModule} from './admin-modules.js';
 import {followUpStatuses} from './enquiry-options.js';
 import {dashboardShortcuts,activityTarget,describeActivity} from './dashboard-presentation.js';
-export const notificationCategories=user=>({...(canEnquire(user)?{enquiry:'Studio enquiries',application:'Career applications'}:{}),...(canEdit(user)?{draft:'Drafts and publishing'}:{}),...(user.role==='admin'?{talent:'Member reviews',setup:'Site setup reminders'}:{})});
+export const notificationCategories=user=>({
+  ...(canEnquire(user)?{enquiry:'Studio enquiries',application:'Career applications'}:{}),
+  ...(hasModule(user,'casting_applications')?{casting:'Casting applications'}:{}),
+  ...(hasModule(user,'talent_enquiries')?{talent_enquiry:'Talent enquiries'}:{}),
+  ...(hasModule(user,'filmdesk')?{script_submission:'Private script submissions'}:{}),
+  ...(canEdit(user)?{draft:'Drafts and publishing'}:{}),
+  ...(user.role==='admin'?{talent:'Member reviews',setup:'Site setup reminders'}:{}),
+});
 export async function notificationPreferences(db,user){const stored=await rows(db,'SELECT category,enabled FROM cms_notification_preferences WHERE user_id=?',[user.id]);return Object.entries(notificationCategories(user)).map(([key,label])=>({key,label,enabled:stored.find(item=>item.category===key)?.enabled!==0}));}
 export async function notifications(db,user,{includeMuted=false}={}) {
   const items=[];
+  const categories=notificationCategories(user);
   if(canEnquire(user)){
     const enquiries=await rows(db,'SELECT id,subject,created_at FROM cms_enquiries WHERE status="new" ORDER BY id DESC LIMIT 20');
     const applications=await rows(db,'SELECT id,name,career_title,created_at FROM career_applications WHERE status="new" ORDER BY id DESC LIMIT 20');
     for(const a of applications)items.push({key:`application:${a.id}`,tone:'amber',title:'New career application',text:`${a.name} · ${a.career_title}`,href:`/admin/applications/${a.id}`,date:a.created_at});
     for(const e of enquiries)items.push({key:`enquiry:${e.id}`,tone:'coral',title:'New studio enquiry',text:e.subject,href:`/admin/enquiries/${e.id}`,date:e.created_at});
+  }
+  if(categories.casting){
+    const applications=await rows(db,"SELECT id,call_title,role_name,created_at FROM casting_applications WHERE status='submitted' ORDER BY created_at DESC,id DESC LIMIT 20");
+    for(const a of applications)items.push({key:`casting:${a.id}`,tone:'amber',title:'New casting application',text:`${a.call_title} · ${a.role_name}`,href:`/admin/casting-applications/${a.id}`,date:a.created_at});
+  }
+  if(categories.talent_enquiry){
+    const enquiries=await rows(db,"SELECT id,project,created_at FROM talent_enquiries WHERE status='new' ORDER BY id DESC LIMIT 20");
+    for(const e of enquiries)items.push({key:`talent_enquiry:${e.id}`,tone:'coral',title:'New talent enquiry',text:e.project,href:`/admin/talent/enquiries#talent-enquiry-${e.id}`,date:e.created_at});
+  }
+  if(categories.script_submission){
+    const submissions=await rows(db,`SELECT id,title,created_at FROM filmdesk_submissions
+      WHERE status='received' AND project_id IS NULL AND account_id IS NULL
+      ORDER BY id DESC LIMIT 20`);
+    for(const s of submissions)items.push({key:`script_submission:${s.id}`,tone:'amber',title:'New private script submission',text:s.title,href:`/admin/filmdesk/${s.id}`,date:s.created_at});
   }
   if(canEdit(user)){
     const drafts=await rows(db,'SELECT id,title,updated_at FROM cms_entries WHERE status="draft" ORDER BY updated_at DESC LIMIT 10');

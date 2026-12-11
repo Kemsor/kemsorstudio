@@ -5,11 +5,9 @@ import SiteIcon from '../SiteIcon';
 import ProcessRoadmap from '../ProcessRoadmap';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import React from 'react';
-import EditorialPage from '../EditorialPage';
+import PageVisuals from '../VisualChapters';
+import SectionSubmenu from '../SectionSubmenu';
 import { CTA, TextLink } from '../PageUI';
-import './produce-page.css';
-import './develop-refinement.css';
-import './finance-page.css';
 import './packaging-talent.css';
 
 const contact = '/contact/?category=creative#project-brief';
@@ -54,35 +52,130 @@ const questions = cmsData(()=>([
   [cmsText("PackagingTalentPage","45871eb883e365a3","How long does packaging take?"),cmsText("PackagingTalentPage","94f3711ede88022d","It depends on the project and on talent availability. We agree a plan and timeline at the start.")],
   [cmsText("PackagingTalentPage","50cb54f34a27f967","Who handles talent agreements?"),cmsText("PackagingTalentPage","f75e936d557b3017","Your legal team handles agreements. We coordinate the conversations and the paperwork flow.")],
 ]));
-function Label({children}) {return <div className="produce-label"><span>{children}</span></div>;}
-Label.displayName = 'EditorialLabel';
+function Label({children}) {return <p className="package-label">{children}</p>;}
+
+function PackageSample() {
+  return <figure className="package-sample">
+    <figcaption>{cmsText("PackagingTalentPage","a7f496437bb19f3e","YOUR PROJECT · ILLUSTRATIVE PACKAGE")}</figcaption>
+    <dl>
+      {packageExample.map(([title, status], index) => <div key={index}>
+        <dt>{title}</dt><dd>{status}</dd>
+      </div>)}
+    </dl>
+  </figure>;
+}
 
 // Public copy from Kemsor_Develop_02_Packaging_and_Talent_Attachment_Content.docx.pdf.
 export default function PackagingTalentPage() {
-  return <EditorialPage page="packaging-talent"><div className="produce-hub packaging-page">
-    <nav className="produce-breadcrumb" aria-label="Breadcrumb"><a href="/">{cmsText("PackagingTalentPage","15b1d5a53eb9fe0a","Kemsor Studios")}</a><span aria-hidden="true">/</span><a href="/develop/">{cmsText("PackagingTalentPage","94ca97c63c334778","Develop")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("PackagingTalentPage","7329d98c457a3786","Packaging & Talent")}</span></nav>
-    <section className="inner-hero produce-hero" aria-labelledby="packaging-title"><figure className="produce-hero-image" aria-hidden="true"><StudioImage mediaSlot="PackagingTalentPage-1" src="/assets/stills/daylight-park-production-1600.webp" srcSet={[640,960,1600].map(w=>`/assets/stills/daylight-park-production-${w}.webp ${w}w`).join(', ')} sizes="100vw" alt="" fetchPriority="high" decoding="async"/></figure><div className="produce-hero-content"><p className="produce-kicker">{cmsText("PackagingTalentPage","252ef7712253578a","01 · DEVELOP · PACKAGING & TALENT")}</p><MotionHeading as="h1" id="packaging-title">{cmsText("PackagingTalentPage","1a724f134feb6331","Packaging & Talent Attachment.")}<span>{cmsText("PackagingTalentPage","69c2c973ac7c310b","Give financiers a reason to say yes.")}</span></MotionHeading><MotionCopy>{cmsText("PackagingTalentPage","47411113a00cbd41","We bring together the director, key cast, visual approach and production plan to help turn a script into a project that partners can assess and back.")}</MotionCopy><div className="produce-actions"><CTA href={contact}>{cmsText("PackagingTalentPage","a0b0bd4814ca469a","Package my project")}</CTA><TextLink href="#whats-in-a-package">{cmsText("PackagingTalentPage","85ac5d57bd4ac4d3","What’s in a package")}</TextLink></div></div><div className="editorial-hero-graphic packaging-example" aria-label="Illustrative Project Package card"><p className="packaging-example-label">{cmsText("PackagingTalentPage","a7f496437bb19f3e","YOUR PROJECT · ILLUSTRATIVE PACKAGE")}</p><ul>{packageExample.map(([title,status])=><li key={title}><span>{title}</span><small data-status={status}>{status}</small></li>)}</ul></div></section>
+  return <PageVisuals page="packaging-talent"><div className="package-editorial">
+    <nav aria-label="Breadcrumb">
+      <a href="/">{cmsText("PackagingTalentPage","15b1d5a53eb9fe0a","Kemsor Studios")}</a><span aria-hidden="true">/</span>
+      <a href="/develop/">{cmsText("PackagingTalentPage","94ca97c63c334778","Develop")}</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{cmsText("PackagingTalentPage","7329d98c457a3786","Packaging & Talent")}</span>
+    </nav>
+    <section className="inner-hero" aria-labelledby="packaging-title">
+      <StudioImage mediaSlot="PackagingTalentPage-1" src="/assets/stills/daylight-park-production-1600.webp" srcSet={[640,960,1600].map(w=>`/assets/stills/daylight-park-production-${w}.webp ${w}w`).join(', ')} sizes="100vw" alt="" fetchPriority="high" decoding="async"/>
+      <MotionHeading as="h1" id="packaging-title">{cmsText("PackagingTalentPage","1a724f134feb6331","Packaging & Talent Attachment.")}<span>{cmsText("PackagingTalentPage","69c2c973ac7c310b","Give financiers a reason to say yes.")}</span></MotionHeading>
+      <MotionCopy>{cmsText("PackagingTalentPage","47411113a00cbd41","We bring together the director, key cast, visual approach and production plan to help turn a script into a project that partners can assess and back.")}</MotionCopy>
+    </section>
+    <SectionSubmenu section="develop" page="packaging-talent"/>
 
-    <nav className="finance-subnav" aria-label="Development services"><span>{cmsText("PackagingTalentPage","bc69d1afb2b2e4db","01 · DEVELOP")}</span><a href="/develop/">{cmsText("PackagingTalentPage","b38376719ef38b47","Overview")}</a><a href="/develop/story-script/">{cmsText("PackagingTalentPage","6d6037a0bdc1999f","Story & Script")}</a><a href="/develop/packaging-talent/" aria-current="page">{cmsText("PackagingTalentPage","de56f40786a0ade5","Packaging & Talent")}</a><a href="/develop/budgeting-scheduling/">{cmsText("PackagingTalentPage","976d0ad7d0732da6","Budgeting & Scheduling")}</a></nav>
+    <section className="package-chapter" id="whats-in-a-package" aria-labelledby="elements-title">
+      <div className="package-spread">
+        <div className="package-copy">
+          <Label>{cmsText("PackagingTalentPage","467487e0b2f9adcb","WHAT’S IN A PACKAGE · SEVEN ELEMENTS")}</Label>
+          <MotionHeading as="h2" id="elements-title">{cmsText("PackagingTalentPage","bc263f373c394a06","Seven elements")}{' '}<em>{cmsText("PackagingTalentPage","06a3da8867a45972","that make a project real.")}</em></MotionHeading>
+          <MotionCopy>{cmsText("PackagingTalentPage","7ef60b1f53e64539","Financiers and platforms look beyond the script. They need to see how the project will be made and who will make it.")}</MotionCopy>
+          <div className="package-actions">
+            <CTA href={contact}>{cmsText("PackagingTalentPage","a0b0bd4814ca469a","Package my project")}</CTA>
+            <TextLink href="#package-elements">{cmsText("PackagingTalentPage","85ac5d57bd4ac4d3","What’s in a package")}</TextLink>
+          </div>
+        </div>
+        <PackageSample/>
+      </div>
+      <dl className="package-elements" id="package-elements">
+        {elements.map(([title,body], index) => <div key={index}><dt>{title}</dt><dd>{body}</dd></div>)}
+      </dl>
+    </section>
 
-    <section className="produce-section" id="whats-in-a-package" aria-labelledby="elements-title"><Label>{cmsText("PackagingTalentPage","467487e0b2f9adcb","WHAT’S IN A PACKAGE · SEVEN ELEMENTS")}</Label><MotionHeading as="h2" id="elements-title">{cmsText("PackagingTalentPage","bc263f373c394a06","Seven elements")}<br/><em>{cmsText("PackagingTalentPage","06a3da8867a45972","that make a project real.")}</em></MotionHeading><MotionCopy className="packaging-intro">{cmsText("PackagingTalentPage","7ef60b1f53e64539","Financiers and platforms look beyond the script. They need to see how the project will be made and who will make it.")}</MotionCopy><ol className="packaging-elements studio-ledger studio-ledger-numbered">{elements.map(([title,body],i)=><li key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol></section>
+    <section className="package-chapter package-spread" id="attachment-explained" aria-labelledby="attachment-title">
+      <div className="package-copy">
+        <Label>{cmsText("PackagingTalentPage","9305a6729a3b0913","ATTACHMENT, EXPLAINED · HONESTY BUILDS TRUST")}</Label>
+        <MotionHeading as="h2" id="attachment-title">{cmsText("PackagingTalentPage","9ff3dd411dbb3be9","Attached, approached, or wishlist.")}{' '}<em>{cmsText("PackagingTalentPage","d06f4b051dfbef30","We never blur the line.")}</em></MotionHeading>
+        <MotionCopy>{cmsText("PackagingTalentPage","48a64bdba8630165","Each name in a Kemsor project package is marked as attached, approached or proposed, so partners can see the status of every conversation.")}</MotionCopy>
+      </div>
+      <dl className="package-statuses">
+        {statuses.map(([title,body],index) => <div key={title}>
+          <dt><SiteIcon name={['check','contact','bookmark'][index]} size={18}/>{title}</dt><dd>{body}</dd>
+        </div>)}
+      </dl>
+    </section>
 
-    <section className="produce-section" id="attachment-explained" aria-labelledby="attachment-title"><Label>{cmsText("PackagingTalentPage","9305a6729a3b0913","ATTACHMENT, EXPLAINED · HONESTY BUILDS TRUST")}</Label><MotionHeading as="h2" id="attachment-title">{cmsText("PackagingTalentPage","9ff3dd411dbb3be9","Attached, approached, or wishlist.")}<br/><em>{cmsText("PackagingTalentPage","d06f4b051dfbef30","We never blur the line.")}</em></MotionHeading><MotionCopy className="packaging-intro">{cmsText("PackagingTalentPage","48a64bdba8630165","Each name in a Kemsor project package is marked as attached, approached or proposed, so partners can see the status of every conversation.")}</MotionCopy><dl className="packaging-statuses studio-ledger studio-ledger-pairs">{statuses.map(([title,body],i)=><div key={title}><dt><span className="packaging-status-badge"><SiteIcon name={['check', 'contact', 'bookmark'][i]} size={16}/>{title}</span></dt><dd>{body}</dd></div>)}</dl></section>
+    <section className="package-chapter" id="talent-attachment" aria-labelledby="process-title">
+      <Label>{cmsText("PackagingTalentPage","61dccecc62af6718","HOW TALENT ATTACHMENT WORKS · FOUR STEPS")}</Label>
+      <MotionHeading as="h2" id="process-title">{cmsText("PackagingTalentPage","1e2cfac3385eec53","How we attach")}{' '}<em>{cmsText("PackagingTalentPage","e8a34ed1d919a1de","the right people.")}</em></MotionHeading>
+      <ProcessRoadmap steps={steps} icons={['target', 'people', 'contact', 'check']}/>
+    </section>
 
-    <section className="produce-section" id="talent-attachment" aria-labelledby="process-title"><Label>{cmsText("PackagingTalentPage","61dccecc62af6718","HOW TALENT ATTACHMENT WORKS · FOUR STEPS")}</Label><MotionHeading as="h2" id="process-title">{cmsText("PackagingTalentPage","1e2cfac3385eec53","How we attach")}<br/><em>{cmsText("PackagingTalentPage","e8a34ed1d919a1de","the right people.")}</em></MotionHeading><ProcessRoadmap steps={steps} icons={['target', 'people', 'contact', 'check']}/></section>
+    <section className="package-chapter" id="three-audiences" aria-labelledby="readers-title">
+      <Label>{cmsText("PackagingTalentPage","3a0f3befabb27b1e","ONE PROJECT, THREE AUDIENCES · PACKAGES BUILT FOR WHO’S READING")}</Label>
+      <MotionHeading as="h2" id="readers-title">{cmsText("PackagingTalentPage","ecc312beff0e5ea6","The same project,")}{' '}<em>{cmsText("PackagingTalentPage","923dfdcef7e09b15","packaged for who’s reading.")}</em></MotionHeading>
+      <div className="package-readers">
+        {readers.map((reader, index) => <article key={index}>
+          <Label>{reader.label}</Label>
+          <h3>{reader.title}</h3>
+          <p>{reader.body}</p>
+          {reader.href && <TextLink href={reader.href}>{reader.link}</TextLink>}
+        </article>)}
+      </div>
+    </section>
 
-    <section className="produce-section" id="three-audiences" aria-labelledby="readers-title"><Label>{cmsText("PackagingTalentPage","3a0f3befabb27b1e","ONE PROJECT, THREE AUDIENCES · PACKAGES BUILT FOR WHO’S READING")}</Label><MotionHeading as="h2" id="readers-title">{cmsText("PackagingTalentPage","ecc312beff0e5ea6","The same project,")}<br/><em>{cmsText("PackagingTalentPage","923dfdcef7e09b15","packaged for who’s reading.")}</em></MotionHeading><div className="packaging-readers">{readers.map(reader=><article key={reader.label}><p className="packaging-small">{reader.label}</p><h3>{reader.title}</h3><p>{reader.body}</p>{reader.href&&<TextLink href={reader.href}>{reader.link}</TextLink>}</article>)}</div></section>
+    <section className="package-chapter package-spread" id="who-its-for" aria-labelledby="audiences-title">
+      <div className="package-copy">
+        <Label>{cmsText("PackagingTalentPage","6d4a7e618d2fc284","WHO IT’S FOR · SCRIPT READY, PROJECT NOT YET")}</Label>
+        <MotionHeading as="h2" id="audiences-title">{cmsText("PackagingTalentPage","6e2a26b869a94df3","Who it’s for.")}{' '}<em>{cmsText("PackagingTalentPage","203624ae956e57a0","When the script is ready.")}</em></MotionHeading>
+        <ul className="package-audiences" role="list">
+          {audiences.map((line,index) => <li key={index}>{line}</li>)}
+        </ul>
+      </div>
+      <figure className="package-photo">
+        <StudioImage src="/assets/packaging-talent/performer-with-chessboard-960.webp" alt="" loading="lazy" decoding="async"/>
+      </figure>
+    </section>
 
-    <section className="produce-section" id="who-its-for" aria-labelledby="audiences-title"><div><Label>{cmsText("PackagingTalentPage","6d4a7e618d2fc284","WHO IT’S FOR · SCRIPT READY, PROJECT NOT YET")}</Label><MotionHeading as="h2" id="audiences-title">{cmsText("PackagingTalentPage","6e2a26b869a94df3","Who it’s for.")}<br/><em>{cmsText("PackagingTalentPage","203624ae956e57a0","When the script is ready.")}</em></MotionHeading></div>
-      <ul className="packaging-audience-rows" role="list">{audiences.map((line, index) => <li key={index}>
-        <strong>{line}</strong><SiteIcon name={['script', 'video', 'briefcase', 'people'][index]} size={30}/>
-      </li>)}</ul></section>
+    <section className="package-chapter package-related" id="related-work" aria-labelledby="work-title">
+      <MotionHeading as="h2" id="work-title">{cmsText("PackagingTalentPage","9fcf822db06304c6","Related work.")}</MotionHeading>
+      <TextLink href="/productions/">{cmsText("PackagingTalentPage","c7219fdb29da767a","Explore productions")}</TextLink>
+    </section>
 
-    {/* No approved project title, format, year or packaging credits supplied. */}
-    <section className="produce-section produce-work" id="related-work" aria-labelledby="work-title"><Label>{cmsText("PackagingTalentPage","af07041f04a1cd7f","RELATED WORK")}</Label><div><MotionHeading as="h2" id="work-title">{cmsText("PackagingTalentPage","9fcf822db06304c6","Related work.")}</MotionHeading><TextLink href="/productions/">{cmsText("PackagingTalentPage","c7219fdb29da767a","Explore productions")}</TextLink></div></section>
+    <section data-managed-faq className="standard-faq-simple" id="questions" aria-labelledby="questions-title">
+      <FaqPanel heading={<div>
+        <Label>{cmsText("PackagingTalentPage","043694e2af8f7eba","QUESTIONS · ABOUT PACKAGING")}</Label>
+        <MotionHeading as="h2" id="questions-title">{cmsText("PackagingTalentPage","50d113a7f420d8d5","Questions,")}{' '}<em>{cmsText("PackagingTalentPage","297f69303e4d5c29","answered honestly.")}</em></MotionHeading>
+      </div>}>
+        <div className="standard-faq-list">
+          {questions.map(([q,a],index) => <details key={index}>
+            <summary>{q}<span aria-hidden="true"><SiteIcon name="chevron" size={16}/></span></summary>
+            <p>{a}</p>
+          </details>)}
+        </div>
+      </FaqPanel>
+    </section>
 
-    <section data-managed-faq className="standard-faq-simple" id="questions" aria-labelledby="questions-title"><FaqPanel heading={<> <div><Label>{cmsText("PackagingTalentPage","043694e2af8f7eba","QUESTIONS · ABOUT PACKAGING")}</Label><MotionHeading as="h2" id="questions-title">{cmsText("PackagingTalentPage","50d113a7f420d8d5","Questions,")}<br/><em>{cmsText("PackagingTalentPage","297f69303e4d5c29","answered honestly.")}</em></MotionHeading></div> </>}> <div className="standard-faq-list">{questions.map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true"><SiteIcon name="chevron" size={16} /></span></summary><p>{a}</p></details>)}</div> </FaqPanel></section>
-
-    <section className="produce-section produce-closing finance-closing inner-closing" id="package-your-project" aria-labelledby="closing-title"><Label>{cmsText("PackagingTalentPage","99c8e89d771966d0","01 · DEVELOP")}</Label><div><MotionHeading as="h2" id="closing-title">{cmsText("PackagingTalentPage","3cbc2bfd7c43a9d3","Turn your script")}<br/><em>{cmsText("PackagingTalentPage","12c09d58fd0dc011","into a project.")}</em></MotionHeading><div><MotionCopy>{cmsText("PackagingTalentPage","ca5613b46b2d2767","Share your script and any collaborators already attached. We’ll help prepare a package for discussions with producers, financiers or platforms.")}</MotionCopy><div className="produce-actions"><CTA href={contact}>{cmsText("PackagingTalentPage","f0050c3e40d980cb","Package my project")}</CTA><TextLink href="/join/">{cmsText("PackagingTalentPage","e6f9dc4bb3636b29","Join the Talent Network")}</TextLink></div></div></div></section>
-  </div></EditorialPage>;
+    <section className="package-chapter package-closing" id="package-your-project" aria-labelledby="closing-title">
+      <div className="package-spread">
+        <div>
+          <Label>{cmsText("PackagingTalentPage","99c8e89d771966d0","01 · DEVELOP")}</Label>
+          <MotionHeading as="h2" id="closing-title">{cmsText("PackagingTalentPage","3cbc2bfd7c43a9d3","Turn your script")}{' '}<em>{cmsText("PackagingTalentPage","12c09d58fd0dc011","into a project.")}</em></MotionHeading>
+        </div>
+        <div className="package-copy">
+          <MotionCopy>{cmsText("PackagingTalentPage","ca5613b46b2d2767","Share your script and any collaborators already attached. We’ll help prepare a package for discussions with producers, financiers or platforms.")}</MotionCopy>
+          <div className="package-actions">
+            <CTA href={contact}>{cmsText("PackagingTalentPage","f0050c3e40d980cb","Package my project")}</CTA>
+            <TextLink href="/join/">{cmsText("PackagingTalentPage","e6f9dc4bb3636b29","Join the Talent Network")}</TextLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div></PageVisuals>;
 }

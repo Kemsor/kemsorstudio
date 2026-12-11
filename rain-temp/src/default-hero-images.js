@@ -23,6 +23,7 @@ export const defaultHeroImages = {
   release: `${supplied}/collection/reel-machine-1600.webp`,
   'distribution-release': `${supplied}/collection/streaming-library-1600.webp`,
   'festival-awards': `${supplied}/collection/open-air-screening-1600.webp`,
+  'talent-hunt': '/assets/stills/find-talent-team-1920.webp',
   join: `${supplied}/collection/ensemble-rehearsal-1600.webp`,
   'join-artist': `${supplied}/editorial/colourful-studio-lightbox.webp`,
   'join-director': `${supplied}/editorial/photographer-outdoors.webp`,

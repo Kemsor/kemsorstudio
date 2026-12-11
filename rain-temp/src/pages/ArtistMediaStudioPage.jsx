@@ -11,25 +11,25 @@ import './artist-media-studio.css';
 
 const services = [
   {
-    title: 'Artist Portfolios', goal: 'Get Cast', purpose: artistStudioGoals.portfolio, image: '/assets/home-gallery/photo-1593010932917-92bd21088dee-960.webp',
+    title: 'Artist Portfolios', goal: 'Get Cast', purpose: artistStudioGoals.portfolio, image: '/assets/artist-digital-media-studio/artist-portfolio-800.webp',
     description: 'Shot from the other side of the casting table. Casting teams shortlist from a few frames, so your portfolio is planned to be honest, well lit, and easy to say yes to.',
     includes: ['Close-up headshot, profile and full-length frames', 'Two to three looks: everyday, formal, and one character look', 'Intro video with your name, height, languages, and skills', 'A directed self-tape scene', 'Files sized for casting portals, agency decks and Instagram'],
     audience: 'Actors, models, dancers and new faces building their first book.',
   },
   {
-    title: 'Photoshoots', goal: 'Get Signed or Booked', purpose: artistStudioGoals.photoshoot, image: '/assets/supplied/collection/red-studio-portrait-960.webp',
+    title: 'Photoshoots', goal: 'Get Signed or Booked', purpose: artistStudioGoals.photoshoot, image: '/assets/artist-digital-media-studio/photoshoot-800.webp',
     description: 'Lit like film key art. Studio or location, every shoot starts with a mood board and a shot list we agree on with you before the day.',
     includes: ['Press and promo photos for labels, promoters and media', 'Single, album and EP cover art, print-ready', 'Editorial, fashion and lookbook shoots', 'Poster-style images for launches, gigs and tours'],
     audience: 'Musicians, bands, performers and personal brands.',
   },
   {
-    title: 'Short Videos & Reels', goal: 'Grow Your Audience', featured: true, purpose: artistStudioGoals.reels, image: '/assets/supplied/collection/camera-monitor-portrait-960.webp',
+    title: 'Short Videos & Reels', goal: 'Grow Your Audience', featured: true, purpose: artistStudioGoals.reels, image: '/assets/artist-digital-media-studio/reels-800.webp',
     description: 'One planned shoot day gives you a month of posts. We plan your reels like a short film: hooks written first, shots designed for vertical, and one consistent look across every post.',
     includes: ['Vertical 9:16 reels with captions in Hindi, English, or regional languages', 'Music videos, performance clips, and lyric visuals', 'Behind-the-scenes and launch teasers', 'Thumbnails and covers from the same shoot'],
     audience: 'Creators, influencers, artists with a release coming up, and founders.',
   },
   {
-    title: 'Podcasting', goal: 'Launch a Show', purpose: artistStudioGoals.podcast, image: '/assets/supplied/editorial/headphones-and-clapperboard.webp',
+    title: 'Podcasting', goal: 'Launch a Show', purpose: artistStudioGoals.podcast, image: '/assets/artist-digital-media-studio/podcast-800.webp',
     description: 'Your own podcast set, designed around your show by our production designers. Every episode is recorded on multiple cameras with broadcast sound, then cut into a full episode and short clips.',
     includes: ['Set design built around your show’s identity', 'Multi-camera recording and professional sound', 'Full episode edit, mix and colour', 'Clips for Reels and Shorts from every episode, plus thumbnails', 'Remote guests recorded and edited in alongside the studio cameras'],
     audience: 'Hosts launching a show, audio podcasts moving to video, and brands starting a series.',
@@ -91,7 +91,7 @@ export default function ArtistMediaStudioPage() {
       <h2 id="artist-services">Decide the job before you shoot.</h2>
       <p>A portfolio for a casting call and a reel for brand deals are shot very differently. Start with what you need the work to do, and we’ll plan the shoot from there.</p>
       <div className="artist-media-services">{services.map(service=><article className="artist-media-card" key={service.purpose}>
-        <StudioImage className="artist-media-card-image" src={service.image} alt="" sizes="(max-width: 650px) 95vw, 45vw"/>
+        <StudioImage className="artist-media-card-image" src={service.image} alt="" sizes="auto, (max-width: 650px) 95vw, 45vw"/>
         <div className="artist-media-card-copy">
         <p className="page-eyebrow">{service.goal}{service.featured && ' · Most booked'}</p><h3>{service.title}</h3>
         <p>{service.description}</p>

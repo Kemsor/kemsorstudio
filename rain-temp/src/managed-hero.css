@@ -29,7 +29,7 @@ html body #top.creative-site #main#main.inner-page .inner-page-banner .page-brea
   color:#fffaf0!important;
   overflow-wrap:anywhere;
 }
-.inner-page-banner-media,.inner-page-banner-media::after {
+.inner-page-banner-media,.inner-page-banner-media::after,.inner-page-hero-picture {
   position:absolute;
   inset:0;
 }

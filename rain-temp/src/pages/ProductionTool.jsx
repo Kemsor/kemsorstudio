@@ -32,15 +32,16 @@ function FilmDesk({user,loading=false,settings,demo=false,visitorSetup,onVisitor
   const id=user.id;
   let cancelled=false;
   async function openWorkspaces(){
-   const example=demo?await api(`/api/production/projects/${loadCompletedExamples()}`):null;
+   const requestedProject=demo?loadCompletedExamples():new URLSearchParams(location.search).get('project');
    const result=await api('/api/production/projects');
    if(cancelled)return;
    setProjects(result.projects);
-   if(example){
-    const {project:sample,submissions:receipts}=example;
+   if(requestedProject&&result.projects.some(item=>String(item.id)===String(requestedProject))){
+    const {project:sample,submissions:receipts}=await api(`/api/production/projects/${requestedProject}`);
+    if(cancelled)return;
     setProject(sample);
     setSubmissions(receipts);
-    setMode(sample.reviewed_revision===sample.revision?'next':'edit');
+    setMode(demo&&sample.reviewed_revision===sample.revision?'next':'edit');
     setActive(filmDeskGoals.find(goal=>goal.id===sample.onboarding?.objective)?.tools[0]||'story');
    }
   }
@@ -49,6 +50,10 @@ function FilmDesk({user,loading=false,settings,demo=false,visitorSetup,onVisitor
    .finally(()=>{if(!cancelled)setListedUser(id);});
   return()=>{cancelled=true;};
  },[api,demo,user?.id]);
+ useEffect(()=>{
+  const submissionId=location.hash.slice(1);
+  if(/^submission-[1-9]\d*$/.test(submissionId))document.getElementById(submissionId)?.scrollIntoView();
+ },[submissions]);
  const act=async action=>{if(busy)return;setBusy(true);setError('');setMessage('');try{await action();}catch(reason){setError(reason.message);}finally{setBusy(false);}};
  const load=async(id)=>{const result=await api(`/api/production/projects/${id}`);setProject(result.project);setSubmissions(result.submissions||[]);setDirty(false);setApproved(false);setShareSections([]);setIncludeScript(false);setMode('edit');const goal=filmDeskGoals.find(item=>item.id===result.project.onboarding?.objective);setActive(goal?.tools[0]||'story');return result.project;};
  const leave=()=>!hasUnsaved||window.confirm('Leave these unsaved changes? Your last saved version is kept.');
@@ -165,7 +170,7 @@ function FilmDesk({user,loading=false,settings,demo=false,visitorSetup,onVisitor
       </div>
      </section>}<div className="fd-panel"><h3>What next?</h3><p>Saving and exporting keep the workspace private. Studio submission is a separate choice.</p><div className="fd-next-grid"><article><h4>Save private workspace</h4><p>Continue refining your project whenever you are ready.</p><button disabled={busy} onClick={()=>setMode('edit')}>Continue editing</button></article><article><h4>Export working documents</h4><p>Download the saved version you have reviewed.</p>{reviewed?<div className="fd-actions">{demo?<button className="fd-primary" onClick={()=>downloadDemoPlan(project)}>Download CSV</button>:<a className="fd-primary" href={`/api/production/projects/${project.id}/export`}>Download CSV</a>}<button onClick={()=>window.print()}>Print / save PDF</button></div>:<button disabled={busy||dirty} onClick={()=>setMode('review')}>Review before exporting</button>}</article><article><h4>{demo?"Simulate a studio submission":"Explicitly submit to Kemsor"}</h4><p>{demo?"Choose which reviewed sections would be shared.":"You choose exactly which reviewed material the studio receives."}</p><button disabled={busy||!reviewed} onClick={()=>setMode('submit')}>Choose material to share</button></article></div>{!reviewed&&<p className="fd-help">Review and approve the latest saved version to export or share. Further edits require a fresh review.</p>}</div></>}
      {mode==='submit'&&<form className="fd-panel" onSubmit={submit}><h3>{demo?"Choose material for the simulated submission":"Choose what Kemsor receives"}</h3><p>{demo?"The demo saves only the selected material and receipt in your browser.":`Only the title and selected material below will be shared as a snapshot of version ${project.revision}. The rest of your workspace remains private.`}</p><fieldset disabled={busy||!reviewed}>{nonempty.map(([key,label])=><label className="fd-check" key={key}><input type="checkbox" checked={shareSections.includes(key)} onChange={event=>setShareSections(previous=>event.target.checked?[...previous,key]:previous.filter(value=>value!==key))}/><span>{label}</span></label>)}{project.script_name&&<label className="fd-check"><input type="checkbox" checked={includeScript} onChange={event=>setIncludeScript(event.target.checked)}/><span>Attached document: {project.script_name}</span></label>}<details><summary>Review studio submission terms · {settings.script_terms_version||'Not published'}</summary><p className="fd-preline">{settings.script_terms||'Studio-approved submission terms have not been published.'}</p></details><label className="fd-check"><input type="checkbox" required/><span>{demo?"I accept the demo terms and confirm the selected material for this simulation.":"I accept the submission terms and confirm I want to share only this selected material with Kemsor."}</span></label>{!settings.script_submissions_enabled&&<p>Studio submissions are not open yet. You can continue saving and exporting privately.</p>}<div className="fd-actions"><button className="fd-primary" disabled={busy||!reviewed||!settings.script_submissions_enabled||!settings.script_terms_version||!settings.script_terms||(!shareSections.length&&!includeScript)}>{demo?"Simulate submission":"Submit selected material to Kemsor"}</button><button type="button" onClick={()=>setMode('next')}>Cancel</button></div></fieldset></form>}
-     {submissions.length>0&&<section className="fd-panel"><h3>{demo?"Simulated acknowledgement & tracking":"Studio acknowledgement & tracking"}</h3>{submissions.map(item=><article className="fd-submission" key={item.id}><strong>{item.reference||`FD-${item.id}`} · Version {item.project_revision}</strong><span>{item.status} · {demo?new Date(item.created_at).toLocaleString():`${item.created_at} UTC`}</span>{item.studio_note&&<p>{item.studio_note}</p>}</article>)}</section>}
+     {submissions.length>0&&<section className="fd-panel"><h3>{demo?"Simulated acknowledgement & tracking":"Studio acknowledgement & tracking"}</h3>{submissions.map(item=><article className="fd-submission" id={`submission-${item.id}`} key={item.id}><strong>{item.reference||`FD-${item.id}`} · Version {item.project_revision}</strong><span>{item.status} · {demo?new Date(item.created_at).toLocaleString():`${item.created_at} UTC`}</span>{item.studio_note&&<p>{item.studio_note}</p>}</article>)}</section>}
      <article className="fd-print"><h1>{demo?"FilmDesk demo":"FilmDesk"} · {project.title}</h1><p>Goal: {goal?.label||project.goals}</p><p>Constraints: {project.onboarding?.constraints||'Not recorded'}</p><p>Assumptions: {project.onboarding?.assumptions||'Not recorded'}</p><p>Reviewed version {project.revision}. {demo?"Fictional sample data and illustrative estimates.":"Working documents; costs and availability must be confirmed."}</p>{filmDeskTools.map(([key,label])=>project.plan[key]&&<section key={key}><h2>{label}</h2><p>{project.plan[key]}</p></section>)}</article>
     </section>}
    </>}
