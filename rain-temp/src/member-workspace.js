@@ -9,7 +9,7 @@ export function profileReadiness(user){
  const checks=[
   ['name','Professional name','member-essentials',filled(user?.name)],
   ['contact_phone','Contact number','member-essentials',filled(user?.contact_phone)],
-  ['city','Your location','member-essentials',filled(user?.city)&&(!professional||filled(user?.base_state))],
+  ['city','Your location','member-essentials',user?.location_country==='IN'?filled(user?.city)&&filled(user?.base_state):user?.location_country?filled(user?.location_address):filled(user?.city)&&(!professional||filled(user?.base_state))],
   ['craft',professional?'Department & role':'Your discipline','member-essentials',professional?filled(user?.department)&&filled(user?.specialty):filled(user?.profession)],
   ['bio','Your introduction','member-craft',filled(user?.bio)],
   professional?['formats','Formats you work in','member-director-formats',Boolean(user?.director_formats?.length)]:['skills','Skills','member-craft',filled(user?.skills)],

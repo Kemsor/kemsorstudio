@@ -2,8 +2,9 @@ import {registerFilmDeskRoutes} from './filmdesk.js';
 import departments from '../../shared/professional-roles.json' with {type:'json'};
 import {memberSocialPlatforms} from '../../shared/member-social-platforms.js';
 import {memberProfileErrors} from '../../shared/member-profile-validation.js';
-import {memberContactNumber} from '../../shared/enquiry-phone-validation.js';
+import {memberContactNumber,memberNumberForCountry} from '../../shared/enquiry-phone-validation.js';
 import {directorFormats} from '../../shared/director-profile.js';
+import {indiaStates,otherCity,profileCountries,profileCountryName} from '../../shared/member-location.js';
 import { Router } from 'express';
 import {tableView} from './admin-tables.js';
 import { rows, json, audit, settings } from './db.js';
@@ -18,15 +19,15 @@ import path from 'node:path';
 const rememberMemberMs=30*24*60*60*1000;
 const fail=(ok,message,status=422)=>{if(!ok)throw Object.assign(new Error(message),{status});};
 const value=(v,max=500)=>{fail(v===undefined || typeof v==='string','Invalid field.');const t=(v||'').trim();fail(t.length<=max,`Use at most ${max} characters.`);return t;};
-const fields='id,name,role,status,department,specialty,city,profession,languages,skills,organisation,bio,credits,availability,showreel,social_links,image_id,visible,contact_checked,contact_phone,base_state,director_formats,director_website';
-const publicFields='id,name,city,profession,languages,skills,bio,credits,availability,showreel,image_id';
+const fields='id,name,role,status,department,specialty,city,profession,languages,skills,organisation,bio,credits,availability,showreel,social_links,image_id,visible,contact_checked,contact_phone,base_state,director_formats,director_website,location_country,location_address';
+const publicFields='id,name,city,profession,languages,skills,bio,credits,availability,showreel,image_id,location_country';
 const socialLinks=encoded=>json(encoded)||{};
 const profileValues=account=>({...account,social_links:socialLinks(account.social_links),director_formats:json(account.director_formats)||[]});
 const phoneError='Enter a valid contact number. Include the country code for numbers outside India.';
 function profileFieldsError(fields){
  if(Object.keys(fields).length)throw Object.assign(new Error('Check the highlighted fields.'),{status:422,fields});
 }
-function validateSocialLinks(input){
+function validateSocialLinks(input,errors){
  if(input===undefined)return null;
  fail(input&&typeof input==='object'&&!Array.isArray(input),'Enter social links by platform.');
  const links={};
@@ -34,8 +35,11 @@ function validateSocialLinks(input){
   const link=value(input[id],500);
   if(!link)continue;
   const parsed=URL.parse(link);
-  fail(parsed?.protocol==='https:'&&!parsed.username&&!parsed.password&&!parsed.port&&
-   hostnames.includes(parsed.hostname.replace(/^www\./,''))&&parsed.pathname!=='/',`Enter a valid HTTPS ${label} profile link.`);
+  if(parsed?.protocol!=='https:'||parsed.username||parsed.password||parsed.port||
+   !hostnames.includes(parsed.hostname.replace(/^www\./,''))||parsed.pathname==='/'){
+   errors[id]=`Enter a valid ${label} profile link.`;
+   continue;
+  }
   links[id]=parsed.href;
  }
  return JSON.stringify(links);
@@ -132,24 +136,53 @@ export function talentRouter(db,{imageKind}){
  });
  router.post('/api/talent/logout',member,async(req,res)=>{await audit(db,null,'member_logout','talent',req.member.id);delete req.session.memberId;delete req.session.memberSessionVersion;req.session.cookie.maxAge=null;req.session.csrf=token();await save(req);res.json({ok:true});});
  router.post('/api/talent/profile',member,async(req,res)=>{
-  const b=req.body,showreel=value(b.showreel,500);if(showreel){let u;try{u=new URL(showreel);}catch{}fail(u?.protocol==='https:'&&!u.username&&!u.password,'Use an HTTPS portfolio or showreel URL.');}
-  const links=validateSocialLinks(b.social_links);
+  const b=req.body,showreel=value(b.showreel??req.member.showreel,500);
+  const errors={};
+  if(showreel){
+   const url=URL.parse(showreel);
+   if(url?.protocol!=='https:'||url.username||url.password)errors.showreel='Enter an HTTPS portfolio link.';
+  }
+  const links=validateSocialLinks(b.social_links,errors);
   const department=b.department===undefined?req.member.department:value(b.department,100),specialty=b.specialty===undefined?req.member.specialty:value(b.specialty,150);
-  if(req.member.role==='hirer')fail(departments.find(item=>item.name===department)?.roles.some(item=>item.name===specialty),'Choose a role from your department.');
+  if(req.member.role==='hirer'&&!departments.find(item=>item.name===department)?.roles.some(item=>item.name===specialty)){
+   errors[department?'specialty':'department']='Choose your department and role.';
+  }
   const profile={
    name:value(b.name,100),city:value(b.city??req.member.city,100),profession:req.member.role==='hirer'?(specialty||value(b.profession,100)):value(b.profession,100),
    languages:value(b.languages,300),skills:value(b.skills,500),organisation:value(b.organisation,150),bio:value(b.bio,3000),credits:value(b.credits,3000),
   };
-  const errors=memberProfileErrors(profile);
-  const contactPhone=memberContactNumber(b.contact_phone===undefined?req.member.contact_phone:b.contact_phone);
-  if(!contactPhone)errors.contact_phone=phoneError;
   const professional=req.member.role==='hirer';
-  const baseState=professional?value(b.base_state??req.member.base_state,100):'';
+  const country=value(b.location_country??req.member.location_country??'',2);
+  let baseState=value(b.base_state??req.member.base_state,100);
+  let locationAddress='';
+  if(country==='IN'){
+   if(!Object.hasOwn(indiaStates,baseState))errors.base_state='Choose your state or union territory.';
+   if(profile.city===otherCity){
+    profile.city=value(b.other_city,100);
+    if(!/\p{L}/u.test(profile.city))errors.other_city='Enter your city or town.';
+   }else if(!Object.hasOwn(indiaStates,baseState)||!indiaStates[baseState].includes(profile.city)){
+    const unchanged=Boolean(profile.city)&&profile.city===req.member.city&&baseState===req.member.base_state;
+    if(!unchanged)errors.city='Choose your city or town.';
+   }
+  }else if(profileCountries.includes(country)){
+   locationAddress=value(b.location_address??req.member.location_address,300);
+   if(!locationAddress)errors.location_address='Enter your address.';
+   profile.city='';
+   baseState='';
+  }else if(b.location_country!==undefined||country){
+   errors.location_country='Choose your country.';
+  }else if(professional){
+   if(!profile.city)errors.city='Enter your base city.';
+   if(!/\p{L}/u.test(baseState))errors.base_state='Enter your base state or region.';
+  }
+  for(const [field,message] of Object.entries(memberProfileErrors(profile)))errors[field]??=message;
+  const contactPhone=b.contact_phone_country===undefined
+   ?memberContactNumber(b.contact_phone===undefined?req.member.contact_phone:b.contact_phone)
+   :memberNumberForCountry(b.contact_phone_country,b.contact_phone);
+  if(!contactPhone)errors.contact_phone=b.contact_phone_country===undefined?phoneError:'Enter a valid number for this code.';
   const website=professional?value(b.director_website??req.member.director_website,500):'';
   let formats=null;
   if(professional){
-   if(!profile.city)errors.city='Enter your base city.';
-   if(!/\p{L}/u.test(baseState))errors.base_state='Enter your base state or region.';
    if(website){
     const url=URL.parse(website);
     if(url?.protocol!=='https:'||url.username||url.password)errors.director_website='Enter a complete HTTPS website URL.';
@@ -164,8 +197,8 @@ export function talentRouter(db,{imageKind}){
   const data=[...Object.values(profile),value(b.availability,300),showreel,b.visible===true?1:0];
   await rows(db,`UPDATE talent_accounts SET name=?,city=?,profession=?,languages=?,skills=?,organisation=?,bio=?,credits=?,availability=?,showreel=?,
    visible=?,social_links=COALESCE(?,social_links),department=?,specialty=?,contact_phone=?,base_state=?,director_website=?,
-   director_formats=COALESCE(?,director_formats) WHERE id=? AND status<>'suspended'`,
-   [...data,links,professional?department:'',professional?specialty:'',contactPhone,baseState,website,formats,req.member.id]);
+   director_formats=COALESCE(?,director_formats),location_country=?,location_address=? WHERE id=? AND status<>'suspended'`,
+   [...data,links,professional?department:'',professional?specialty:'',contactPhone,baseState,website,formats,country||null,locationAddress,req.member.id]);
   await audit(db,null,'profile_update','talent',req.member.id);
   res.json({ok:true,message:req.member.status==='approved'?'Profile saved.':'Profile saved and submitted for review.'});
  });
@@ -258,7 +291,7 @@ export function talentRouter(db,{imageKind}){
  router.get('/admin/talent/:id',administrator,async(req,res)=>{
   const account=(await rows(db,`SELECT ${fields},email,created_at,email_verified_at FROM talent_accounts WHERE id=?`,[req.params.id]))[0];fail(account,'Member not found.',404);
   const links=socialLinks(account.social_links);
-  res.render('talent-detail',{account:profileValues(account),portraitAvailable:await memberPortraitAvailable(db,account.image_id),memberSocialLinks:memberSocialPlatforms.filter(({id})=>links[id]).map(({id,label})=>({label,href:links[id]}))});
+  res.render('talent-detail',{account:profileValues(account),locationCountryName:profileCountryName(account.location_country),portraitAvailable:await memberPortraitAvailable(db,account.image_id),memberSocialLinks:memberSocialPlatforms.filter(({id})=>links[id]).map(({id,label})=>({label,href:links[id]}))});
  });
  router.post('/admin/talent/:id',administrator,async(req,res)=>{
   const requestChanges=req.body.action==='request_changes';

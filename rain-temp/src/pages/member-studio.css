@@ -164,3 +164,53 @@ html body #top.creative-site #main.inner-page .member-dashboard .member-casting 
 .member-director-format-options input[type="checkbox"] {
   margin: 0;
 }
+
+.member-profile-field,
+.member-profile-phone {
+  min-width: 0;
+}
+.member-profile-field > :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+}
+.member-profile-field .member-field-error-slot {
+  margin-bottom: 0;
+}
+.member-field-error-slot {
+  display: flex;
+  align-items: end;
+  block-size: 3lh;
+  min-inline-size: 0;
+  overflow: auto;
+  color: #9a2634;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.member-profile-phone,
+.member-profile-field-hint {
+  grid-column: 1 / -1;
+}
+.member-profile-phone-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: end;
+  gap: 12px;
+}
+.member-profile-field-hint {
+  display: block;
+  margin-top: 6px;
+  color: #62566f;
+  font-size: 0.75rem;
+}
+.member-profile-feedback {
+  block-size: 4.25rem;
+  overflow: auto;
+}
+.member-profile-field [aria-invalid="true"] {
+  border-color: #9a2634;
+}
+
+html body #top.creative-site #main .member-dashboard .member-profile-field {
+  gap: 3px;
+}

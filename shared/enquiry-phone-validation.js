@@ -27,3 +27,15 @@ export function memberContactNumber(number){
  const parsed=parsePhoneNumber(input,{extract:false});
  return parsed?.isValid()&&!dummyNumber.test(parsed.nationalNumber)?parsed.number:null;
 }
+
+export function memberNumberForCountry(country,number){
+ if(!Object.hasOwn(callingCodes,country))return null;
+ return enquiryNumber(`+${callingCodes[country]}`,number,country);
+}
+
+export function memberPhoneParts(number){
+ const parsed=typeof number==='string'?parsePhoneNumber(number,{extract:false}):null;
+ if(!parsed)return {country:'IN',number:''};
+ const country=parsed.country||Object.keys(callingCodes).find(code=>String(callingCodes[code])===parsed.countryCallingCode)||'IN';
+ return {country,number:parsed.nationalNumber};
+}

@@ -8,6 +8,8 @@ import PageBreadcrumbs from '../PageBreadcrumbs';
 import StudioImage from '../StudioImage';
 import MemberDashboard from './MemberDashboard';
 import MemberContactField from '../MemberContactField';
+import {MemberProfileField} from './MemberProfileFields';
+import {profileCountryName} from '../../../shared/member-location.js';
 import departments from '../../../shared/professional-roles.json';
 import SiteIcon from '../SiteIcon';
 import React,{useEffect,useState} from 'react';
@@ -78,10 +80,25 @@ function AuthShell({joining,type,verifying,recoveryTitle,children}){
   </div>
  </section>;
 }
-function ProfessionalFields({initialDepartment='',initialRole=''}){
+function RegistrationSelect({label,type,...props}){
+ return <label className="talent-field">{label}<select {...props}/></label>;
+}
+function ProfessionalFields({initialDepartment='',initialRole='',profile=false}){
  const [department,setDepartment]=useState(initialDepartment),[specialty,setSpecialty]=useState(initialRole);
  const options=departments.find(item=>item.name===department)?.roles||[];
- return <><label className="talent-field">Department<select name="department" required value={department} onChange={e=>{setDepartment(e.target.value);setSpecialty('');}}><option value="">Choose your department</option>{departments.map(item=><option key={item.id}>{item.name}</option>)}</select></label><label className="talent-field">Your professional role<select name="specialty" required disabled={!department} value={specialty} onChange={e=>setSpecialty(e.target.value)}><option value="">{department?'Choose your role':'Choose a department first'}</option>{options.map(item=><option key={item.name}>{item.name}</option>)}</select></label><p className="professional-role-description" aria-live="polite">{options.find(item=>item.name===specialty)?.description}</p></>;
+ const SelectField=profile?MemberProfileField:RegistrationSelect;
+ return <>
+  <SelectField label="Department" type="select" name="department" required value={department}
+   onChange={e=>{setDepartment(e.target.value);setSpecialty('');}}>
+   <option value="">Choose your department</option>
+   {departments.map(item=><option key={item.id}>{item.name}</option>)}
+  </SelectField>
+  <SelectField label={profile?'Primary role':'Your professional role'} type="select" name="specialty" required disabled={!department} value={specialty} onChange={e=>setSpecialty(e.target.value)}>
+   <option value="">{department?'Choose your role':'Choose a department first'}</option>
+   {options.map(role=><option key={role.name}>{role.name}</option>)}
+  </SelectField>
+  <p className="professional-role-description" aria-live="polite">{options.find(role=>role.name===specialty)?.description}</p>
+ </>;
 }
 export function JoinPage({type}){
  const legacyProfessional=!type&&new URLSearchParams(location.search).get('type')==='professional';
@@ -285,7 +302,7 @@ function TalentProfilePage({id}){
     </div>:<article className="talent-profile-sheet">
      <aside className="talent-profile-portrait">
       <Portrait person={person}/><span className="talent-profile-badge">REVIEWED BY KEMSOR</span>
-      <h2>{person.name}</h2><p>{person.profession}</p><p><SiteIcon name="location" size={16}/>{person.city}</p>
+      <h2>{person.name}</h2><p>{person.profession}</p><p><SiteIcon name="location" size={16}/>{person.city||profileCountryName(person.location_country)}</p>
       {canShortlist(user)&&<button className="talent-button" onClick={save} disabled={busy} aria-pressed={saved}><SiteIcon name="bookmark" size={17}/>{saved?'Remove from shortlist':'Save to shortlist'}</button>}
       {person.showreel&&<a href={person.showreel} target="_blank" rel="noopener noreferrer">View portfolio</a>}
       {Object.keys(person.social_links||{}).length>0&&<ul className="talent-profile-socials" aria-label="Social profiles">{memberSocialPlatforms.filter(({id})=>person.social_links[id]).map(({id,label})=><li key={id}><a href={person.social_links[id]} target="_blank" rel="noopener noreferrer">{label}</a></li>)}</ul>}
@@ -363,7 +380,7 @@ function TalentDirectoryPage(){
     </div>
     <div className="directory-card-info">
      <p className="directory-discipline">{person.profession||'Artist / Crew'}</p><h3><button onClick={()=>openProfile(person)}>{person.name}</button></h3>
-     <p className="directory-location"><span aria-hidden="true"><SiteIcon name="location" size={14}/></span> {person.city||'Location not listed'}</p>
+     <p className="directory-location"><span aria-hidden="true"><SiteIcon name="location" size={14}/></span> {person.city||profileCountryName(person.location_country)||'Location not listed'}</p>
      <div className="directory-tags">{person.skills?.split(',').slice(0,2).map(skill=><span key={skill}>{skill.trim()}</span>)}</div>
      <div className="directory-card-foot"><span>{person.languages?.split(',').slice(0,2).join(' / ')}</span><button onClick={()=>openProfile(person)} aria-label={`View profile for ${person.name}`}>View profile <SiteIcon name="arrow" size={16}/></button></div>
     </div>
