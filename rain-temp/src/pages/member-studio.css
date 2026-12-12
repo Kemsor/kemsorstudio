@@ -214,6 +214,12 @@ html body #top.creative-site #main .member-dashboard .member-profile-field {
   gap: 4px 8px;
 }
 .member-profile-field > .member-profile-label { grid-area: 1 / 1; }
+.member-profile-field.form-required-label > .form-required-mark { display: none; }
+.member-profile-field.form-required-label > .member-profile-label::after {
+  content: '\00a0*';
+  color: var(--form-required-ink);
+  font-weight: 700;
+}
 .member-profile-field > :is(input, select, textarea) {
   grid-column: 1 / -1;
   grid-row: 2;
