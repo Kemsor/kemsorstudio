@@ -268,7 +268,7 @@ function TalentProfilePage({id}){
   }catch(error){setError(error.message);}finally{setBusy(false);}
  }
  return <>
-  <ManagedHero title={person?.name||'Talent profile'} description={person?.profession} usePageSettings={false}
+  <ManagedHero className="inner-page-banner-compact" title={person?.name||'Talent profile'} description={person?.profession} usePageSettings={false}
     breadcrumb={<PageBreadcrumbs label={person?.name||'Talent profile'} parentPage="talent-hunt"/>}/>
   <div className="talent-directory directory-workspace talent-profile-page">
    <header className="directory-heading">
