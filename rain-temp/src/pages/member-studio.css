@@ -214,3 +214,23 @@ html body #top.creative-site #main.inner-page .member-dashboard .member-casting 
 html body #top.creative-site #main .member-dashboard .member-profile-field {
   gap: 3px;
 }
+
+/* Keep the validation space beside the social label so the input stays close. */
+html body #top.creative-site #main .member-dashboard #member-social-links .member-profile-field {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  column-gap: 8px;
+}
+#member-social-links .member-profile-field > input {
+  grid-column: 1 / -1;
+}
+#member-social-links .member-field-error-slot {
+  block-size: calc(2lh + 2px);
+  padding-block-end: 2px;
+  text-transform: none;
+}
+@media (max-width: 400px) {
+  #member-social-links .member-field-error-slot {
+    block-size: calc(3lh + 2px);
+  }
+}
