@@ -253,13 +253,15 @@ export function FindTalentPage(){
  return id?<TalentProfilePage key={id} id={id}/>:<TalentDirectoryPage/>;
 }
 
-const canShortlist=member=>member.role==='hirer'&&member.status==='approved'&&member.contact_checked;
+const canShortlist=member=>member?.role==='hirer'&&member.status!=='suspended';
+const canEnquire=member=>canShortlist(member)&&member.status==='approved'&&member.contact_checked;
 
 function TalentProfilePage({id}){
  const {user}=useMember();
  const [person,setPerson]=useState(null),[loading,setLoading]=useState(true);
  const [error,setError]=useState(''),[message,setMessage]=useState('');
- const [saved,setSaved]=useState(false),[busy,setBusy]=useState(false),[sent,setSent]=useState(false);
+ const [busy,setBusy]=useState(false),[sent,setSent]=useState(false);
+ const saved=Boolean(person?.shortlisted);
  useEffect(()=>{
   let active=true;
   api(`/api/talent/person/${encodeURIComponent(id)}`).then(data=>{if(active)setPerson(data.person);})
@@ -276,9 +278,9 @@ function TalentProfilePage({id}){
  async function save(){
   setBusy(true);setError('');
   try{
-   await api(`/api/talent/shortlists/${person.id}`,{remove:saved});
-   setMessage(saved?'Removed from your shortlist.':'Saved to your shortlist.');
-   setSaved(!saved);
+   const {shortlisted}=await api(`/api/talent/shortlists/${person.id}`,{remove:saved});
+   setPerson(previous=>({...previous,shortlisted}));
+   setMessage(shortlisted?'Saved to your shortlist.':'Removed from your shortlist.');
   }catch(error){setError(error.message);}finally{setBusy(false);}
  }
  async function enquire(event){
@@ -315,7 +317,7 @@ function TalentProfilePage({id}){
        <div><dt>Experience & credits</dt><dd>{person.credits||'Not listed'}</dd></div>
        <div><dt>Availability</dt><dd>{person.availability||'Discuss with the studio'}</dd></div>
       </dl>
-      {canShortlist(user)&&(sent?<EnquirySuccess message="Your enquiry has been sent. The member can respond through their workspace." onAnother={()=>setSent(false)}/>
+      {canEnquire(user)&&(sent?<EnquirySuccess message="Your enquiry has been sent. The member can respond through their workspace." onAnother={()=>setSent(false)}/>
        :<form className="talent-form" onSubmit={enquire}>
         <h3>Make an introduction</h3>
         <Field label="Project / role" name="project" placeholder="e.g. Supporting role in a short film" required maxLength={200}/>
@@ -335,6 +337,7 @@ function TalentDirectoryPage(){
  const [directoryFilters,setDirectoryFilters]=useState({city:[],profession:[],language:[]});
  const [people,setPeople]=useState([]),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [busy,setBusy]=useState(true),[page,setPage]=useState(1);
+ const [saving,setSaving]=useState(false);
  const [filters,setFilters]=useState(emptyFilters),[applied,setApplied]=useState(emptyFilters);
  async function search(f=filters,p=1){
   setBusy(true);setError('');
@@ -345,8 +348,12 @@ function TalentDirectoryPage(){
  }
  useEffect(()=>{search(emptyFilters);},[]);
  async function save(person){
-  try{await api(`/api/talent/shortlists/${person.id}`,{});setMessage('Saved to your shortlist.');}
-  catch(error){setError(error.message);}
+  setError('');setMessage('');setSaving(true);
+  try{
+   const {shortlisted}=await api(`/api/talent/shortlists/${person.id}`,{remove:Boolean(person.shortlisted)});
+   setPeople(previous=>previous.map(item=>item.id===person.id?{...item,shortlisted}:item));
+   setMessage(shortlisted?'Saved to your shortlist.':'Removed from your shortlist.');
+  }catch(error){setError(error.message);}finally{setSaving(false);}
  }
  function reset(){setFilters(emptyFilters);search(emptyFilters);}
  const openProfile=person=>location.assign(directoryDestination(person.id));
@@ -376,7 +383,7 @@ function TalentDirectoryPage(){
     <div className="directory-card-image">
      <button className="directory-open-image" aria-label={`View ${person.name}'s profile`} onClick={()=>openProfile(person)}><Portrait person={person}/></button>
      <span className="directory-card-badge">REVIEWED</span>
-     {canShortlist(user)&&<button className="directory-save" aria-label={`Save ${person.name}`} onClick={()=>save(person)}><SiteIcon name="bookmark"/></button>}
+     {canShortlist(user)&&<button type="button" className="directory-save" aria-label={`Shortlist ${person.name}`} aria-pressed={Boolean(person.shortlisted)} disabled={saving} onClick={()=>save(person)}><SiteIcon name="bookmark" size={16}/>{person.shortlisted?'Saved':'Save'}</button>}
     </div>
     <div className="directory-card-info">
      <p className="directory-discipline">{person.profession||'Artist / Crew'}</p><h3><button onClick={()=>openProfile(person)}>{person.name}</button></h3>

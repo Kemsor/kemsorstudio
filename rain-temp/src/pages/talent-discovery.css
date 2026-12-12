@@ -29,7 +29,8 @@ html body #top.creative-site #main.inner-page .directory-discovery .directory-ca
 .directory-discovery .directory-card[data-demo=true] .directory-open-image>img{width:112px;height:112px;aspect-ratio:1;border-radius:50%;mix-blend-mode:multiply;object-fit:cover}
 .directory-discovery .directory-card:not([data-demo=true]) .directory-open-image>img{aspect-ratio:1.2;object-fit:cover}
 .directory-discovery .directory-card-badge{background:#fff;color:#5d5241;border:1px solid #ddd4c6;border-radius:4px;font-size:9px;padding:5px 7px}
-.directory-discovery .directory-save{background:#fff;color:#514a40;border:1px solid #dedbd5;border-radius:50%;width:34px;height:34px}
+.directory-discovery .directory-save{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#514a40;border:1px solid #dedbd5;border-radius:999px;width:auto;min-height:44px;height:auto;padding:5px 10px;font-size:12px;font-weight:700}
+.directory-discovery .directory-save svg{width:16px;height:16px}
 .directory-discovery .directory-save[aria-pressed=true]{background:#edc675;color:#212121}
 html body #top.creative-site #main.inner-page .directory-discovery .directory-card-info{padding:20px!important;background:#fff!important}
 html body #top.creative-site #main.inner-page .directory-discovery .directory-discipline{font-size:10px!important;color:#81602d!important;letter-spacing:.05em}

@@ -21,6 +21,7 @@ const fail=(ok,message,status=422)=>{if(!ok)throw Object.assign(new Error(messag
 const value=(v,max=500)=>{fail(v===undefined || typeof v==='string','Invalid field.');const t=(v||'').trim();fail(t.length<=max,`Use at most ${max} characters.`);return t;};
 const fields='id,name,role,status,department,specialty,city,profession,languages,skills,organisation,bio,credits,availability,showreel,social_links,image_id,visible,contact_checked,contact_phone,base_state,director_formats,director_website,location_country,location_address';
 const publicFields='id,name,city,profession,languages,skills,bio,credits,availability,showreel,image_id,location_country';
+const shortlistedField='EXISTS(SELECT 1 FROM talent_shortlists WHERE account_id=? AND artist_id=talent_accounts.id) AS shortlisted';
 const socialLinks=encoded=>json(encoded)||{};
 const profileValues=account=>({...account,social_links:socialLinks(account.social_links),director_formats:json(account.director_formats)||[]});
 const phoneError='Enter a valid contact number. Include the country code for numbers outside India.';
@@ -225,11 +226,11 @@ export function talentRouter(db,{imageKind}){
  router.get('/api/talent',member,async(req,res)=>{
   const q=value(req.query.q,100),city=value(req.query.city,100),profession=value(req.query.profession,100),language=value(req.query.language,100);const page=Math.max(1,Math.min(100,Number(req.query.page)||1));
   const filterOptions=await rows(db,"SELECT city,profession,languages FROM talent_accounts WHERE role='artist' AND status='approved' AND contact_checked=1 AND visible=1");
-  const people=await rows(db,`SELECT ${publicFields} FROM talent_accounts WHERE role='artist' AND status='approved' AND contact_checked=1 AND visible=1 AND (name LIKE ? OR skills LIKE ?) AND city LIKE ? AND profession LIKE ? AND languages LIKE ? ORDER BY updated_at DESC LIMIT 24 OFFSET ${(page-1)*24}`,[`%${q}%`,`%${q}%`,`%${city}%`,`%${profession}%`,`%${language}%`]);res.json({people,page,filters:{city:[...new Set(filterOptions.map(p=>p.city).filter(Boolean))].sort(),profession:[...new Set(filterOptions.map(p=>p.profession).filter(Boolean))].sort(),language:[...new Set(filterOptions.flatMap(p=>p.languages.split(',').map(v=>v.trim())).filter(Boolean))].sort()}});
+  const people=await rows(db,`SELECT ${publicFields},${shortlistedField} FROM talent_accounts WHERE role='artist' AND status='approved' AND contact_checked=1 AND visible=1 AND (name LIKE ? OR skills LIKE ?) AND city LIKE ? AND profession LIKE ? AND languages LIKE ? ORDER BY updated_at DESC LIMIT 24 OFFSET ${(page-1)*24}`,[req.member.id,`%${q}%`,`%${q}%`,`%${city}%`,`%${profession}%`,`%${language}%`]);res.json({people,page,filters:{city:[...new Set(filterOptions.map(p=>p.city).filter(Boolean))].sort(),profession:[...new Set(filterOptions.map(p=>p.profession).filter(Boolean))].sort(),language:[...new Set(filterOptions.flatMap(p=>p.languages.split(',').map(v=>v.trim())).filter(Boolean))].sort()}});
  });
  router.get('/api/talent/person/:id',member,async(req,res)=>{
   fail(/^[1-9]\d{0,9}$/.test(req.params.id),'Profile not found.',404);
-  const [person]=await rows(db,`SELECT ${publicFields},social_links FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1`,[req.params.id]);
+  const [person]=await rows(db,`SELECT ${publicFields},social_links,${shortlistedField} FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1`,[req.member.id,req.params.id]);
   fail(person,'Profile not found.',404);
   res.json({person:{...person,social_links:socialLinks(person.social_links)}});
  });
@@ -237,7 +238,30 @@ export function talentRouter(db,{imageKind}){
   const saved=req.member.role==='hirer'?await rows(db,`SELECT a.${publicFields.replaceAll(',',',a.')} FROM talent_shortlists s JOIN talent_accounts a ON a.id=s.artist_id WHERE s.account_id=? AND a.status='approved' AND a.visible=1 AND a.contact_checked=1`,[req.member.id]):[];
   const enquiries=await rows(db,'SELECT e.id,e.project,e.message,e.status,e.created_at,a.name AS other_name FROM talent_enquiries e JOIN talent_accounts a ON a.id=IF(e.sender_id=?,e.artist_id,e.sender_id) WHERE e.sender_id=? OR e.artist_id=? ORDER BY e.id DESC',[req.member.id,req.member.id,req.member.id]);res.json({saved,enquiries});
  });
- router.post('/api/talent/shortlists/:id',member,hirer,async(req,res)=>{const p=await rows(db,"SELECT id FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1",[req.params.id]);fail(p.length,'Profile not available.',404);if(req.body.remove)await rows(db,'DELETE FROM talent_shortlists WHERE account_id=? AND artist_id=?',[req.member.id,req.params.id]);else await rows(db,'INSERT IGNORE INTO talent_shortlists(account_id,artist_id) VALUES(?,?)',[req.member.id,req.params.id]);res.json({ok:true});});
+ router.post('/api/talent/shortlists/:id',member,async(req,res)=>{
+  fail(req.member.role==='hirer','A director or producer account is required to shortlist artists.',403);
+  const artistId=req.params.id;
+  fail(/^[1-9]\d{0,9}$/.test(artistId),'Profile not available.',404);
+  const accountId=req.member.id;
+  if(req.body.remove===true){
+   await rows(db,'DELETE FROM talent_shortlists WHERE account_id=? AND artist_id=?',[accountId,artistId]);
+   return res.json({ok:true,shortlisted:false});
+  }
+  fail(!(await rateLimited(db,`talent-shortlist:${accountId}`,60,3600)),'Too many shortlist saves. Try again later.',429);
+  const connection=await db.getConnection();
+  try{
+   await connection.beginTransaction();
+   const [director]=await rows(connection,"SELECT id FROM talent_accounts WHERE id=? AND role='hirer' AND status<>'suspended' AND email_verified_at IS NOT NULL FOR UPDATE",[accountId]);
+   fail(director,'Director account is unavailable.',403);
+   const [artist]=await rows(connection,"SELECT id FROM talent_accounts WHERE id=? AND role='artist' AND status='approved' AND contact_checked=1 AND visible=1 FOR UPDATE",[artistId]);
+   fail(artist,'Profile not available.',404);
+   const result=await rows(connection,'INSERT IGNORE INTO talent_shortlists(account_id,artist_id) VALUES(?,?)',[accountId,artist.id]);
+   if(result.affectedRows)await notifyMember(connection,artist.id,'A recruiter shortlisted your profile',
+    'A director or producer saved your profile while browsing Talent Hunt.','/profile/#profile',{shortlistedById:accountId});
+   await connection.commit();
+  }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+  res.json({ok:true,shortlisted:true});
+ });
  router.post('/api/talent/enquiries',member,hirer,async(req,res)=>{
   fail(!(await rateLimited(db,`talent-enquiry:${req.member.id}`,10,3600)),'Too many enquiries. Try later.',429);
   const project=value(req.body.project,200),message=value(req.body.message,4000);
