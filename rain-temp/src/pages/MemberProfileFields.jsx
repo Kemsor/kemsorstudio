@@ -18,7 +18,7 @@ export function MemberProfileField({label,name,type='text',children,...props}){
  const inputProps={...props,name,'aria-label':props['aria-label']||label,'aria-invalid':errors[name]?true:undefined,
   'aria-describedby':[id,props['aria-describedby']].filter(Boolean).join(' ')};
  return <label className="talent-field member-profile-field">
-  <span>{label}</span>
+  <span className="member-profile-label">{label}</span>
   <FieldError id={id} message={errors[name]}/>
   {type==='select'?<select {...inputProps}>{children}</select>:type==='textarea'?<textarea {...inputProps}/>:<input {...inputProps} type={type}/>}
  </label>;

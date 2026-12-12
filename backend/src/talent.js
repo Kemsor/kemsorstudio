@@ -236,7 +236,14 @@ export function talentRouter(db,{imageKind}){
  });
  router.get('/api/talent/workspace',member,async(req,res)=>{
   const saved=req.member.role==='hirer'?await rows(db,`SELECT a.${publicFields.replaceAll(',',',a.')} FROM talent_shortlists s JOIN talent_accounts a ON a.id=s.artist_id WHERE s.account_id=? AND a.status='approved' AND a.visible=1 AND a.contact_checked=1`,[req.member.id]):[];
-  const enquiries=await rows(db,'SELECT e.id,e.project,e.message,e.status,e.created_at,a.name AS other_name FROM talent_enquiries e JOIN talent_accounts a ON a.id=IF(e.sender_id=?,e.artist_id,e.sender_id) WHERE e.sender_id=? OR e.artist_id=? ORDER BY e.id DESC',[req.member.id,req.member.id,req.member.id]);res.json({saved,enquiries});
+  const enquiries=await rows(db,'SELECT e.id,e.project,e.message,e.status,e.created_at,a.name AS other_name FROM talent_enquiries e JOIN talent_accounts a ON a.id=IF(e.sender_id=?,e.artist_id,e.sender_id) WHERE e.sender_id=? OR e.artist_id=? ORDER BY e.id DESC',[req.member.id,req.member.id,req.member.id]);
+  const workspace={saved,enquiries};
+  if(req.member.role==='artist'){
+   const [{total}]=await rows(db,`SELECT COUNT(*) AS total FROM talent_shortlists s JOIN talent_accounts recruiter ON recruiter.id=s.account_id
+    WHERE s.artist_id=? AND recruiter.role='hirer' AND recruiter.status<>'suspended' AND recruiter.email_verified_at IS NOT NULL`,[req.member.id]);
+   workspace.shortlistedByCount=Number(total);
+  }
+  res.set('Cache-Control','no-store').json(workspace);
  });
  router.post('/api/talent/shortlists/:id',member,async(req,res)=>{
   fail(req.member.role==='hirer','A director or producer account is required to shortlist artists.',403);

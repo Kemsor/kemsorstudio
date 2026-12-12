@@ -203,34 +203,124 @@ html body #top.creative-site #main.inner-page .member-dashboard .member-casting 
   color: #62566f;
   font-size: 0.75rem;
 }
-.member-profile-feedback {
-  block-size: 4.25rem;
-  overflow: auto;
-}
 .member-profile-field [aria-invalid="true"] {
   border-color: #9a2634;
 }
 
 html body #top.creative-site #main .member-dashboard .member-profile-field {
-  gap: 3px;
-}
-
-/* Keep the validation space beside the social label so the input stays close. */
-html body #top.creative-site #main .member-dashboard #member-social-links .member-profile-field {
-  grid-template-columns: auto minmax(0, 1fr);
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
   align-items: end;
-  column-gap: 8px;
+  gap: 4px 8px;
 }
-#member-social-links .member-profile-field > input {
+.member-profile-field > .member-profile-label { grid-area: 1 / 1; }
+.member-profile-field > :is(input, select, textarea) {
   grid-column: 1 / -1;
+  grid-row: 2;
 }
-#member-social-links .member-field-error-slot {
+.member-profile-field > .member-field-error-slot {
+  grid-area: 1 / 2;
   block-size: calc(2lh + 2px);
   padding-block-end: 2px;
   text-transform: none;
 }
-@media (max-width: 400px) {
-  #member-social-links .member-field-error-slot {
-    block-size: calc(3lh + 2px);
+.member-shortlist-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 10px 16px;
+  border: 1px solid #e4d9eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #514165;
+}
+.member-shortlist-count dt { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; }
+.member-shortlist-count dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.member-mobile-menu,
+html body #top.creative-site #main .member-dashboard .member-portrait-toggle { display: none; }
+
+@media (max-width: 760px) {
+  html body #top.creative-site #main .member-dashboard {
+    width: calc(100% - 16px);
+    margin-top: 8px;
+    border-radius: 16px;
   }
+  html body #top.creative-site #main .member-dashboard .member-sidebar {
+    padding: 8px 12px;
+    gap: 10px;
+    border-radius: 15px 15px 0 0;
+  }
+  html body #top.creative-site #main .member-dashboard .member-sidebar .member-brand,
+  html body #top.creative-site #main .member-dashboard .member-sidebar[data-mobile-nav-open=false] :is(nav,.member-sidebar-bottom) {
+    display: none;
+  }
+  .member-mobile-menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 4px;
+    border: 0;
+    background: transparent;
+    color: #f1e8fb;
+  }
+  .member-mobile-menu-current { margin-inline-start: auto; font-size: 0.75rem; color: #e4d7ed; }
+  html body #top.creative-site #main .member-dashboard .member-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body #top.creative-site #main .member-dashboard .member-sidebar nav button {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 7px 8px;
+    font-size: 0.75rem;
+    text-align: start;
+  }
+  .member-sidebar nav button small { position: static; margin-inline-start: auto; }
+  html body #top.creative-site #main .member-dashboard .member-topbar { padding: 8px 12px; }
+  html body #top.creative-site #main .member-dashboard .member-content { padding: 12px 10px 20px!important; }
+  html body #top.creative-site #main .member-dashboard[data-member-tab=profile] .member-page-heading {
+    margin-bottom: 12px!important;
+    padding: 14px 16px!important;
+  }
+  html body #top.creative-site.site-page-profile #main#main.inner-page .member-dashboard[data-member-tab=profile] .member-page-heading h1 {
+    font-size: 25px!important;
+  }
+  .member-dashboard[data-member-tab=profile] .member-page-heading .member-kicker,
+  .member-dashboard[data-member-tab=profile] .member-heading-actions:empty { display: none!important; }
+  html body #top.creative-site #main .member-dashboard .member-profile-editor .member-edit-section { padding: 16px 14px!important; }
+  html body #top.creative-site #main .member-dashboard .member-edit-section .member-field-grid { gap: 12px; }
+  html body #top.creative-site #main .member-dashboard .member-profile-editor .member-portrait {
+    grid-template-columns: 60px minmax(0,1fr);
+    padding: 12px 14px!important;
+    gap: 5px 12px;
+  }
+  html body #top.creative-site #main .member-profile-editor .member-portrait > :is(img,.talent-initial) { width: 56px; height: 56px; }
+  html body #top.creative-site.site-page-profile #main#main.inner-page .member-profile-editor .member-portrait > h2 {
+    font-size: 20px!important;
+    overflow-wrap: anywhere!important;
+  }
+  .member-profile-editor .member-portrait > .member-kicker { display: none; }
+  html body #top.creative-site #main .member-profile-editor .member-portrait > p:not(.member-kicker):not(.member-review-note) {
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+  html body #top.creative-site #main .member-dashboard .member-portrait-toggle {
+    display: inline-flex;
+    grid-area: 5 / 1 / 6 / -1;
+    justify-self: start;
+  }
+  html body #top.creative-site #main .member-dashboard .member-portrait > form { grid-row: 6; }
+  html body #top.creative-site #main .member-dashboard .member-portrait[data-mobile-photo-open=false] > form,
+  html body #top.creative-site #main .member-dashboard .member-portrait > .member-review-note { display: none; }
+  html body #top.creative-site #main .member-dashboard .member-profile-editor { gap: 10px; }
+  html body #top.creative-site #main .member-dashboard .member-profile-editor > .member-sectioned-form { margin: 0; }
+  .member-profile-editor .member-portrait > p { overflow-wrap: anywhere; }
+  .member-profile-field > .member-field-error-slot { block-size: calc(3lh + 2px); }
+  .member-profile-phone-controls { gap: 8px; }
+  .member-profile-phone-controls .member-profile-field > .member-field-error-slot { grid-area: 1 / 1 / 2 / -1; }
+  .member-profile-phone-controls .member-profile-field > .member-profile-label { grid-area: 2 / 1 / 3 / -1; }
+  .member-profile-phone-controls .member-profile-field > :is(input,select) { grid-row: 3; }
 }
