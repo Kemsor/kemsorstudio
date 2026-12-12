@@ -1,5 +1,6 @@
 import contactDefaults from '../../shared/studio-contact.json' with {type:'json'};
 import {seedManagedContent} from './managed-content.js';
+import {importLegacyMemberPortraits} from './member-portraits.js';
 import {executeMigration} from './run-migration.js';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
@@ -18,6 +19,8 @@ try{
     await executeMigration(db,sql);
     await rows(db,'INSERT INTO cms_migrations(name) VALUES(?)',[name]);console.log(`Applied ${name}`);
   }
+  const portraits=await importLegacyMemberPortraits(db);
+  if(portraits.imported||portraits.unavailable)console.log(`Member portraits: ${portraits.imported} imported, ${portraits.unavailable} legacy files unavailable.`);
   await seedManagedContent(db);
   let admin=(await rows(db,'SELECT id FROM cms_users WHERE role="admin" LIMIT 1'))[0];
   if(!admin){

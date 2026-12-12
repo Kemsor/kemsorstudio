@@ -84,7 +84,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql','067_press_reviews.sql','068_talent_password_reset.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql','067_press_reviews.sql','068_talent_password_reset.sql','069_member_portraits.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -545,6 +545,17 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  await request(app).get(`/media/${photoId}`).expect(404).expect('Cache-Control','private, no-store');
  await request(app).get(`/api/talent/person/${a.id}`).expect(401).expect('Cache-Control','no-store');
  await hirer.get(`/media/${photoId}`).expect(200).expect('Cache-Control','private, no-store');
+ const [storedPortrait]=await rows(db,'SELECT m.filename,LENGTH(p.image) AS bytes FROM member_portraits p JOIN cms_media m ON m.id=p.media_id WHERE p.account_id=?',[a.id]);
+ assert.ok(storedPortrait.bytes>0);
+ await assert.rejects(readFile(new URL(`../storage/uploads/${storedPortrait.filename}`,import.meta.url)),{code:'ENOENT'});
+ const updated=await post(artist,'/api/talent/profile',{...artistProfile,credits:'An updated credit'});
+ assert.equal(updated.body.message,'Profile saved.');
+ await artist.post('/api/talent/photo').set('X-CSRF-Token',photoCsrf).attach('image',image,{filename:'replacement.png',contentType:'image/png'}).expect(200);
+ const changed= (await artist.get('/api/talent/session')).body.user;
+ assert.equal(changed.status,'approved');
+ await hirer.get(`/media/${changed.image_id}`).expect(200).expect('Cache-Control','private, no-store');
+ await hirer.get(`/media/${photoId}`).expect(404);
+ await admin.get(`/admin/talent/${a.id}`).expect(200).expect(/Profile portrait/);
  await hirer.get(`/api/talent/person/${a.id}`).expect(200).expect('Cache-Control','no-store');
  await hirer.get(`/api/talent/person/${a.id}`).expect(200).then(r=>assert.deepEqual(r.body.person.social_links,artistLinks));
  await hirer.get(`/api/talent/person/${a.id}invalid`).expect(404);
@@ -3848,5 +3859,33 @@ test('Members can change their password while staying signed in on the current b
   assert.equal((await login(other,password)).status,200);
  }finally{
   await rows(db,'DELETE FROM talent_accounts WHERE id=?',[id]);
+ }
+});
+
+test('Legacy portraits are imported using the existing media URL and survive removal of the legacy file',async()=>{
+ const {importLegacyMemberPortraits}=await import('../src/member-portraits.js');
+ const {pathToFileURL}=await import('node:url');
+ const {randomUUID}=await import('node:crypto');
+ const filename=`${randomUUID()}.png`,email='legacy-member-portrait@example.test';
+ const dir=await mkdtemp(path.join(tmpdir(),'kemsor-legacy-portrait-'));
+ const file=path.join(dir,filename);
+ const image=await sharp({create:{width:440,height:600,channels:3,background:'#3a2b23'}}).png().toBuffer();
+ const media=await rows(db,"INSERT INTO cms_media(filename,original_name,mime,size,alt) VALUES(?,'legacy.png','image/png',?,'Legacy member portfolio portrait')",[filename,image.length]);
+ const account=await rows(db,"INSERT INTO talent_accounts(name,email,password_hash,role,image_id,email_verified_at) VALUES('Legacy member',?,?,'artist',?,UTC_TIMESTAMP())",[email,await hashPassword('Legacy-password-123!'),media.insertId]);
+ try{
+  await writeFile(file,image);
+  const result=await importLegacyMemberPortraits(db,pathToFileURL(dir+path.sep));
+  assert.equal(result.imported,1);
+  assert.equal((await importLegacyMemberPortraits(db,pathToFileURL(dir+path.sep))).imported,0);
+  await unlink(file);
+  const url=`/media/${media.insertId}?view=avatar`;
+  const portrait=await admin.get(url).expect(200).expect('Content-Type','image/webp').expect('Cache-Control','private, no-store');
+  assert.equal((await sharp(portrait.body).metadata()).height,320);
+  await request(app).get(url).expect(404);
+ }finally{
+  await rows(db,'DELETE FROM talent_accounts WHERE id=?',[account.insertId]);
+  assert.equal((await rows(db,'SELECT media_id FROM member_portraits WHERE media_id=?',[media.insertId])).length,0);
+  await rows(db,'DELETE FROM cms_media WHERE id=?',[media.insertId]);
+  await rm(dir,{recursive:true,force:true});
  }
 });

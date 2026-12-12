@@ -42,6 +42,8 @@ test('Artists can register, edit their profile, log out/in and appear only after
  const account=client();await post(account,'/api/talent/register',body('ARTIST-REGISTRATION@example.test')).then(res=>assert.equal(res.status,201));
  const email='artist-registration@example.test';
  assert.equal((await account.agent.get('/api/talent/session')).body.user,null);
+ const [unverified]=await rows(db,'SELECT id FROM talent_accounts WHERE email=?',[email]);
+ await admin.post(`/admin/talent/${unverified.id}`).type('form').send({_csrf:adminCsrf,status:'approved',contact_checked:'on'}).expect(422).expect(/must confirm their email/);
  await account.agent.get('/api/talent/workspace').expect(401);
  await post(account,'/api/talent/login',{email,password}).then(res=>assert.equal(res.status,403));
  const receipt=await verificationMail(email);
@@ -70,6 +72,10 @@ test('Artists can register, edit their profile, log out/in and appear only after
  assert.equal((await account.agent.get('/api/talent/session')).body.user,null);
  await post(account,'/api/talent/login',{email:user.email,password,role:'artist'}).then(res=>assert.equal(res.status,200));assert.equal((await account.agent.get('/api/talent/session')).body.user.id,user.id);
  await post(account,'/api/talent/profile',{name:'Artist registration fixture',visible:false}).then(res=>assert.equal(res.status,200));assert.equal((await account.agent.get('/api/talent').expect(200)).body.people.length,0);
+ assert.equal((await account.agent.get('/api/talent/session')).body.user.status,'approved');
+ const updated=await post(account,'/api/talent/profile',{name:'Artist registration fixture',visible:true});
+ assert.equal(updated.body.message,'Profile saved.');
+ assert.ok((await account.agent.get('/api/talent').expect(200)).body.people.some(person=>person.id===user.id));
 });
 test('All 42 filmmaking roles across all eight departments register, retain their specialty and receive a workspace',async()=>{
  let count=0;
@@ -133,4 +139,24 @@ test('Deleting and re-registering an email requires a fresh verification on the 
  await confirmAndSignIn(account,email);
  assert.equal((await account.agent.get('/api/talent/session')).body.user.id,fresh.talent_account_id);
  assert.equal((await post(account,'/api/talent/verify-email',{token:verificationToken(renewed)})).status,422);
+});
+
+test('Remember me makes member cookies persistent and logout revokes them',async()=>{
+ for(const [role,email] of [['artist','artist-registration@example.test'],['hirer','professional-1@example.test']]){
+  const account=client();
+  const signIn=rememberMe=>post(account,'/api/talent/login',{email,password,role,rememberMe});
+  const temporary=await signIn(false);
+  assert.equal(temporary.status,200);
+  assert.doesNotMatch(temporary.headers['set-cookie'][0],/expires|max-age/i);
+  const persistent=await signIn(true);
+  assert.equal(persistent.status,200);
+  const header=persistent.headers['set-cookie'][0];
+  const expires=Date.parse(header.match(/Expires=([^;]+)/i)[1]);
+  const remainingDays=(expires-Date.now())/86400000;
+  assert.ok(remainingDays>29&&remainingDays<=30);
+  const cookie=header.split(';')[0];
+  assert.equal((await request(app).get('/api/talent/session').set('Cookie',cookie).expect(200)).body.user.email,email);
+  assert.equal((await post(account,'/api/talent/logout',{})).status,200);
+  assert.equal((await request(app).get('/api/talent/session').set('Cookie',cookie).expect(200)).body.user,null);
+ }
 });

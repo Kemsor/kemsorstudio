@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS member_portraits (
+ account_id INT UNSIGNED PRIMARY KEY,
+ media_id INT UNSIGNED NOT NULL UNIQUE,
+ image MEDIUMBLOB NOT NULL,
+ avatar MEDIUMBLOB NOT NULL,
+ FOREIGN KEY (account_id) REFERENCES talent_accounts(id) ON DELETE CASCADE,
+ FOREIGN KEY (media_id) REFERENCES cms_media(id) ON DELETE CASCADE
+);

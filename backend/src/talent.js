@@ -10,10 +10,10 @@ import {notifyMember} from './member-notifications.js';
 import {registerMemberPasswordRoutes} from './member-password-reset.js';
 import {defaultSiteUrl} from '../../rain-temp/src/seo.js';
 import { digest, hashPassword, verifyPassword, rateLimited, token } from './security.js';
-import { mkdir, writeFile, unlink } from 'node:fs/promises';
+import {encodeMemberPortrait,memberPortraitAvailable} from './member-portraits.js';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-const storage=new URL('../storage/uploads/',import.meta.url);
+const rememberMemberMs=30*24*60*60*1000;
 const fail=(ok,message,status=422)=>{if(!ok)throw Object.assign(new Error(message),{status});};
 const value=(v,max=500)=>{fail(v===undefined || typeof v==='string','Invalid field.');const t=(v||'').trim();fail(t.length<=max,`Use at most ${max} characters.`);return t;};
 const fields='id,name,role,status,department,specialty,city,profession,languages,skills,organisation,bio,credits,availability,showreel,social_links,image_id,visible,contact_checked';
@@ -117,9 +117,11 @@ export function talentRouter(db,{imageKind}){
    catch(error){await conn.rollback();throw error;}finally{conn.release();}
    fail(false,'Verify your email before signing in. Check your inbox for the latest verification link.',403);
   }
-  await audit(db,null,'member_login','talent',user.id);await renew(req);req.session.memberId=user.id;req.session.memberSessionVersion=user.session_version;req.session.csrf=token();await save(req);res.json({ok:true});
+  await audit(db,null,'member_login','talent',user.id);await renew(req);req.session.memberId=user.id;req.session.memberSessionVersion=user.session_version;req.session.csrf=token();
+  req.session.cookie.maxAge=req.body.rememberMe===true?rememberMemberMs:null;
+  await save(req);res.json({ok:true});
  });
- router.post('/api/talent/logout',member,async(req,res)=>{await audit(db,null,'member_logout','talent',req.member.id);delete req.session.memberId;delete req.session.memberSessionVersion;req.session.csrf=token();await save(req);res.json({ok:true});});
+ router.post('/api/talent/logout',member,async(req,res)=>{await audit(db,null,'member_logout','talent',req.member.id);delete req.session.memberId;delete req.session.memberSessionVersion;req.session.cookie.maxAge=null;req.session.csrf=token();await save(req);res.json({ok:true});});
  router.post('/api/talent/profile',member,async(req,res)=>{
   const b=req.body,showreel=value(b.showreel,500);if(showreel){let u;try{u=new URL(showreel);}catch{}fail(u?.protocol==='https:'&&!u.username&&!u.password,'Use an HTTPS portfolio or showreel URL.');}
   const links=validateSocialLinks(b.social_links);
@@ -132,11 +134,31 @@ export function talentRouter(db,{imageKind}){
   const errors=memberProfileErrors(profile);
   if(Object.keys(errors).length)throw Object.assign(new Error('Check the highlighted profile fields.'),{status:422,fields:errors});
   const data=[...Object.values(profile),value(b.availability,300),showreel,b.visible===true?1:0];
-  await rows(db,"UPDATE talent_accounts SET name=?,city=?,profession=?,languages=?,skills=?,organisation=?,bio=?,credits=?,availability=?,showreel=?,visible=?,social_links=COALESCE(?,social_links),department=?,specialty=?,status='pending' WHERE id=?",[...data,links,req.member.role==='hirer'?department:'',req.member.role==='hirer'?specialty:'',req.member.id]);await audit(db,null,'profile_update','talent',req.member.id);res.json({ok:true,message:'Profile saved and submitted for review.'});
+  await rows(db,`UPDATE talent_accounts SET name=?,city=?,profession=?,languages=?,skills=?,organisation=?,bio=?,credits=?,availability=?,showreel=?,
+   visible=?,social_links=COALESCE(?,social_links),department=?,specialty=? WHERE id=? AND status<>'suspended'`,
+   [...data,links,req.member.role==='hirer'?department:'',req.member.role==='hirer'?specialty:'',req.member.id]);
+  await audit(db,null,'profile_update','talent',req.member.id);
+  res.json({ok:true,message:req.member.status==='approved'?'Profile saved.':'Profile saved and submitted for review.'});
  });
  router.post('/api/talent/photo',member,async(req,res)=>{
-  const file=req.files?.image?.[0];fail(file,'Choose a portrait photo.');const kind=imageKind(file);fail(kind,'Use a valid PNG, JPEG or WebP photo.');await mkdir(storage,{recursive:true});const filename=`${randomUUID()}.${kind[0]}`;await writeFile(new URL(filename,storage),file.buffer,{mode:0o600});
-  let conn;try{conn=await db.getConnection();await conn.beginTransaction();const account=(await rows(conn,"SELECT id,name FROM talent_accounts WHERE id=? AND status!='suspended' FOR UPDATE",[req.member.id]))[0];fail(account,'Member account is unavailable.',404);const result=await rows(conn,'INSERT INTO cms_media(filename,original_name,mime,size,alt,created_by) VALUES(?,?,?,?,?,NULL)',[filename,path.basename(file.originalname).slice(0,255),kind[1],file.size,`${account.name} portfolio portrait`]);await rows(conn,"UPDATE talent_accounts SET image_id=?,status='pending' WHERE id=?",[result.insertId,req.member.id]);await conn.commit();res.json({ok:true});}catch(e){await conn?.rollback();await unlink(new URL(filename,storage)).catch(()=>{});throw e;}finally{conn?.release();}
+  const file=req.files?.image?.[0];
+  fail(file,'Choose a portrait photo.');
+  fail(file.size<=5*1024*1024,'Choose a portrait photo up to 5 MB.');
+  fail(imageKind(file),'Use a valid PNG, JPEG or WebP photo.');
+  const {image,avatar}=await encodeMemberPortrait(file);
+  const connection=await db.getConnection();
+  try{
+   await connection.beginTransaction();
+   const [account]=await rows(connection,"SELECT id,name FROM talent_accounts WHERE id=? AND status<>'suspended' FOR UPDATE",[req.member.id]);
+   fail(account,'Member account is unavailable.',404);
+   const {insertId}=await rows(connection,"INSERT INTO cms_media(filename,original_name,mime,size,alt,created_by) VALUES(?,?,'image/webp',?,?,NULL)",
+    [`${randomUUID()}.webp`,path.basename(file.originalname).slice(0,255),image.length,`${account.name} portfolio portrait`]);
+   await rows(connection,`INSERT INTO member_portraits(account_id,media_id,image,avatar) VALUES(?,?,?,?)
+    ON DUPLICATE KEY UPDATE media_id=VALUES(media_id),image=VALUES(image),avatar=VALUES(avatar)`,[account.id,insertId,image,avatar]);
+   await rows(connection,'UPDATE talent_accounts SET image_id=? WHERE id=?',[insertId,account.id]);
+   await connection.commit();
+  }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+  res.json({ok:true});
  });
  router.get('/api/talent',member,async(req,res)=>{
   const q=value(req.query.q,100),city=value(req.query.city,100),profession=value(req.query.profession,100),language=value(req.query.language,100);const page=Math.max(1,Math.min(100,Number(req.query.page)||1));
@@ -205,9 +227,9 @@ export function talentRouter(db,{imageKind}){
  });
  registerFilmDeskRoutes(router,db,{member,administrator,imageKind});
  router.get('/admin/talent/:id',administrator,async(req,res)=>{
-  const account=(await rows(db,`SELECT ${fields},email,created_at FROM talent_accounts WHERE id=?`,[req.params.id]))[0];fail(account,'Member not found.',404);
+  const account=(await rows(db,`SELECT ${fields},email,created_at,email_verified_at FROM talent_accounts WHERE id=?`,[req.params.id]))[0];fail(account,'Member not found.',404);
   const links=socialLinks(account.social_links);
-  res.render('talent-detail',{account,memberSocialLinks:memberSocialPlatforms.filter(({id})=>links[id]).map(({id,label})=>({label,href:links[id]}))});
+  res.render('talent-detail',{account,portraitAvailable:await memberPortraitAvailable(db,account.image_id),memberSocialLinks:memberSocialPlatforms.filter(({id})=>links[id]).map(({id,label})=>({label,href:links[id]}))});
  });
  router.post('/admin/talent/:id',administrator,async(req,res)=>{
   const requestChanges=req.body.action==='request_changes';
@@ -219,8 +241,9 @@ export function talentRouter(db,{imageKind}){
   const connection=await db.getConnection();
   try{
    await connection.beginTransaction();
-   const [account]=await rows(connection,'SELECT id,status FROM talent_accounts WHERE id=? FOR UPDATE',[req.params.id]);
+   const [account]=await rows(connection,'SELECT id,status,email_verified_at FROM talent_accounts WHERE id=? FOR UPDATE',[req.params.id]);
    fail(account,'Registration not found.',404);
+   fail(status!=='approved'||account.email_verified_at,'The member must confirm their email before approval.');
    fail(!requestChanges||account.status!=='suspended','Restore this member before requesting changes.',409);
    await rows(connection,'UPDATE talent_accounts SET status=?,contact_checked=? WHERE id=?',[status,!requestChanges&&req.body.contact_checked==='on'?1:0,account.id]);
    if(requestChanges)await notifyMember(connection,account.id,'Profile changes requested',note,'/profile/#profile');

@@ -43,8 +43,10 @@ function Notice({error,message}){return <>{error&&<p className="talent-notice" r
 function Field({label,name,type='text',...props}){return <label className="talent-field">{label}{type==='textarea'?<textarea name={name} {...props}/>:type==='password'?<PasswordInput name={name} {...props}/>:<input type={type} name={name} {...props}/>}</label>}
 const formObject=form=>Object.fromEntries(new FormData(form));
 function Portrait({person,view}){
- return person.image_id
-  ? <StudioImage src={mediaImageUrl(`/media/${person.image_id}`,view)} alt={`${person.name} portfolio portrait`} loading="lazy"/>
+ const [failedImage,setFailedImage]=useState(null);
+ return person.image_id&&failedImage!==person.image_id
+  ? <StudioImage src={mediaImageUrl(`/media/${person.image_id}`,view)} alt={`${person.name} portfolio portrait`}
+     loading="lazy" onError={()=>setFailedImage(person.image_id)}/>
   : <div className="talent-initial" aria-hidden="true">{person.name?.slice(0,1)}</div>;
 }
 const accountTypes = {
@@ -189,7 +191,8 @@ export function LoginPage({type}){
   setBusy(true);
   setError('');
   try{
-   await api('/api/talent/login',{...formObject(event.currentTarget),role:accountTypes[type].role,next:readReturnPath()});
+   const {rememberMe,...credentials}=formObject(event.currentTarget);
+   await api('/api/talent/login',{...credentials,rememberMe:rememberMe==='on',role:accountTypes[type].role,next:readReturnPath()});
    location.assign(memberDestination());
   }catch(error){setError(error.message);setBusy(false);}
  }
@@ -198,6 +201,7 @@ export function LoginPage({type}){
   {type?<form className="talent-form" onSubmit={submit}>
    <Field label="Email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required/>
    <Field label="Password" name="password" type="password" placeholder="Enter your password" autoComplete="current-password" required/>
+   <label className="talent-check"><input type="checkbox" name="rememberMe"/> Remember me on this device</label>
    <p><a href={forgotHref}>Forgot password?</a></p>
    <Notice error={error}/>
    <button className="talent-button" disabled={busy||publicPreview}>{busy?'Signing in…':'Sign in'}</button>

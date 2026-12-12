@@ -595,6 +595,11 @@ export function createApp(db, options={}) {
     }
     const suffix=req.path.split('/').at(-1);const expected={'video.mp4':'video/mp4','document.pdf':'application/pdf','captions.vtt':'text/vtt'}[suffix];ensure(!expected||image.mime===expected,'Media not found.',404);
     if(image.mime==='application/pdf')res.set('Content-Disposition','attachment; filename="kemsor-resource.pdf"');
+    if(owner&&!expected){
+      const portraitColumn=req.query.view==='avatar'?'avatar':'image';
+      const [portrait]=await rows(db,`SELECT ${portraitColumn} AS bytes FROM member_portraits WHERE media_id=?`,[req.params.id]);
+      if(portrait)return res.type('webp').send(portrait.bytes);
+    }
     const directory=bundledNewsPhotos.has(image.filename)?'public/news-assets':'storage/uploads';
     const filename=path.join(root,directory,image.filename);
     res.set({'Content-Type':image.mime,'Cache-Control':talentPortrait?'private, no-store':'public, max-age=86400'});

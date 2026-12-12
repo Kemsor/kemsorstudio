@@ -57,11 +57,11 @@ export default function FilmDeskVisitor({disabled,onSignIn}){
  async function submitSignIn(event){
   event.preventDefault();
   if(signingIn)return;
-  const credentials=Object.fromEntries(new FormData(event.currentTarget));
+  const {rememberMe,...credentials}=Object.fromEntries(new FormData(event.currentTarget));
   setSigningIn(true);
   setSignInError('');
   try{
-   await signIn(credentials);
+   await signIn({...credentials,rememberMe:rememberMe==='on'});
    onSignIn(details);
   }catch(error){
    setSignInError(error.message);
@@ -186,6 +186,7 @@ export default function FilmDeskVisitor({disabled,onSignIn}){
     <fieldset className="fd-fields" disabled={signingIn}>
      <label>Email<input name="email" type="email" autoComplete="username" maxLength={254} required/></label>
      <label>Password<input name="password" type="password" autoComplete="current-password" maxLength={200} required/></label>
+     <label className="fd-check"><input type="checkbox" name="rememberMe"/> Remember me on this device</label>
      {signInError&&<p className="fd-notice fd-error" role="alert">{signInError}</p>}
      <div className="fd-actions">
       <button className="fd-primary" type="submit">{signingIn?'Signing in…':'Sign in'}</button>
