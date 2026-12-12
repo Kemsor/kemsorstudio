@@ -1,5 +1,6 @@
 import React,{createContext,useContext,useEffect,useState} from 'react';
 import {api,publicPreview,siteLink} from './talent-api';
+import './member-remember-option.css';
 const Context=createContext({user:null,loading:true});
 export function MemberSessionProvider({children}){
  const [user,setUser]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[loggingOut,setLoggingOut]=useState(false);
@@ -14,6 +15,13 @@ export function MemberSessionProvider({children}){
  return <Context.Provider value={{user,loading,signIn,logout,loggingOut}}>{children}{error&&<p className="session-error" role="alert">{error}</p>}</Context.Provider>;
 }
 export const useMember=()=>useContext(Context);
+
+export function RememberMeField(){
+ return <label className="member-remember-option">
+  <input type="checkbox" name="rememberMe"/>
+  <span>Remember me on this device</span>
+ </label>;
+}
 export function LogoutButton({className=''}){const {logout,loggingOut}=useMember();return <button type="button" className={className} onClick={logout} disabled={loggingOut}>{loggingOut?'Logging out…':'Logout'}</button>}
 
 export function WorkspaceReturnLink(){

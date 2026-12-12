@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {api,siteLink} from '../talent-api';
-import {useMember} from '../MemberSession';
+import {RememberMeField,useMember} from '../MemberSession';
 import {filmDeskGoals,filmDeskMaterials,filmDeskRoles,filmDeskVisitorQuestions} from '../../../shared/filmdesk';
 
 const steps=['Role and goal','Project brief','Contact details'];
@@ -186,7 +186,7 @@ export default function FilmDeskVisitor({disabled,onSignIn}){
     <fieldset className="fd-fields" disabled={signingIn}>
      <label>Email<input name="email" type="email" autoComplete="username" maxLength={254} required/></label>
      <label>Password<input name="password" type="password" autoComplete="current-password" maxLength={200} required/></label>
-     <label className="fd-check"><input type="checkbox" name="rememberMe"/> Remember me on this device</label>
+     <RememberMeField/>
      {signInError&&<p className="fd-notice fd-error" role="alert">{signInError}</p>}
      <div className="fd-actions">
       <button className="fd-primary" type="submit">{signingIn?'Signing in…':'Sign in'}</button>

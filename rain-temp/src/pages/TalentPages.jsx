@@ -12,7 +12,7 @@ import SiteIcon from '../SiteIcon';
 import React,{useEffect,useState} from 'react';
 import {api,siteLink,publicPreview,previewMessage} from '../talent-api';
 import '../talent.css';
-import {useMember,WorkspaceReturnLink} from '../MemberSession';
+import {RememberMeField,useMember,WorkspaceReturnLink} from '../MemberSession';
 import {getSiteModule} from '../siteContent';
 import './talent-directory.css';
 import './talent-discovery.css';
@@ -201,7 +201,7 @@ export function LoginPage({type}){
   {type?<form className="talent-form" onSubmit={submit}>
    <Field label="Email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required/>
    <Field label="Password" name="password" type="password" placeholder="Enter your password" autoComplete="current-password" required/>
-   <label className="talent-check"><input type="checkbox" name="rememberMe"/> Remember me on this device</label>
+   <RememberMeField/>
    <p><a href={forgotHref}>Forgot password?</a></p>
    <Notice error={error}/>
    <button className="talent-button" disabled={busy||publicPreview}>{busy?'Signing in…':'Sign in'}</button>
