@@ -141,3 +141,26 @@ html body #top.creative-site #main.inner-page .member-dashboard .member-casting 
   margin: -0.45rem 0 0;
   font-size: 0.875rem;
 }
+
+.member-director-formats {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  scroll-margin-top: 100px;
+}
+.member-director-formats legend {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.member-director-format-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.member-director-format-options .talent-check {
+  align-items: center;
+}
+.member-director-format-options input[type="checkbox"] {
+  margin: 0;
+}

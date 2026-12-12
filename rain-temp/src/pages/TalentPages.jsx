@@ -7,6 +7,7 @@ import CastingCalls from '../CastingCalls';
 import PageBreadcrumbs from '../PageBreadcrumbs';
 import StudioImage from '../StudioImage';
 import MemberDashboard from './MemberDashboard';
+import MemberContactField from '../MemberContactField';
 import departments from '../../../shared/professional-roles.json';
 import SiteIcon from '../SiteIcon';
 import React,{useEffect,useState} from 'react';
@@ -80,7 +81,7 @@ function AuthShell({joining,type,verifying,recoveryTitle,children}){
 function ProfessionalFields({initialDepartment='',initialRole=''}){
  const [department,setDepartment]=useState(initialDepartment),[specialty,setSpecialty]=useState(initialRole);
  const options=departments.find(item=>item.name===department)?.roles||[];
- return <><label className="talent-field">Which department are you in?<select name="department" required value={department} onChange={e=>{setDepartment(e.target.value);setSpecialty('');}}><option value="">Choose your department</option>{departments.map(item=><option key={item.id}>{item.name}</option>)}</select></label><label className="talent-field">Your professional role<select name="specialty" required disabled={!department} value={specialty} onChange={e=>setSpecialty(e.target.value)}><option value="">{department?'Choose your role':'Choose a department first'}</option>{options.map(item=><option key={item.name}>{item.name}</option>)}</select></label><p className="professional-role-description" aria-live="polite">{options.find(item=>item.name===specialty)?.description}</p></>;
+ return <><label className="talent-field">Department<select name="department" required value={department} onChange={e=>{setDepartment(e.target.value);setSpecialty('');}}><option value="">Choose your department</option>{departments.map(item=><option key={item.id}>{item.name}</option>)}</select></label><label className="talent-field">Your professional role<select name="specialty" required disabled={!department} value={specialty} onChange={e=>setSpecialty(e.target.value)}><option value="">{department?'Choose your role':'Choose a department first'}</option>{options.map(item=><option key={item.name}>{item.name}</option>)}</select></label><p className="professional-role-description" aria-live="polite">{options.find(item=>item.name===specialty)?.description}</p></>;
 }
 export function JoinPage({type}){
  const legacyProfessional=!type&&new URLSearchParams(location.search).get('type')==='professional';
@@ -103,11 +104,12 @@ export function JoinPage({type}){
   event.preventDefault();
   setBusy(true);
   setError('');
-  const data=formObject(event.currentTarget);
+  const form=event.currentTarget;
+  const data=formObject(form);
   try{
    await api('/api/talent/register',{...data,role:accountTypes[selectedType].role,consent:data.consent==='on',adult:data.adult==='on',next:readReturnPath()});
    setRegistered(true);
-  }catch(error){setError(error.message);}finally{setBusy(false);}
+  }catch(error){if(!window.formValidation?.serverErrors(form,error.fields))setError(error.message);}finally{setBusy(false);}
  }
  return <AuthShell joining type={selectedType} verifying={verificationCode!==null}>
   {verificationCode!==null ? verified
@@ -123,6 +125,7 @@ export function JoinPage({type}){
    {selectedType==='director'&&<ProfessionalFields initialDepartment={legacyProfessional?'':directorDepartment.name} initialRole={legacyProfessional?'':'Director'}/>}
    <Field label="Full name" name="name" placeholder="Your full name" autoComplete="name" required maxLength={100}/>
    <Field label="Email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required maxLength={254}/>
+   <MemberContactField/>
    <Field label="Password · at least 12 characters" name="password" type="password" placeholder="At least 12 characters" autoComplete="new-password" minLength={12} maxLength={200} required/>
    <label className="talent-check"><input type="checkbox" name="adult" required/> I am 18 or older.</label>
    <label className="talent-check"><input type="checkbox" name="consent" required/> I agree that KEMSOR may store my registration and profile details to operate this talent service. I choose separately whether to publish my portfolio.</label>

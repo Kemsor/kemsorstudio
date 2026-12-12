@@ -8,10 +8,11 @@ export function profileReadiness(user){
  const professional=user?.role==='hirer';
  const checks=[
   ['name','Professional name','member-essentials',filled(user?.name)],
-  ['city','Your location','member-essentials',filled(user?.city)],
+  ['contact_phone','Contact number','member-essentials',filled(user?.contact_phone)],
+  ['city','Your location','member-essentials',filled(user?.city)&&(!professional||filled(user?.base_state))],
   ['craft',professional?'Department & role':'Your discipline','member-essentials',professional?filled(user?.department)&&filled(user?.specialty):filled(user?.profession)],
   ['bio','Your introduction','member-craft',filled(user?.bio)],
-  ['skills','Skills','member-craft',filled(user?.skills)],
+  professional?['formats','Formats you work in','member-director-formats',Boolean(user?.director_formats?.length)]:['skills','Skills','member-craft',filled(user?.skills)],
   ['languages','Languages','member-craft',filled(user?.languages)],
   ['credits','Credits & experience','member-craft',filled(user?.credits)],
   ['image_id','Profile portrait','member-portrait',filled(user?.image_id)],

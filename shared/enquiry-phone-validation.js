@@ -18,3 +18,12 @@ export function enquiryNumber(code,number,country){
 export function enquiryPhoneError(label){
  return `Enter a valid ${label} for the selected country without its country code.`;
 }
+
+// Member profiles store an international number. An unprefixed number is treated as Indian.
+export function memberContactNumber(number){
+ if(typeof number!=='string'||number.length>30||!/^\+?[\d ()-]+$/.test(number.trim()))return null;
+ const input=number.trim();
+ if(!input.startsWith('+'))return enquiryNumber('+91',input,'IN');
+ const parsed=parsePhoneNumber(input,{extract:false});
+ return parsed?.isValid()&&!dummyNumber.test(parsed.nationalNumber)?parsed.number:null;
+}

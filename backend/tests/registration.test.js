@@ -14,7 +14,7 @@ const options={host:process.env.DB_HOST||'127.0.0.1',socketPath:process.env.DB_S
 const password='Registration-test-password-2026!';
 function client(){const agent=request.agent(app),ip=`192.0.2.${ipIndex++}`;return {agent,ip};}
 async function post(client,path,body){const csrf=await client.agent.get('/api/csrf').set('X-Forwarded-For',client.ip);return client.agent.post(path).set('X-Forwarded-For',client.ip).set('X-CSRF-Token',csrf.body.token).send(body);}
-const body=(email,extra={})=>({name:'Registration test member',email,password,role:'artist',adult:true,consent:true,...extra});
+const body=(email,extra={})=>({name:'Registration test member',email,password,role:'artist',contact_phone:'+919876543210',adult:true,consent:true,...extra});
 const verificationToken=mail=>mail.body.match(/#verify=([a-f0-9]{64})/)[1];
 async function verificationMail(email){
  const [mail]=await rows(db,'SELECT * FROM cms_email_outbox WHERE recipient=? AND receipt_key LIKE "TALENT-VERIFY-%" ORDER BY id DESC LIMIT 1',[email]);
@@ -85,7 +85,7 @@ test('All 42 filmmaking roles across all eight departments register, retain thei
   await confirmAndSignIn(account,email);
   let user=(await account.agent.get('/api/talent/session')).body.user;assert.equal(user.department,department.name);assert.equal(user.specialty,role.name);assert.equal(user.profession,role.name);assert.equal(user.status,'pending');
   await account.agent.get('/api/talent/workspace').expect(200);await account.agent.get('/api/talent').expect(200);
-  await post(account,'/api/talent/profile',{name:user.name,department:department.name,specialty:role.name,organisation:'Test studio',bio:'Test professional profile'}).then(res=>assert.equal(res.status,200,role.name));
+  await post(account,'/api/talent/profile',{name:user.name,department:department.name,specialty:role.name,organisation:'Test studio',bio:'Test professional profile',city:'Dehradun',base_state:'Uttarakhand'}).then(res=>assert.equal(res.status,200,role.name));
   await post(account,'/api/talent/logout',{}).then(res=>assert.equal(res.status,200));await post(account,'/api/talent/login',{email,password}).then(res=>assert.equal(res.status,200,role.name));
   user=(await account.agent.get('/api/talent/session')).body.user;assert.equal(user.specialty,role.name);
   const review=await admin.get(`/admin/talent/${user.id}`).expect(200);assert.ok(review.text.includes(department.name.replaceAll('&','&amp;')));assert.ok(review.text.includes(role.name.replaceAll('&','&amp;').replaceAll(' / ',' / ')));
@@ -95,7 +95,7 @@ test('All 42 filmmaking roles across all eight departments register, retain thei
  const list=await admin.get('/admin/talent?role=hirer&per_page=100').expect(200);assert.match(list.text,/42 matching registrations/);
 });
 test('Registration rejects invalid roles, mismatched specialties, missing consent, duplicates and forged submissions',async()=>{
- const invalid=[{role:'admin'},{consent:false},{adult:false},{password:'short'},{role:'hirer'},{role:'hirer',department:'Camera Department',specialty:'Producer'},{role:'artist',department:departments[0].name,specialty:'Director'}];
+ const invalid=[{contact_phone:undefined},{contact_phone:'1111111111'},{role:'admin'},{consent:false},{adult:false},{password:'short'},{role:'hirer'},{role:'hirer',department:'Camera Department',specialty:'Producer'},{role:'artist',department:departments[0].name,specialty:'Director'}];
  for(let index=0;index<invalid.length;index++)await post(client(),'/api/talent/register',body(`invalid-${index}@example.test`,invalid[index])).then(res=>assert.equal(res.status,422));
  const duplicate=await post(client(),'/api/talent/register',body('artist-registration@example.test'));assert.equal(duplicate.status,422);
  await request(app).post('/api/talent/register').send(body('forged@example.test')).expect(403);

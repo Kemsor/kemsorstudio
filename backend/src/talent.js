@@ -2,6 +2,8 @@ import {registerFilmDeskRoutes} from './filmdesk.js';
 import departments from '../../shared/professional-roles.json' with {type:'json'};
 import {memberSocialPlatforms} from '../../shared/member-social-platforms.js';
 import {memberProfileErrors} from '../../shared/member-profile-validation.js';
+import {memberContactNumber} from '../../shared/enquiry-phone-validation.js';
+import {directorFormats} from '../../shared/director-profile.js';
 import { Router } from 'express';
 import {tableView} from './admin-tables.js';
 import { rows, json, audit, settings } from './db.js';
@@ -16,9 +18,14 @@ import path from 'node:path';
 const rememberMemberMs=30*24*60*60*1000;
 const fail=(ok,message,status=422)=>{if(!ok)throw Object.assign(new Error(message),{status});};
 const value=(v,max=500)=>{fail(v===undefined || typeof v==='string','Invalid field.');const t=(v||'').trim();fail(t.length<=max,`Use at most ${max} characters.`);return t;};
-const fields='id,name,role,status,department,specialty,city,profession,languages,skills,organisation,bio,credits,availability,showreel,social_links,image_id,visible,contact_checked';
+const fields='id,name,role,status,department,specialty,city,profession,languages,skills,organisation,bio,credits,availability,showreel,social_links,image_id,visible,contact_checked,contact_phone,base_state,director_formats,director_website';
 const publicFields='id,name,city,profession,languages,skills,bio,credits,availability,showreel,image_id';
 const socialLinks=encoded=>json(encoded)||{};
+const profileValues=account=>({...account,social_links:socialLinks(account.social_links),director_formats:json(account.director_formats)||[]});
+const phoneError='Enter a valid contact number. Include the country code for numbers outside India.';
+function profileFieldsError(fields){
+ if(Object.keys(fields).length)throw Object.assign(new Error('Check the highlighted fields.'),{status:422,fields});
+}
 function validateSocialLinks(input){
  if(input===undefined)return null;
  fail(input&&typeof input==='object'&&!Array.isArray(input),'Enter social links by platform.');
@@ -58,7 +65,7 @@ export function talentRouter(db,{imageKind}){
  const member=(req,res,next)=>req.member?next():next(Object.assign(new Error('Sign in to continue.'),{status:401}));
  registerMemberPasswordRoutes(router,db,member);
  const hirer=(req,res,next)=>req.member?.role==='hirer'&&req.member.status==='approved'&&req.member.contact_checked?next():next(Object.assign(new Error('An approved hirer account with checked contact details is required.'),{status:403}));
- router.get('/api/talent/session',(req,res)=>res.json({user:req.member?{...req.member,social_links:socialLinks(req.member.social_links)}:null,analysisAvailable:false}));
+ router.get('/api/talent/session',(req,res)=>res.json({user:req.member?profileValues(req.member):null,analysisAvailable:false}));
  router.get('/api/talent/notifications',member,async(req,res)=>{
   const accountId=req.member.id;
   const items=await rows(db,'SELECT id,title,message,href,created_at,read_at FROM member_notifications WHERE account_id=? ORDER BY id DESC LIMIT 50',[accountId]);
@@ -81,12 +88,14 @@ export function talentRouter(db,{imageKind}){
   const selected=departments.find(item=>item.name===department);
   if(b.role==='hirer')fail(selected?.roles.some(item=>item.name===specialty),'Choose your department and a related professional role.');
   else fail(!department&&!specialty,'Use professional registration to select a film department.');
+  const contactPhone=memberContactNumber(b.contact_phone);
+  profileFieldsError(contactPhone?{}:{contact_phone:phoneError});
   const passwordHash=await hashPassword(password);
   const connection=await db.getConnection();
   let id;
   try{
    await connection.beginTransaction();
-   id=(await rows(connection,'INSERT INTO talent_accounts(name,email,password_hash,role,department,specialty,profession,email_verified_at) VALUES(?,?,?,?,?,?,?,NULL)',[name,email,passwordHash,b.role,department,specialty,specialty])).insertId;
+   id=(await rows(connection,'INSERT INTO talent_accounts(name,email,password_hash,role,department,specialty,profession,contact_phone,email_verified_at) VALUES(?,?,?,?,?,?,?,?,NULL)',[name,email,passwordHash,b.role,department,specialty,specialty,contactPhone])).insertId;
    await queueVerification(connection,{id,name,email,role:b.role},b.next);
    await audit(connection,null,'register','talent',id);
    await connection.commit();
@@ -126,17 +135,37 @@ export function talentRouter(db,{imageKind}){
   const b=req.body,showreel=value(b.showreel,500);if(showreel){let u;try{u=new URL(showreel);}catch{}fail(u?.protocol==='https:'&&!u.username&&!u.password,'Use an HTTPS portfolio or showreel URL.');}
   const links=validateSocialLinks(b.social_links);
   const department=b.department===undefined?req.member.department:value(b.department,100),specialty=b.specialty===undefined?req.member.specialty:value(b.specialty,150);
-  if(req.member.role==='hirer'&&(req.member.department||req.member.specialty||b.department!==undefined||b.specialty!==undefined))fail(departments.find(item=>item.name===department)?.roles.some(item=>item.name===specialty),'Choose a role from your department.');
+  if(req.member.role==='hirer')fail(departments.find(item=>item.name===department)?.roles.some(item=>item.name===specialty),'Choose a role from your department.');
   const profile={
-   name:value(b.name,100),city:value(b.city,100),profession:req.member.role==='hirer'?(specialty||value(b.profession,100)):value(b.profession,100),
+   name:value(b.name,100),city:value(b.city??req.member.city,100),profession:req.member.role==='hirer'?(specialty||value(b.profession,100)):value(b.profession,100),
    languages:value(b.languages,300),skills:value(b.skills,500),organisation:value(b.organisation,150),bio:value(b.bio,3000),credits:value(b.credits,3000),
   };
   const errors=memberProfileErrors(profile);
-  if(Object.keys(errors).length)throw Object.assign(new Error('Check the highlighted profile fields.'),{status:422,fields:errors});
+  const contactPhone=memberContactNumber(b.contact_phone===undefined?req.member.contact_phone:b.contact_phone);
+  if(!contactPhone)errors.contact_phone=phoneError;
+  const professional=req.member.role==='hirer';
+  const baseState=professional?value(b.base_state??req.member.base_state,100):'';
+  const website=professional?value(b.director_website??req.member.director_website,500):'';
+  let formats=null;
+  if(professional){
+   if(!profile.city)errors.city='Enter your base city.';
+   if(!/\p{L}/u.test(baseState))errors.base_state='Enter your base state or region.';
+   if(website){
+    const url=URL.parse(website);
+    if(url?.protocol!=='https:'||url.username||url.password)errors.director_website='Enter a complete HTTPS website URL.';
+   }
+   if(b.director_formats!==undefined){
+    if(!Array.isArray(b.director_formats)||b.director_formats.length>directorFormats.length||
+       b.director_formats.some(format=>!directorFormats.includes(format)))errors.director_formats='Choose formats from the list.';
+    else formats=JSON.stringify([...new Set(b.director_formats)]);
+   }
+  }
+  profileFieldsError(errors);
   const data=[...Object.values(profile),value(b.availability,300),showreel,b.visible===true?1:0];
   await rows(db,`UPDATE talent_accounts SET name=?,city=?,profession=?,languages=?,skills=?,organisation=?,bio=?,credits=?,availability=?,showreel=?,
-   visible=?,social_links=COALESCE(?,social_links),department=?,specialty=? WHERE id=? AND status<>'suspended'`,
-   [...data,links,req.member.role==='hirer'?department:'',req.member.role==='hirer'?specialty:'',req.member.id]);
+   visible=?,social_links=COALESCE(?,social_links),department=?,specialty=?,contact_phone=?,base_state=?,director_website=?,
+   director_formats=COALESCE(?,director_formats) WHERE id=? AND status<>'suspended'`,
+   [...data,links,professional?department:'',professional?specialty:'',contactPhone,baseState,website,formats,req.member.id]);
   await audit(db,null,'profile_update','talent',req.member.id);
   res.json({ok:true,message:req.member.status==='approved'?'Profile saved.':'Profile saved and submitted for review.'});
  });
@@ -229,7 +258,7 @@ export function talentRouter(db,{imageKind}){
  router.get('/admin/talent/:id',administrator,async(req,res)=>{
   const account=(await rows(db,`SELECT ${fields},email,created_at,email_verified_at FROM talent_accounts WHERE id=?`,[req.params.id]))[0];fail(account,'Member not found.',404);
   const links=socialLinks(account.social_links);
-  res.render('talent-detail',{account,portraitAvailable:await memberPortraitAvailable(db,account.image_id),memberSocialLinks:memberSocialPlatforms.filter(({id})=>links[id]).map(({id,label})=>({label,href:links[id]}))});
+  res.render('talent-detail',{account:profileValues(account),portraitAvailable:await memberPortraitAvailable(db,account.image_id),memberSocialLinks:memberSocialPlatforms.filter(({id})=>links[id]).map(({id,label})=>({label,href:links[id]}))});
  });
  router.post('/admin/talent/:id',administrator,async(req,res)=>{
   const requestChanges=req.body.action==='request_changes';
@@ -241,9 +270,10 @@ export function talentRouter(db,{imageKind}){
   const connection=await db.getConnection();
   try{
    await connection.beginTransaction();
-   const [account]=await rows(connection,'SELECT id,status,email_verified_at FROM talent_accounts WHERE id=? FOR UPDATE',[req.params.id]);
+   const [account]=await rows(connection,'SELECT id,status,email_verified_at,contact_phone FROM talent_accounts WHERE id=? FOR UPDATE',[req.params.id]);
    fail(account,'Registration not found.',404);
    fail(status!=='approved'||account.email_verified_at,'The member must confirm their email before approval.');
+   fail(status!=='approved'||account.status==='approved'||account.contact_phone,'The member must add their contact number before approval.');
    fail(!requestChanges||account.status!=='suspended','Restore this member before requesting changes.',409);
    await rows(connection,'UPDATE talent_accounts SET status=?,contact_checked=? WHERE id=?',[status,!requestChanges&&req.body.contact_checked==='on'?1:0,account.id]);
    if(requestChanges)await notifyMember(connection,account.id,'Profile changes requested',note,'/profile/#profile');
