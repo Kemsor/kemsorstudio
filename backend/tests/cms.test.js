@@ -3873,11 +3873,13 @@ test('Legacy portraits are imported using the existing media URL and survive rem
  const media=await rows(db,"INSERT INTO cms_media(filename,original_name,mime,size,alt) VALUES(?,'legacy.png','image/png',?,'Legacy member portfolio portrait')",[filename,image.length]);
  const account=await rows(db,"INSERT INTO talent_accounts(name,email,password_hash,role,image_id,email_verified_at) VALUES('Legacy member',?,?,'artist',?,UTC_TIMESTAMP())",[email,await hashPassword('Legacy-password-123!'),media.insertId]);
  try{
+  await admin.get(`/admin/talent/${account.insertId}`).expect(200).expect(/saved portrait file is unavailable/);
   await writeFile(file,image);
   const result=await importLegacyMemberPortraits(db,pathToFileURL(dir+path.sep));
   assert.equal(result.imported,1);
   assert.equal((await importLegacyMemberPortraits(db,pathToFileURL(dir+path.sep))).imported,0);
   await unlink(file);
+  await admin.get(`/admin/talent/${account.insertId}`).expect(200).expect(/alt="Profile portrait"/);
   const url=`/media/${media.insertId}?view=avatar`;
   const portrait=await admin.get(url).expect(200).expect('Content-Type','image/webp').expect('Cache-Control','private, no-store');
   assert.equal((await sharp(portrait.body).metadata()).height,320);

@@ -15,9 +15,9 @@ export async function encodeMemberPortrait(file){
 
 export async function memberPortraitAvailable(db,mediaId){
  if(!mediaId)return false;
- const [record]=await rows(db,`SELECT m.filename,p.media_id AS stored
+ const [record]=await rows(db,`SELECT m.filename,p.media_id AS portrait_media_id
   FROM cms_media m LEFT JOIN member_portraits p ON p.media_id=m.id WHERE m.id=?`,[mediaId]);
- if(record?.stored)return true;
+ if(record?.portrait_media_id)return true;
  if(!record||!legacyFilename.test(record.filename))return false;
  return (await stat(new URL(record.filename,legacyStorage)).catch(()=>null))?.isFile()||false;
 }
