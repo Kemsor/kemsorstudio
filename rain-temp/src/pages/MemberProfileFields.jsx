@@ -80,11 +80,15 @@ export function MemberProfilePhone({number}){
  return <div className="member-profile-phone">
   <div className="member-profile-phone-controls">
    <MemberProfileField label="Country code" name="contact_phone_country" type="select" defaultValue={phone.country} autoComplete="tel-country-code" required>
-    {countries.map(([code,name])=><option key={code} value={code}>+{callingCodes[code]} · {name}</option>)}
+    <MemberCallingCodeOptions/>
    </MemberProfileField>
    <MemberProfileField label="Mobile number" name="contact_phone" type="tel" defaultValue={phone.number} placeholder="Number without country code"
     autoComplete="tel-national" aria-describedby="member-phone-privacy" required maxLength={30}/>
   </div>
   <small className="member-profile-field-hint" id="member-phone-privacy">Private to you and the studio.</small>
  </div>;
+}
+
+export function MemberCallingCodeOptions(){
+ return countries.map(([code,name])=><option key={code} value={code}>+{callingCodes[code]} · {name}</option>);
 }

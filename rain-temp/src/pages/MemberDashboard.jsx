@@ -1,5 +1,6 @@
 import ManagedHero from '../ManagedHero';
 import MemberNotifications from './MemberNotifications';
+import EnquiryDirectorProfile from './EnquiryDirectorProfile';
 import MemberPasswordForm from './MemberPasswordForm';
 import {MemberProfileErrors,MemberProfileField,MemberLocationFields,MemberProfilePhone,MemberFormatError} from './MemberProfileFields';
 import {directorFormats} from '../../../shared/director-profile.js';
@@ -41,10 +42,11 @@ export default function MemberDashboard({Field,Portrait,ProfessionalFields}){
   return()=>cancelAnimationFrame(frame);
  },[tab]);
  function navigate(next,section,field){
-  if(mobileNavOpen){mobileMenu.current?.focus();setMobileNavOpen(false);}
+  if(mobileNavOpen){mobileMenu.current?.focus({preventScroll:true});setMobileNavOpen(false);}
   if(section==='member-portrait')setMobilePhotoOpen(true);
   requestedSection.current=section?{section,field}:null;setTab(next);setFieldErrors({});setError('');setMessage('');setQuery('');setConversationStatus('all');
   if(location.hash!==`#${next}`||linkedEnquiry||linkedApplication)history.pushState(null,'',`${location.pathname}#${next}`);
+  if(!section)requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
  }
  function showFieldErrors(form,fields){
   setFieldErrors(fields);
@@ -119,7 +121,8 @@ export default function MemberDashboard({Field,Portrait,ProfessionalFields}){
  const status=user?.status==='approved'?'Studio reviewed':user?.status==='suspended'?'Account paused':'Awaiting review';
  const badge=<span className={`member-status ${user?.status==='approved'?'is-approved':''}`}><i/>{status}</span>;
  function empty(icon,title,copy,action){return <div className="member-empty"><SiteIcon name={icon} size={28}/><h3>{title}</h3><p>{copy}</p>{action}</div>}
- function conversations(items){return items.map(item=><article className="member-conversation" key={item.id}><div className="member-conversation-top"><span className="member-person-initial">{item.other_name?.slice(0,1)}</span><div><h3>{item.project}</h3><p>{item.other_name}</p></div><span className="member-tag">{item.status}</span></div><p className="member-message-text">{item.message}</p>{!professional&&item.status==='new'&&<div className="member-actions"><button disabled={busy} onClick={()=>respond(item.id,'interested')}>Interested</button><button disabled={busy} onClick={()=>respond(item.id,'declined')}>Decline</button></div>}</article>)}
+ function conversations(items){return items.map(item=><article className="member-conversation" key={item.id}><div className="member-conversation-top"><span className="member-person-initial">{item.other_name?.slice(0,1)}</span><div><h3>{item.project}</h3><p>{item.other_name}</p></div><span className="member-tag">{item.status}</span></div><p className="member-message-text">{item.message}</p>{!professional&&<EnquiryDirectorProfile enquiryId={item.id}/>}
+  {!professional&&item.status==='new'&&<div className="member-actions"><button disabled={busy} onClick={()=>respond(item.id,'interested')}>Interested</button><button disabled={busy} onClick={()=>respond(item.id,'declined')}>Decline</button></div>}</article>)}
  if(user===undefined)return <section className="member-loading" role="status">{error||'Opening your studio workspace…'}{error&&<button onClick={()=>{setError('');load().catch(e=>setError(e.message));}}>Try again</button>}</section>;
  if(!user)return <><ManagedHero title="Member workspace" description="Sign in to manage your profile, build connections and keep your conversations in one place." responsiveCmsImage/><section className="member-loading member-sign-in"><div className="member-gate-mark"><SiteIcon name="film" size={32}/></div><p className="member-kicker">YOUR PRIVATE WORKSPACE</p><h2>Your next chapter starts here</h2><p>Sign in to manage your profile, build connections and keep your conversations in one place.</p><div><a className="member-gate-primary" href={siteLink('login')}>Sign in to your workspace <SiteIcon name="arrow" size={17}/></a><a href={siteLink('join')}>New here? Join Kemsor</a></div></section></>;
  return <div className="member-dashboard" data-member-tab={tab}><aside id="member-sidebar" className="member-sidebar" data-mobile-nav-open={mobileNavOpen} data-lenis-prevent>

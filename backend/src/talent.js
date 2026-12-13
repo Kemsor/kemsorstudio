@@ -93,8 +93,9 @@ export function talentRouter(db,{imageKind}){
   const selected=departments.find(item=>item.name===department);
   if(b.role==='hirer')fail(selected?.roles.some(item=>item.name===specialty),'Choose your department and a related professional role.');
   else fail(!department&&!specialty,'Use professional registration to select a film department.');
-  const contactPhone=memberContactNumber(b.contact_phone);
-  profileFieldsError(contactPhone?{}:{contact_phone:phoneError});
+  const splitPhone=b.contact_phone_country!==undefined;
+  const contactPhone=splitPhone?memberNumberForCountry(b.contact_phone_country,b.contact_phone):memberContactNumber(b.contact_phone);
+  profileFieldsError(contactPhone?{}:{contact_phone:splitPhone?'Enter a valid mobile number for the selected country code.':phoneError});
   const passwordHash=await hashPassword(password);
   const connection=await db.getConnection();
   let id;
@@ -288,6 +289,15 @@ export function talentRouter(db,{imageKind}){
   }catch(error){await connection.rollback();throw error;}
   finally{connection.release();}
   res.status(201).json({ok:true});
+ });
+ router.get('/api/talent/enquiries/:id/director',member,async(req,res)=>{
+  fail(req.member.role==='artist'&&/^[1-9]\d{0,9}$/.test(req.params.id),'Director profile not available.',404);
+  const [director]=await rows(db,`SELECT a.name,a.department,a.specialty,a.organisation,a.city,a.location_country,
+    a.bio,a.credits,a.languages,a.director_formats,a.director_website,a.showreel
+   FROM talent_enquiries e JOIN talent_accounts a ON a.id=e.sender_id
+   WHERE e.id=? AND e.artist_id=? AND a.role='hirer' AND a.status='approved'`,[req.params.id,req.member.id]);
+  fail(director,'Director profile not available.',404);
+  res.set('Cache-Control','private, no-store').json({director:{...director,director_formats:json(director.director_formats)||[]}});
  });
  router.post('/api/talent/enquiries/:id',member,async(req,res)=>{
   const {status}=req.body;

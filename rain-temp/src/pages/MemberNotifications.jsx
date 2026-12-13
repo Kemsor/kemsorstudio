@@ -12,6 +12,14 @@ export default function MemberNotifications(){
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
  useEffect(()=>{
+  const closeOutside=event=>{
+   const details=disclosure.current;
+   if(details?.open&&!details.contains(event.target))details.open=false;
+  };
+  document.addEventListener('click',closeOutside,true);
+  return ()=>document.removeEventListener('click',closeOutside,true);
+ },[]);
+ useEffect(()=>{
   let active=true;
   let pending=false;
   async function refresh(){

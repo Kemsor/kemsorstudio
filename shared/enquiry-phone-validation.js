@@ -29,7 +29,7 @@ export function memberContactNumber(number){
 }
 
 export function memberNumberForCountry(country,number){
- if(!Object.hasOwn(callingCodes,country))return null;
+ if(typeof country!=='string'||!Object.hasOwn(callingCodes,country))return null;
  return enquiryNumber(`+${callingCodes[country]}`,number,country);
 }
 

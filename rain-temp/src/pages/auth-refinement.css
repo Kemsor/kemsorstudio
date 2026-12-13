@@ -53,3 +53,23 @@ html .creative-site #main .auth-page-single .auth-panel {
 .auth-page-single.auth-register .auth-panel > .talent-form {
   margin-top: 16px;
 }
+
+.member-registration-phone {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.member-registration-phone legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.member-registration-phone-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: end;
+  gap: 12px;
+}
+.member-registration-phone-controls :is(select,input) { min-width: 0; width: 100%; }
+.member-registration-phone small { display: block; margin-top: 8px; }

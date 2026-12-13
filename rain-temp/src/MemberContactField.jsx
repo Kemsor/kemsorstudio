@@ -1,11 +1,21 @@
 import React,{useId} from 'react';
+import {MemberCallingCodeOptions} from './pages/MemberProfileFields';
 
-export default function MemberContactField({number=''}){
+export default function MemberContactField(){
  const id=useId();
- return <label className="talent-field">
-  Contact number
-  <input type="tel" name="contact_phone" autoComplete="tel" required maxLength={30}
-   defaultValue={number} placeholder="e.g. +91 98765 43210" aria-describedby={id}/>
-  <small id={id}>Private to you and the studio. Include the country code for numbers outside India.</small>
- </label>;
+ return <fieldset className="member-registration-phone">
+  <legend>Contact number</legend>
+  <div className="member-registration-phone-controls">
+   <label className="talent-field">Country code
+    <select name="contact_phone_country" defaultValue="IN" autoComplete="tel-country-code" required>
+     <MemberCallingCodeOptions/>
+    </select>
+   </label>
+   <label className="talent-field">Mobile number
+    <input type="tel" name="contact_phone" autoComplete="tel-national" required maxLength={30}
+     placeholder="Mobile number" aria-describedby={id}/>
+   </label>
+  </div>
+  <small id={id}>Enter the number without its country code. It stays private to you and the studio.</small>
+ </fieldset>;
 }

@@ -330,3 +330,17 @@ html body #top.creative-site #main .member-dashboard .member-portrait-toggle { d
   .member-profile-phone-controls .member-profile-field > .member-profile-label { grid-area: 2 / 1 / 3 / -1; }
   .member-profile-phone-controls .member-profile-field > :is(input,select) { grid-row: 3; }
 }
+
+.member-enquiry-director {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 1px solid #e4d9eb;
+  border-radius: 12px;
+  background: #faf7fc;
+  overflow-wrap: anywhere;
+}
+.member-enquiry-director summary { color: #514165; cursor: pointer; font-weight: 700; }
+.member-enquiry-director-details { margin-top: 12px; }
+.member-enquiry-director-details p { white-space: pre-wrap; }
+.member-enquiry-director .member-director-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.member-enquiry-director .member-director-links a { text-decoration: underline; }

@@ -476,7 +476,9 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  try{
   process.env.WEBSITE_URL='https://app.kemsorstudio.com';
   for(const [a,role,email]of [[artist,'artist','artist@example.test'],[hirer,'hirer','hirer@example.test'],[other,'hirer','other@example.test']]){
-   await post(a,'/api/talent/register',{name:`Test ${role}`,email,password:'A-long-member-password',role,contact_phone:'+919876543210',...(role==='hirer'?{department:'Creative & Executive Leadership (Above-the-Line)',specialty:'Director'}:{}),adult:true,consent:true}).then(r=>assert.equal(r.status,201));
+   const phone=a===artist?{contact_phone_country:'IN',contact_phone:'9876543210'}:
+    a===hirer?{contact_phone_country:'GB',contact_phone:'020 7946 0958'}:{contact_phone:'+919876543210'};
+   await post(a,'/api/talent/register',{name:`Test ${role}`,email,password:'A-long-member-password',role,...phone,...(role==='hirer'?{department:'Creative & Executive Leadership (Above-the-Line)',specialty:'Director'}:{}),adult:true,consent:true}).then(r=>assert.equal(r.status,201));
    const [mail]=await rows(db,'SELECT body FROM cms_email_outbox WHERE recipient=? AND receipt_key LIKE "TALENT-VERIFY-%"',[email]);
    const url=new URL(mail.body.split('\n').find(line=>line.includes('#verify=')));
    assert.equal(url.origin,'https://kemsorstudio.com');
@@ -488,6 +490,7 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  }
  for(const [agent,email] of [[artist,'artist@example.test'],[hirer,'hirer@example.test'],[other,'other@example.test']])await verifyRegisteredMember(agent,email);
  const a=(await artist.get('/api/talent/session')).body.user,h=(await hirer.get('/api/talent/session')).body.user;
+ assert.equal(a.contact_phone,'+919876543210');assert.equal(h.contact_phone,'+442079460958');
  assert.equal(h.department,'Creative & Executive Leadership (Above-the-Line)');assert.equal(h.specialty,'Director');assert.equal(h.profession,'Director');
  await post(request.agent(app),'/api/talent/register',{name:'Invalid professional',email:'invalid-role@example.test',password:'A-long-member-password',role:'hirer',department:'Camera Department',specialty:'Producer',adult:true,consent:true}).then(r=>assert.equal(r.status,422));
  await post(hirer,'/api/talent/profile',{name:h.name,department:'Camera Department',specialty:'Producer'}).then(r=>assert.equal(r.status,422));
@@ -612,6 +615,16 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  assert.equal(approvedDirector.contact_checked,1);
  await post(hirer,'/api/talent/enquiries',{artistId:a.id,project:'Test production',message:'Synthetic enquiry'}).then(r=>assert.equal(r.status,201));
  const enquiry=(await artist.get('/api/talent/workspace')).body.enquiries[0];assert.equal(enquiry.project,'Test production');
+ const directorPath=`/api/talent/enquiries/${enquiry.id}/director`;
+ await request(app).get(directorPath).expect(401);
+ await other.get(directorPath).expect(404);
+ await hirer.get(directorPath).expect(404);
+ await artist.get(directorPath).expect(200).expect('Cache-Control','private, no-store').then(({body:{director}})=>{
+  assert.equal(director.specialty,'Director');
+  assert.equal(director.credits,'Updated director credit');
+  assert.equal(director.director_website,'https://director.example.test/');
+  for(const field of ['email','contact_phone','location_address'])assert.equal(director[field],undefined);
+ });
  const conversation=`/profile/?enquiry=${enquiry.id}#messages`;
  await artist.get(memberAlerts).expect(200).then(r=>assert.ok(r.body.items.some(item=>item.title==='New enquiry from a director'&&item.href===conversation)));
  const {randomUUID}=await import('node:crypto');
@@ -633,6 +646,14 @@ test('Talent registration, review, directory privacy, enquiries and private proj
  assert.doesNotMatch(enquiryEmail.text,/Test production|Synthetic enquiry/);
  await post(other,`/api/talent/enquiries/${enquiry.id}`,{status:'interested'}).then(r=>assert.equal(r.status,404));
  await post(artist,`/api/talent/enquiries/${enquiry.id}`,{status:'interested'}).then(r=>assert.equal(r.status,200));
+ for(const path of ['/api/talent/workspace',`/api/talent/person/${a.id}`,memberAlerts]){
+  await hirer.get(path).expect(200).then(({body})=>{
+   const payload=JSON.stringify(body);
+   assert.ok(!payload.includes(a.email));
+   assert.ok(!payload.includes(a.contact_phone));
+   assert.doesNotMatch(payload,/"(?:contact_phone|location_address|email)":/);
+  });
+ }
  await post(artist,`/api/talent/enquiries/${enquiry.id}`,{status:'interested'}).then(r=>assert.equal(r.status,200));
  await hirer.get(memberAlerts).expect(200).then(r=>assert.equal(r.body.items.filter(item=>item.title==='Artist is interested').length,1));
  await post(hirer,`${memberAlerts}/read`,{id:'all'}).then(r=>assert.equal(r.status,200));
