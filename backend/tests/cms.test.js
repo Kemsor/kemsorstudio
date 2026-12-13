@@ -148,19 +148,23 @@ test('Homepage slides have a detail view and confirmed draft deletion with revis
   await save(2,'delete_slide',{section:'slide-location',confirm:'delete'}).expect(302).expect('Location',list+'&saved=1');
   const remaining=(await admin.get(list).expect(200)).text;
   assert.doesNotMatch(remaining,/aria-label="View Revised location"/);
-  assert.match(remaining,/Publish the draft to remove Revised location/);
+  assert.match(remaining,/aria-label="Remove Revised location from homepage"/);
   await admin.get(slide+'&view=1').expect(404);
   assert.equal((await publicValues())['slides.location.title'],'Revised location');
   await save(3,'publish',{section:'settings','value:enabled':'on'}).expect(302);
   assert.equal((await publicValues())['slides.location.title'],'Revised location');
-  await save(4,'publish_draft').expect(302);
+  await save(4,'draft',{section:'settings','value:title':'Unpublished heading','value:enabled':'on'}).expect(302);
+  await save(5,'remove_slide',{section:'slide-location',confirm:'delete'}).expect(302);
   assert.equal((await publicValues())['slides.location.enabled'],false);
   assert.equal((await publicValues())['slides.location.title'],undefined);
-  await save(5,'restore',{restore_revision:2}).expect(302);
+  assert.equal((await publicValues()).title,undefined);
+  await save(6,'restore',{restore_revision:2}).expect(302);
   await admin.get(slide+'&view=1').expect(200).expect(/Revised location/);
   assert.equal((await publicValues())['slides.location.enabled'],false);
-  await save(6,'publish_draft').expect(302);
+  await save(7,'publish_draft').expect(302);
   assert.equal((await publicValues())['slides.location.title'],'Revised location');
+  await save(8,'remove_slide',{section:'slide-featured',confirm:'delete'}).expect(302);
+  assert.equal((await publicValues())['slides.featured.deleted'],true);
  }finally{
   await rows(db,'DELETE FROM cms_site_modules WHERE module_key=?',[key]);
  }

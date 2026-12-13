@@ -351,7 +351,7 @@ export function siteModulesRouter(db){
     for(const [id,section] of workInFrameSections){
      if(!section.slide)continue;
      if(slideDeleted(draft,section.slide)){
-      if(!slideDeleted(published,section.slide))pendingDeletes.push(workSlide(section,published).title);
+      if(!slideDeleted(published,section.slide))pendingDeletes.push({id,title:workSlide(section,published).title});
       continue;
      }
      slides.push({...workSlide(section,draft),editHref:editUrl(key,id),viewHref:editUrl(key,id)+'&view=1',id,
@@ -428,7 +428,8 @@ export function siteModulesRouter(db){
   const section=placementFields.length?{fields:placementFields}:moduleSections.get(key)?.get(sectionId);
   if(sectionId!==undefined)fail(section||showreel,'Unknown page section.',404);
   const action=req.body.action;
-  const deleteSlide=key===workInFrameKey&&action==='delete_slide';
+  const removeLiveSlide=key===workInFrameKey&&action==='remove_slide';
+  const deleteSlide=key===workInFrameKey&&(action==='delete_slide'||removeLiveSlide);
   const publishDraft=key===workInFrameKey&&action==='publish_draft';
   fail(deleteSlide||publishDraft||['draft','publish','reset','restore'].includes(action),'Choose a valid action.');
   if(deleteSlide)fail(section?.slide&&req.body.confirm==='delete','Confirm which slide to delete.');
@@ -447,7 +448,7 @@ export function siteModulesRouter(db){
   let revision,savedPlacement;
   const connection=await db.getConnection();try{await connection.beginTransaction();const current=(await rows(connection,'SELECT * FROM cms_site_modules WHERE module_key=? FOR UPDATE',[key]))[0];fail(Number(req.body.revision)===(current?.revision||0),'This content changed. Reload before saving.',409);
    const previousDraft=json(current?.draft)||{};
-   if(key===workInFrameKey&&section?.slide)fail(!slideDeleted(previousDraft,section.slide),'Slide not found.',404);
+   if(key===workInFrameKey&&section?.slide&&!removeLiveSlide)fail(!slideDeleted(previousDraft,section.slide),'Slide not found.',404);
    if(module===budgetingModule&&(action==='draft'||action==='publish')){
     const previous=json(current?.draft)||{};
     for(const field of fields.filter(field=>field.section&&field.type==='boolean')){
@@ -457,9 +458,14 @@ export function siteModulesRouter(db){
    if(action==='restore'){fail(Number.isSafeInteger(Number(req.body.restore_revision))&&Number(req.body.restore_revision)>0,'Choose a revision to restore.');const previous=(await rows(connection,'SELECT snapshot FROM cms_site_module_revisions WHERE module_key=? AND revision=?',[key,Number(req.body.restore_revision)]))[0];fail(previous,'Revision not found.',404);draft=json(previous.snapshot).draft;}
    const live=current?.published?json(current.published):null;
    if(publishDraft)draft=previousDraft;
+   let slideRemoval;
    if(deleteSlide){
     const keys=new Set(fields.map(field=>field.key));
-    draft={...sectionValues(previousDraft,keys,false),[`slides.${section.slide}.enabled`]:false,[`slides.${section.slide}.deleted`]:true};
+    slideRemoval={
+     keys,
+     values:{[`slides.${section.slide}.enabled`]:false,[`slides.${section.slide}.deleted`]:true},
+    };
+    draft={...sectionValues(previousDraft,keys,false),...slideRemoval.values};
    }
    // Older whole-section forms may still submit after a slide was deleted.
    if(key===workInFrameKey&&!section&&(action==='draft'||action==='publish')){
@@ -473,6 +479,7 @@ export function siteModulesRouter(db){
     }
    }
    let published=action==='publish'||publishDraft?draft:action==='reset'?null:live;
+   if(removeLiveSlide)published={...sectionValues(live,slideRemoval.keys,false),...slideRemoval.values};
    if(action==='reset')draft={};
    if(key==='navigation'&&!section&&req.body.menu_custom_links!=='1'){
     for(const side of ['header','footer']){
@@ -504,9 +511,10 @@ export function siteModulesRouter(db){
    if(placement)savedPlacement=Object.fromEntries(fields.map(field=>[field.key,draft[field.key]??field.default]));
    await rows(connection,'INSERT INTO cms_site_modules(module_key,draft,published,revision,updated_by) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE draft=VALUES(draft),published=VALUES(published),revision=VALUES(revision),updated_by=VALUES(updated_by)',[key,JSON.stringify(draft),published?JSON.stringify(published):null,revision,req.user.id]);
    await rows(connection,'INSERT INTO cms_site_module_revisions(module_key,revision,snapshot,action,created_by) VALUES(?,?,?,?,?)',[key,revision,JSON.stringify({draft,published}),action,req.user.id]);
-   const area=placement?placementFields[0].label:showreel?'Showreel':section?.slide?workSlide(section,previousDraft).title:section?.label||module.area;
-   const previousValues=action==='publish'||publishDraft?live:previousDraft;
-   const nextValues=action==='publish'||publishDraft?published:draft;
+   const usePublished=action==='publish'||publishDraft||removeLiveSlide;
+   const previousValues=usePublished?live:previousDraft;
+   const nextValues=usePublished?published:draft;
+   const area=placement?placementFields[0].label:showreel?'Showreel':section?.slide?workSlide(section,previousValues||{}).title:section?.label||module.area;
    const changes=fields.filter(field=>JSON.stringify(previousValues?.[field.key])!==JSON.stringify(nextValues?.[field.key])).map(field=>({field:field.label||'Custom navigation links'}));
    await audit(connection,req.user,`site_${publishDraft?'publish':action}`,'site_content',key,{location:{section:area,sectionId:deleteSlide?undefined:sectionId},changes,revision});
    await connection.commit();

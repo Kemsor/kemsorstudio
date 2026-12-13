@@ -57,7 +57,7 @@ export default function DesignerProductions({reduced=false}){
  }).filter(item=>item.enabled).sort((a,b)=>a.position-b.position);
  const featured=referenceSlides.find(item=>item.id==='featured');
  const productionSlides=entries.filter(entry=>entry.type==='production').map(entry=>{
-  const isFeatured=entry.slug==='the-uttarakhand-story'||entry.title.trim().toLowerCase()===defaults.slides[0].title.toLowerCase();
+  const isFeatured=['the-uttarakhand-story','uttarakhand-story'].includes(entry.slug)||entry.title.trim().toLowerCase()===defaults.slides[0].title.toLowerCase();
   const media=entry.metadata?.production_media;
   const poster=Array.isArray(media)?media.find(item=>item?.type==='poster'&&item.url):undefined;
   const fallback=isFeatured?featured:undefined;
@@ -74,7 +74,7 @@ export default function DesignerProductions({reduced=false}){
    production:true,
    replacesFeatured:isFeatured,
   };
- });
+ }).filter(item=>!item.replacesFeatured||values['slides.featured.deleted']!==true);
  const slides=[...productionSlides,...referenceSlides.filter(item=>item.id!=='featured'||!productionSlides.some(slide=>slide.replacesFeatured))];
  const [position,setPosition]=useState(0);
  const [paused,setPaused]=useState(false);

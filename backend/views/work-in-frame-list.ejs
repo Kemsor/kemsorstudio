@@ -7,7 +7,22 @@
 <p>Manage the slides added through this editor. Published productions are managed in <a href="/admin/content?type=production">Productions</a>.</p>
 <% if(saved){ %><p class="notice" role="status">Changes saved.</p><% } %>
 <% if(pendingDeletes.length){ %>
- <p class="notice">Publish the draft to remove <%= pendingDeletes.join(', ') %> from the homepage.</p>
+ <section class="panel" aria-labelledby="work-in-frame-pending-title">
+  <h2 id="work-in-frame-pending-title">Slides awaiting removal</h2>
+  <p>These slides were deleted from the draft. Remove each slide from the homepage here.</p>
+  <% pendingDeletes.forEach(slide=>{ %>
+   <form class="button-row" method="post" action="/admin/site-content/save">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="module_key" value="<%= key %>">
+    <input type="hidden" name="revision" value="<%= revision %>">
+    <input type="hidden" name="section" value="<%= slide.id %>">
+    <input type="hidden" name="action" value="remove_slide">
+    <input type="hidden" name="confirm" value="delete">
+    <strong><%= slide.title %></strong>
+    <button type="submit" class="quiet" aria-label="Remove <%= slide.title %> from homepage">Remove from homepage</button>
+   </form>
+  <% }); %>
+ </section>
 <% } %>
 <section aria-labelledby="work-in-frame-slides-title">
  <h2 id="work-in-frame-slides-title">Slides</h2>
@@ -32,9 +47,9 @@
         <input type="hidden" name="module_key" value="<%= key %>">
         <input type="hidden" name="revision" value="<%= revision %>">
         <input type="hidden" name="section" value="<%= slide.id %>">
-        <input type="hidden" name="action" value="delete_slide">
-        <label class="check"><input type="checkbox" name="confirm" value="delete" required> Remove this slide from the draft</label>
-        <button type="submit" class="quiet">Delete from draft</button>
+        <input type="hidden" name="action" value="remove_slide">
+        <label class="check"><input type="checkbox" name="confirm" value="delete" required> Remove this slide from the homepage</label>
+        <button type="submit" class="quiet">Delete from homepage</button>
        </form>
       </details></td>
      </tr>
