@@ -343,7 +343,7 @@ export function talentRouter(db,{imageKind}){
    if(requestChanges)await notifyMember(connection,account.id,'Profile changes requested',note,'/profile/#profile');
    else if(status==='approved'&&account.status!=='approved')await notifyMember(connection,account.id,'Profile approved','The studio has reviewed and approved your profile.','/profile/#profile');
    if(status==='suspended')await rows(connection,"DELETE FROM cms_sessions WHERE JSON_EXTRACT(data,'$.memberId')=?",[account.id]);
-   await audit(connection,req.user,'review','talent',account.id);
+   await audit(connection,req.user,requestChanges?'request_changes':'review','talent',account.id,{changes:[{field:'Status',before:account.status,after:status}]});
    await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   res.redirect(`/admin/talent/${req.params.id}?saved=1`);

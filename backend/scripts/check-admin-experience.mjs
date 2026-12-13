@@ -10,31 +10,33 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {tableView} from '../src/admin-tables.js';
 import {adminIcon} from '../src/icons.js';
-import {dashboardShortcuts,activityTarget,describeActivity} from '../src/dashboard-presentation.js';
+import {dashboardShortcuts,activityTarget,describeActivity,dashboardTime,contentActivityLocation} from '../src/dashboard-presentation.js';
 import {canEdit,canEnquire} from '../src/security.js';
 import {adminModules,hasModule} from '../src/admin-modules.js';
+import {careerApplicationSections} from '../src/career-fields.js';
 
 const backend=path.resolve(import.meta.dirname,'..');
 const app=express();app.use(express.urlencoded({extended:false}));app.use(express.static(path.join(backend,'public')));
-const locals={title:'Admin experience check',user:{id:1,name:'Test Editor',role:'admin'},csrf:'fixture-token',unreadCount:0,notifications:[],websiteUrl:'/',currentType:'blog',types:{blog:'Blog'},saved:false,adminIcon,adminModules,hasModule};
+const locals={title:'Admin experience check',user:{id:1,name:'Test Editor',role:'admin'},csrf:'fixture-token',unreadCount:0,notifications:[],websiteUrl:'/',currentType:'blog',types:{blog:'Blog'},saved:false,adminIcon,adminModules,hasModule,careerApplicationSections};
 const entries=Array.from({length:80},(_,i)=>({id:i+1,type:'blog',title:`Studio story ${String(i+1).padStart(3,'0')}`,slug:`studio-${i+1}`,status:i%3?'draft':'published',updated_at:'2026-11-17 08:00:00'}));
 const render=(name,data)=>ejs.renderFile(path.join(backend,'views',name+'.ejs'),{...locals,...data});
 app.get('/admin/content',async(req,res,next)=>{try{
  const search=String(req.query.q||''),state=String(req.query.status||'');
  const filtered=entries.filter(entry=>(!search||entry.title.toLowerCase().includes(search.toLowerCase()))&&(!state||entry.status===state));
  const table=tableView(req,filtered.length,{title:'title',updated:'updated_at',status:'status'},'updated',{type:'blog',page:'',q:search,status:state});
- res.send(await render('content',{currentPath:req.path,type:'blog',homepageSections:false,pageFilter:'',search,state,table,entries:filtered.slice(table.offset,table.offset+table.limit),saved:req.query.saved==='1'}));
+ res.send(await render('content',{currentPath:req.path,type:'blog',homepageSections:false,internshipSection:false,pageFilter:'',search,state,table,entries:filtered.slice(table.offset,table.offset+table.limit),saved:req.query.saved==='1'}));
 }catch(error){next(error);}});
 app.get('/admin',async(req,res,next)=>{try{
  const role=['admin','editor','enquiry_manager'].includes(req.query.role)?req.query.role:'admin',user={id:1,name:'Test Editor',role};
  const publishing=canEdit(user),inbox=canEnquire(user),empty=req.query.empty==='1';
  const tasks=[...(inbox?[{label:'New enquiries',value:2,hint:'Ready for a first response',href:'/admin/enquiries?section=all&status=new',icon:'enquiries'},{label:'New career applications',value:1,hint:'Review candidates and respond',href:'/admin/applications?status=new',icon:'career'}]:[]),...(role==='admin'?[{label:'Profiles awaiting review',value:1,hint:'Check contact details and approve',href:'/admin/talent?status=pending',icon:'review'}]:[]),...(publishing?[{label:'Drafts in the making',value:3,hint:'Your next updates',href:'/admin/content?type=all&status=draft',icon:'blog'}]:[])].map(item=>({...item,value:empty?0:item.value}));
  const summaries=[...(publishing?[{label:'Published stories & content',value:empty?0:12,hint:'Published records',href:'/admin/content?type=all&status=published',tone:'violet',icon:'news'}]:[]),...(inbox?[{label:'Follow-ups in progress',value:empty?0:2,hint:'Keep the conversation moving',href:'/admin/enquiries?section=all&status=follow_up',tone:'mint',icon:'followup'}]:[])];
- const record={target_type:publishing?'content':'enquiry',target_id:'1',action:publishing?'save':'update',name:'Asha',created_at:'2026-11-17 08:00:00'};
+ const record={target_type:publishing?'content':'enquiry',target_id:'1',action:publishing?'publish':'update',name:'Asha',created_at:'2026-11-17 08:00:00',
+  details:publishing?{location:{page:'Productions',section:'Synopsis and details',sectionKey:'details'}}:{changes:[{field:'Status',before:'new',after:'in_review'}]}};
  const activity=empty?[]:[describeActivity(record,user,activityTarget(record,user),'Studio production update')];
  const notifications=empty?[]:[{key:publishing?'draft:1':'enquiry:1',tone:publishing?'violet':'coral',title:publishing?'Draft awaiting publication':'New studio enquiry',text:'Studio production update',href:publishing?'/admin/content/1':'/admin/enquiries/1',date:'2026-11-17 08:00:00',active:true,read:false},{key:'draft:2',tone:'violet',title:'Completed update',text:'Already reviewed',href:'/admin/content/2',date:'2026-11-17 07:00:00',active:false,read:true}];
  const series=['Wed','Thu','Fri','Sat','Sun','Mon','Tue'].map((label,i)=>({label,total:empty?0:i+1}));
- res.send(await render('dashboard',{user,currentPath:'/admin',currentType:'',publishing,inbox,attentionTasks:tasks,attentionTotal:tasks.reduce((n,t)=>n+t.value,0),nextTask:tasks.find(t=>t.value)||null,shortcuts:dashboardShortcuts(user),metrics:[...tasks,...summaries],counts:empty?[]:[{type:'blog',status:'draft',total:3},{type:'blog',status:'published',total:12}],enquiryCounts:empty?[]:[{status:'new',total:2},{status:'assigned',total:1},{status:'accepted',total:1}],recentRegistrations:empty?[]:[{id:1,name:'Riya Shah',role:'artist',status:'pending',created_at:'2026-11-17 08:00:00'}],recentContent:empty?[]:[{...entries[0],editor:'Asha'}],recentEnquiries:empty?[]:[{id:1,name:'Asha',subject:'Production enquiry',category:'general',status:'new'}],categories:{general:'General'},activity,series,weeklyTotal:series.reduce((n,d)=>n+d.total,0),media:empty?0:12,notifications,unreadCount:notifications.filter(n=>!n.read).length}));
+ res.send(await render('dashboard',{user,currentPath:'/admin',currentType:'',publishing,inbox,attentionTasks:tasks,attentionTotal:tasks.reduce((n,t)=>n+t.value,0),nextTask:tasks.find(t=>t.value)||null,shortcuts:dashboardShortcuts(user),metrics:[...tasks,...summaries],counts:empty?[]:[{type:'blog',status:'draft',total:3},{type:'blog',status:'published',total:12}],enquiryCounts:empty?[]:[{status:'new',total:2},{status:'assigned',total:1},{status:'accepted',total:1}],recentRegistrations:empty?[]:[{id:1,name:'Riya Shah',role:'artist',status:'pending',created_at:'2026-11-17 08:00:00'}],recentContent:empty?[]:[{...entries[0],editor:'Asha',time:dashboardTime(entries[0].updated_at),location:contentActivityLocation(entries[0])}],recentEnquiries:empty?[]:[{id:1,name:'Asha',subject:'Production enquiry',category:'general',status:'new'}],categories:{general:'General'},activity,series,weeklyTotal:series.reduce((n,d)=>n+d.total,0),media:empty?0:12,notifications,unreadCount:notifications.filter(n=>!n.read).length}));
 }catch(error){next(error);}});
 app.get('/admin/limited-workspace',async(req,res,next)=>{try{
  res.send(await render('module-dashboard',{currentPath:'/admin',user:{id:1,name:'Test Editor',role:'editor',module_access:['overview','news']}}));
@@ -106,6 +108,10 @@ try{
   assert.equal(await page.locator('.dashboard-attention-card').count(),role==='admin'?4:role==='editor'?1:2);
   assert.equal(await page.locator('.quick-create>a').count(),role==='admin'?5:role==='editor'?4:3);
   assert.equal(await page.locator('.activity-record-link').textContent(),'Studio production update');
+  const activity=page.locator('.activity-feed li');
+  assert.match(await activity.textContent(),role==='enquiry_manager'?/New → In review/:/Productions · Synopsis and details/);
+  assert.match(await activity.locator('.activity-byline').textContent(),/By Asha.*IST/s);
+  assert.equal(await activity.locator('time').getAttribute('datetime'),'2026-11-17T08:00:00.000Z');
   const updates=page.locator('.dashboard-aside .notification-items');assert.equal(await updates.locator('.notification-item').count(),1);assert.ok(!(await updates.textContent()).includes('Completed update'));
   assert.equal(await page.locator('.dashboard-work-grid').getByRole('heading',{name:'Recent content',exact:true}).count(),role==='enquiry_manager'?0:1);
   for(const theme of ['light','dark'])for(const width of [1440,390]){

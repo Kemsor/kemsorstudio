@@ -103,7 +103,7 @@ export function managedContentRouter(db) {
    if(previous){contentId=id;await rows(connection,'UPDATE cms_managed_content SET draft=?,published=?,revision=?,updated_by=? WHERE id=?',[JSON.stringify(draft),published?JSON.stringify(published):null,revision,req.user.id,id]);}
    else {const insert=await rows(connection,'INSERT INTO cms_managed_content(kind,slug,draft,published,updated_by) VALUES(?,?,?,?,?)',[kind,slug,JSON.stringify(draft),published?JSON.stringify(published):null,req.user.id]);contentId=insert.insertId;}
    await rows(connection,'INSERT INTO cms_managed_revisions(content_id,revision,action,snapshot,created_by) VALUES(?,?,?,?,?)',[contentId,revision,action,JSON.stringify({draft,published}),req.user.id]);
-   await audit(connection,req.user,`managed_${action}`,kind,contentId);await connection.commit();
+   await audit(connection,req.user,`managed_${action}`,kind,contentId,{title:draft.label||draft.title,location:{page:kind==='hero'?'Homepage':'Legal centre',section:kind==='hero'?'Hero slide':'Legal document'},revision});await connection.commit();
   }catch(error){await connection.rollback();if(error.code==='ER_DUP_ENTRY')throw Object.assign(new Error('That URL key is already in use.'),{status:422});throw error;}finally{connection.release();}
   res.redirect(`/admin/manage/${kind}/${contentId}?saved=1`);
  });

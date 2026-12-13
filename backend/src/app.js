@@ -44,11 +44,12 @@ import { randomUUID } from 'node:crypto';
 import { rows, json, settings, audit } from './db.js';
 import { token, hashPassword, verifyPassword, canEdit, canEnquire, csrfValid, MysqlSessionStore, rateLimited } from './security.js';
 import { notifications, dashboard, notificationPreferences, notificationCategories } from './dashboard.js';
+import {contentTypes as types,contentListTypes,contentActivityLocation,productionSections,publishingAction} from './dashboard-presentation.js';
 import { talentRouter } from './talent.js';
 import { careersRouter } from './careers.js';
 import {contentRevisionsRouter,requireEntryRevision,captureEntryRevision} from './content-revisions.js';
 import {tableView,bulkRouter} from './admin-tables.js';
-import {workflowFilters,followUpOrder,followUpState,workflowReturn,workflowRecordUrl,workflowDetails,workflowChanges,workflowSummary,recordTimeline} from './follow-up.js';
+import {workflowFilters,followUpOrder,followUpState,workflowReturn,workflowRecordUrl,workflowDetails,workflowChanges,workflowAuditDetails,workflowSummary,recordTimeline} from './follow-up.js';
 import {clearAdminLog} from './log-visibility.js';
 import {auditLogRouter,contentAuditDetails} from './audit-log.js';
 import {publishingCategoriesRouter,categoryChoices,categoryMetadata,lockCategorySelection} from './publishing-categories.js';
@@ -62,7 +63,7 @@ import {staffAccessRouter,staffRoles,permissionGuide} from './staff-access.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const bundledNewsPhotos = new Set(['kemsor-dehradun-opening-ceremony.jpg','kemsor-dehradun-opening-guests.jpg']);
 const mediaPreviewSizes = new Map([['gallery',720],['card',720],['article',1120],['banner',1600]]);
-export const types = { news:'News', media_partner:'Media partners', career:'Careers', team:'Leadership & team', home:'Homepage & promotions', page:'Page content', legal:'Legal centre', production:'Productions', press_asset:'Press resources' };
+export {types};
 export {categories,statuses} from './enquiry-options.js';
 const text = (value, max, label, required = false) => {
   const result = typeof value === 'string' ? value.trim() : '';
@@ -244,8 +245,9 @@ export function createApp(db, options={}) {
     const search=text(req.query.q,100,'Search');
     const pageFilter=type==='page' && contentPageKeys.includes(req.query.page)?req.query.page:'';
     const internshipSection=type==='career'&&req.query.section==='internship';
-    const where='WHERE type NOT IN ("legal","blog","press_coverage") AND ((?="all" AND type<>"home") OR type=?) AND (?="" OR status=?) AND title LIKE ? AND (?="" OR JSON_UNQUOTE(JSON_EXTRACT(metadata,"$.page"))=?)'+(type==='career'?` AND ${internshipSection?'':'NOT '}(${internshipRoleCondition})`:'');
-    const params=[type,type,state,state,`%${search}%`,pageFilter,pageFilter];
+    const scope=type==='all'?contentListTypes:'type=?';
+    const where=`WHERE ${scope} AND (?="" OR status=?) AND title LIKE ? AND (?="" OR JSON_UNQUOTE(JSON_EXTRACT(metadata,"$.page"))=?)`+(type==='career'?` AND ${internshipSection?'':'NOT '}(${internshipRoleCondition})`:'');
+    const params=[...(type==='all'?[]:[type]),state,state,`%${search}%`,pageFilter,pageFilter];
     const total=Number((await rows(db,`SELECT COUNT(*) AS total FROM cms_entries ${where}`,params))[0].total);
     const table=tableView(req,total,{title:'title',status:'status',updated:'updated_at'},'updated',{type,status:state,q:search,page:pageFilter,section:internshipSection?'internship':''});
     const entries=await rows(db,`SELECT id,type,title,slug,status,revision,updated_at FROM cms_entries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
@@ -294,9 +296,8 @@ export function createApp(db, options={}) {
       previousEntry=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[id]))[0];
       ensure(previousEntry,'Content not found.',404);ensure(previousEntry.type===type,'Content area cannot be changed.');requireEntryRevision(previousEntry,b.revision);
     }
-    const productionSections=['basics','details','gallery','credits','media','rights','events','press'];
     const productionSection=type==='production'?b.production_section:undefined;
-    if(productionSection!==undefined)ensure(productionSections.includes(productionSection)&&(previousEntry||productionSection==='basics'),'Choose a valid production editor section.');
+    if(productionSection!==undefined)ensure(Object.hasOwn(productionSections,productionSection)&&(previousEntry||productionSection==='basics'),'Choose a valid production editor section.');
     const previousMetadata=previousEntry?json(previousEntry.metadata):{};
     if(type==='production'&&!previousEntry&&req.user.role==='admin'&&!Object.hasOwn(b,'status'))b.status='published';
     if(type==='production'&&previousEntry){
@@ -418,7 +419,10 @@ export function createApp(db, options={}) {
         }
         const saved=(await rows(connection,'SELECT * FROM cms_entries WHERE id=?',[contentId]))[0];
         await captureEntryRevision(connection,saved,b.status==='published'?'publish':'save-draft',req.user.id);
-        await audit(connection,req.user,b.status==='published'?'publish':'save','content',contentId,contentAuditDetails(locked,saved));await connection.commit();contentSaved=true;
+        const action=publishingAction(locked?.status,b.status);
+        await audit(connection,req.user,action,'content',contentId,{...contentAuditDetails(locked,saved),
+          title:saved.title,location:{...contentActivityLocation(saved,productionSection),sectionKey:productionSection}});
+        await connection.commit();contentSaved=true;
       }catch(error){await connection.rollback();throw error;}finally{connection.release();}
       if(productionSection){
         const section=productionSection==='basics'?'':`&section=${productionSection}`;
@@ -661,7 +665,7 @@ export function createApp(db, options={}) {
       if(old.status!==req.body.status||Object.keys(changes).length)await rows(connection,'INSERT INTO cms_enquiry_history(enquiry_id,user_id,from_status,to_status,assigned_to,changes) VALUES(?,?,?,?,?,?)',[req.params.id,req.user.id,old.status,req.body.status,assigned,JSON.stringify(changes)]);
       if(note)await rows(connection,'UPDATE cms_enquiries SET updated_at=UTC_TIMESTAMP() WHERE id=?',[req.params.id]);
       if(note)await rows(connection,'INSERT INTO cms_enquiry_notes(enquiry_id,user_id,note) VALUES(?,?,?)',[req.params.id,req.user.id,note]);
-      await audit(connection,req.user,'update','enquiry',req.params.id);await connection.commit();
+      await audit(connection,req.user,'update','enquiry',req.params.id,workflowAuditDetails(old.status,req.body.status,changes,note));await connection.commit();
     }catch(error){await connection.rollback();throw error}finally{connection.release()}
     res.redirect(workflowRecordUrl('enquiry',req.params.id,req.body.return_to,true));
   });

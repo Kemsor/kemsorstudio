@@ -4,7 +4,7 @@ import careerContent from '../../shared/careers-content.json' with {type:'json'}
 import { saveWithReceipt } from './mail.js';
 import {Router} from 'express';
 import {tableView} from './admin-tables.js';
-import {workflowFilters,followUpOrder,followUpState,workflowReturn,workflowRecordUrl,workflowDetails,workflowChanges,workflowSummary,recordTimeline} from './follow-up.js';
+import {workflowFilters,followUpOrder,followUpState,workflowReturn,workflowRecordUrl,workflowDetails,workflowChanges,workflowAuditDetails,workflowSummary,recordTimeline} from './follow-up.js';
 import {rows,json,audit} from './db.js';
 import {canEnquire,rateLimited} from './security.js';
 import {mkdir,writeFile,unlink} from 'node:fs/promises';
@@ -89,7 +89,7 @@ export function careersRouter(db){
    if(old.status!==req.body.status||Object.keys(changes).length)await rows(conn,'INSERT INTO career_application_history(application_id,user_id,from_status,to_status,changes) VALUES(?,?,?,?,?)',[req.params.id,req.user.id,old.status,req.body.status,JSON.stringify(changes)]);
    if(note)await rows(conn,'UPDATE career_applications SET updated_at=UTC_TIMESTAMP() WHERE id=?',[req.params.id]);
    if(note)await rows(conn,'INSERT INTO career_application_notes(application_id,user_id,note) VALUES(?,?,?)',[req.params.id,req.user.id,note]);
-   await audit(conn,req.user,'review','career_application',req.params.id);await conn.commit();
+   await audit(conn,req.user,'review','career_application',req.params.id,workflowAuditDetails(old.status,req.body.status,changes,note));await conn.commit();
   }catch(error){await conn.rollback();throw error;}finally{conn.release();}
   res.redirect(workflowRecordUrl('application',req.params.id,req.body.return_to,true));
  });

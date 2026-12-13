@@ -2,7 +2,7 @@ import { rows, settings } from './db.js';
 import { canEdit, canEnquire } from './security.js';
 import {hasModule} from './admin-modules.js';
 import {followUpStatuses} from './enquiry-options.js';
-import {dashboardShortcuts,activityTarget,describeActivity} from './dashboard-presentation.js';
+import {dashboardShortcuts,activityTarget,describeActivity,dashboardActivityScope,dashboardTime,contentListTypes,contentActivityLocation} from './dashboard-presentation.js';
 export const notificationCategories=user=>({
   ...(canEnquire(user)?{enquiry:'Studio enquiries',application:'Career applications'}:{}),
   ...(hasModule(user,'casting_applications')?{casting:'Casting applications'}:{}),
@@ -36,7 +36,7 @@ export async function notifications(db,user,{includeMuted=false}={}) {
     for(const s of submissions)items.push({key:`script_submission:${s.id}`,tone:'amber',title:'New private script submission',text:s.title,href:`/admin/filmdesk/${s.id}`,date:s.created_at});
   }
   if(canEdit(user)){
-    const drafts=await rows(db,'SELECT id,title,updated_at FROM cms_entries WHERE status="draft" ORDER BY updated_at DESC LIMIT 10');
+    const drafts=await rows(db,`SELECT id,title,updated_at FROM cms_entries WHERE ${contentListTypes} AND status='draft' ORDER BY updated_at DESC,id DESC LIMIT 10`);
     for(const d of drafts)items.push({key:`draft:${d.id}:${d.updated_at.replace(/\D/g,'')}`,tone:'violet',title:'Draft awaiting publication',text:d.title,href:`/admin/content/${d.id}`,date:d.updated_at});
   }
   if(user.role==='admin'){
@@ -64,7 +64,7 @@ export async function notifications(db,user,{includeMuted=false}={}) {
 }
 export async function dashboard(db,user){
   const publishing=canEdit(user),inbox=canEnquire(user);
-  const counts=publishing ? await rows(db,'SELECT type,status,COUNT(*) AS total FROM cms_entries WHERE type<>"legal" GROUP BY type,status') : [];
+  const counts=publishing ? await rows(db,`SELECT type,status,COUNT(*) AS total FROM cms_entries WHERE ${contentListTypes} GROUP BY type,status`) : [];
   const enquiryCounts=inbox ? await rows(db,'SELECT status,COUNT(*) AS total FROM cms_enquiries GROUP BY status') : [];
   const applicationCounts=inbox?await rows(db,'SELECT status,COUNT(*) AS total FROM career_applications GROUP BY status'):[];
   const totalFor=(list,status)=>list.filter(r=>r.status===status).reduce((n,r)=>n+Number(r.total),0);
@@ -75,14 +75,16 @@ export async function dashboard(db,user){
   const registrations=user.role==='admin'?await rows(db,'SELECT status,COUNT(*) AS total FROM talent_accounts GROUP BY status'):[];
   const recentRegistrations=user.role==='admin'?await rows(db,'SELECT id,name,role,specialty,status,created_at FROM talent_accounts ORDER BY id DESC LIMIT 5'):[];
   if(user.role==='admin')metrics.push({label:'All registrations',value:registrations.reduce((n,r)=>n+Number(r.total),0),hint:'Artists, crew and film professionals',href:'/admin/talent',tone:'violet',icon:'team'},{label:'Profiles awaiting review',value:totalFor(registrations,'pending'),hint:'Check contact details and approve',href:'/admin/talent?status=pending',tone:'amber',icon:'review'});
-  const recentContent=publishing ? await rows(db,'SELECT e.id,e.type,e.title,e.status,e.updated_at,u.name AS editor FROM cms_entries e LEFT JOIN cms_users u ON u.id=e.updated_by WHERE e.type<>"legal" ORDER BY e.updated_at DESC,e.id DESC LIMIT 6') : [];
+  const recentContent=publishing ? (await rows(db,`SELECT e.id,e.type,e.title,e.status,e.metadata,e.updated_at,u.name AS editor FROM cms_entries e LEFT JOIN cms_users u ON u.id=e.updated_by WHERE ${contentListTypes} AND e.status<>'archived' ORDER BY e.updated_at DESC,e.id DESC LIMIT 6`))
+    .map(entry=>({...entry,time:dashboardTime(entry.updated_at),location:contentActivityLocation(entry)})) : [];
   const recentEnquiries=inbox ? await rows(db,'SELECT id,subject,name,category,status,created_at FROM cms_enquiries ORDER BY id DESC LIMIT 5') : [];
-  const activityRows=user.role==='admin' ? await rows(db,'SELECT a.*,u.name FROM cms_audit a LEFT JOIN cms_users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 6') : await rows(db,'SELECT a.*,u.name FROM cms_audit a LEFT JOIN cms_users u ON u.id=a.user_id WHERE a.user_id=? ORDER BY a.id DESC LIMIT 6',[user.id]);
+  const activityScope=dashboardActivityScope();
+  const activityRows=await rows(db,`SELECT a.*,u.name FROM cms_audit a LEFT JOIN cms_users u ON u.id=a.user_id
+    WHERE (?='admin' OR a.user_id=?) AND ${activityScope} ORDER BY a.created_at DESC,a.id DESC LIMIT 8`,[user.role,user.id]);
   const activity=await Promise.all(activityRows.map(async event=>{
     const target=activityTarget(event,user);
-    const record=target.query&&!/^delete/.test(event.action)?(await rows(db,target.query,[target.id]))[0]:null;
-    if(target.query&&!record)target.href=target.list;
-    return describeActivity(event,user,target,record?.title);
+    const record=target.query?(await rows(db,target.query,[target.id]))[0]:null;
+    return target.query&&!record?null:describeActivity(event,user,target,record);
   }));
   const priorities=['New enquiries','New career applications','Profiles awaiting review','Drafts in the making'];
   const attentionTasks=priorities.map(label=>metrics.find(metric=>metric.label===label)).filter(Boolean);
@@ -90,10 +92,13 @@ export async function dashboard(db,user){
   const attentionTotal=attentionTasks.reduce((total,item)=>total+item.value,0);
   const nextTask=attentionTasks.find(item=>item.value>0)||null;
   const shortcuts=dashboardShortcuts(user);
-  const weekly=await rows(db,'SELECT DATE(created_at) AS day,COUNT(*) AS total FROM cms_audit WHERE created_at>=UTC_DATE()-INTERVAL 6 DAY AND (?="admin" OR user_id=?) GROUP BY DATE(created_at)',[user.role,user.id]);
-  const days=await rows(db,'SELECT UTC_DATE() AS today');
+  const localDay="DATE(DATE_ADD(a.created_at,INTERVAL 330 MINUTE))";
+  const weekly=await rows(db,`SELECT ${localDay} AS day,COUNT(*) AS total FROM cms_audit a
+    WHERE a.created_at>=DATE_SUB(DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 330 MINUTE))-INTERVAL 6 DAY,INTERVAL 330 MINUTE)
+    AND (?='admin' OR a.user_id=?) AND ${activityScope} GROUP BY ${localDay}`,[user.role,user.id]);
+  const days=await rows(db,'SELECT DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 330 MINUTE)) AS today');
   const today=new Date(`${days[0].today}T00:00:00Z`);
   const series=Array.from({length:7},(_,i)=>{const date=new Date(today);date.setUTCDate(date.getUTCDate()-6+i);const iso=date.toISOString().slice(0,10);return {label:date.toLocaleDateString('en-IN',{weekday:'short',timeZone:'UTC'}),total:Number(weekly.find(r=>r.day===iso)?.total || 0)};});
   const media=publishing ? Number((await rows(db,'SELECT COUNT(*) AS total FROM cms_media'))[0].total) : 0;
-  return {attentionTasks,attentionTotal,nextTask,shortcuts,recentRegistrations,publishing,inbox,counts,enquiryCounts,metrics,recentContent,recentEnquiries,activity,series,media,weeklyTotal:series.reduce((n,d)=>n+d.total,0)};
+  return {attentionTasks,attentionTotal,nextTask,shortcuts,recentRegistrations,publishing,inbox,counts,enquiryCounts,metrics,recentContent,recentEnquiries,activity:activity.filter(Boolean),series,media,weeklyTotal:series.reduce((n,d)=>n+d.total,0)};
 }

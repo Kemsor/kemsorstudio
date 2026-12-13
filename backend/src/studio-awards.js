@@ -1,3 +1,4 @@
+import {publishingAction} from './dashboard-presentation.js';
 import {Router} from 'express';
 import {rows,audit} from './db.js';
 import {canEdit} from './security.js';
@@ -108,7 +109,9 @@ export function studioAwardsRouter(db){
       VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,values);
     saved=result.insertId;
    }
-   await audit(connection,req.user,id?'update':'create','studio_award',saved);
+   await audit(connection,req.user,publishingAction(previous?.status,body.status),'studio_award',saved,{
+    title:fields[0],changes:[{field:'Publishing status',before:previous?.status||null,after:body.status}],
+   });
    await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   res.redirect(303,`${listPath}/${saved}?saved=1`);

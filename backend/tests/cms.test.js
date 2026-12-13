@@ -1810,6 +1810,13 @@ test('Page section editors publish, reset and restore only their own fields',asy
   ['value:'+budget]:'Live budget',
   ['value:'+hero]:'Outside this section',
  }).expect(302).expect('Location',url+'&section=budget&saved=1');
+ const [staff]=await rows(db,"SELECT id,role FROM cms_users WHERE email='editor@test.local'");
+ const activity=(await buildDashboard(db,staff)).activity[0];
+ assert.equal(activity.recordTitle,'Budgeting & Scheduling');
+ assert.equal(activity.actionLabel,'Published');
+ assert.equal(activity.context,'Budget');
+ assert.match(activity.href,/section=budget$/);
+ assert.match(activity.time.label,/IST$/);
  assert.deepEqual(await state(),{
   draft:{[hero]:'Private hero draft',[budget]:'Live budget'},
   published:{[hero]:'Live hero',[budget]:'Live budget'},
@@ -2961,6 +2968,18 @@ test('Dashboard review queues match their destination lists, exports and role pe
   assert.equal((await buildDashboard(db,staff)).attentionTotal,data.attentionTotal);
   const editorUser=(await rows(db,'SELECT id,role FROM cms_users WHERE email="editor@test.local"'))[0];const editorData=await buildDashboard(db,editorUser);assert.deepEqual(editorData.attentionTasks.map(task=>task.label),['Drafts in the making']);
   const managerUser=(await rows(db,'SELECT id,role FROM cms_users WHERE email="enquiry_manager@test.local"'))[0];const managerData=await buildDashboard(db,managerUser);assert.deepEqual(managerData.attentionTasks.map(task=>task.label),['New enquiries','New career applications']);
+  const beforeCleanup=await buildDashboard(db,staff);
+  const orphan=(await rows(db,'INSERT INTO cms_audit(user_id,action,target_type,target_id) VALUES(?,"review","members",?)',[staff.id,String(memberId)])).insertId;
+  const cleared=(await rows(db,'INSERT INTO cms_audit(user_id,action,target_type,target_id,log_cleared_at) VALUES(?,"update","settings","site",UTC_TIMESTAMP())',[staff.id])).insertId;
+  await rows(db,'DELETE FROM talent_accounts WHERE id=?',[memberId]);memberId=null;
+  await rows(db,'DELETE FROM cms_entries WHERE id=?',[contentId]);
+  const cleaned=await buildDashboard(db,staff);
+  assert.ok(!cleaned.activity.some(event=>event.id===orphan||event.id===cleared||event.target_type==='content'&&Number(event.target_id)===contentId));
+  assert.ok(!cleaned.recentContent.some(entry=>entry.id===contentId));
+  assert.equal(cleaned.attentionTasks.find(item=>item.label==='Drafts in the making').value,data.attentionTasks.find(item=>item.label==='Drafts in the making').value-1);
+  assert.equal(cleaned.weeklyTotal,beforeCleanup.weeklyTotal-1);
+  assert.equal((await rows(db,'SELECT id FROM cms_audit WHERE id IN (?,?)',[orphan,cleared])).length,2);
+  contentId=null;
  }finally{
   for(const id of enquiryIds)await rows(db,'DELETE FROM cms_enquiries WHERE id=?',[id]);
   if(contentId)await rows(db,'DELETE FROM cms_entries WHERE id=?',[contentId]);if(memberId)await rows(db,'DELETE FROM talent_accounts WHERE id=?',[memberId]);if(applicationId)await rows(db,'DELETE FROM career_applications WHERE id=?',[applicationId]);

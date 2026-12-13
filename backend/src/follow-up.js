@@ -43,6 +43,14 @@ export function workflowChanges(old,details){
  const values={assigned_to:details.assigned,priority:details.priority,follow_up_at:details.followUp,next_action:details.nextAction};
  return Object.fromEntries(Object.entries(values).filter(([key,value])=>(old[key]??(key==='next_action'?'':null))!==value).map(([key,to])=>[key,{from:old[key]??null,to}]));
 }
+export function workflowAuditDetails(oldStatus,status,changes,note){
+ const labels={assigned_to:'Assigned staff',priority:'Priority',follow_up_at:'Follow-up date',next_action:'Next action'};
+ return {changes:[
+  ...(oldStatus!==status?[{field:'Status',before:oldStatus,after:status}]:[]),
+  ...Object.keys(changes).map(key=>({field:labels[key]||key})),
+  ...(note?[{field:'Internal note added'}]:[]),
+ ]};
+}
 export async function workflowSummary(db,table,where,params,active){
  const result=(await rows(db,`SELECT COALESCE(SUM(${active} AND follow_up_at<UTC_TIMESTAMP()),0) AS overdue,COALESCE(SUM(${active} AND follow_up_at>=UTC_TIMESTAMP() AND follow_up_at<DATE_ADD(UTC_TIMESTAMP(),INTERVAL 7 DAY)),0) AS upcoming,COALESCE(SUM(${active} AND assigned_to IS NULL),0) AS unassigned FROM ${table} WHERE ${where}`,params))[0];
  return Object.fromEntries(Object.entries(result).map(([key,value])=>[key,Number(value)]));

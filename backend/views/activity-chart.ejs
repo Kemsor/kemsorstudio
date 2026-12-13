@@ -10,5 +10,5 @@ const line=points.map((point,index)=>`${index?'L':'M'}${point.x},${point.y}`).jo
     <% for(let tick=0;tick<=4;tick++){const y=184-tick*37; %><line class="chart-grid" x1="48" y1="<%= y %>" x2="672" y2="<%= y %>"/><text class="chart-axis" x="28" y="<%= y+4 %>" text-anchor="end"><%= ceiling/4*tick %></text><% } %>
     <% points.forEach(point=>{ %><rect class="chart-bar" x="<%= point.x-12 %>" y="<%= point.y %>" width="24" height="<%= 184-point.y %>" rx="4" fill="currentColor"><title><%= point.label %>: <%= point.total %> actions</title></rect><text class="chart-axis" x="<%= point.x %>" y="211" text-anchor="middle"><%= point.label %></text><% }) %>
   </svg>
-  <p class="chart-caption"><%= user.role==='admin'?'Workspace':'Your' %> recorded actions, including sign-ins and content or enquiry updates. Daily totals use UTC.</p>
+  <p class="chart-caption"><%= user.role==='admin'?'Workspace':'Your' %> activity shown on this dashboard, grouped by day in IST.</p>
 </section>

@@ -227,6 +227,17 @@ function validatePageFaq(module,body) {
 }
 
 export const siteModuleCatalogue=modules;
+export function siteModuleActivity(key,location,user){
+ const module=modules.get(key);
+ if(!module||(module.adminOnly&&user.role!=='admin'))return {label:'Website content',href:null,restricted:true};
+ const [kind,identifier]=key.split(':');
+ const mappedPage=kind==='copy'?[...pageRegistry.keys()].find(page=>pageCopyKeys(page).includes(key)):identifier;
+ const page=['hero','faq','seo','copy'].includes(kind)?pageRegistry.get(mappedPage)?.label:
+  key.startsWith('home-')?'Homepage':key==='leadership'?'Leadership':key==='careers-copy'?'Careers':null;
+ const title=page||module.label;
+ const section=location?.sectionId;
+ return {label:'Website content',title,context:location?.section||module.area,href:editUrl(key,section)};
+}
 export async function publishedSiteModules(db){return Object.fromEntries((await rows(db,'SELECT module_key,published FROM cms_site_modules WHERE published IS NOT NULL')).map(row=>[row.module_key,json(row.published)]));}
 const hasSectionVisibility=(body,key)=>body.section_visibility==='1'||
  Object.hasOwn(body,`value:${key}`)||Object.hasOwn(body,`value:${key.replace(/enabled$/, 'position')}`);
@@ -418,7 +429,13 @@ export function siteModulesRouter(db){
    revision=(current?.revision||0)+1;
    if(placement)savedPlacement=Object.fromEntries(fields.map(field=>[field.key,draft[field.key]??field.default]));
    await rows(connection,'INSERT INTO cms_site_modules(module_key,draft,published,revision,updated_by) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE draft=VALUES(draft),published=VALUES(published),revision=VALUES(revision),updated_by=VALUES(updated_by)',[key,JSON.stringify(draft),published?JSON.stringify(published):null,revision,req.user.id]);
-   await rows(connection,'INSERT INTO cms_site_module_revisions(module_key,revision,snapshot,action,created_by) VALUES(?,?,?,?,?)',[key,revision,JSON.stringify({draft,published}),action,req.user.id]);await audit(connection,req.user,`site_${action}`,'site_content',key);await connection.commit();
+   await rows(connection,'INSERT INTO cms_site_module_revisions(module_key,revision,snapshot,action,created_by) VALUES(?,?,?,?,?)',[key,revision,JSON.stringify({draft,published}),action,req.user.id]);
+   const area=placement?placementFields[0].label:showreel?'Showreel':section?.label||module.area;
+   const previousValues=action==='publish'?live:json(current?.draft);
+   const nextValues=action==='publish'?published:draft;
+   const changes=fields.filter(field=>JSON.stringify(previousValues?.[field.key])!==JSON.stringify(nextValues?.[field.key])).map(field=>({field:field.label||'Custom navigation links'}));
+   await audit(connection,req.user,`site_${action}`,'site_content',key,{location:{section:area,sectionId},changes,revision});
+   await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   if(placement&&req.accepts(['html','json'])==='json')return res.json({revision,values:savedPlacement});
   res.redirect(`${editUrl(key,sectionId)}&saved=1${placement?'#image-'+encodeURIComponent(placement):''}`);

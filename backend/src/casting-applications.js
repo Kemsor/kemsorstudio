@@ -204,7 +204,7 @@ export function castingApplicationsRouter(db){
     await notifyCastingApplicant(connection,application,req.body.status);
     if(application.call_id!==null&&['shortlisted','rejected'].includes(req.body.status))await queueCastingMail(connection,application,application,req.body.status,event.insertId);
    }
-   await audit(connection,req.user,'review','casting_application',req.params.id);await connection.commit();wakeMailWorker(db);
+   await audit(connection,req.user,'review','casting_application',req.params.id,{changes:[{field:'Status',before:application.status,after:req.body.status}]});await connection.commit();wakeMailWorker(db);
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}res.redirect(303,`/admin/casting-applications/${req.params.id}?saved=1`);
  });
  router.post('/admin/casting-applications/:id/delete',administrator,async(req,res)=>{

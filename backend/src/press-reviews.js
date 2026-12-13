@@ -1,3 +1,4 @@
+import {publishingAction} from './dashboard-presentation.js';
 import {Router} from 'express';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -261,7 +262,9 @@ export function pressReviewsRouter(db,{env=process.env,verifyChallenge=verifyRev
      message:`${correction}\n\nPlease send any corrections to info@kemsorstudio.com and include your reference.`,
     });
    }
-   await audit(connection,req.user,existing?'update':'create','press_review',id);
+   await audit(connection,req.user,publishingAction(existing?.status,status),'press_review',id,{
+    title:fields[1],changes:[{field:'Publishing status',before:existing?.status||null,after:status}],
+   });
    await connection.commit();
    wakeMailWorker(db);
   }catch(error){

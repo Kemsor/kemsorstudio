@@ -20,7 +20,7 @@ test('Activity describes the actor, action and record without fabricating an act
  const event={target_type:'content',target_id:'12',action:'publish',name:'Asha'};
  const item=describeActivity(event,user('editor'),activityTarget(event,user('editor')),'Studio story');
  assert.equal(item.actor,'Asha');assert.equal(item.actionLabel,'Published');assert.equal(item.recordTitle,'Studio story');
- assert.equal(describeActivity({...event,name:null},user('admin'),{label:'Workspace'},null).actor,'System');
+ assert.equal(describeActivity({...event,name:null},user('admin'),{label:'Workspace'},null).actor,'Actor not recorded');
 });
 test('Enquiry list and export scopes include all sources and every active follow-up status',()=>{
  const all=enquiryListScope({section:'all',status:'new'});assert.equal(all.section,'all');assert.ok(all.where.startsWith('1=1'));assert.deepEqual(all.params,['new','new']);

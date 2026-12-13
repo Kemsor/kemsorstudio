@@ -130,7 +130,7 @@ export function registerFilmDeskRoutes(router,db,{member,administrator,imageKind
     const title=status===submission.status?'Studio updated your FilmDesk submission':titles[status];
     await notifyMember(connection,submission.account_id,title,submission.title,`/filmdesk/?project=${submission.project_id}#submission-${submission.id}`,{filmdeskSubmissionId:submission.id});
    }
-   await audit(connection,req.user,'review','filmdesk_submission',submission.id);
+   await audit(connection,req.user,'review','filmdesk_submission',submission.id,{changes:[{field:'Status',before:submission.status,after:status}]});
    await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   res.redirect(`/admin/filmdesk/${Number(req.params.id)}?saved=1`);
