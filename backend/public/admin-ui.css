@@ -79,3 +79,34 @@ form[aria-busy=true] button[type=submit]{cursor:wait}
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.work-in-frame-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 13rem;
+}
+.work-in-frame-item img {
+  flex: none;
+  width: 64px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.work-in-frame-list td:last-child { min-width: 10rem; }
+.work-in-frame-versions { margin-top: 1.5rem; }
+.work-in-frame-versions details { margin-top: 12px; }
+.work-in-frame-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.work-in-frame-detail img { width: 100%; max-height: 26rem; object-fit: contain; }
+.work-in-frame-detail dl { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.work-in-frame-detail dl:only-child { grid-column: 1 / -1; }
+.work-in-frame-detail dt { font-weight: 700; }
+.work-in-frame-detail dd { margin: 4px 0 16px; white-space: pre-wrap; }
+@media (max-width: 720px) {
+  .work-in-frame-detail { grid-template-columns: minmax(0, 1fr); }
+}

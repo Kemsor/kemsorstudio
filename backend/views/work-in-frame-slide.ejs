@@ -1,0 +1,20 @@
+<%- include('head') %>
+<p class="eyebrow">The work. In frame.</p>
+<div class="heading-row">
+ <h1><%= slide.title||'Untitled slide' %></h1>
+ <a class="button" href="<%= editHref %>">Edit slide</a>
+</div>
+<p><a href="<%= listHref %>">Back to slides</a></p>
+<section class="panel work-in-frame-detail" aria-label="Slide details">
+ <% if(slide.image){ %><img src="<%= slide.image %>" alt="<%= slide.alt||'' %>" loading="lazy"><% } %>
+ <dl>
+  <dt>Category</dt><dd><%= slide.category||'None' %></dd>
+  <dt>Display order</dt><dd><%= slide.position %></dd>
+  <dt>Visibility in draft</dt><dd><%= !sectionEnabled?'Section hidden':slide.enabled?'Shown':'Hidden' %></dd>
+  <dt>Image or poster</dt><dd><%= slide.image||'None' %></dd>
+  <dt>Image description</dt><dd><%= slide.alt||'None' %></dd>
+  <dt>Link destination</dt><dd><% if(slide.href){ %><a href="<%= slide.href %>" target="_blank" rel="noopener"><%= slide.href %></a><% }else{ %>None<% } %></dd>
+  <% if(Object.hasOwn(slide,'note')){ %><dt>Note above the slide</dt><dd><%= slide.note||'None' %></dd><% } %>
+ </dl>
+</section>
+<%- include('foot') %>

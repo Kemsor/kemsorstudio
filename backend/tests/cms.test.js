@@ -107,7 +107,7 @@ test('Website pages exposes the homepage section editor and offers only accessib
  assert.doesNotMatch(restricted,/data-page-search-terms=|role="combobox"/);
  await editor.get('/admin/site-content/edit?key=home-work-in-frame').expect(403);
  await admin.get('/admin/site-content/edit?key=home-work-in-frame').expect(200)
-  .expect(/name="value:slides\.featured\.title"/);
+  .expect(/class="work-in-frame-list"/);
  await editor.get('/admin/content?type=home&q=Hero').expect(302)
   .expect('Location','/admin/pages/home/sections?q=Hero');
  assert.match((await editor.get('/admin/pages/home/sections').expect(200)).text,/Additional homepage content/);
@@ -124,6 +124,46 @@ test('Website pages exposes the homepage section editor and offers only accessib
  assert.equal(before['showreel.title'],'Homepage reel');
  await saveVideos(undefined,1,'reset').expect(302);
  assert.deepEqual(await publishedVideos(),before);
+});
+
+test('Homepage slides have a detail view and confirmed draft deletion with revision recovery',async()=>{
+ const key='home-work-in-frame',list=`/admin/site-content/edit?key=${key}`,slide=list+'&section=slide-location';
+ const save=(revision,action,fields={})=>admin.post('/admin/site-content/save').type('form')
+  .send({_csrf:csrfAdmin,module_key:key,revision,action,...fields});
+ const publicValues=async()=>(await request(app).get('/api/site').expect(200)).body.siteModules[key];
+ try{
+  await admin.get(slide+'&view=1').expect(200).expect(/On the road/).expect(/Display order/).expect(/Image description/);
+  await admin.get(slide).expect(200).expect(/name="value:slides\.location\.title"/);
+  await editor.get(slide+'&view=1').expect(403);
+  await save(0,'draft',{section:'slide-location','value:slides.location.title':'Revised location',
+   'value:slides.location.note':'Behind the scenes','value:slides.location.enabled':'on'}).expect(302);
+  await admin.get(slide+'&view=1').expect(200).expect(/Revised location/).expect(/Behind the scenes/);
+  assert.equal(await publicValues(),undefined);
+  await save(1,'publish_draft').expect(302);
+  assert.equal((await publicValues())['slides.location.title'],'Revised location');
+  await save(1,'delete_slide',{section:'slide-location',confirm:'delete'}).expect(409);
+  await save(2,'delete_slide',{section:'slide-location'}).expect(422);
+  await editor.post('/admin/site-content/save').type('form').send({_csrf:csrfEditor,module_key:key,
+   revision:2,action:'delete_slide',section:'slide-location',confirm:'delete'}).expect(403);
+  await save(2,'delete_slide',{section:'slide-location',confirm:'delete'}).expect(302).expect('Location',list+'&saved=1');
+  const remaining=(await admin.get(list).expect(200)).text;
+  assert.doesNotMatch(remaining,/aria-label="View Revised location"/);
+  assert.match(remaining,/Publish the draft to remove Revised location/);
+  await admin.get(slide+'&view=1').expect(404);
+  assert.equal((await publicValues())['slides.location.title'],'Revised location');
+  await save(3,'publish',{section:'settings','value:enabled':'on'}).expect(302);
+  assert.equal((await publicValues())['slides.location.title'],'Revised location');
+  await save(4,'publish_draft').expect(302);
+  assert.equal((await publicValues())['slides.location.enabled'],false);
+  assert.equal((await publicValues())['slides.location.title'],undefined);
+  await save(5,'restore',{restore_revision:2}).expect(302);
+  await admin.get(slide+'&view=1').expect(200).expect(/Revised location/);
+  assert.equal((await publicValues())['slides.location.enabled'],false);
+  await save(6,'publish_draft').expect(302);
+  assert.equal((await publicValues())['slides.location.title'],'Revised location');
+ }finally{
+  await rows(db,'DELETE FROM cms_site_modules WHERE module_key=?',[key]);
+ }
 });
 
 test('Editors can publish page, news and production metadata into initial public HTML',async()=>{

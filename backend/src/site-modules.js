@@ -91,6 +91,19 @@ const workInFrameFields = [
  }),
 ];
 modules.set('home-work-in-frame',{label:'The work. In frame.',area:'Homepage',adminOnly:true,href:'/#productions',fields:workInFrameFields});
+const workInFrameKey='home-work-in-frame';
+const workInFrameSections=new Map([
+ ['settings',{label:'Section settings',fields:workInFrameFields.filter(field=>!field.key.startsWith('slides.'))}],
+ ...workInFrame.slides.map(slide=>['slide-'+slide.id,{
+  label:slide.title,slide:slide.id,fields:workInFrameFields.filter(field=>field.key.startsWith(`slides.${slide.id}.`)),
+ }]),
+]);
+moduleSections.set(workInFrameKey,workInFrameSections);
+const slideDeleted=(values,id)=>values?.[`slides.${id}.deleted`]===true;
+function workSlide(section,values){
+ const prefix=`slides.${section.slide}.`;
+ return Object.fromEntries(section.fields.map(field=>[field.key.slice(prefix.length),values[field.key]??field.default]));
+}
 
 const navFields=[];
 function navFieldsFor(items,prefix){items.forEach((node,index)=>{const key=`${prefix}.${index}`;for(const field of ['label','title','href'])if(node[field])navFields.push({key:`${key}.${field}`,label:`${node.label||node.title||'Navigation group'} · ${field}`,type:field==='href'?'link':'text',default:node[field]});navFields.push({key:`${key}.enabled`,label:`${node.label||node.title||'Navigation group'} · visible`,type:'boolean',default:node.enabled!==false},{key:`${key}.position`,label:`${node.label||node.title||'Navigation group'} · order`,type:'number',default:index+1});if(node.groups)navFieldsFor(node.groups,key+'.groups');if(node.links)navFieldsFor(node.links,key+'.links');});}
@@ -312,9 +325,10 @@ export function validateSiteModule(key,body,fields){
  }
  if(key==='home-work-in-frame'){
   const read=name=>result[name]??workInFrameFields.find(field=>field.key===name)?.default;
-  fail(read('title').trim(),'Enter a section title.');
+  if(!fields||fields.some(field=>field.key==='title'))fail(read('title').trim(),'Enter a section title.');
   for(const slide of workInFrame.slides){
    const prefix=`slides.${slide.id}.`;
+   if(fields&&!fields.some(field=>field.key.startsWith(prefix)))continue;
    if(read(prefix+'enabled'))fail(read(prefix+'title').trim()&&read(prefix+'category').trim()&&read(prefix+'image'), 'Every visible slide needs a title, category and image.');
   }
  }
@@ -329,6 +343,38 @@ export function siteModulesRouter(db){
   const key=req.query.key,entry=modules.get(key);fail(entry,'Unknown website area.',404);fail(!entry.adminOnly||req.user.role==='admin','Administrator access required.',403);
   const showreel=key==='videos'&&req.query.section==='showreel';
   const sections=moduleSections.get(key);
+  if(key===workInFrameKey){
+   const [row]=await rows(db,'SELECT draft,published,revision FROM cms_site_modules WHERE module_key=?',[key]);
+   const draft=json(row?.draft)||{},published=json(row?.published)||{};
+   if(req.query.section===undefined){
+    const slides=[],pendingDeletes=[];
+    for(const [id,section] of workInFrameSections){
+     if(!section.slide)continue;
+     if(slideDeleted(draft,section.slide)){
+      if(!slideDeleted(published,section.slide))pendingDeletes.push(workSlide(section,published).title);
+      continue;
+     }
+     slides.push({...workSlide(section,draft),editHref:editUrl(key,id),viewHref:editUrl(key,id)+'&view=1',id,
+      live:!slideDeleted(published,section.slide)&&published.enabled!==false&&workSlide(section,published).enabled});
+    }
+    slides.sort((a,b)=>a.position-b.position);
+    const history=await rows(db,'SELECT revision,action,created_at FROM cms_site_module_revisions WHERE module_key=? ORDER BY revision DESC LIMIT 10',[key]);
+    const pending=Object.keys({...draft,...published}).some(field=>JSON.stringify(draft[field])!==JSON.stringify(published[field]));
+    return res.render('work-in-frame-list',{key,module:entry,slides,revision:row?.revision||0,pending,pendingDeletes,history,
+     sectionEnabled:draft.enabled!==false});
+   }
+   const section=sections.get(req.query.section);
+   fail(section&&(!section.slide||!slideDeleted(draft,section.slide)),'Slide or section not found.',404);
+   const slide=section.slide?workSlide(section,draft):null;
+   if(req.query.view==='1'){
+    fail(slide,'Slide not found.',404);
+    return res.render('work-in-frame-slide',{slide,editHref:editUrl(key,req.query.section),listHref:editUrl(key),
+     sectionEnabled:draft.enabled!==false});
+   }
+   const module={...entry,label:slide?.title||section.label,fields:section.fields,href:null};
+   return res.render('site-module-edit',{key,module,draft,revision:row?.revision||0,live:Boolean(row?.published),history:[],
+    sectionId:req.query.section,sectionsUrl:editUrl(key),sectionsLabel:entry.label});
+  }
   if(sections&&req.query.section===undefined){
    const links=[...sections].map(([id,section])=>({
     label:entry===budgetingModule&&id==='faqs'?'FAQs':section.label,
@@ -381,7 +427,12 @@ export function siteModulesRouter(db){
   if(placement!==undefined)fail(placementFields.some(field=>field.type==='image'),'Unknown image placement.',404);
   const section=placementFields.length?{fields:placementFields}:moduleSections.get(key)?.get(sectionId);
   if(sectionId!==undefined)fail(section||showreel,'Unknown page section.',404);
-  const action=req.body.action;fail(['draft','publish','reset','restore'].includes(action),'Choose a valid action.');
+  const action=req.body.action;
+  const deleteSlide=key===workInFrameKey&&action==='delete_slide';
+  const publishDraft=key===workInFrameKey&&action==='publish_draft';
+  fail(deleteSlide||publishDraft||['draft','publish','reset','restore'].includes(action),'Choose a valid action.');
+  if(deleteSlide)fail(section?.slide&&req.body.confirm==='delete','Confirm which slide to delete.');
+  if(publishDraft)fail(!section,'Publish the complete draft from the slide list.');
   let fields=section?.fields||(key==='videos'?(showreel?showreelFields:pageVideoFields):module.fields);
   const menuEditor=key==='navigation'&&section&&req.body.menu_editor==='1'&&['draft','publish'].includes(action);
   if(menuEditor){
@@ -391,10 +442,12 @@ export function siteModulesRouter(db){
   if(key==='navigation'&&section&&['draft','publish'].includes(action)&&req.body.menu_custom_links!=='1'){
    fields=fields.filter(field=>field.type!=='customLinks');
   }
-  let draft=['reset','restore'].includes(action)?{}:validateSiteModule(key,req.body,fields);
+  let draft=deleteSlide||publishDraft||['reset','restore'].includes(action)?{}:validateSiteModule(key,req.body,fields);
   for(const field of fields){const value=draft[field.key];if(['image','video','captions'].includes(field.type)&&value){const match=value.match(/^\/media\/(\d+)(?:\/(video\.mp4|captions\.vtt))?$/);if(match){const media=(await rows(db,'SELECT m.mime FROM cms_media m WHERE m.id=? AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id)',[match[1]]))[0];fail(media&&(field.type==='image'?media.mime.startsWith('image/'):field.type==='video'?media.mime==='video/mp4':media.mime==='text/vtt'),'The selected uploaded media does not exist or has the wrong type.');}}}
   let revision,savedPlacement;
   const connection=await db.getConnection();try{await connection.beginTransaction();const current=(await rows(connection,'SELECT * FROM cms_site_modules WHERE module_key=? FOR UPDATE',[key]))[0];fail(Number(req.body.revision)===(current?.revision||0),'This content changed. Reload before saving.',409);
+   const previousDraft=json(current?.draft)||{};
+   if(key===workInFrameKey&&section?.slide)fail(!slideDeleted(previousDraft,section.slide),'Slide not found.',404);
    if(module===budgetingModule&&(action==='draft'||action==='publish')){
     const previous=json(current?.draft)||{};
     for(const field of fields.filter(field=>field.section&&field.type==='boolean')){
@@ -403,7 +456,23 @@ export function siteModulesRouter(db){
    }
    if(action==='restore'){fail(Number.isSafeInteger(Number(req.body.restore_revision))&&Number(req.body.restore_revision)>0,'Choose a revision to restore.');const previous=(await rows(connection,'SELECT snapshot FROM cms_site_module_revisions WHERE module_key=? AND revision=?',[key,Number(req.body.restore_revision)]))[0];fail(previous,'Revision not found.',404);draft=json(previous.snapshot).draft;}
    const live=current?.published?json(current.published):null;
-   let published=action==='publish'?draft:action==='reset'?null:live;
+   if(publishDraft)draft=previousDraft;
+   if(deleteSlide){
+    const keys=new Set(fields.map(field=>field.key));
+    draft={...sectionValues(previousDraft,keys,false),[`slides.${section.slide}.enabled`]:false,[`slides.${section.slide}.deleted`]:true};
+   }
+   // Older whole-section forms may still submit after a slide was deleted.
+   if(key===workInFrameKey&&!section&&(action==='draft'||action==='publish')){
+    for(const [field,value] of Object.entries(previousDraft)){
+     if(value===true&&/^slides\.[^.]+\.deleted$/.test(field)){
+      const prefix=field.slice(0,-'deleted'.length);
+      draft=Object.fromEntries(Object.entries(draft).filter(([name])=>!name.startsWith(prefix)));
+      draft[field]=true;
+      draft[prefix+'enabled']=false;
+     }
+    }
+   }
+   let published=action==='publish'||publishDraft?draft:action==='reset'?null:live;
    if(action==='reset')draft={};
    if(key==='navigation'&&!section&&req.body.menu_custom_links!=='1'){
     for(const side of ['header','footer']){
@@ -413,8 +482,9 @@ export function siteModulesRouter(db){
      if(live?.[customKey]&&action==='publish')published={...published,[customKey]:live[customKey]};
     }
    }
-   if(section){
+   if(section&&!deleteSlide){
     const keys=new Set(fields.map(field=>field.key));
+    if(key===workInFrameKey&&section.slide)keys.add(`slides.${section.slide}.deleted`);
     const next=sectionValues(draft,keys,true);
     draft={...sectionValues(json(current?.draft),keys,false),...next};
     if(action==='publish'||action==='reset'){
@@ -434,14 +504,14 @@ export function siteModulesRouter(db){
    if(placement)savedPlacement=Object.fromEntries(fields.map(field=>[field.key,draft[field.key]??field.default]));
    await rows(connection,'INSERT INTO cms_site_modules(module_key,draft,published,revision,updated_by) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE draft=VALUES(draft),published=VALUES(published),revision=VALUES(revision),updated_by=VALUES(updated_by)',[key,JSON.stringify(draft),published?JSON.stringify(published):null,revision,req.user.id]);
    await rows(connection,'INSERT INTO cms_site_module_revisions(module_key,revision,snapshot,action,created_by) VALUES(?,?,?,?,?)',[key,revision,JSON.stringify({draft,published}),action,req.user.id]);
-   const area=placement?placementFields[0].label:showreel?'Showreel':section?.label||module.area;
-   const previousValues=action==='publish'?live:json(current?.draft);
-   const nextValues=action==='publish'?published:draft;
+   const area=placement?placementFields[0].label:showreel?'Showreel':section?.slide?workSlide(section,previousDraft).title:section?.label||module.area;
+   const previousValues=action==='publish'||publishDraft?live:previousDraft;
+   const nextValues=action==='publish'||publishDraft?published:draft;
    const changes=fields.filter(field=>JSON.stringify(previousValues?.[field.key])!==JSON.stringify(nextValues?.[field.key])).map(field=>({field:field.label||'Custom navigation links'}));
-   await audit(connection,req.user,`site_${action}`,'site_content',key,{location:{section:area,sectionId},changes,revision});
+   await audit(connection,req.user,`site_${publishDraft?'publish':action}`,'site_content',key,{location:{section:area,sectionId:deleteSlide?undefined:sectionId},changes,revision});
    await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   if(placement&&req.accepts(['html','json'])==='json')return res.json({revision,values:savedPlacement});
-  res.redirect(`${editUrl(key,sectionId)}&saved=1${placement?'#image-'+encodeURIComponent(placement):''}`);
+  res.redirect(`${editUrl(key,deleteSlide?undefined:sectionId)}&saved=1${placement?'#image-'+encodeURIComponent(placement):''}`);
  });return router;
 }

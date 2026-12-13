@@ -1,0 +1,63 @@
+<%- include('head') %>
+<div class="heading-row">
+ <div><p class="eyebrow">Homepage</p><h1><%= module.label %></h1></div>
+ <a class="button quiet" href="/admin/site-content/edit?key=<%= key %>&amp;section=settings">Edit section settings</a>
+</div>
+<p><a href="/admin/pages/home">All Homepage sections</a> · <a href="<%= module.href %>" target="_blank" rel="noopener">View published homepage</a></p>
+<p>Manage the slides added through this editor. Published productions are managed in <a href="/admin/content?type=production">Productions</a>.</p>
+<% if(saved){ %><p class="notice" role="status">Changes saved.</p><% } %>
+<% if(pendingDeletes.length){ %>
+ <p class="notice">Publish the draft to remove <%= pendingDeletes.join(', ') %> from the homepage.</p>
+<% } %>
+<section aria-labelledby="work-in-frame-slides-title">
+ <h2 id="work-in-frame-slides-title">Slides</h2>
+ <% if(!slides.length){ %><p>No slides in this draft.</p><% }else{ %>
+  <div class="table-wrap" role="region" aria-label="Homepage slides" tabindex="0">
+   <table class="work-in-frame-list">
+    <thead><tr><th scope="col">Slide</th><th scope="col">Order</th><th scope="col">Draft visibility</th><th scope="col">Homepage</th><th scope="col">Actions</th></tr></thead>
+    <tbody><% slides.forEach(slide=>{ %>
+     <tr>
+      <td><div class="work-in-frame-item"><% if(slide.image){ %><img src="<%= slide.image %>" alt="" width="64" height="44" loading="lazy"><% } %>
+       <div><strong><%= slide.title||'Untitled slide' %></strong><small><%= slide.category %></small></div></div></td>
+      <td><%= slide.position %></td>
+      <td><%= !sectionEnabled?'Section hidden':slide.enabled?'Shown':'Hidden' %></td>
+      <td><%= slide.live?'Shown':'Hidden' %></td>
+      <td><div class="content-row-actions">
+       <a class="button quiet" href="<%= slide.viewHref %>" aria-label="View <%= slide.title %>">View</a>
+       <a class="button quiet" href="<%= slide.editHref %>" aria-label="Edit <%= slide.title %>">Edit</a>
+      </div><details class="row-delete">
+       <summary class="button quiet" aria-label="Delete <%= slide.title %>">Delete</summary>
+       <form method="post" action="/admin/site-content/save">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="module_key" value="<%= key %>">
+        <input type="hidden" name="revision" value="<%= revision %>">
+        <input type="hidden" name="section" value="<%= slide.id %>">
+        <input type="hidden" name="action" value="delete_slide">
+        <label class="check"><input type="checkbox" name="confirm" value="delete" required> Remove this slide from the draft</label>
+        <button type="submit" class="quiet">Delete from draft</button>
+       </form>
+      </details></td>
+     </tr>
+    <% }); %></tbody>
+   </table>
+  </div>
+ <% } %>
+</section>
+<% if(pending||history.length){ %>
+ <form method="post" action="/admin/site-content/save" class="panel work-in-frame-versions">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input type="hidden" name="module_key" value="<%= key %>">
+  <input type="hidden" name="revision" value="<%= revision %>">
+  <% if(pending){ %><button name="action" value="publish_draft">Publish draft</button><% } %>
+  <% if(history.length){ %>
+   <details><summary>Revision history</summary>
+    <label>Earlier revision<select name="restore_revision">
+     <% history.forEach(item=>{ %><option value="<%= item.revision %>">Revision <%= item.revision %> · <%= item.action.replaceAll('_',' ') %> · <%= item.created_at %> UTC</option><% }); %>
+    </select></label>
+    <button name="action" value="restore" class="quiet">Restore as draft</button>
+    <button name="action" value="reset" class="quiet" data-confirm="Reset the section and all slides to the supplied defaults?">Reset to supplied defaults</button>
+   </details>
+  <% } %>
+ </form>
+<% } %>
+<%- include('foot') %>
