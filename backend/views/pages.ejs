@@ -1,14 +1,27 @@
 <%- include('head') %>
 <div class="admin-pages-heading">
   <h1>Website pages</h1>
-  <p>Choose a page to update its hero, FAQs, or meta details.</p>
+  <p>Choose a page to see the sections you can edit.</p>
 </div>
 <% if(!groups.length){ %><p>No pages are available to edit with your current permissions.</p><% } %>
+<% if(groups.length){ %>
+  <div class="admin-page-search" data-page-search hidden>
+    <label for="admin-page-search">Search website pages</label>
+    <input id="admin-page-search" type="search" role="combobox" autocomplete="off" placeholder="Type a page name"
+      aria-autocomplete="list" aria-expanded="false" aria-controls="admin-page-suggestions">
+    <div class="admin-page-search-popup" hidden>
+      <ul id="admin-page-suggestions" role="listbox" aria-label="Matching website pages"></ul>
+      <p class="admin-page-search-empty" hidden>No matching pages.</p>
+    </div>
+    <span class="visually-hidden" role="status" data-page-search-status></span>
+  </div>
+  <script src="/admin-page-search.js?v=1" defer></script>
+<% } %>
 <% if(typeof groups!=='undefined'){ groups.forEach(group=>{ %>
   <section class="panel">
     <% if(group.label){ %><h2><%= group.label %></h2><% } %>
     <ul>
-      <% group.pages.forEach(page=>{ %><li><a href="<%= page.href %>"><%= page.label %></a></li><% }); %>
+      <% group.pages.forEach(page=>{ %><li><a href="<%= page.href %>" data-page-search-terms="<%= page.searchTerms %>"><%= page.label %></a></li><% }); %>
     </ul>
   </section>
 <% }); } %>

@@ -92,13 +92,22 @@ before(async()=>{
  [admin,csrfAdmin]=await login('admin');[editor,csrfEditor]=await login('editor');[manager,csrfManager]=await login('enquiry_manager');
 });
 after(async()=>{if(db){const resumes=await rows(db,'SELECT resume_filename FROM career_applications');for(const file of resumes)await unlink(new URL(`../storage/career-resumes/${file.resume_filename}`,import.meta.url)).catch(()=>{});const files=await rows(db,'SELECT filename FROM cms_media');for(const file of files)await unlink(new URL(`../storage/uploads/${file.filename}`,import.meta.url)).catch(()=>{});}await db?.end();if(root){assert.match(database,/^kemsor_cms_test_\d+$/);await root.query(`DROP DATABASE IF EXISTS \`${database}\``);await root.end();}});
-test('Website pages shows homepage hero and metadata controls and preserves existing editor data',async()=>{
+test('Website pages exposes the homepage section editor and offers only accessible page suggestions',async()=>{
  const home=(await admin.get('/admin/pages/home').expect(200)).text;
  assert.doesNotMatch(home,/\/admin\/pages\/home\/sections/);
  assert.match(home,/\/admin\/manage\/hero/);
  assert.match(home,/key=seo%3Ahome/);
  assert.doesNotMatch(home,/section=showreel/);
- assert.doesNotMatch(home,/key=home-work-in-frame/);
+ assert.match(home,/href="\/admin\/site-content\/edit\?key=home-work-in-frame"/);
+ assert.match(home,/The work\. In frame\./);
+ const directory=(await admin.get('/admin/pages').expect(200)).text;
+ assert.match(directory,/aria-autocomplete="list"/);
+ assert.match(directory,/href="\/admin\/pages\/home" data-page-search-terms="[^"]*The work\. In frame\."/);
+ const restricted=(await editor.get('/admin/pages').expect(200)).text;
+ assert.doesNotMatch(restricted,/data-page-search-terms=|role="combobox"/);
+ await editor.get('/admin/site-content/edit?key=home-work-in-frame').expect(403);
+ await admin.get('/admin/site-content/edit?key=home-work-in-frame').expect(200)
+  .expect(/name="value:slides\.featured\.title"/);
  await editor.get('/admin/content?type=home&q=Hero').expect(302)
   .expect('Location','/admin/pages/home/sections?q=Hero');
  assert.match((await editor.get('/admin/pages/home/sections').expect(200)).text,/Additional homepage content/);

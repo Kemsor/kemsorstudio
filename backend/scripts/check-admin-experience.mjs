@@ -14,12 +14,21 @@ import {dashboardShortcuts,activityTarget,describeActivity,dashboardTime,content
 import {canEdit,canEnquire} from '../src/security.js';
 import {adminModules,hasModule} from '../src/admin-modules.js';
 import {careerApplicationSections} from '../src/career-fields.js';
+import {pageEditorGroups,pageEditors} from '../src/site-modules.js';
 
 const backend=path.resolve(import.meta.dirname,'..');
 const app=express();app.use(express.urlencoded({extended:false}));app.use(express.static(path.join(backend,'public')));
 const locals={title:'Admin experience check',user:{id:1,name:'Test Editor',role:'admin'},csrf:'fixture-token',unreadCount:0,notifications:[],websiteUrl:'/',currentType:'blog',types:{blog:'Blog'},saved:false,adminIcon,adminModules,hasModule,careerApplicationSections};
 const entries=Array.from({length:80},(_,i)=>({id:i+1,type:'blog',title:`Studio story ${String(i+1).padStart(3,'0')}`,slug:`studio-${i+1}`,status:i%3?'draft':'published',updated_at:'2026-11-17 08:00:00'}));
 const render=(name,data)=>ejs.renderFile(path.join(backend,'views',name+'.ejs'),{...locals,...data});
+app.get('/admin/pages',async(req,res)=>{
+ const groups=await pageEditorGroups({execute:async()=>[[]]},locals.user.role);
+ res.send(await render('pages',{currentPath:req.path,groups}));
+});
+app.get('/admin/pages/:key',async(req,res)=>{
+ const page=pageEditors(req.params.key,locals.user.role);
+ res.send(await render('site-module-sections',{currentPath:req.path,...page,pageDirectory:true}));
+});
 app.get('/admin/content',async(req,res,next)=>{try{
  const search=String(req.query.q||''),state=String(req.query.status||'');
  const filtered=entries.filter(entry=>(!search||entry.title.toLowerCase().includes(search.toLowerCase()))&&(!state||entry.status===state));
@@ -125,6 +134,27 @@ try{
  const moduleLinks=page.locator('.dashboard-module-grid>a');
  assert.equal(await moduleLinks.count(),1);
  assert.match(await moduleLinks.first().getAttribute('href'),/type=news/);
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});
+  await visit('/admin/pages');
+  const search=page.getByRole('combobox',{name:'Search website pages'});
+  await search.fill('Unlisted website section');
+  await page.getByText('No matching pages.',{exact:true}).filter({visible:true}).first().waitFor();
+  assert.equal(await page.getByRole('option').count(),0);
+  await search.press('Enter');
+  assert.equal(new URL(page.url()).pathname,'/admin/pages');
+  await search.fill('work in frame');
+  assert.equal(await page.getByRole('option').count(),1);
+  if(width===390)await page.getByRole('option').click();
+  else{
+   await search.press('Escape');
+   assert.equal(await search.getAttribute('aria-expanded'),'false');
+   await search.press('ArrowDown');
+   await search.press('Enter');
+  }
+  await page.waitForURL('**/admin/pages/home');
+  assert.equal(await page.getByRole('link',{name:'The work. In frame.'}).getAttribute('href'),'/admin/site-content/edit?key=home-work-in-frame');
+ }
  assert.deepEqual(errors,[]);
  console.log('Passed: role-specific dashboard queues, activity links, unread-only updates, empty states, filter removal/reset, saved views, guarded bulk actions, row selection, sticky headings, pagination, compact fields, white/green buttons, mobile layout, validation, success/error feedback, unsaved changes and redirect confirmation.');
  console.log(`Screenshots: ${screenshots}`);

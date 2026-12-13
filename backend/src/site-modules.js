@@ -161,7 +161,10 @@ export function pageEditors(page,role,hasExistingFaq=false){
  if(!entry)return null;
  const sections=[];
  if(role==='admin'){
-  if(page==='home')sections.push({label:'Hero',href:'/admin/manage/hero'});
+  if(page==='home')sections.push(
+   {label:'Hero',href:'/admin/manage/hero'},
+   {label:modules.get('home-work-in-frame').label,href:editUrl('home-work-in-frame')},
+  );
   else if(modules.has('hero:'+page)&&!pagesWithoutEditableHero.has(page)){
    sections.push({label:'Hero',href:editUrl('hero:'+page)});
   }
@@ -188,7 +191,8 @@ export async function pageEditorGroups(db,role){
   if(!page||seen.has(page.key))return [];
   seen.add(page.key);
   if(!pageEditors(page.key,role,existingFaqs.has(page.key)).sections.length)return [];
-  return [{label:label||page.label,href:pageDirectoryUrl(page.key)}];
+  return [{label:label||page.label,href:pageDirectoryUrl(page.key),
+   searchTerms:[page.label,page.key,...(page.key==='home'?[modules.get('home-work-in-frame').label]:[])].join(' ')}];
  };
  const groups=[{pages:add('/')}];
  for(const item of menu){
