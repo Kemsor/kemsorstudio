@@ -18,7 +18,7 @@ export const adminModules=[
  ['Website pages','pages','Additional page entries','/admin/pages','page',publishing],
  ['Website pages','production','Productions','/admin/content?type=production','production',publishing],
  ['Website pages','press_asset','Press resources','/admin/content?type=press_asset','press_asset',publishing],
- ['Website pages','team','Team profiles','/admin/content?type=team','team',publishing],
+ ['Website pages','team','KEMSOR Team','/admin/content?type=team','team',publishing],
  ['Website pages','media_partner','Media partners','/admin/content?type=media_partner','media_partner',publishing],
  ['Website pages','media','Media library','/admin/media','media',publishing],
  ['Careers & casting','career','Career opportunities','/admin/content?type=career','career',publishing],

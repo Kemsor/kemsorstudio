@@ -86,6 +86,12 @@ async function fileSave(file, extension) {
   await writeFile(path.join(root,'storage/uploads',filename),file.buffer,{mode:0o600});
   return filename;
 }
+function contentListSection(type,metadata) {
+  if(type==='team'&&metadata.board_member===true)return '&section=board';
+  if(type==='career'&&isInternshipOpportunity({metadata}))return '&section=internship';
+  return '';
+}
+
 export function createApp(db, options={}) {
   const app=express();
   app.locals.guestSubmissionMaxMb=guestSubmissionMaxMb;
@@ -245,13 +251,18 @@ export function createApp(db, options={}) {
     const search=text(req.query.q,100,'Search');
     const pageFilter=type==='page' && contentPageKeys.includes(req.query.page)?req.query.page:'';
     const internshipSection=type==='career'&&req.query.section==='internship';
+    const boardSection=type==='team'&&req.query.section==='board';
     const scope=type==='all'?contentListTypes:'type=?';
-    const where=`WHERE ${scope} AND (?="" OR status=?) AND title LIKE ? AND (?="" OR JSON_UNQUOTE(JSON_EXTRACT(metadata,"$.page"))=?)`+(type==='career'?` AND ${internshipSection?'':'NOT '}(${internshipRoleCondition})`:'');
+    const boardCondition="COALESCE(JSON_TYPE(JSON_EXTRACT(metadata,'$.board_member'))='BOOLEAN' AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.board_member'))='true', FALSE)";
+    let where=`WHERE ${scope} AND (?="" OR status=?) AND title LIKE ? AND (?="" OR JSON_UNQUOTE(JSON_EXTRACT(metadata,"$.page"))=?)`;
+    if(type==='career')where+=` AND ${internshipSection?'':'NOT '}(${internshipRoleCondition})`;
+    if(type==='team')where+=` AND ${boardSection?'':'NOT '}${boardCondition}`;
     const params=[...(type==='all'?[]:[type]),state,state,`%${search}%`,pageFilter,pageFilter];
     const total=Number((await rows(db,`SELECT COUNT(*) AS total FROM cms_entries ${where}`,params))[0].total);
-    const table=tableView(req,total,{title:'title',status:'status',updated:'updated_at'},'updated',{type,status:state,q:search,page:pageFilter,section:internshipSection?'internship':''});
+    const section=boardSection?'board':internshipSection?'internship':'';
+    const table=tableView(req,total,{title:'title',status:'status',updated:'updated_at'},'updated',{type,status:state,q:search,page:pageFilter,section});
     const entries=await rows(db,`SELECT id,type,title,slug,status,revision,updated_at FROM cms_entries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
-    res.render('content',{entries,type,state,search,pageFilter,table,homepageSections,internshipSection});
+    res.render('content',{entries,type,state,search,pageFilter,table,homepageSections,internshipSection,boardSection});
   });
   app.use('/admin/content',editor,async(req,res,next)=>{
     const contentId=req.path.match(/^\/(\d+)(?:\/|$)/)?.[1];
@@ -316,7 +327,7 @@ export function createApp(db, options={}) {
     const summary=text(b.summary,2000,'Summary'),body=text(richText?richTextPlain(richText):b.body,60000,'Body');ensure(['draft','published','archived'].includes(b.status),'Choose a valid publishing status.');
     const metadata={};for(const key of (type==='news'?['seo_title','seo_description']:type==='career'?['category','role','location']:['category','role','location','page','seo_title','seo_description']))metadata[key]=text(b[key],key==='seo_description'?300:200,key);
     if(richText)metadata.rich_text=richText;
-    if(type==='team')metadata.board_member=Object.hasOwn(b,'board_member_present')?b.board_member==='on':Boolean(previousMetadata.board_member);
+    if(type==='team')metadata.board_member=Object.hasOwn(b,'board_member_present')?b.board_member==='on':previousMetadata.board_member===true;
     if(type==='media_partner'){
       const website=managedUrl(b.website_url??previousMetadata.website_url);
       ensure(!website||website.startsWith('https://'),'Use a complete HTTPS address for the partner website.');
@@ -428,8 +439,7 @@ export function createApp(db, options={}) {
         const section=productionSection==='basics'?'':`&section=${productionSection}`;
         return res.redirect(`/admin/content/${contentId}?saved=1${section}`);
       }
-      const internshipQuery=type==='career'&&isInternshipOpportunity({metadata})?'&section=internship':'';
-      res.redirect(`/admin/content?type=${type}${internshipQuery}&saved=1`);
+      res.redirect(`/admin/content?type=${type}${contentListSection(type,metadata)}&saved=1`);
     }catch(error){if(uploaded&&!contentSaved)await unlink(path.join(root,'storage/uploads',uploaded.filename)).catch(()=>{});throw error;}
   });
 
@@ -461,8 +471,7 @@ export function createApp(db, options={}) {
       }
       throw error;
     }finally{connection.release();}
-    const internshipQuery=entry.type==='career'&&isInternshipOpportunity({metadata:json(entry.metadata)})?'&section=internship':'';
-    res.redirect(303,`/admin/content?type=${entry.type}${internshipQuery}&saved=1`);
+    res.redirect(303,`/admin/content?type=${entry.type}${contentListSection(entry.type,json(entry.metadata))}&saved=1`);
   });
   app.post('/admin/content/:id/archive',editor,async(req,res)=>{
     const connection=await db.getConnection();

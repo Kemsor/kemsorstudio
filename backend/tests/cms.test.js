@@ -3679,7 +3679,8 @@ test('Admins can publish board member profiles through the Leadership editor',as
  assert.match(form.text,/name="board_member" checked/);
  assert.match(form.text,/Profile portrait/);
  const values={_csrf:csrfAdmin,type:'team',title:'Board member fixture',role:'Board Director',summary:'Public introduction',body:'Public biography',board_member_present:'1',board_member:'on',status:'draft'};
- await admin.post('/admin/content/save').type('form').send(values).expect(302);
+ await admin.post('/admin/content/save').type('form').send(values).expect(302)
+  .expect('Location','/admin/content?type=team&section=board&saved=1');
  const [record]=await rows(db,'SELECT id FROM cms_entries WHERE title=?',[values.title]);
  try{
   const feed=async()=>(await request(app).get('/api/site').expect(200)).body.entries.find(entry=>entry.id===record.id);
@@ -3689,8 +3690,15 @@ test('Admins can publish board member profiles through the Leadership editor',as
   assert.equal(published.metadata.board_member,true);
   assert.equal(published.metadata.role,'Board Director');
   assert.equal(published.body,values.body);
-  await admin.post('/admin/content/save').type('form').send(await withContentVersion({...values,id:record.id,status:'published',board_member:undefined})).expect(302);
+  const boardList='/admin/content?type=team&section=board&q=Board+member+fixture';
+  const teamList='/admin/content?type=team&q=Board+member+fixture';
+  assert.match((await admin.get(boardList).expect(200)).text,/<strong>Board member fixture<\/strong>/);
+  assert.doesNotMatch((await admin.get(teamList).expect(200)).text,/<strong>Board member fixture<\/strong>/);
+  await admin.post('/admin/content/save').type('form').send(await withContentVersion({...values,id:record.id,status:'published',board_member:undefined})).expect(302)
+   .expect('Location','/admin/content?type=team&saved=1');
   assert.equal((await feed()).metadata.board_member,false);
+  assert.doesNotMatch((await admin.get(boardList).expect(200)).text,/<strong>Board member fixture<\/strong>/);
+  assert.match((await admin.get(teamList).expect(200)).text,/<strong>Board member fixture<\/strong>/);
   const deletePath='/admin/content/'+record.id+'/delete';
   assert.match((await admin.get('/admin/content?type=team').expect(200)).text,new RegExp(deletePath));
   assert.match((await admin.get('/admin/content/'+record.id).expect(200)).text,new RegExp(deletePath));
@@ -3721,7 +3729,7 @@ test('Staff module checkboxes restrict navigation, direct routes and content mut
   await scoped.get('/admin').expect(302).expect('Location','/admin/content?type=team');
   const team=await scoped.get('/admin/content?type=team').expect(200);
   const nav=team.text.match(/<nav id="cms-navigation"[\s\S]*?<\/nav>/)[0];
-  assert.match(nav,/Team profiles/);
+  assert.match(nav,/KEMSOR Team/);
   assert.doesNotMatch(nav,/Productions|Gallery|Admin users/);
   await scoped.get('/admin/content?type=all').expect(403);
   await scoped.get('/admin/gallery').expect(403);

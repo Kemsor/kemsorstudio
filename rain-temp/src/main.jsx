@@ -112,6 +112,7 @@ const routes={
  'distribution-release':lazy(()=>import('./pages/DistributionReleasePage')),
  'festival-awards':lazy(()=>import('./pages/FestivalAwardsPage')),
  home:lazy(()=>import('./HomePage')),
+ team:lazy(()=>import('./pages/TeamPage')),
  leadership:lazy(()=>import('./pages/LeadershipPage')),
  about:lazy(()=>import('./pages/StudioPages').then(module=>({default:module.AboutPage}))),
  'shooting-on-location':lazy(()=>import('./pages/ShootingProductionPage')),

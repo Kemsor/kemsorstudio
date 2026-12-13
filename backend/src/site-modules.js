@@ -187,6 +187,8 @@ export function pageEditors(page,role,hasExistingFaq=false){
   if(modules.has('seo:'+page)){
    sections.push({label:'Meta title & description',href:editUrl('seo:'+page)});
   }
+  if(page==='leadership')sections.push({label:'Board of Directors',href:'/admin/content?type=team&section=board'});
+  if(page==='team')sections.push({label:'Team members',href:'/admin/content?type=team'});
  }
  return {module:{...entry,href:pageHref(page)},sections};
 }
