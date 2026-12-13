@@ -104,7 +104,7 @@ test('Website pages exposes the homepage section editor and offers only accessib
  assert.match(directory,/aria-autocomplete="list"/);
  assert.match(directory,/href="\/admin\/pages\/home" data-page-search-terms="[^"]*The work\. In frame\."/);
  const restricted=(await editor.get('/admin/pages').expect(200)).text;
- assert.doesNotMatch(restricted,/data-page-search-terms=|role="combobox"/);
+ assert.doesNotMatch(restricted,/data-page-search-terms=|id="admin-page-search"/);
  await editor.get('/admin/site-content/edit?key=home-work-in-frame').expect(403);
  await admin.get('/admin/site-content/edit?key=home-work-in-frame').expect(200)
   .expect(/class="work-in-frame-list"/);
@@ -3708,6 +3708,28 @@ test('Admins can publish board member profiles through the Leadership editor',as
  }finally{await rows(db,'DELETE FROM cms_entries WHERE id=?',[record.id]);}
 });
 
+test('Admin search suggests real destinations and records only to authorised users',async()=>{
+ const [news,team]=await Promise.all(['news','team'].map(type=>rows(db,
+  "INSERT INTO cms_entries (type,title,slug,summary,body,metadata,status) VALUES (?,'Header search fixture','header-search-fixture','','','{}','draft')",[type])));
+ try{
+  await request(app).get('/admin/search.json?q=fixture').expect(302).expect('Location','/admin/login');
+  const header=await admin.get('/admin/content?type=team').expect(200);
+  assert.match(header.text,/id="admin-global-search" type="search"/);
+  const search=async(agent,q)=>(await agent.get('/admin/search.json').query({q}).expect(200)
+   .expect('Cache-Control','no-store')).body.suggestions;
+  const content=await search(admin,'Header search fixture');
+  for(const record of [news,team])assert.ok(content.some(item=>item.href==='/admin/content/'+record.insertId));
+  assert.ok((await search(admin,'work in frame')).some(item=>item.href.includes('key=home-work-in-frame')));
+  assert.ok((await search(admin,'board of directors')).some(item=>item.href==='/admin/content?type=team&section=board'));
+  assert.deepEqual(await search(admin,'nowhere in the cms 95724'),[]);
+  assert.deepEqual(await search(admin,'%_!'),[]);
+  assert.deepEqual(await search(manager,'Header search fixture'),[]);
+  assert.deepEqual(await search(manager,'Work in Frame'),[]);
+ }finally{
+  await rows(db,'DELETE FROM cms_entries WHERE id IN (?,?)',[news.insertId,team.insertId]);
+ }
+});
+
 test('Staff module checkboxes restrict navigation, direct routes and content mutations',async()=>{
  const email='scoped-admin@test.local',password='A-secure-test-password';
  const form=await admin.get('/admin/users').expect(200);
@@ -3731,6 +3753,9 @@ test('Staff module checkboxes restrict navigation, direct routes and content mut
   const nav=team.text.match(/<nav id="cms-navigation"[\s\S]*?<\/nav>/)[0];
   assert.match(nav,/KEMSOR Team/);
   assert.doesNotMatch(nav,/Productions|Gallery|Admin users/);
+  const suggestions=await scoped.get('/admin/search.json?q=KEMSOR+Team').expect(200);
+  assert.ok(suggestions.body.suggestions.some(item=>item.href==='/admin/content?type=team'));
+  assert.deepEqual((await scoped.get('/admin/search.json?q=Restricted+fixture').expect(200)).body.suggestions,[]);
   await scoped.get('/admin/content?type=all').expect(403);
   await scoped.get('/admin/gallery').expect(403);
   await scoped.get('/admin/content/'+production.insertId).expect(403);

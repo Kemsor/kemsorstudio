@@ -14,6 +14,7 @@ import {productionMetadata,publicProductionMetadata} from './production-records.
 import {enquiryRepliesRouter} from './enquiry-replies.js';
 import {newsCampaignsRouter} from './news-campaigns.js';
 import {siteModulesRouter,publishedSiteModules,pageEditors,pageEditorGroups} from './site-modules.js';
+import {adminSearch} from './admin-search.js';
 import contentPages from '../../shared/content-pages.json' with {type:'json'};
 const contentPageKeys=contentPages.map(page=>page.key);
 import {newsAlertsRouter} from './news-alerts.js';
@@ -175,7 +176,7 @@ export function createApp(db, options={}) {
   app.use(async(req,res,next)=>{
     if(!req.user||!/^\/admin(?:\/|$)/i.test(req.path))return next();
     ensure(await adminRequestAllowed(db,req.user,req.path,req.query,req.body,req.method),'You do not have access to this module.',403);
-    if(req.method==='GET'&&hasModule(req.user,'notifications')){
+    if(req.method==='GET'&&req.path!=='/admin/search.json'&&hasModule(req.user,'notifications')){
       res.locals.notifications=await filterAdminNotifications(db,req.user,await notifications(db,req.user));
       res.locals.unreadCount=res.locals.notifications.filter(item=>!item.read).length;
     }
@@ -185,6 +186,7 @@ export function createApp(db, options={}) {
   const editor=(req,res,next)=>canEdit(req.user) ? next() : next(Object.assign(new Error('Publishing access required.'),{status:403}));
   const manager=(req,res,next)=>canEnquire(req.user) ? next() : next(Object.assign(new Error('Enquiry access required.'),{status:403}));
   app.get('/health',async(req,res)=>{await rows(db,'SELECT 1');res.json({status:'ok',service:'Kemsor Phase 1 CMS'});});
+  app.get('/admin/search.json',async(req,res)=>res.json({suggestions:await adminSearch(db,req.user,req.query.q)}));
   app.get('/',(req,res)=>res.status(200).json({status:'ok',service:'Kemsor Phase 1 CMS',admin:'/admin'}));
   app.get('/admin/login',(req,res)=>req.user ? res.redirect('/admin') : res.render('login',{error:req.query.expired==='1'?'Your sign-in session was refreshed. Please submit the form again.':null}));
   app.post('/admin/login',async(req,res)=>{
@@ -487,6 +489,7 @@ export function createApp(db, options={}) {
   });
   app.get('/admin/media',editor,async(req,res)=>{
     const search=text(req.query.q,100,'Search'),format=['image/png','image/jpeg','image/webp','image/avif','video/mp4','application/pdf','text/vtt'].includes(req.query.format)?req.query.format:'',usage=['used','unused'].includes(req.query.usage)?req.query.usage:'',kind=['image','video','document','captions'].includes(req.query.kind)?req.query.kind:'';
+    const asset=/^[1-9]\d{0,9}$/.test(req.query.asset??'')?Number(req.query.asset):null;
     const archived=req.query.view==='archived';
     const url=`CASE m.mime WHEN 'video/mp4' THEN CONCAT('/media/',m.id,'/video.mp4') WHEN 'application/pdf' THEN CONCAT('/media/',m.id,'/document.pdf') WHEN 'text/vtt' THEN CONCAT('/media/',m.id,'/captions.vtt') ELSE CONCAT('/media/',m.id) END`;
     const references=[`CONCAT('/media/',m.id)`,url];
@@ -517,13 +520,14 @@ export function createApp(db, options={}) {
         (${websiteUses}) AS website_uses,(${revisionUses}) AS revision_uses,${archived?publishedReferences:'0'} AS published_use
         FROM cms_media m
         WHERE NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id)
+          AND (? IS NULL OR m.id=?)
           AND (m.original_name LIKE ? OR m.alt LIKE ?) AND (?='' OR m.mime=?)
           AND (?='' OR (?='image' AND m.mime LIKE 'image/%') OR (?='video' AND m.mime='video/mp4')
             OR (?='document' AND m.mime='application/pdf') OR (?='captions' AND m.mime='text/vtt'))
           ${archived?`AND ${archivedReferences}`:''}
       ) tracked
       HAVING (?='' OR (?='used' AND uses>0) OR (?='unused' AND uses=0)) ORDER BY id DESC`,
-    [`%${search}%`,`%${search}%`,format,format,kind,kind,kind,kind,kind,usage,usage,usage]);
+    [asset,asset,`%${search}%`,`%${search}%`,format,format,kind,kind,kind,kind,kind,usage,usage,usage]);
     for(const file of media)for(const key of ['uses','content_uses','people_uses','website_uses','revision_uses','published_use'])file[key]=Number(file[key]);
     res.render('media',{media,search,format,usage,kind,archived});
   });

@@ -95,7 +95,7 @@ export async function adminRequestAllowed(db,user,path,query={},body={},method='
  try{parts=path.split('/').map(part=>decodeURIComponent(part).toLowerCase());}catch{return false;}
  const [,root,section,child,recordId]=parts;
  if(root!=='admin')return true;
- if(!section||['login','logout','mfa','profile','permissions','password'].includes(section))return true;
+ if(!section||['login','logout','mfa','profile','permissions','password','search.json'].includes(section))return true;
  if(child==='save'&&['content','news','career'].includes(section))return hasContentModule(user,body.type);
  if(section==='pages'&&recordId!=='sections')return hasModule(user,'site_content')||hasModule(user,'pages');
  if(section==='content'){

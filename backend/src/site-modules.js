@@ -205,8 +205,9 @@ export async function pageEditorGroups(db,role){
   const page=pagesByHref.get(pathname);
   if(!page||seen.has(page.key))return [];
   seen.add(page.key);
-  if(!pageEditors(page.key,role,existingFaqs.has(page.key)).sections.length)return [];
-  return [{label:label||page.label,href:pageDirectoryUrl(page.key),
+  const {sections}=pageEditors(page.key,role,existingFaqs.has(page.key));
+  if(!sections.length)return [];
+  return [{label:label||page.label,href:pageDirectoryUrl(page.key),sections,
    searchTerms:[page.label,page.key,...(page.key==='home'?[modules.get('home-work-in-frame').label]:[])].join(' ')}];
  };
  const groups=[{pages:add('/')}];

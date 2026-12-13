@@ -1,0 +1,92 @@
+.admin-global-search {
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 32rem;
+  position: relative;
+}
+
+.admin-global-search .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html body.cms-authenticated .cms-header .admin-global-search input {
+  margin: 0;
+  width: 100%;
+  min-height: 40px !important;
+  padding: 8px 14px !important;
+}
+
+.admin-global-search-popup {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
+  z-index: 12;
+  background: var(--studio-panel, #fff);
+  color: var(--studio-ink, #292522);
+  border: 1px solid var(--studio-line, #e5dfd5);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #2222;
+}
+
+.admin-global-search-popup ul {
+  max-height: min(48dvh, 24rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+}
+
+.admin-global-search-popup li {
+  margin: 0;
+  padding: 7px 10px;
+  cursor: pointer;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.admin-global-search-popup li:is(:hover,[aria-selected=true]) {
+  background: var(--studio-raised, #f7f5f1);
+}
+
+.admin-global-search-popup small {
+  display: block;
+  color: var(--studio-muted, #5d5a54);
+}
+
+.admin-global-search-popup p {
+  margin: 0;
+  padding: 12px;
+}
+
+@media (max-width: 760px) {
+  html[data-admin-theme] body.cms-authenticated {
+    --admin-search-header-height: 112px;
+  }
+  html[data-admin-theme] body.cms-authenticated .cms-header {
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto minmax(0, 1fr);
+    grid-template-rows: 54px 40px;
+    gap: 4px 10px;
+    height: var(--admin-search-header-height);
+  }
+  html[data-admin-theme] body.cms-authenticated .cms-shell {
+    padding-top: var(--admin-search-header-height);
+  }
+  html[data-admin-theme] body.cms-authenticated :is(.cms-nav,.admin-nav-backdrop:not([hidden])) {
+    top: var(--admin-search-header-height);
+    height: calc(100dvh - var(--admin-search-header-height));
+  }
+  html[data-admin-theme] body.cms-authenticated .cms-header .admin-global-search {
+    grid-area: 2 / 1 / 3 / -1;
+    max-width: none;
+  }
+  html[data-admin-theme] body.cms-authenticated .cms-header .account {
+    grid-area: 1 / 3;
+    justify-self: end;
+  }
+}
