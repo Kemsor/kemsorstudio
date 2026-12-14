@@ -167,8 +167,10 @@ configuration steps; this change does not activate tracking.
 The public website offers equal accept/reject choices and a preferences dialog,
 reopened through **Cookie preferences** in the footer. Necessary sign-in and form
 sessions remain available. Google Maps on Contact is mounted only after external
-media consent; rejection or withdrawal removes the iframe. No analytics or
-advertising provider is activated by these controls.
+media consent; rejection or withdrawal removes the iframe. Analytics is a separate opt-in.
+On public production pages, GTM-WW2DGZKX loads GA4 G-5EWX7JBWMV once.
+Keep GA4 configuration in Tag Manager to avoid duplicate page views.
+Advertising consent stays denied. The new category requires a fresh choice.
 
 Preferences use the browser's `kemsor.cookie-preferences` localStorage record,
 versioned and valid for 180 days. Invalid, expired or absent records default to
