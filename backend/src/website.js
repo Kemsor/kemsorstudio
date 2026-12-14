@@ -1,10 +1,11 @@
+import {shootingFaqs} from '../../shared/shooting-faqs.js';
 import express from 'express';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { rows,json } from './db.js';
-import { renderSeoHead } from './seo-html.js';
+import { publishedHero, publishedQuestions, renderSeoHead } from './seo-html.js';
 import { pageSeo,defaultSiteUrl,schemaJson } from '../../rain-temp/src/seo.js';
 import { showreelCategory } from '../../shared/gallery-categories.js';
 import { compactHeroImageMedia,mediaImageUrl } from '../../shared/media-images.js';
@@ -55,14 +56,20 @@ export function website(directory=websiteDirectory,db) {
           const metadataKey=`seo:${page}`;
           const heroKey=`hero:${page}`;
           const keys=[metadataKey,heroKey];
+          const shooting=page==='shooting-on-location';
+          if(shooting)keys.push('faq:shooting-on-location','copy:ShootingProductionPage');
           const records=await rows(db,`SELECT module_key,published FROM cms_site_modules WHERE module_key IN (${keys.map(()=>'?').join(',')})`,keys);
           const published=Object.fromEntries(records.map(record=>[record.module_key,json(record.published)]));
           const metadata=published[metadataKey];
           const hero=published[heroKey];
           const heroImage=hero?.image;
+          const copy=published['copy:ShootingProductionPage'];
+          const faq=published['faq:shooting-on-location'];
+          const faqs=shooting&&(faq||copy)?shootingFaqs(faq,copy):undefined;
           const talentProfile=page==='talent-hunt'&&Boolean(new URLSearchParams(query).get('id'));
-          if(metadata?.title||metadata?.description||heroImage||talentProfile){
+          if(faqs||metadata?.title||metadata?.description||heroImage||hero?.title||hero?.description||talentProfile){
             let html=await readFile(filename,'utf8');
+            if(hero?.title||hero?.description)html=publishedHero(html,hero);
             if(heroImage){
               const preload=/^\/media\/\d+$/.test(heroImage)
                 ? `${talentProfile?'':heroPreload(heroImage,page)}\n<script type="application/json" id="initial-page-hero">${schemaJson({[heroKey]:{image:heroImage,imageAlt:hero.imageAlt}})}</script>`
@@ -71,10 +78,11 @@ export function website(directory=websiteDirectory,db) {
             }else if(talentProfile){
               html=html.replace(defaultHeroPreload,'');
             }
-            if(metadata?.title||metadata?.description){
+            if(faqs)html=publishedQuestions(html,faqs,copy?.['1d8df5d87ee810e8']);
+            if(faqs||metadata?.title||metadata?.description){
               const canonical=html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["']/i)?.[1];
               const origin=canonical||process.env.SITE_URL||process.env.VITE_SITE_URL||defaultSiteUrl;
-              html=renderSeoHead(html,pageSeo(page==='press-media'?'news':page,{origin,title:metadata.title,description:metadata.description}));
+              html=renderSeoHead(html,pageSeo(page==='press-media'?'news':page,{origin,title:metadata?.title,description:metadata?.description,faqs}));
             }
             return res.set({'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'})
               .type('html').send(html);

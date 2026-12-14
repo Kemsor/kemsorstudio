@@ -1,4 +1,5 @@
-import { pageInfo, pageHref } from './pageInfo.js';
+import {shootingFaqs} from '../../shared/shooting-faqs.js';
+import { pageInfo, pageHref, breadcrumbParents } from './pageInfo.js';
 
 export const defaultSiteUrl = 'https://kemsorstudio.com';
 export const noIndexPages = new Set(['login', 'login-artist', 'login-director', 'join', 'join-artist', 'join-director', 'profile', 'casting-call']);
@@ -7,7 +8,7 @@ export function siteOrigin(value = defaultSiteUrl) {
  if (!['https:', 'http:'].includes(url.protocol)) throw new Error('Site URL must use HTTP or HTTPS');
  return url.origin;
 }
-export function pageSeo(page, { origin = defaultSiteUrl, base = '/', title, description, href, label } = {}) {
+export function pageSeo(page, { origin = defaultSiteUrl, base = '/', title, description, href, label, faqs } = {}) {
  const info = pageInfo[page];
  if (!info) throw new Error(`Unknown SEO page: ${page}`);
  const absolute = path => new URL(base !== '/' && path.startsWith(base) ? path : `${base}${path.replace(/^\//, '')}`, siteOrigin(origin)).href;
@@ -44,7 +45,19 @@ export function pageSeo(page, { origin = defaultSiteUrl, base = '/', title, desc
   areaServed:['Dehradun','Uttarakhand','India'],
   sameAs:[],
  });
- if(page!=='home') graph.push({'@type':'BreadcrumbList','@id':`${url}#breadcrumb`,itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:home},{'@type':'ListItem',position:2,name:label||info.label,item:url}]});
+ if(page==='shooting-on-location'){
+  const items=faqs??shootingFaqs();
+  if(items.length)graph.push({'@type':'FAQPage','@id':url+'#questions',isPartOf:{'@id':url+'#webpage'},
+   mainEntity:items.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))});
+ }
+ if(page!=='home'){
+  const parent=breadcrumbParents[page];
+  const trail=[['Home',home]];
+  if(parent) trail.push([pageInfo[parent].label,absolute(pageHref(parent))]);
+  trail.push([label||info.label,url]);
+  graph.push({'@type':'BreadcrumbList','@id':`${url}#breadcrumb`,
+   itemListElement:trail.map(([name,item],index)=>({'@type':'ListItem',position:index+1,name,item}))});
+ }
  return {title:name,description:summary,canonical:url,image,imageAlt:'Cinematic production visual for Kemsor Studios',robots:indexable?'index, follow':'noindex, follow',schema:indexable?{'@context':'https://schema.org','@graph':graph}:null};
 }
 export function seoMetaTags(seo) {

@@ -32,5 +32,8 @@ export default function SectionSubmenu({section,page,menu:customMenu,id,onNaviga
   },[]);
   const menu=customMenu||sections[section];
   if(!menu)return null;
-  return <nav ref={ref} data-stuck={stuck} id={id} className="section-submenu" aria-label={menu.name}><div className="section-submenu-width"><a className="section-submenu-category" href={menu.href||pageHref(section)}>{withoutStageNumber(menu.label)}</a><div className="section-submenu-links">{menu.pages.map(([key,label,href])=><a href={href||(customMenu?`#${key}`:pageHref(key))} key={key} aria-current={page===key?(customMenu?'location':'page'):undefined} onClick={()=>onNavigate?.(key)}>{withoutStageNumber(label)}</a>)}</div></div></nav>;
+  const categoryHref=menu.href||pageHref(section);
+  const hasOverview=!customMenu&&menu.pages.some(([key,,href])=>(href||pageHref(key))===categoryHref);
+  const Category=hasOverview?'span':'a';
+  return <nav ref={ref} data-stuck={stuck} id={id} className="section-submenu" aria-label={menu.name}><div className="section-submenu-width"><Category className="section-submenu-category" href={hasOverview?undefined:categoryHref}>{withoutStageNumber(menu.label)}</Category><div className="section-submenu-links">{menu.pages.map(([key,label,href])=><a href={href||(customMenu?`#${key}`:pageHref(key))} key={key} aria-current={page===key?(customMenu?'location':'page'):undefined} onClick={()=>onNavigate?.(key)}>{withoutStageNumber(label)}</a>)}</div></div></nav>;
 }

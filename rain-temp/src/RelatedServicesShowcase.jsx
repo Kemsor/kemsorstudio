@@ -15,8 +15,8 @@ export default function RelatedServicesShowcase({ id, label, sectionNumber, head
       </div>
       <MotionCopy>{intro}</MotionCopy>
     </div>
-    <div className="produce-related-grid related-showcase-grid">{items.map(([number, title, href, image, customAction]) => <a href={href} key={title}>
-      <figure><StudioImage src={image} sizes={imageSizes} alt="" width="960" height="1200" loading="lazy" decoding="async"/></figure>
+    <div className="produce-related-grid related-showcase-grid">{items.map(([number, title, href, image, customAction, imageAlt = '']) => <a href={href} key={title}>
+      <figure><StudioImage src={image} sizes={imageSizes} alt={imageAlt} width="960" height="1200" loading="lazy" decoding="async"/></figure>
       <div className="related-showcase-card-copy"><span className="related-showcase-card-number">{number}</span><h3>{title}</h3><span className="line-production-related-link">{customAction || actionLabel} <Arrow/></span></div>
     </a>)}</div>
   </section>;

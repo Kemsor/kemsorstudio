@@ -322,6 +322,19 @@ frontend source/assets and private uploads/résumés. Keep the Git repository as
 complete source/configuration handover. Preserve `SESSION_SECRET`, database
 credentials and other hosting secrets separately; they are not in these archives.
 
+Run `npm run operations -- backup-status` from the backend directory to inspect
+the built-in worker settings, the last attempt and last success for each backup
+type, the recorded off-site checksums and the most recent drill type. The same
+summary is available to administrators at `/admin/operations`. Provider snapshots
+and jobs outside the app need separate verification. These records describe past
+operations and cannot establish that an archive remains available.
+
+Application backups and application recovery drills check that referenced CVs,
+enquiry attachments, project scripts and submitted scripts are regular, nonempty
+files in private storage. The coverage report counts distinct files per category
+and casting application rows. A database-only drill does not test uploaded files.
+Keep the off-site archive and encryption key separately accessible for recovery.
+
 Run initial checks manually:
 
 ```sh
@@ -329,6 +342,8 @@ npm run operations -- backup database
 npm run operations -- backup application
 npm run operations -- status
 npm run operations -- drill /private/backups/kemsor-database-EXAMPLE.ksb
+npm run operations -- drill /private/backups/kemsor-application-EXAMPLE.ksb
+npm run operations -- backup-status
 ```
 
 Only then set `BACKUP_ENABLED=true`. The worker takes a database snapshot every

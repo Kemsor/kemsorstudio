@@ -247,7 +247,7 @@ export default function Header({ page = 'home' } = {}) {
           <div ref={drawerBodyRef} className="creative-nav-drawer-body" data-lenis-prevent>
           <div className="creative-nav-list">
             {navigationItems.map(item => <div className={`creative-nav-item creative-nav-item-${item.id}`} data-current={currentItem === item.id} key={item.id} onPointerEnter={event => enterItem(event, item)} onPointerLeave={leaveItem}>
-              {item.href ? <a className={item.cta ? 'creative-nav-cta' : 'creative-nav-direct'} href={item.href} aria-current={currentItem === item.id ? currentHash && item.href.endsWith(currentHash) ? 'location' : 'page' : undefined} onClick={event => followLink(item.href, event)}><RollingLabel>{item.label}</RollingLabel>{item.cta && <span className="creative-nav-cta-mark" aria-hidden="true"><SiteIcon name="plus" size={16} /></span>}</a> : <>
+              {item.href ? <a aria-label={item.label} className={item.cta ? 'creative-nav-cta' : 'creative-nav-direct'} href={item.href} aria-current={currentItem === item.id ? currentHash && item.href.endsWith(currentHash) ? 'location' : 'page' : undefined} onClick={event => followLink(item.href, event)}><RollingLabel>{item.label}</RollingLabel>{item.cta && <span className="creative-nav-cta-mark" aria-hidden="true"><SiteIcon name="plus" size={16} /></span>}</a> : <>
                 <button ref={element => { triggerRefs.current[item.id] = element; }} type="button" className="creative-nav-trigger" aria-current={currentItem === item.id ? 'page' : undefined} aria-expanded={activePanel === item.id} aria-controls={`creative-menu-${item.id}`} onClick={event => {
                   clearHoverTimer();
                   if (drawerMode && item.id === 'capabilities' && activePanel !== item.id) {
@@ -260,7 +260,7 @@ export default function Header({ page = 'home' } = {}) {
                   <div className="creative-dropdown-groups">{item.groups.map((group, index) => {
                     const collapsible = drawerMode && item.id === 'capabilities';
                     const groupId = `creative-menu-${item.id}-group-${index}`;
-                    const links = group.links.map(link => <a key={link.href} href={link.href} aria-current={currentSubLink === link ? new URL(link.href, window.location.href).hash ? 'location' : 'page' : undefined} onClick={event => followLink(link.href, event)}><span className="creative-dropdown-label">{link.label}</span></a>);
+                    const links = group.links.map(link => <a key={link.href} href={link.href} aria-label={link.label} aria-current={currentSubLink === link ? new URL(link.href, window.location.href).hash ? 'location' : 'page' : undefined} onClick={event => followLink(link.href, event)}><span className="creative-dropdown-label">{link.label}</span></a>);
                     return <div className={`creative-nav-group${collapsible ? ' creative-nav-group-collapsible' : ''}`} key={group.title || index}>
                       {collapsible ? <>
                         <button type="button" className="creative-nav-group-toggle" aria-expanded={activeGroup === index} aria-controls={groupId} onClick={() => setActiveGroup(activeGroup === index ? null : index)}>
@@ -291,7 +291,7 @@ export default function Header({ page = 'home' } = {}) {
         <div className="creative-header-controls">
           {!loading&&user?.role!=='artist'&&<a href={ctaHref} className="header-script-tool" aria-current={matchesPath(ctaHref)?'page':undefined}><b className="cta-label">{ctaLabel}</b> <span aria-hidden="true"><SiteIcon name="arrow-right" size={16} /></span></a>}
           <div className="header-account-links" aria-label="Account links"><AccountDropdown onOpenChange={setAccountOpen}/></div>
-          <button ref={toggleRef} type="button" className="creative-nav-toggle" aria-expanded={drawerOpen} aria-controls="creative-navigation" onClick={() => { if (drawerOpen) closeDrawer(); else { clearHoverTimer(); setActivePanel(null); setActiveGroup(null); setDrawerOpen(true); } }}>
+          <button ref={toggleRef} type="button" className="creative-nav-toggle" aria-label={drawerOpen?'Close menu':'Open menu'} aria-expanded={drawerOpen} aria-controls="creative-navigation" onClick={() => { if (drawerOpen) closeDrawer(); else { clearHoverTimer(); setActivePanel(null); setActiveGroup(null); setDrawerOpen(true); } }}>
             <span>{drawerOpen ? 'Close' : 'Menu'}</span><span className="creative-nav-toggle-icon" aria-hidden="true"><SiteIcon name={drawerOpen?'close':'menu'} size={23} /></span>
           </button>
         </div>

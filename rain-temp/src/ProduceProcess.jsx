@@ -15,12 +15,13 @@ export function ProduceProcessSteps({steps, columns=steps.length, showNumbers=tr
 }
 
 export default function ProduceProcess({
- title,steps,label,description,className='',columns=steps.length,
+ title,steps,label,description,sectionNumber,className='',columns=steps.length,
  actionHref='/contact/?category=creative#project-brief',actionLabel='Contact us',
  'aria-labelledby':headingId
 }){
  return <div className={`produce-stage-panel ${className}`}>
   <div className="produce-stage-heading">
+   {sectionNumber&&<span className="related-showcase-count">{sectionNumber}</span>}
    {label&&<p className="produce-stage-label">{label}</p>}
    <h2 id={headingId}>{title}</h2>
    {description&&<p className="produce-stage-description">{description}</p>}

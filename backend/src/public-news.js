@@ -7,7 +7,7 @@ import { richTextHtml, safeRichLink } from '../public/rich-text-core.js';
 import { studioNewsHref } from '../../shared/press-releases.js';
 import { compactHeroImageMedia, mediaImageUrl } from '../../shared/media-images.js';
 import { pageSeo, schemaJson } from '../../rain-temp/src/seo.js';
-import { renderSeoHead } from './seo-html.js';
+import { pageRoot, renderSeoHead } from './seo-html.js';
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -98,7 +98,7 @@ export function publicNewsRouter(db, directory = websiteDirectory) {
     }
     html = renderSeoHead(html,articleSeo(story))
       .replace('data-page="press-media"', 'data-page="news-article"')
-      .replace('<div id="root"></div>', () => `<div id="root">${articleHtml(story)}</div><script id="news-record" type="application/json">${schemaJson(story)}</script>`);
+      .replace(pageRoot, () => `<div id="root">${articleHtml(story)}</div><script id="news-record" type="application/json">${schemaJson(story)}</script>`);
     res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }).type('html').send(html);
   });
   return router;

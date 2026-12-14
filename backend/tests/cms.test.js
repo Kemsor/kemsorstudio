@@ -1156,9 +1156,14 @@ test('CMS reports filter aggregate totals and keep personal data out of HTML and
 });
 
 test('Operations dashboard and retention holds are administrator-only and CSRF-protected',async()=>{
- const [admin,csrfAdmin]=await login('upload-admin'),[manager,csrfManager]=await login('enquiry_manager');
+ await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',['Operations admin','operations-admin@test.local',await hashPassword('A-secure-test-password'),'admin']);
+ const [admin,csrfAdmin]=await login('operations-admin'),[manager,csrfManager]=await login('enquiry_manager');
  await manager.get('/admin/operations').expect(403);
- await admin.get('/admin/operations').expect(200).then(response=>assert.match(response.text,/Automatic deletion/));
+ await admin.get('/admin/operations').expect(200).then(response=>{
+  assert.match(response.text,/Automatic deletion/);
+  assert.match(response.text,/Backup and restore history/);
+  assert.match(response.text,/Application and private files/);
+ });
  const id=(await rows(db,'INSERT INTO cms_enquiries(category,name,email,subject,message,consent_at,consent_version) VALUES("general","Retention hold test","hold@example.test","Test","Synthetic",UTC_TIMESTAMP(),"test")')).insertId;
  await admin.post(`/admin/operations/enquiry/${id}/hold`).type('form').send({retention_hold:'true'}).expect(403);
  await manager.post(`/admin/operations/enquiry/${id}/hold`).type('form').send({_csrf:csrfManager,retention_hold:'true'}).expect(403);

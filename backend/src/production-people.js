@@ -1,3 +1,4 @@
+import {pageRoot} from './seo-html.js';
 import {Router} from 'express';
 import {rows,audit,json} from './db.js';
 import {canEdit} from './security.js';
@@ -27,7 +28,7 @@ export function publicPeopleRouter(db,directory=websiteDirectory){
   html=html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'').replace(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi,'').replace(/<meta\b(?=[^>]*(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'])[^>]*>/gi,'').replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi,'');
   const tags=[`<title>${escape(seo.title)}</title>`,`<link rel="canonical" href="${escape(seo.canonical)}">`,...seoMetaTags(seo).map(attrs=>`<meta ${Object.entries(attrs).map(([key,value])=>`${key}="${escape(value)}"`).join(' ')}>`),`<script type="application/ld+json" id="site-structured-data">${schemaJson(seo.schema)}</script>`];
   const content=`<main class="production-detail"><h1>${escape(person.name)}</h1><p>${escape(person.profession)}</p>${person.image_url?`<img src="${person.image_url}" alt="${escape(person.image_alt||person.name)}">`:''}<h2>Biography</h2><p>${escape(person.biography)}</p>${person.website?`<a href="${escape(person.website)}" rel="noopener noreferrer">Official website</a>`:''}<h2>Productions</h2><ul>${person.productions.map(production=>`<li><a href="/productions/${production.slug}/">${escape(production.title)}</a></li>`).join('')}</ul></main>`;
-  res.set({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}).type('html').send(html.replace('data-page="productions"','data-page="person-detail"').replace(/<div id="root"><\/div>/,()=>`<div id="root">${content}</div><script type="application/json" id="person-record">${schemaJson(person)}</script>`).replace('</head>',()=>tags.join('\n')+'</head>'));
+  res.set({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}).type('html').send(html.replace('data-page="productions"','data-page="person-detail"').replace(pageRoot,()=>`<div id="root">${content}</div><script type="application/json" id="person-record">${schemaJson(person)}</script>`).replace('</head>',()=>tags.join('\n')+'</head>'));
  });return router;
 }
 export function productionPeopleRouter(db){

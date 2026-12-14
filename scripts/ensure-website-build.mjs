@@ -20,7 +20,7 @@ if(process.env.NODE_ENV==='production'&&!hasWebsite()){
   if(result.error)throw result.error;
   if(result.status!==0)process.exit(result.status??1);
  };
- if(!existsSync(new URL('node_modules/vite/package.json',frontend)))run(['ci','--include=dev']);
+ if(['vite','parse5'].some(name=>!existsSync(new URL(`node_modules/${name}/package.json`,frontend))))run(['ci','--include=dev']);
  run(['run','build']);
  if(!hasWebsite())throw new Error('The public website build is incomplete or out of date.');
 }

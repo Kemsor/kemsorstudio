@@ -23,6 +23,7 @@ export function cmsDocument(group,value,prefix=''){
 }
 const currentNavigationHref=href=>typeof href==='string'?href
  .replace(/^((?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?)\/india-production-services(?:\/index\.html|\/)?(?=[?#]|$)/i,'$1/shoot-in-uttarakhand/')
+ .replace(/^\/(?:services|capabilities)\/?#capability-post$/, '/post-production/')
  .replace(/^\/services(?:\/index\.html|\/)?(?=[?#]|$)/,'/capabilities/')
  .replace(/^((?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?)\/find-talent(?:\/index\.html|\/)?(?=[?#]|$)/i,'$1/talent-hunt/'):href;
 const currentNavigationLabel=(label,href)=>typeof href==='string'&&/\/shoot-in-uttarakhand\/(?:[?#]|$)/i.test(href)&&/^india production services$/i.test(label)
@@ -32,7 +33,7 @@ function insertCustomLinks(entries,prefix,overrides){
  const custom=overrides[`${side}.customLinks`];
  if(!Array.isArray(custom))return entries;
  const links=custom.flatMap((link,index)=>(link.placement||defaultMenuPlacement(side))===prefix
-  ?[{id:`custom-${index}`,label:currentNavigationLabel(link.label,currentNavigationHref(link.href)),href:currentNavigationHref(link.href),position:link.position}]:[]);
+  ?[{id:`custom-${index}`,label:currentNavigationLabel(link.label?.trim()||link.href,currentNavigationHref(link.href)),href:currentNavigationHref(link.href),position:link.position}]:[]);
  const legacy=links.filter(link=>typeof link.position==='number')
   .map(link=>({...link,_position:link.position}));
  const sorted=[...entries,...legacy].sort((a,b)=>a._position-b._position);
@@ -52,6 +53,7 @@ export function applyNavigation(items,prefix='header',overrides=getSiteModule('n
    if(Object.hasOwn(overrides,`${key}.${name}`))value[name]=overrides[`${key}.${name}`];
   }
   if(value.href){
+   if(!value.label?.trim())value.label=item.label||value.href;
    value.href=currentNavigationHref(value.href);
    value.label=currentNavigationLabel(value.label,value.href);
   }

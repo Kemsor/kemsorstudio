@@ -36,7 +36,7 @@ const audiences = cmsData(()=>([
 const related = cmsData(()=>([
   ['01', cmsText("ProducePage","8da7220f53d82b00","Develop"), cmsText("ProducePage","acae1d6c4d10301c","Development & Packaging"), '/develop/', '/assets/supplied/editorial/silhouettes-through-a-window.webp'],
   ['02', cmsText("ProducePage","ddd634cf96227a1e","Finance"), cmsText("ProducePage","07b63afc5d105a0f","Financing & Investment Coordination"), '/finance/', '/assets/supplied/editorial/spiral-staircase-in-gold.webp'],
-  ['04', cmsText("ProducePage","ea3af587752df832","Post"), cmsText("ProducePage","b3389d80b3340742","Production Supervision"), '/capabilities/#capability-post', '/assets/supplied/editorial/opera-house-facade.webp'],
+  ['04', cmsText("ProducePage","ea3af587752df832","Post"), cmsText("ProducePage","b3389d80b3340742","Production Supervision"), '/post-production/', '/assets/supplied/editorial/opera-house-facade.webp'],
   [cmsText("ProducePage","8d6c260c33a26204","UTTARAKHAND"), cmsText("ProducePage","e024d0c3c348eaae","Shoot in"), cmsText("ProducePage","4e2fa0d8505eb60f","Uttarakhand"), '/shoot-in-uttarakhand/', '/assets/supplied/editorial/red-mushroom-in-forest.webp'],
 ]));
 const questions = cmsData(()=>([

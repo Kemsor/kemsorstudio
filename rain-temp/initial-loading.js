@@ -1,4 +1,9 @@
 const loadingStyles=`
+.public-copy{margin:auto;max-width:72ch;padding:2rem 1.25rem;font:18px/1.6 system-ui,sans-serif;background:white;color:#201c17;overflow-wrap:anywhere}
+.public-copy :is(h1,h2,h3,p){margin:1em 0;line-height:1.4}
+.public-copy a{color:#624017;text-decoration:underline}
+@media(scripting:none){body:has(.public-copy, #root>main) #initial-page-loading{display:none}}
+
 .opening-loader{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:#171109;color:#f8efdd;font:16px/1.5 system-ui,sans-serif;text-align:center}
 .opening-loader strong{display:block;color:#edc37e;font:clamp(30px,7vw,56px)/1.15 Georgia,serif;letter-spacing:.14em}
 .opening-loader progress{display:block;width:min(180px,65vw);height:5px;margin:20px auto 0;accent-color:#edc37e}

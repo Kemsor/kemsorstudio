@@ -116,9 +116,9 @@ html body #top.creative-site #main .immersive-opening .opening-playback-tools bu
   line-height:1;cursor:pointer;transition:background .2s;
 }
 html body #top.creative-site #main .immersive-opening .opening-playback-tools button:hover{background:#f0f0f0}
-html body #top.creative-site #main .immersive-opening .opening-playback-tools .opening-fullscreen{width:42px;height:42px;padding:0}
-/* The two hero tools have this corner while the film is on screen. */
-html body #top.site-page-home:has(.immersive-opening[data-in-view=true]) .experience-floating{visibility:hidden;pointer-events:none}
+html body #top.creative-site #main .immersive-opening .opening-playback-tools :is(.opening-fullscreen,.opening-pause){width:42px;height:42px;padding:0}
+/* Keep the floating contact button clear of the playback controls. */
+html body #top.site-page-home:has(.immersive-opening[data-in-view=true]) .experience-floating-actions{visibility:hidden;pointer-events:none}
 @media(max-width:1200px){
   html body #top.creative-site #main .immersive-opening .opening-screen{padding-bottom:120px}
 }

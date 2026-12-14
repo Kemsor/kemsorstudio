@@ -1,3 +1,4 @@
+import {backupStatus,checkPrivateFiles} from './backup-coverage.js';
 import {createPool,rows} from './db.js';
 import {housekeeping,operation} from './operations.js';
 import {retentionPolicy,runRetention,reconcileDeletions,processFileDeletions} from './retention.js';
@@ -19,6 +20,7 @@ if(command==='recover') {
   if(command==='housekeeping')result=await operation(db,'housekeeping',()=>housekeeping(db));
   else if(command==='retention')result=await operation(db,'retention',()=>runRetention(db,retentionPolicy(),{apply:args.includes('--apply')}));
   else if(command==='backup')result=await operation(db,`backup-${args[0]||'database'}`,()=>createBackup(db,{kind:args[0]||'database'}));
+  else if(command==='backup-status')result=await backupStatus(db);
   else if(command==='status')result=await rows(db,'SELECT * FROM cms_operations_runs ORDER BY id DESC LIMIT 20');
   else if(command==='drill') {
    if(!args[0])throw new Error('Usage: operations-cli.js drill <encrypted-archive>');
@@ -37,17 +39,21 @@ if(command==='recover') {
      // Reapply the current deletion ledger so an older snapshot does not resurrect erased records.
      const deletions=await rows(db,'SELECT resource,source_id,source_created_at FROM cms_data_deletions');
      const restored=createPool({user:process.env.DB_MIGRATION_USER||process.env.DB_USER,password:process.env.DB_MIGRATION_PASSWORD??process.env.DB_PASSWORD,database:target});
-     let erased;
+     let erased,coverage;
      try {
       erased=await reconcileDeletions(restored,deletions);
-      if(manifest.kind==='application')await processFileDeletions(restored,path.join(output,'backend/storage'));
+      if(manifest.kind==='application'){
+       const files=await processFileDeletions(restored,path.join(output,'backend/storage'));
+       if(files.failed)throw new Error('Restored file deletion reconciliation failed');
+       coverage=await checkPrivateFiles(restored,output,tables);
+      }
      }finally{await restored.end();}
-     return {verified:true,kind:manifest.kind,tableCount:tables.length,deletionsReapplied:erased,disposableDatabaseRemoved:true};
+     return {verified:true,kind:manifest.kind,tableCount:tables.length,coverage,deletionsReapplied:erased,disposableDatabaseRemoved:true};
     }finally{
      try{if(created)await rows(admin,`DROP DATABASE \`${target}\``);}finally{await admin.end();await rm(work,{recursive:true,force:true});}
     }
    });
-  } else throw new Error('Choose housekeeping, retention [--apply], backup [database|application], recover, drill or status');
+  } else throw new Error('Choose housekeeping, retention [--apply], backup [database|application], recover, drill, backup-status or status');
   console.log(JSON.stringify(result,null,2));
  }finally{await db.end();}
 }

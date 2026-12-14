@@ -1,3 +1,4 @@
+import {pageRoot} from './seo-html.js';
 import {publishingAction} from './dashboard-presentation.js';
 import {Router} from 'express';
 import {readFile} from 'node:fs/promises';
@@ -100,7 +101,7 @@ export function pressReviewsRouter(db,{env=process.env,verifyChallenge=verifyRev
    .replace(/<meta\s+name="robots"[^>]*>|<link\s+rel="canonical"[^>]*>/g,'')
    .replace('</head>',()=>`${head}</head>`)
    .replace('data-page="press-reviews"','data-page="press-review-form"')
-   .replace('<div id="root"></div>',()=>`<div id="root"></div>${content}`);
+   .replace(pageRoot,()=>`<div id="root"></div>${content}`);
   return res.type('html').send(html);
  };
  const form=(req,res,model)=>{

@@ -1,7 +1,7 @@
 import React,{createContext,useContext,useEffect,useState} from 'react';
 import {api,publicPreview,siteLink} from './talent-api';
 import './member-remember-option.css';
-const Context=createContext({user:null,loading:true});
+const Context=createContext({user:null,loading:!import.meta.env.SSR});
 export function MemberSessionProvider({children}){
  const [user,setUser]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[loggingOut,setLoggingOut]=useState(false);
  useEffect(()=>{let current=true;async function refresh(){try{const data=publicPreview?{user:null}:await api('/api/talent/session');if(current)setUser(data.user);}catch{if(current)setUser(null);}finally{if(current)setLoading(false);}}refresh();window.addEventListener('focus',refresh);return()=>{current=false;window.removeEventListener('focus',refresh);};},[]);

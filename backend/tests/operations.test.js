@@ -76,3 +76,75 @@ test('Housekeeping removes abandoned private backup work while preserving recent
   await assert.rejects(stat(old));await stat(recent);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('Database clients use the configured Unix socket even when DB_HOST is an IP',async()=>{
+ const {databaseOptions}=await import('../src/backup.js');
+ const work=await mkdtemp(path.join(tmpdir(),'kemsor-socket-'));
+ try{
+  const filename=await databaseOptions(work,{DB_NAME:'demo',DB_HOST:'127.0.0.1',DB_SOCKET:'/tmp/example.sock'});
+  const config=await readFile(filename,'utf8');
+  assert.match(config,/host="localhost"/);
+  assert.match(config,/protocol=SOCKET\nsocket="\/tmp\/example.sock"/);
+  assert.equal((await stat(filename)).mode&0o077,0);
+ }finally{await rm(work,{recursive:true,force:true});}
+});
+
+test('Restoring private references rejects missing, empty or linked files without exposing filenames',async()=>{
+ const {checkPrivateFiles}=await import('../src/backup-coverage.js');
+ const root=await mkdtemp(path.join(tmpdir(),'kemsor-coverage-'));
+ const folder=path.join(root,'backend/storage');
+ const refs={career_applications:'resume.pdf',cms_enquiries:'enquiry.pdf',production_projects:'project.pdf',filmdesk_submissions:'submission.pdf'};
+ const tables=[...Object.keys(refs),'casting_applications'];
+ const db={execute:async query=>{
+  const table=query.match(/FROM (\w+)/)[1];
+  return [table==='casting_applications'?[{total:2}]:[{filename:refs[table]}]];
+ }};
+ const check=()=>checkPrivateFiles(db,root,tables);
+ try{
+  for(const name of ['career-resumes','uploads'])await mkdir(path.join(folder,name),{recursive:true});
+  for(const [table,name] of Object.entries(refs))await writeFile(path.join(folder,table==='career_applications'?'career-resumes':'uploads',name),'synthetic');
+  assert.deepEqual(await check(),{resumes:1,enquiryAttachments:1,projectScripts:1,submittedScripts:1,castingApplications:2});
+  const file=path.join(folder,'uploads',refs.filmdesk_submissions);
+  await writeFile(file,'');
+  await assert.rejects(check(),/^Error: Missing or empty private file for submittedScripts$/);
+  await rm(file);
+  await assert.rejects(check(),/Missing or empty private file/);
+  await symlink(path.join(folder,'uploads','project.pdf'),file);
+  await assert.rejects(check(),/Missing or empty private file/);
+  refs.filmdesk_submissions='../other.pdf';
+  await assert.rejects(check(),/Invalid private file reference/);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('Off-site transfer only succeeds when the remote checksum matches',async()=>{
+ const {copyOffsite,sha256}=await import('../src/backup.js');
+ const root=await mkdtemp(path.join(tmpdir(),'kemsor-transfer-'));
+ try{
+  const file=path.join(root,'synthetic.ksb'),ssh=path.join(root,'ssh'),scp=path.join(root,'scp');
+  await writeFile(file,'test data');
+  await writeFile(scp,'#!/bin/sh\nexit 0\n',{mode:0o700});
+  await writeFile(ssh,'#!/bin/sh\necho mismatched\n',{mode:0o700});
+  const env={BACKUP_REMOTE_HOST:'storage.example',BACKUP_REMOTE_DIR:'/private/test',SSH_BIN:ssh,SCP_BIN:scp};
+  await assert.rejects(copyOffsite(file,env),/checksum mismatch/);
+  await writeFile(ssh,'#!/bin/sh\necho '+await sha256(file)+'\n');
+  assert.equal(await copyOffsite(file,env),true);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('Backup history separates worker settings, failures and previously verified copies',async()=>{
+ const {backupStatus}=await import('../src/backup-coverage.js');
+ const db={execute:async()=>[[
+  {job:'backup-application',status:'failed'},
+  {job:'recovery-drill',status:'success',finished_at:'2026-12-09',summary:{kind:'database'}},
+  {job:'backup-application',status:'success',finished_at:'2026-12-08',summary:'{"offsite":true,"coverage":{"resumes":3}}'},
+ ]]};
+ const status=await backupStatus(db,{BACKUP_ENABLED:'true',OPERATIONS_ENABLED:'false'});
+ assert.equal(status.workerEnabled,false);
+ assert.equal(status.offsiteConfigured,false);
+ assert.equal(status.jobs[0].latest,'no record');
+ assert.equal(status.jobs[1].latest,'failed');
+ assert.equal(status.jobs[1].lastSuccess,'2026-12-08');
+ assert.equal(status.jobs[1].offsite,true);
+ assert.equal(status.jobs[1].coverage.resumes,3);
+ assert.equal(status.jobs[2].kind,'database');
+});

@@ -14645,8 +14645,8 @@
       },
       {
         "key": "732b47b93ff43ef3",
-        "label": "included: Call sheets, timings and the unit kept moving through every day.",
-        "default": "Call sheets, timings and the unit kept moving through every day.",
+        "label": "included: Call sheets",
+        "default": "Each department gets a call sheet with reporting times, access points and the order of scenes.",
         "type": "text"
       },
       {
@@ -14657,8 +14657,8 @@
       },
       {
         "key": "abbd8387c145e03f",
-        "label": "included: Base, access and unit facilities run on location.",
-        "default": "Base, access and unit facilities run on location.",
+        "label": "included: Location access and facilities",
+        "default": "We check access, parking, power and space for makeup, wardrobe and meals before the unit arrives.",
         "type": "text"
       },
       {
@@ -14669,8 +14669,8 @@
       },
       {
         "key": "8adb56161cac7dea",
-        "label": "included: Moves, weather and changing conditions planned for, not just reacted to.",
-        "default": "Moves, weather and changing conditions planned for, not just reacted to.",
+        "label": "included: Travel and weather",
+        "default": "We plan travel between locations and flag which scenes can move indoors if the weather turns.",
         "type": "text"
       },
       {
@@ -14681,8 +14681,8 @@
       },
       {
         "key": "4f8dce487fafc888",
-        "label": "included: A safe, well-run set where cast and crew are looked after.",
-        "default": "A safe, well-run set where cast and crew are looked after.",
+        "label": "included: Crew welfare",
+        "default": "We plan breaks, drinking water and shelter around the conditions at each location.",
         "type": "text"
       },
       {
@@ -14693,8 +14693,8 @@
       },
       {
         "key": "f88265e168eaecfe",
-        "label": "included: Clear reports on scenes shot, time and spend after every day.",
-        "default": "Clear reports on scenes shot, time and spend after every day.",
+        "label": "included: Daily reports",
+        "default": "Producers get a record of scenes completed, time used and any changes to the next day’s plan.",
         "type": "text"
       },
       {
@@ -14717,8 +14717,8 @@
       },
       {
         "key": "1e07bd33e7246e1e",
-        "label": "steps: Shooting plan, call sheets, and locations ready before day one.",
-        "default": "Shooting plan, call sheets, and locations ready before day one.",
+        "label": "steps: Preparing the shoot",
+        "default": "Share a scene breakdown and dates. We check locations, permissions and crew needs.",
         "type": "text"
       },
       {
@@ -14741,8 +14741,8 @@
       },
       {
         "key": "8fedb90d20776b60",
-        "label": "steps: Progress shared daily so producers can decide with real information.",
-        "default": "Progress shared daily so producers can decide with real information.",
+        "label": "steps: Reporting progress",
+        "default": "We track completed shots and tell the producer what still needs time.",
         "type": "text"
       },
       {
@@ -14902,12 +14902,6 @@
         "type": "text"
       },
       {
-        "key": "4bfd028ba1d387f1",
-        "label": "See related work",
-        "default": "See related work",
-        "type": "text"
-      },
-      {
         "key": "a49337b5f4632d48",
         "label": "Back to Produce",
         "default": " Back to Produce",
@@ -14939,14 +14933,14 @@
       },
       {
         "key": "436ef0ebd1e86984",
-        "label": "Every plan meets reality on the shoot day. Light moves, weather turns, a scene needs ",
-        "default": "Every plan meets reality on the shoot day. Light moves, weather turns, a scene needs one more take.",
+        "label": "Introduction to location moves",
+        "default": "A street scene in Dehradun and a hilltop exterior may look close on a map. On a shoot day, the time it takes to load equipment, move vehicles and get the cast ready can decide whether you catch the last light.",
         "type": "text"
       },
       {
         "key": "3f24ab59f544d28d",
-        "label": "We keep the unit moving, adjust the schedule when needed and help the team respond to",
-        "default": "We keep the unit moving, adjust the schedule when needed and help the team respond to problems before they cost a day’s work.",
+        "label": "Example of scheduling a sunset scene",
+        "default": "For example, if a scene needs sunset over the hills, we work back from that window. We schedule the move, check where the vans can stop and allow time to carry the camera and sound kit to the set.",
         "type": "text"
       },
       {
@@ -14959,18 +14953,6 @@
         "key": "10cd66ca3ccd24a2",
         "label": "What’s included.",
         "default": "What’s included.",
-        "type": "text"
-      },
-      {
-        "key": "5bbb7783b8f41f6e",
-        "label": "FOCUS ON THE FRAME",
-        "default": "FOCUS ON THE FRAME",
-        "type": "text"
-      },
-      {
-        "key": "e1f297129b5820d0",
-        "label": "On set and on location, Kemsor runs the shoot day.",
-        "default": "On set and on location, Kemsor runs the shoot day.",
         "type": "text"
       },
       {
@@ -14995,42 +14977,6 @@
         "key": "2a53a2b39d745844",
         "label": "Who it’s for.",
         "default": "Who it’s for.",
-        "type": "text"
-      },
-      {
-        "key": "7343ea7c47fce1a6",
-        "label": "THE UNIT",
-        "default": "THE UNIT",
-        "type": "text"
-      },
-      {
-        "key": "e17d49c62d1b9479",
-        "label": "THE SCHEDULE",
-        "default": "THE SCHEDULE",
-        "type": "text"
-      },
-      {
-        "key": "7a16961e99ff293b",
-        "label": "THE STORY",
-        "default": "THE STORY",
-        "type": "text"
-      },
-      {
-        "key": "81636b176ac3129b",
-        "label": "RELATED WORK",
-        "default": "RELATED WORK",
-        "type": "text"
-      },
-      {
-        "key": "c87aac7f9dc66929",
-        "label": "Related work.",
-        "default": "Related work.",
-        "type": "text"
-      },
-      {
-        "key": "284ccbbe932ec5bb",
-        "label": "Explore productions",
-        "default": "Explore productions",
         "type": "text"
       },
       {

@@ -38,8 +38,31 @@ for(const {key,href,indexable} of sitePages) {
  }
  const schemas = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
  assert.equal(schemas.length,indexable?1:0,`${href}: schema count`);
+ const copy=html.match(/<div id="root"><main class="public-copy">([\s\S]*?)<\/main><\/div>/)?.[1];
+ assert.equal(Boolean(copy),indexable,`${href}: only public pages receive snapshots`);
  if(indexable) {
+  assert.equal((copy.match(/<h1>[^<]+<\/h1>/g)||[]).length,1,`${href}: public heading`);
+  assert.match(copy,/<p>[^<]+<\/p>/,`${href}: public text`);
+  assert.doesNotMatch(copy,/<(?:form|input|script|video|img)\b|Checking your session|Loading [^<]*…|#capability-post/);
+  if(key==='shooting-on-location'){
+   assert.match(copy,/Shoot-day management/);
+   assert.doesNotMatch(copy,/Related work|See related work|FOCUS ON THE FRAME|UNIT · SCHEDULE · STORY/i);
+   assert.match(copy,/Dehradun/);
+   assert.equal(expected.title,'On-Location Film Production in India | Kemsor Studios');
+   assert.match(copy,/href="[^"]*\/post-production\/"/);
+  }
   const schema=JSON.parse(schemas[0][1]);
+  if(key==='shooting-on-location'){
+   const faq=schema['@graph'].find(item=>item['@type']==='FAQPage');
+   const questions=copy.match(/<section id="questions">([\s\S]+?)<\/section>/)[1];
+   const visible=[...questions.matchAll(/<p>(.*?)<\/p>/g)].map(match=>decode(match[1]));
+   assert.equal(faq.mainEntity.length,6);
+   assert.deepEqual(visible,faq.mainEntity.flatMap(item=>[item.name,item.acceptedAnswer.text]));
+   const trail=schema['@graph'].find(item=>item['@type']==='BreadcrumbList').itemListElement;
+   assert.deepEqual(trail.map(item=>[item.position,item.item]),[
+    [1,new URL(base,origin).href],[2,new URL(base+'produce/',origin).href],[3,expected.canonical],
+   ]);
+  }
   const page=schema['@graph'].find(item=>item['@id']===`${expected.canonical}#webpage`);
   const businesses=schema['@graph'].filter(item=>item['@type']==='LocalBusiness');
   assert.equal(businesses.length,key==='home'?1:0,`${href}: homepage LocalBusiness`);

@@ -11,7 +11,7 @@ export default function AudienceCollage({ id, label, sectionNumber, heading = 'W
         {sectionNumber && <span className="related-showcase-count">{sectionNumber}</span>}
         <div className="produce-label"><span>{label}</span></div>
         <MotionHeading as="h2" id={id}>{heading}</MotionHeading>
-        <p className="audience-collage-eyebrow">{eyebrow}</p>
+        {eyebrow&&<p className="audience-collage-eyebrow">{eyebrow}</p>}
       </div>
       <div className="audience-collage-art" aria-hidden="true">
         <figure className="audience-collage-photo audience-collage-photo-small"><StudioImage src={images[0]} sizes={smallImageSizes} alt="" width="960" height="1200" loading="lazy" decoding="async"/></figure>

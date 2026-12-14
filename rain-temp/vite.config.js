@@ -1,3 +1,4 @@
+import {publicPages} from './prerender-plugin.js';
 import {readdirSync,readFileSync} from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 import { frontendSeo } from './seo-plugin.js';
@@ -65,7 +66,7 @@ export default defineConfig(({mode}) => {
  const origin=siteOrigin(process.env.SITE_URL||env.SITE_URL||env.VITE_SITE_URL||defaultSiteUrl);
  return {
  define:{'import.meta.env.VITE_SITE_URL':JSON.stringify(origin)},
- plugins:[legacyPages(),legacyPress(),notFoundPage(),legalPages(),runtimeBase(),sitemapAssets(origin),frontendSeo(origin),initialLoadingScreen(),{
+ plugins:[legacyPages(),legacyPress(),notFoundPage(),legalPages(),runtimeBase(),sitemapAssets(origin),frontendSeo(origin),initialLoadingScreen(),publicPages(),{
   name:'kemsor-build-signature',apply:'build',generateBundle(){
    this.emitFile({type:'asset',fileName:websiteBuildStamp,source:websiteBuildSignature()});
   },

@@ -7,11 +7,12 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {rows} from './db.js';
+import {checkPrivateFiles} from './backup-coverage.js';
 
 export const applicationRoot=fileURLToPath(new URL('../../',import.meta.url));
 const magic=Buffer.from('KEMSORBK1');
 const publicPaths=['backend/public','rain-temp/public','rain-temp/dist'];
-const included=['package.json','package-lock.json','shared','backend/src','backend/views','backend/public','backend/migrations','backend/package.json','backend/package-lock.json','backend/storage/uploads','backend/storage/career-resumes','rain-temp/src','rain-temp/public','rain-temp/dist','rain-temp/package.json','rain-temp/package-lock.json','rain-temp/vite.config.js','rain-temp/seo-plugin.js','rain-temp/sitemap-plugin.js'];
+const included=['package.json','package-lock.json','scripts','shared','backend/src','backend/views','backend/public','backend/migrations','backend/package.json','backend/package-lock.json','backend/storage/uploads','backend/storage/career-resumes','rain-temp/src','rain-temp/public','rain-temp/dist','rain-temp/package.json','rain-temp/package-lock.json','rain-temp/vite.config.js','rain-temp/seo-plugin.js','rain-temp/sitemap-plugin.js','rain-temp/initial-loading.js','rain-temp/prerender-plugin.js'];
 export function backupKey(value) {
  const key=Buffer.from(value||'','base64');
  if(key.length!==32)throw new Error('BACKUP_ENCRYPTION_KEY must contain a base64-encoded 32-byte key');
@@ -38,7 +39,9 @@ const quoteOption=value=>'"'+String(value||'').replace(/\\/g,'\\\\').replace(/"/
 export async function databaseOptions(directory,env) {
  if(!/^[a-zA-Z0-9_]+$/.test(env.DB_NAME||''))throw new Error('Set a valid DB_NAME for backups');
  const filename=path.join(directory,'database.cnf');
- const content=['[client]',`user=${quoteOption(env.DB_BACKUP_USER||env.DB_USER)}`,`password=${quoteOption(env.DB_BACKUP_USER?(env.DB_BACKUP_PASSWORD||''):(env.DB_PASSWORD||''))}`,`host=${quoteOption(env.DB_HOST||'127.0.0.1')}`,`port=${Number(env.DB_PORT)||3306}`,...(env.DB_SOCKET?[`socket=${quoteOption(env.DB_SOCKET)}`]:[])].join('\n');
+ // mysql2 uses socketPath regardless of host. MariaDB CLI requires localhost for that same connection.
+ const host=env.DB_SOCKET?'localhost':env.DB_HOST||'127.0.0.1';
+ const content=['[client]',`user=${quoteOption(env.DB_BACKUP_USER||env.DB_USER)}`,`password=${quoteOption(env.DB_BACKUP_USER?(env.DB_BACKUP_PASSWORD||''):(env.DB_PASSWORD||''))}`,`host=${quoteOption(host)}`,`port=${Number(env.DB_PORT)||3306}`,...(env.DB_SOCKET?['protocol=SOCKET',`socket=${quoteOption(env.DB_SOCKET)}`]:[])].join('\n');
  await writeFile(filename,content,{mode:0o600});return filename;
 }
 export async function sha256(filename) {const hash=createHash('sha256');for await(const chunk of createReadStream(filename))hash.update(chunk);return hash.digest('hex');}
@@ -99,9 +102,17 @@ export async function createBackup(db,{kind='database',env=process.env,root=appl
   await runCommand(env.MYSQLDUMP_BIN||'mysqldump',[`--defaults-extra-file=${options}`,'--single-transaction','--quick','--hex-blob','--skip-lock-tables','--no-tablespaces',env.DB_NAME],{output:createWriteStream(path.join(work,'database.sql'),{mode:0o600})});
   if(!(await stat(path.join(work,'database.sql'))).size)throw new Error('Database dump is empty');
   const tables=(await rows(db,'SHOW TABLES')).map(row=>Object.values(row)[0]).sort();
+  const coverage=kind==='application'?await checkPrivateFiles(db,root,tables):undefined;
   const files=[];
-  if(kind==='application')for(const relative of included){try{await assertSafeTree(path.join(root,relative));files.push(relative);}catch(error){if(error.code!=='ENOENT')throw error;}}
-  const manifest={format:'kemsor-backup',version:1,kind,createdAt:new Date().toISOString(),database:env.DB_NAME,tables,files,databaseSha256:await sha256(path.join(work,'database.sql'))};
+  if(kind==='application')for(const relative of included){
+   const source=path.join(root,relative);
+   // A missing optional top-level path is fine. A disappearing child must
+   // never cause the entire uploads directory to be silently omitted.
+   try{await lstat(source);}catch(error){if(error.code==='ENOENT')continue;throw error;}
+   await assertSafeTree(source);
+   files.push(relative);
+  }
+  const manifest={format:'kemsor-backup',version:1,kind,createdAt:new Date().toISOString(),database:env.DB_NAME,tables,files,coverage,databaseSha256:await sha256(path.join(work,'database.sql'))};
   await writeFile(path.join(work,'manifest.json'),JSON.stringify(manifest,null,2),{mode:0o600});
   const compressed=path.join(work,'snapshot.tar.gz');
   await runCommand(env.TAR_BIN||'tar',['-czf',compressed,'-C',work,'database.sql','manifest.json',...(files.length?['-C',root,...files]:[])]);
@@ -119,7 +130,7 @@ export async function createBackup(db,{kind='database',env=process.env,root=appl
    const candidate=path.join(destination,file);
    if(candidate!==filename&&(await stat(candidate)).mtimeMs<Date.now()-days*86400000){await rm(candidate);pruned++;}
   }
-  return {kind,archive:path.basename(filename),sha256:checksum,bytes:(await stat(filename)).size,offsite,pruned};
+  return {kind,archive:path.basename(filename),sha256:checksum,bytes:(await stat(filename)).size,offsite,pruned,coverage};
  }finally{await rm(work,{recursive:true,force:true});await rm(filename+'.partial',{force:true});}
 }
 export async function recoverBackup(source,output,{env=process.env}={}) {

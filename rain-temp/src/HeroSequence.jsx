@@ -158,7 +158,11 @@ function HeroPlayback({ motionPaused = false, reduced = false,films,openPreferen
       <div className="opening-actions"><CTA href={localAsset(films[active].buttonHref)||"/partner-with-us/"}>{films[active].buttonLabel||'Partner with us'}</CTA><a className="opening-watch" href="#showreel"><RollingLabel>Watch the showreel</RollingLabel></a></div>
     </div>
       <div className="opening-playback-tools" role="group" aria-label="Hero video controls">
-        {films.length>1&&<button type="button" className="opening-next" onClick={() => { advance(); setPaused(false); }} aria-label={`Play next hero film: ${films[(active + 1) % films.length].label}`}><span>Next</span><SiteIcon name="arrow" size={17} /></button>}
+        {!blocked&&(films.length>1||films[active].src)&&<button type="button" className="opening-pause"
+          onClick={()=>setPaused(value=>!value)} aria-label={paused?'Resume hero playback':'Pause hero playback'}>
+          <SiteIcon name={paused?'play':'pause'} size={18}/>
+        </button>}
+        {films.length>1&&<button type="button" className="opening-next" onClick={() => advance()} aria-label={`Play next hero film: ${films[(active + 1) % films.length].label}`}><span>Next</span><SiteIcon name="arrow" size={17} /></button>}
         {films[active].src&&<button type="button" className="opening-fullscreen" onClick={() => viewer.current.open(films[active], videos.current[active]?.currentTime || 0)} aria-label={`View ${films[active].label} fullscreen`} title="Fullscreen video"><SiteIcon name="expand" size={16} /></button>}
         {films[active].requiresConsent&&<button type="button" onClick={openPreferences}>Video preferences</button>}
       </div>

@@ -1,3 +1,4 @@
+import {pageRoot} from './seo-html.js';
 import {resolveProductionPeople} from './production-people.js';
 import {productionDetailFacts} from '../../shared/production-detail.js';
 import {productionExtraHtml} from './production-extra-html.js';
@@ -65,6 +66,6 @@ export async function renderProductionDetail(db,entry,directory=websiteDirectory
     ${record.summary&&synopsis&&record.body!==record.summary?`<section class="pf-overview"><h2>Synopsis</h2>${synopsis}</section>`:''}
     ${creditsHtml}${productionExtraHtml(meta)}${reviewsHtml}${epkHtml}${galleryHtml}
    </div></main>`;
-  html=html.replace(/data-page=["']productions["']/,'data-page="production-detail"').replace(/<div id="root"><\/div>/,()=>`<div id="root">${content}</div><script id="production-record" type="application/json">${schemaJson({...record,...(preview?{privatePreview:true}:{})})}</script>`).replace('</head>',()=>tags.join('\n')+'\n</head>');
+  html=html.replace(/data-page=["']productions["']/,'data-page="production-detail"').replace(pageRoot,()=>`<div id="root">${content}</div><script id="production-record" type="application/json">${schemaJson({...record,...(preview?{privatePreview:true}:{})})}</script>`).replace('</head>',()=>tags.join('\n')+'\n</head>');
   return html;
 }

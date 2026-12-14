@@ -1,3 +1,4 @@
+import ProduceProcess from './ProduceProcess';
 import ManagedHero from './ManagedHero';
 import PageBreadcrumbs from './PageBreadcrumbs';
 import StudioImage from './StudioImage';
@@ -28,7 +29,7 @@ function numberSection(node, nextNumber) {
   if (!isValidElement(node)) return node;
 
   const number = nextNumber();
-  if (node.type === RelatedServicesShowcase || node.type === AudienceCollage) {
+  if (node.type === RelatedServicesShowcase || node.type === AudienceCollage || node.type === ProduceProcess) {
     return cloneElement(node, { sectionNumber: number });
   }
 
@@ -54,7 +55,7 @@ function numberSection(node, nextNumber) {
 }
 
 // Produce uses a panoramic presentation. Authored copy, sections and destinations are retained.
-export default function ProduceLayout({page,children}) {
+export default function ProduceLayout({page,children,closingTitle,closingCopy}) {
   const styleChapter=chapterStyler(page);
   const root = Children.only(children);
   const all = nodes(root.props.children);
@@ -83,10 +84,10 @@ export default function ProduceLayout({page,children}) {
       <div className="produce-label"><span>{cmsText("SetProductionDesignPage","5f573be5f2ca65fb","YOUR NEXT PRODUCTION")}</span></div>
       <div>
         <MotionHeading as="h2" id="set-production-design-closing-title">
-          {cmsText("SetProductionDesignPage","174fe079cc017f89","Building")}<br/><em>{cmsText("SetProductionDesignPage","c556647e0120edfd","a world?")}</em>
+          {closingTitle??<>{cmsText("SetProductionDesignPage","174fe079cc017f89","Building")}<br/><em>{cmsText("SetProductionDesignPage","c556647e0120edfd","a world?")}</em></>}
         </MotionHeading>
         <div>
-          <MotionCopy>{cmsText("SetProductionDesignPage","70b419c445b96c8f","Tell us about the story and its setting. We’ll help bring it to the screen.")}</MotionCopy>
+          <MotionCopy>{closingCopy??cmsText("SetProductionDesignPage","70b419c445b96c8f","Tell us about the story and its setting. We’ll help bring it to the screen.")}</MotionCopy>
           <CTA href="/contact/?category=creative#project-brief">{cmsText("SetProductionDesignPage","364904d00c8092bd","Start a conversation")}</CTA>
         </div>
       </div>
