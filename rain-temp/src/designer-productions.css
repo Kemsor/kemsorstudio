@@ -8,7 +8,6 @@ html body #top.creative-site #main #productions.motion-work p{font:400 14px/1.7 
 #productions.motion-work .mw-eyebrow{color:#dfbb7e;margin:26px 0 30px;letter-spacing:.06em}
 #productions.motion-work h2{font:550 clamp(29px,2.25vw,43px)/1.25 Inter,Arial,sans-serif;letter-spacing:-.04em;color:#fff;margin:0}
 #productions.motion-work .mw-description{margin:28px 0 24px;max-width:380px;color:#ddd}
-#productions.motion-work .mw-gallery{display:flex;gap:14px;min-width:0;height:660px}
 #productions.motion-work .mw-card{position:relative;isolation:isolate;flex:0 0 48px;min-width:0;padding:0;border:1px solid #777;border-radius:13px;overflow:hidden;background:#191919;color:#fff;text-align:left;cursor:pointer;transition:flex .7s cubic-bezier(.22,.61,.36,1),border-radius .7s,border-color .3s}
 #productions.motion-work .mw-card.is-active{flex:1 1 0;border-radius:45px}
 #productions.motion-work .mw-card:hover{border-color:#d1aa6c}
@@ -26,7 +25,6 @@ html body #top.creative-site #main #productions.motion-work p{font:400 14px/1.7 
 #productions.motion-work .mw-caption>span{font:400 14px/1.4 Inter,Arial,sans-serif;color:#ddd}
 @media(max-width:1200px){
  #productions.motion-work .mw-layout{gap:35px;grid-template-columns:.85fr 1.45fr}
- #productions.motion-work .mw-gallery{gap:9px;height:580px}
  #productions.motion-work .mw-card{flex-basis:44px}
  #productions.motion-work .mw-card.is-active{border-radius:32px}
  #productions.motion-work .mw-caption{left:17px;right:17px}
@@ -40,7 +38,6 @@ html body #top.creative-site #main #productions.motion-work p{font:400 14px/1.7 
  #productions.motion-work h2{grid-column:1;grid-row:3/5}
  #productions.motion-work .mw-description{margin:0}
  #productions.motion-work .creative-cta{justify-self:start}
- #productions.motion-work .mw-gallery{height:560px;gap:12px}
  #productions.motion-work .mw-card{flex-basis:48px}
 }
 @media(max-width:600px){
@@ -49,7 +46,6 @@ html body #top.creative-site #main #productions.motion-work p{font:400 14px/1.7 
  #productions.motion-work .mw-eyebrow{margin:24px 0}
  #productions.motion-work h2{font-size:29px}
  #productions.motion-work .mw-description{margin:22px 0}
- #productions.motion-work .mw-gallery{flex-direction:column;height:auto;gap:10px}
  #productions.motion-work .mw-card{flex:0 0 auto;min-height:52px;height:52px;border-radius:12px}
  #productions.motion-work .mw-card.is-active{flex:0 0 auto;height:390px;border-radius:24px}
  #productions.motion-work .mw-vertical{writing-mode:horizontal-tb;left:16px;bottom:50%;transform:translateY(50%);padding:5px 10px;max-width:calc(100% - 32px);white-space:normal}
@@ -67,7 +63,9 @@ html body #top.creative-site #main #productions.motion-work p{font:400 14px/1.7 
 #productions.motion-work .mw-eyebrow{display:none}
 
 /* Standard slideshow within the existing gallery frame. */
-#productions.motion-work .mw-gallery{display:block;position:relative;overflow:hidden;border:1px solid #d1aa6c;border-radius:45px}
+#productions.motion-work .mw-gallery{position:relative;container-type:inline-size}
+/* Match the 4:3 artwork so the entire poster fits without letterboxing. */
+#productions.motion-work .mw-frame{box-sizing:content-box;aspect-ratio:4/3;overflow:hidden;border:1px solid #d1aa6c;border-radius:45px}
 #productions.motion-work .mw-slide-track{display:flex;width:100%;height:100%;transition:transform .65s ease}
 #productions.motion-work .mw-card,#productions.motion-work .mw-card.is-active{flex:0 0 100%;width:100%;height:100%;min-height:0;border:0;border-radius:0;cursor:default}
 #productions.motion-work .mw-caption{bottom:90px;opacity:1;visibility:visible;transform:none;transition:none}
@@ -75,8 +73,12 @@ html body #top.creative-site #main #productions.motion-work p{font:400 14px/1.7 
 #productions.motion-work .mw-slide-controls button{width:44px;height:44px;border:1px solid #e5b765;border-radius:50%;background:#251c12;color:#fff;font-size:24px;cursor:pointer}
 #productions.motion-work .mw-slide-controls button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #productions.motion-work .mw-slide-controls span{font-size:13px}
-@media(max-width:1200px){#productions.motion-work .mw-gallery{border-radius:32px}}
-@media(max-width:600px){#productions.motion-work .mw-gallery{height:638px;border-radius:24px}}
+@media(max-width:1200px){#productions.motion-work .mw-frame{border-radius:32px}}
+@media(max-width:600px){#productions.motion-work .mw-frame{border-radius:24px}}
+@container (max-width:700px){
+ #productions.motion-work .mw-slide-controls{position:static;margin-top:12px;justify-content:center}
+ #productions.motion-work .mw-caption{bottom:20px}
+}
 @media(prefers-reduced-motion:reduce){#productions.motion-work .mw-slide-track{transition:none}}
 #productions.motion-work[data-reduced=true] .mw-slide-track{transition:none}
 

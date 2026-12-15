@@ -103,7 +103,7 @@ export default function DesignerProductions({reduced=false}){
    {selected&&<div className="mw-gallery-wrap" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocusCapture={()=>setPaused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setPaused(false)}}>
     {selected.note&&<p className="mw-release-title">{selected.note}</p>}
     <div className="mw-gallery" role="region" aria-roledescription="carousel" aria-label="Productions and references" tabIndex={0} onKeyDown={event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();advance(event.key==='ArrowLeft'?-1:1)}}}>
-     <div className="mw-slide-track" style={{transform:`translateX(-${active*100}%)`}}>{slides.map((item,index)=>{
+     <div className="mw-frame"><div className="mw-slide-track" style={{transform:`translateX(-${active*100}%)`}}>{slides.map((item,index)=>{
       const imageKey=artworkKey(item);
       const framed=hasFramedArtwork(item);
       const neighbor=offset=>slides[(index+offset+count)%count];
@@ -128,7 +128,7 @@ export default function DesignerProductions({reduced=false}){
        />}
        {item.showCaption&&!framed&&<><span className="mw-scrim" aria-hidden="true"/><div className="mw-caption"><small>{item.category}</small><strong>{item.title}</strong>{!item.production&&!item.poster&&<span>{copy('referenceLabel','a933db72f5fd6764')}</span>}</div></>}
       </article>;
-     })}</div>
+     })}</div></div>
      {count>1&&<div className="mw-slide-controls"><button type="button" onClick={()=>advance(-1)} aria-label="Previous slide">←</button><span>{active+1} / {count}</span><button type="button" onClick={()=>advance(1)} aria-label="Next slide">→</button></div>}
     </div>
     <div className="mw-slide-details">
