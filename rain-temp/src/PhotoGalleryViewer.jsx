@@ -2,7 +2,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import SiteIcon from './SiteIcon';
 import './production-gallery.css';
 
-export default function PhotoGalleryViewer({images, active, onSelect, label, zoomable = false}) {
+export default function PhotoGalleryViewer({images, active, onSelect, label, zoomable = false, fullScreen = false}) {
   const dialog = useRef(null);
   const viewport = useRef(null);
   const drag = useRef(null);
@@ -17,12 +17,25 @@ export default function PhotoGalleryViewer({images, active, onSelect, label, zoo
     const overflow = document.body.style.overflow;
     element.showModal();
     document.body.style.overflow = 'hidden';
+    // The dialog itself cannot enter native fullscreen. Its viewer can.
+    const viewer = element.querySelector('.production-gallery-viewer');
+    const exitViewer = () => {
+      if (!document.fullscreenElement && element.open) element.close();
+    };
+    if (fullScreen && document.fullscreenEnabled && !document.fullscreenElement) {
+      viewer.addEventListener('fullscreenchange', exitViewer);
+      viewer.requestFullscreen().catch(() => {
+        // Keep the viewport-sized dialog when the browser denies fullscreen.
+      });
+    }
     return () => {
+      viewer.removeEventListener('fullscreenchange', exitViewer);
+      if (document.fullscreenElement === viewer) document.exitFullscreen().catch(() => {});
       if (element.open) element.close();
       document.body.style.overflow = overflow;
       trigger?.focus({preventScroll: true});
     };
-  }, [open]);
+  }, [open, fullScreen]);
 
   useLayoutEffect(() => {
     const panel = viewport.current;
@@ -66,7 +79,7 @@ export default function PhotoGalleryViewer({images, active, onSelect, label, zoo
   };
 
   return <dialog ref={dialog} className={`production-gallery-dialog${zoomable ? ' gallery-zoomable' : ''}`}
-    aria-label={label} onClose={close} onKeyDown={handleKeys} onClick={event => {
+    data-fullscreen={fullScreen || undefined} aria-label={label} onClose={close} onKeyDown={handleKeys} onClick={event => {
       if (event.target === event.currentTarget) close();
     }}>
     <div className="production-gallery-viewer">

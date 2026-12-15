@@ -11,6 +11,6 @@ export default function ProductionPoster({src,alt,title,priority=false}){
    <StudioImage src={src} alt={alt} fetchPriority={priority?'high':'auto'}/>
    <span aria-hidden="true"><Maximize2 size={18}/></span>
   </button>
-  {active!==null&&<PhotoGalleryViewer images={[{src,alt}]} active={active} onSelect={setActive} label={`Poster for ${title}`} zoomable/>}
+  {active!==null&&<PhotoGalleryViewer images={[{src,alt}]} active={active} onSelect={setActive} label={`Poster for ${title}`} zoomable fullScreen/>}
  </>;
 }

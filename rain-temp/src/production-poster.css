@@ -30,3 +30,39 @@
  background:#151210e6;
  color:#f0c47d;
 }
+
+/* Keep the whole poster visible and float the controls over the viewing area. */
+.production-gallery-dialog[data-fullscreen] {
+ padding:0;
+ overflow:hidden;
+ background:#090909;
+}
+.production-gallery-dialog[data-fullscreen] .production-gallery-viewer {
+ position:relative;
+ display:block;
+ width:100%;
+ height:100%;
+ max-width:none;
+ margin:0;
+ background:#090909;
+}
+.production-gallery-dialog[data-fullscreen] .gallery-zoom-viewport {
+ width:100%;
+ height:100%;
+ border-radius:0;
+}
+.production-gallery-dialog[data-fullscreen] .gallery-zoom-frame img {
+ width:100%;
+ height:100%;
+ max-width:none;
+ max-height:none;
+ object-fit:contain;
+ object-position:center;
+}
+.production-gallery-dialog[data-fullscreen] :is(.gallery-close,.gallery-controls) {
+ position:absolute;
+ z-index:1;
+ right:max(14px,env(safe-area-inset-right));
+}
+.production-gallery-dialog[data-fullscreen] .gallery-close {top:max(14px,env(safe-area-inset-top))}
+.production-gallery-dialog[data-fullscreen] .gallery-controls {bottom:max(14px,env(safe-area-inset-bottom))}

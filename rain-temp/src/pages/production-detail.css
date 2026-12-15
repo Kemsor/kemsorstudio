@@ -42,7 +42,7 @@ html body #top.creative-site #main.inner-page .production-feature .pf-release{ma
 .pf-actions a{display:inline-flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--pf-line);text-decoration:none}
 .pf-actions a svg{color:var(--pf-gold)}
 .pf-artwork{--poster-height:480px;min-width:0;margin:0;justify-self:end}
-.pf-artwork img{display:block;width:auto;max-width:100%;height:auto;max-height:var(--poster-height)}
+.pf-artwork > img{display:block;width:auto;max-width:100%;height:auto;max-height:var(--poster-height)}
 html body #top.creative-site #main.inner-page .production-feature a{color:inherit}
 html body #top.creative-site #main.inner-page .production-feature a:hover{color:var(--pf-gold)}
 .production-feature a:focus-visible{outline:2px solid var(--pf-gold);outline-offset:4px}
