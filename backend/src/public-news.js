@@ -55,12 +55,12 @@ function articleSeo(story) {
 function articleHtml(story) {
   const { metadata } = story;
   const image = story.image_url
-    ? `<picture><source media="${compactHeroImageMedia}" srcset="${mediaImageUrl(story.image_url, 'article')}"><img src="${mediaImageUrl(story.image_url, 'banner')}" alt="${escape(story.image_alt)}" fetchpriority="high" decoding="async"></picture>`
+    ? `<picture class="news-article-picture"><source media="${compactHeroImageMedia}" srcset="${mediaImageUrl(story.image_url, 'article')}"><img class="news-article-image" src="${mediaImageUrl(story.image_url, 'banner')}" alt="${escape(story.image_alt)}" fetchpriority="high" decoding="async"></picture>`
     : '';
   const photo = /^\/media\/\d+$/.test(metadata.article_photo_url || '')
     ? `<figure><img src="${mediaImageUrl(metadata.article_photo_url, 'article')}" alt="${escape(metadata.article_photo_alt)}" loading="lazy" decoding="async"></figure>` : '';
   const pdf = safeRichLink(metadata.pdf_url);
-  return `<main><article class="news-article"><a href="/news/">Back to News</a><h1>${escape(story.title)}</h1>${story.summary ? `<p>${escape(story.summary)}</p>` : ''}${image}${articleBody(story)}${photo}${pdf ? `<a href="${escape(pdf)}">Download PDF</a>` : ''}</article></main>`;
+  return `<main>${image}<article class="news-article"><a href="/news/">Back to News</a><h1>${escape(story.title)}</h1>${story.summary ? `<p>${escape(story.summary)}</p>` : ''}${articleBody(story)}${photo}${pdf ? `<a href="${escape(pdf)}">Download PDF</a>` : ''}</article></main>`;
 }
 
 export function publicNewsRouter(db, directory = websiteDirectory) {

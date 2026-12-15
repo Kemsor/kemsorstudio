@@ -204,7 +204,11 @@ html .creative-site #main.inner-page .newsroom-information .news-alert-error {co
 /* Article pages */
 .news-story-photo {margin:24px 0 0}
 .news-story-photo img {display:block;width:100%;height:auto}
-.news-article-picture {position:absolute;inset:0}
+.news-article-picture {display:block;max-width:1200px;margin-inline:auto}
+.news-article-image {display:block;width:100%;height:auto}
+html body #top.creative-site #main#main.inner-page .news-article-page > .page-breadcrumb-row {width:100%!important;padding:0 0 24px}
+.news-article h1 {margin:0;font-size:clamp(1.9rem,3.4vw,3rem);line-height:1.12;text-wrap:balance}
+.news-article-summary {margin:18px 0 0;font-size:clamp(18px,1.6vw,21px);line-height:1.5;color:#514940}
 .news-article-image[data-story="kemsor-studios-opens-in-dehradun"] {filter:brightness(1.045) saturate(1.035);object-position:44% 43%}
 
 .news-article-page{width:min(1080px,calc(100% - 48px));margin-inline:auto;padding-block:clamp(32px,5vw,64px) clamp(56px,8vw,104px);color:#282828}

@@ -9,7 +9,6 @@ import {TextLink} from '../PageUI';
 import {CmsText,useCms} from '../CmsContent';
 import {getStudioContacts} from '../studioContact';
 import NewsAlertsForm from '../NewsAlertsForm';
-import ManagedHero from '../ManagedHero';
 import PageBreadcrumbs from '../PageBreadcrumbs';
 import {isPressResource} from '../pressResources';
 import './news-page.css';
@@ -59,13 +58,14 @@ export function NewsArticlePage() {
  const {metadata} = story;
  const photo = metadata.article_photo_url;
  return <>
-  <ManagedHero title={story.title} description={story.summary} usePageSettings={false}
-   image={story.image_url ? <NewsHeroImage story={story}/> : undefined}
-   breadcrumb={<PageBreadcrumbs parentPage="news" label={story.title}/>}/>
+  {story.image_url && <NewsHeroImage story={story} fetchPriority="high"/>}
   <div className="news-article-page">
+   <PageBreadcrumbs parentPage="news" label={story.title}/>
    <div className="news-article-layout">
     <article className="news-article" data-story={story.slug}>
      <p className="newsroom-story-meta">{categoryOf(story)}{story.published_at && <> · <time dateTime={story.published_at}>{date(story.published_at)}</time></>}</p>
+     <h1>{story.title}</h1>
+     {story.summary && <p className="news-article-summary">{story.summary}</p>}
      <div className="news-article-body">
       <CmsText text={story.body} richText={metadata.rich_text}/>
       {typeof photo==='string' && /^\/media\/\d+$/.test(photo) && <figure className="news-story-photo"><StudioImage src={mediaImageUrl(photo,'article')} alt={metadata.article_photo_alt || ''} loading="lazy"/></figure>}
