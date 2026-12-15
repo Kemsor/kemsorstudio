@@ -501,6 +501,27 @@ html body #top.creative-site #main.inner-page .uttarakhand-subsidy {
   color: var(--uttarakhand-bronze);
 }
 
+.uttarakhand-subsidy .uttarakhand-policy-download {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 12px 18px;
+  border-radius: 24px;
+  background: var(--uttarakhand-studio);
+  color: var(--uttarakhand-ivory);
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.uttarakhand-policy-download svg {flex: none; color: var(--uttarakhand-gold)}
+.uttarakhand-subsidy .uttarakhand-policy-download:hover {background: var(--uttarakhand-bronze)}
+.uttarakhand-policy-download:focus-visible {outline: 2px solid var(--uttarakhand-bronze); outline-offset: 3px}
+.uttarakhand-subsidy small {color: var(--uttarakhand-muted)}
+
 .uttarakhand-subsidy p {
   margin: 0;
   color: var(--uttarakhand-muted);

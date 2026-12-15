@@ -21113,14 +21113,14 @@
       },
       {
         "key": "d1a9512f32d3565c",
-        "label": "Uttarakhand film subsidy",
-        "default": "Uttarakhand film subsidy",
+        "label": "Uttarakhand Film Policy 2024",
+        "default": "Uttarakhand Film Policy 2024",
         "type": "text"
       },
       {
         "key": "83ae6e260589b64f",
-        "label": "The state film policy offers subsidies for eligible films, series and foreign product",
-        "default": "The state film policy offers subsidies for eligible films, series and foreign productions shot in Uttarakhand. We prepare the production paperwork, and your advisors confirm eligibility.",
+        "label": "Film policy support for filmmakers",
+        "default": "Planning to film in Uttarakhand? Kemsor Studios can help you identify the incentives your production may qualify for and prepare the paperwork for your application.",
         "type": "text"
       },
       {

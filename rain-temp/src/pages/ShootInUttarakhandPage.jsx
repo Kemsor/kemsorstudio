@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import {Download} from 'lucide-react';
 import FaqPanel from '../FaqPanel';
 import {InnerPageBanner} from '../ManagedHero';
 import PhotoGalleryViewer from '../PhotoGalleryViewer';
@@ -226,8 +227,12 @@ export default function ShootInUttarakhandPage() {
         </section>
         <section className="uttarakhand-subsidy" aria-labelledby="uttarakhand-subsidy">
           <SiteIcon name="film" size={32}/>
-          <h2 id="uttarakhand-subsidy">{cmsText("ShootInUttarakhandPage","d1a9512f32d3565c","Uttarakhand film subsidy")}</h2>
-          <p>{cmsText("ShootInUttarakhandPage","83ae6e260589b64f","The state film policy offers subsidies for eligible films, series and foreign productions shot in Uttarakhand. We prepare the production paperwork, and your advisors confirm eligibility.")}</p>
+          <h2 id="uttarakhand-subsidy">{cmsText("ShootInUttarakhandPage","d1a9512f32d3565c","Uttarakhand Film Policy 2024")}</h2>
+          <p>{cmsText("ShootInUttarakhandPage","83ae6e260589b64f","Planning to film in Uttarakhand? Kemsor Studios can help you identify the incentives your production may qualify for and prepare the paperwork for your application.")}</p>
+          <a className="uttarakhand-policy-download" href={`${import.meta.env.BASE_URL}downloads/uttarakhand-film-policy-2024.pdf`} download="Uttarakhand-Film-Policy-2024.pdf">
+            <Download size={18} aria-hidden="true"/> Download film policy
+          </a>
+          <small>Hindi and English · PDF · 4.4 MB</small>
         </section>
       </div>
     </div>
