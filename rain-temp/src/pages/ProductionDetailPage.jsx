@@ -1,3 +1,4 @@
+import ProductionPoster from '../ProductionPoster';
 import React from 'react';
 import {ArrowUpRight,Play} from 'lucide-react';
 import {InnerPageBanner} from '../ManagedHero';
@@ -59,10 +60,7 @@ export default function ProductionDetailPage(){
       </div>}
      </div>
      {artwork&&<figure className="pf-artwork">
-      <a href={artwork} target="_blank" rel="noopener noreferrer" aria-label={`View full artwork for ${record.title}`}>
-       <img src={artwork} alt={poster?.alt||record.image_alt||`Poster for ${record.title}`} fetchPriority="high" decoding="async"/>
-       <span className="pf-artwork-open" aria-hidden="true"><ArrowUpRight size={19}/></span>
-      </a>
+      <ProductionPoster src={artwork} title={record.title} alt={poster?.alt||record.image_alt||record.title} priority/>
      </figure>}
     </div>
   </InnerPageBanner>
@@ -91,7 +89,7 @@ export default function ProductionDetailPage(){
    </section>}
    {hasPress&&<section className="production-press-kit" id="press"><h2>Press kit</h2><p>Official media materials for {record.title}.</p><div className="pf-press-actions">
     {meta.epk_structured&&<a href={`/productions/${record.slug}/press-kit/`} className="production-epk-download">View press kit <ArrowUpRight size={16} aria-hidden="true"/></a>}
-    {meta.epk_url&&<a href={`/productions/${record.slug}/press-kit.pdf`} download className="production-epk-download">Download PDF</a>}
+    {meta.epk_url&&<a href={`/productions/${record.slug}/press-kit.pdf?view=inline`} target="_blank" rel="noopener noreferrer" className="production-epk-download">Download PDF</a>}
    </div></section>}
   </div>}
  </article>;

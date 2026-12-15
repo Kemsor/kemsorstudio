@@ -81,16 +81,16 @@ export default function PhotoGalleryViewer({images, active, onSelect, label, zoo
           {photo.caption && <figcaption>{photo.caption}</figcaption>}
         </figure>}
         <div className="gallery-controls">
-          <button type="button" onClick={() => step(-1)} disabled={images.length < 2} aria-label="Previous gallery image">
+          {images.length>1&&<button type="button" onClick={() => step(-1)} aria-label="Previous gallery image">
             {zoomable ? <SiteIcon name="arrow-left" size={19}/> : '← Previous'}
-          </button>
+          </button>}
           {zoomable && <button type="button" className="gallery-zoom-control" onClick={() => setZoomed(value => !value)}>
             <SiteIcon name={zoomed ? 'minus' : 'plus'} size={18}/>{zoomed ? 'Zoom out' : 'Zoom in'}
           </button>}
-          <span role="status" aria-live="polite">{active + 1} / {images.length}</span>
-          <button type="button" onClick={() => step(1)} disabled={images.length < 2} aria-label="Next gallery image">
+          {images.length>1&&<span role="status" aria-live="polite">{active + 1} / {images.length}</span>}
+          {images.length>1&&<button type="button" onClick={() => step(1)} aria-label="Next gallery image">
             {zoomable ? <SiteIcon name="arrow" size={19}/> : 'Next →'}
-          </button>
+          </button>}
         </div>
       </>}
     </div>

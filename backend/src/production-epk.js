@@ -34,7 +34,12 @@ export function publicEpkRouter(db){
  const router=Router();
  const publicRoute=async(req,res,format)=>{
   const entry=(await rows(db,live+' AND slug=?',[req.params.slug]))[0];ensure(entry&&epkMode(json(entry.metadata))==='public','Press kit not found.',404);
-  const data=await prepare(db,entry,format);return send(res,entry,format,data,`/productions/${entry.slug}/`);
+  const data=await prepare(db,entry,format);
+  if(format==='pdf'&&req.query.view==='inline'){
+   headers(res);
+   return res.type('application/pdf').set('Content-Disposition','inline').send(data.pdf);
+  }
+  return send(res,entry,format,data,`/productions/${entry.slug}/`);
  };
  router.get('/productions/:slug/press-kit.pdf',(req,res)=>publicRoute(req,res,'pdf'));
  router.get('/productions/:slug/press-kit.html',(req,res)=>publicRoute(req,res,'html'));

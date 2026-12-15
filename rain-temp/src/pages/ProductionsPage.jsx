@@ -8,7 +8,7 @@ import {pageHref} from '../pageInfo';
 import {Film,Clapperboard} from 'lucide-react';
 import CmsVideo from '../CmsVideo';
 import React, { useEffect, useState } from 'react';
-import StudioImage from '../StudioImage';
+import ProductionPoster from '../ProductionPoster';
 import { EditorialHero } from '../EditorialPage';
 import MotionHeading from '../TextMotion';
 import { CTA, TextLink } from '../PageUI';
@@ -43,9 +43,7 @@ function SlateProduction({entry}) {
  const details=[meta.format,meta.language,meta.year].filter(Boolean).join(' · ');
  return <article id={`production-${entry.slug}`}>
   <div className="production-card-artwork">
-   {artwork?<a href={href} className="production-card-poster" aria-label={`View ${entry.title}`}>
-    <StudioImage src={artwork} alt={poster?.alt||entry.image_alt||entry.title} loading="lazy"/>
-   </a>:meta.video_url?<CmsVideo entry={entry}/>:<div className="production-poster-empty" aria-label="Production artwork to be announced">
+   {artwork?<ProductionPoster src={artwork} title={entry.title} alt={poster?.alt||entry.image_alt||entry.title}/>:meta.video_url?<CmsVideo entry={entry}/>:<div className="production-poster-empty" aria-label="Production artwork to be announced">
     <Clapperboard size={38} strokeWidth={1} aria-hidden="true"/>
    </div>}
    {status&&<span className="production-status">{status}</span>}

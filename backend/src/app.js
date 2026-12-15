@@ -62,7 +62,7 @@ import {adminModules,adminRequestAllowed,canManageModuleAccount,filterAdminNotif
 import {staffAccessRouter,staffRoles,permissionGuide} from './staff-access.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bundledNewsPhotos = new Set(['kemsor-dehradun-opening-ceremony.jpg','kemsor-dehradun-opening-guests.jpg','uttarakhand-story-banner.webp','uttarakhand-story-logo.webp']);
+const bundledNewsPhotos = new Set(['kemsor-dehradun-opening-ceremony.jpg','kemsor-dehradun-opening-guests.jpg','uttarakhand-story-banner.webp','uttarakhand-story-logo.webp','uttarakhand-landscape-poster.webp']);
 const mediaPreviewSizes = new Map([['gallery',720],['card',720],['article',1120],['banner',1600]]);
 export {types};
 export {categories,statuses} from './enquiry-options.js';

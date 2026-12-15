@@ -18,7 +18,7 @@ html body #top.creative-site #main.inner-page .production-feature{
 html body #top.creative-site #main.inner-page .production-feature :is(.pf-hero,.pf-overview,.production-credits,.production-platforms,.production-events,.production-media-section,.production-gallery,.production-detail-video){background:transparent!important}
 html body #top.creative-site #main.inner-page .production-feature :is(dt,dd,li,figcaption){color:var(--pf-paper)!important}
 .pf-shell{width:100%;max-width:1320px;margin-inline:auto;padding-inline:var(--pf-gutter);box-sizing:border-box}
-.pf-hero-grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:clamp(32px,6.5vw,96px);align-items:center}
+.pf-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6.5vw,96px);align-items:center}
 .pf-hero-grid.pf-hero-text-only{grid-template-columns:minmax(0,760px)}
 .pf-intro{min-width:0}
 .pf-meta{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:16px;color:var(--pf-muted);font-size:13px}
@@ -41,10 +41,8 @@ html body #top.creative-site #main.inner-page .production-feature .pf-release{ma
 .pf-actions,.pf-press-actions{display:flex;gap:8px 22px;flex-wrap:wrap;margin-top:24px}
 .pf-actions a{display:inline-flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--pf-line);text-decoration:none}
 .pf-actions a svg{color:var(--pf-gold)}
-.pf-artwork{width:min(100%,clamp(200px,21vw,300px));margin:0;justify-self:end}
-.pf-artwork a{display:block;position:relative;background:#211a15;border:1px solid var(--pf-line);border-radius:8px;overflow:hidden}
-.pf-artwork img{display:block;width:100%;aspect-ratio:2/3;height:auto;object-fit:contain}
-.pf-artwork-open{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:36px;height:36px;border-radius:5px;background:#151210e6;color:var(--pf-gold)}
+.pf-artwork{--poster-height:480px;min-width:0;margin:0;justify-self:end}
+.pf-artwork img{display:block;width:auto;max-width:100%;height:auto;max-height:var(--poster-height)}
 html body #top.creative-site #main.inner-page .production-feature a{color:inherit}
 html body #top.creative-site #main.inner-page .production-feature a:hover{color:var(--pf-gold)}
 .production-feature a:focus-visible{outline:2px solid var(--pf-gold);outline-offset:4px}

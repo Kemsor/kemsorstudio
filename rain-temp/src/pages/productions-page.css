@@ -165,9 +165,16 @@ html body #top.creative-site #main.inner-page .productions-page #production-anno
  background:transparent!important;min-width:0;scroll-margin-top:110px;
 }
 #production-announcements .production-card-artwork{position:relative}
-.production-card-poster{display:block}
-.production-card-poster img{
- display:block;width:100%;height:auto;aspect-ratio:2 / 3;object-fit:contain;
+#production-announcements .productions-cards{grid-template-columns:minmax(0,1fr);gap:44px}
+#production-announcements .productions-cards>article{
+ display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);
+ align-items:center;gap:clamp(28px,4vw,64px);
+}
+#production-announcements .production-card-artwork{width:fit-content;max-width:min(100%,805px);min-width:0}
+#production-announcements .production-card-artwork:not(:has(.production-poster-trigger)){width:100%}
+#production-announcements .production-status{pointer-events:none}
+@media(max-width:950px){
+ #production-announcements .productions-cards>article{grid-template-columns:minmax(0,1fr);gap:0}
 }
 .production-poster-empty{
  display:grid;place-items:center;aspect-ratio:2 / 3;
