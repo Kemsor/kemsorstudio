@@ -1,6 +1,6 @@
 import {pageRoot} from './seo-html.js';
 import {resolveProductionPeople} from './production-people.js';
-import {productionDetailFacts} from '../../shared/production-detail.js';
+import {productionDetailFacts,productionSynopsis} from '../../shared/production-detail.js';
 import {productionExtraHtml} from './production-extra-html.js';
 import {fileURLToPath} from 'node:url';
 import {Router} from 'express';
@@ -45,7 +45,8 @@ export async function renderProductionDetail(db,entry,directory=websiteDirectory
   const artwork=poster?.url||record.image_url;
   const playback=meta.production_media?.find(item=>item.type==='trailer')?.url||meta.video_url;
   const links=(meta.platform_links||[]).filter(item=>item.kind==='watch'||item.kind==='tickets');
-  const synopsis=meta.rich_text?richTextHtml(meta.rich_text):record.body?`<p>${escape(record.body)}</p>`:'';
+  const {summary,body}=productionSynopsis(record);
+  const synopsis=!body?'':meta.rich_text?richTextHtml(meta.rich_text):`<p>${escape(body)}</p>`;
   const creditsHtml=[['Cast',meta.cast_credits],['Crew',meta.crew_credits],['Contributors',meta.contributor_credits]].filter(([,credits])=>credits?.length).map(([label,credits])=>`<section class="production-credits"><h2>${label}</h2><ul>${credits.map(credit=>`<li><strong>${credit.profile?`<a href="/people/${credit.profile.slug}/">${escape(credit.name)}</a>`:escape(credit.name)}</strong>${credit.role?`<span>${escape(credit.role)}</span>`:''}</li>`).join('')}</ul></section>`).join('');
   const galleryHtml=meta.gallery?.length?`<section class="production-gallery"><h2>Gallery</h2>${meta.gallery.map(item=>`<figure><a href="/media/${item.media_id}"><img src="/media/${item.media_id}" alt="${escape(item.alt)}" loading="lazy"></a><figcaption>${item.kind==='behind_the_scenes'?'Behind the scenes':'Production still'}${item.caption?` — ${escape(item.caption)}`:''}</figcaption></figure>`).join('')}</section>`:'';
   const epkHtml=(meta.epk_url||meta.epk_structured)?`<section class="production-press-kit"><h2>Press kit</h2><p>Download the approved electronic press kit for this production.</p>${meta.epk_structured?`<a href="${productionHref(entry.slug)}press-kit/">View structured press kit</a>`:''}${meta.epk_url?`<a href="${productionHref(entry.slug)}press-kit.pdf" download>Download press kit (PDF)</a>`:''}</section>`:'';
@@ -57,13 +58,12 @@ export async function renderProductionDetail(db,entry,directory=websiteDirectory
     <div class="pf-intro"><div class="pf-meta">${escape([meta.format,meta.production_stage?.replaceAll('_',' ')].filter(Boolean).join(' · '))}</div>
      <h1>${escape(record.title)}</h1>
      ${facts.length?`<dl class="pf-facts">${facts.map(([label,value])=>`<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`:''}
-     ${record.summary?`<p class="pf-logline">${escape(record.summary)}</p>`:synopsis}
      ${meta.release_note||meta.release_date?`<p class="pf-release">${escape(meta.release_note||meta.release_date)}</p>`:''}
      ${playback||links.length?`<div class="pf-actions">${playback?`<a href="${escape(playback)}">Watch ${meta.production_media?.some(item=>item.type==='trailer')?'trailer':'video'}</a>`:''}${links.map(item=>`<a href="${escape(item.url)}">${escape(item.label)}</a>`).join('')}</div>`:''}
     </div>
    </div></div></header>
    <div class="production-detail pf-content">
-    ${record.summary&&synopsis&&record.body!==record.summary?`<section class="pf-overview"><h2>Synopsis</h2>${synopsis}</section>`:''}
+    ${summary||synopsis?`<section class="pf-overview" id="overview"><h2>Synopsis</h2>${summary?`<p class="pf-summary">${escape(summary)}</p>`:''}${synopsis}</section>`:''}
     ${creditsHtml}${productionExtraHtml(meta)}${reviewsHtml}${epkHtml}${galleryHtml}
    </div></main>`;
   html=html.replace(/data-page=["']productions["']/,'data-page="production-detail"').replace(pageRoot,()=>`<div id="root">${content}</div><script id="production-record" type="application/json">${schemaJson({...record,...(preview?{privatePreview:true}:{})})}</script>`).replace('</head>',()=>tags.join('\n')+'\n</head>');

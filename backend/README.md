@@ -721,8 +721,8 @@ mailbox; mailbox synchronisation is not implemented.
 Admin → **Productions** uses the existing content records and publication workflow.
 The production editor now includes public title, internal working title, format,
 multiple comma-separated genres/languages, production status, year and optional
-release date. Summary is labelled **Logline / short summary**, and the rich-text
-body is labelled **Synopsis**. Production status is separate from draft/published/
+release date. The **Short summary** appears first under **Synopsis** on the production page. The rich-text
+body holds the full description, editable under Production basics or Synopsis and details. Production status is separate from draft/published/
 archived visibility. The saved private preview includes the structured fields.
 
 No migration is needed: new fields are stored in the existing JSON metadata.

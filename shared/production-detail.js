@@ -16,3 +16,10 @@ export function productionDetailFacts(metadata){
   ['Production year',metadata.year],
  ].filter(([,value])=>value);
 }
+
+export function productionSynopsis(record){
+ const summary=record.summary?.trim()||'';
+ const body=record.body?.trim()||'';
+ // Older records sometimes repeat the short summary in the full description.
+ return {summary,body:body===summary?'':body};
+}

@@ -7,7 +7,7 @@ import ProductionGallery from '../ProductionGallery';
 import PressReviewList from '../PressReviewList';
 import {CmsText} from '../CmsContent';
 import CmsVideo from '../CmsVideo';
-import {productionDetailFacts} from '../../../shared/production-detail.js';
+import {productionDetailFacts,productionSynopsis} from '../../../shared/production-detail.js';
 import './production-detail.css';
 
 const stageLabels={
@@ -28,7 +28,8 @@ export default function ProductionDetailPage(){
  const releaseDate=meta.release_date?new Date(`${meta.release_date}T00:00:00Z`):null;
  const release=meta.release_note||(releaseDate&&!Number.isNaN(releaseDate.getTime())?`Release date · ${dateFormat.format(releaseDate)}`:'');
  const facts=productionDetailFacts(meta);
- const hasOverview=Boolean(meta.rich_text||(record.body&&record.body!==record.summary));
+ const {summary,body}=productionSynopsis(record);
+ const hasOverview=Boolean(summary||body);
  const hasCredits=Boolean(meta.cast_credits?.length||meta.crew_credits?.length||meta.contributor_credits?.length);
  const showVideo=meta.video_url&&!media.some(item=>item.url===meta.video_url);
  const hasMedia=Boolean(media.length||meta.gallery?.length||showVideo);
@@ -39,7 +40,7 @@ export default function ProductionDetailPage(){
  const hasEvents=Boolean(meta.awards?.length||meta.screenings?.length);
  const hasRights=Boolean(meta.rights_summary||meta.rights_holder||meta.rights_status||meta.rights_territories||meta.platform_links?.length);
  const reviews=record.reviews||[];
- const sections=[record.summary&&hasOverview&&['overview','Overview'],hasCredits&&['credits','Credits'],hasMedia&&['media','Media'],hasEvents&&['events','Awards & screenings'],hasRights&&['availability','Availability'],reviews.length>0&&['reviews','Reviews'],hasPress&&['press','Press kit']].filter(Boolean);
+ const sections=[hasOverview&&['overview','Synopsis'],hasCredits&&['credits','Credits'],hasMedia&&['media','Media'],hasEvents&&['events','Awards & screenings'],hasRights&&['availability','Availability'],reviews.length>0&&['reviews','Reviews'],hasPress&&['press','Press kit']].filter(Boolean);
 
  return <article className="production-feature">
   <InnerPageBanner className="pf-hero" headingId="production-title"
@@ -50,7 +51,6 @@ export default function ProductionDetailPage(){
       <div className="pf-meta">{meta.format&&<span>{meta.format}</span>}{status&&<span className="pf-status"><span aria-hidden="true"/>{status}</span>}</div>
       <h1 id="production-title">{record.title}</h1>
       {facts.length>0&&<dl className="pf-facts">{facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
-      {record.summary?<p className="pf-logline">{record.summary}</p>:hasOverview&&<CmsText richText={meta.rich_text} text={record.body}/>}
       {release&&<p className="pf-release">{release}</p>}
       {(hasVideo||watchLinks.length>0||hasPress)&&<div className="pf-actions">
        {hasVideo&&<a href={hasTrailer?'#production-trailers':'#media'}><Play size={16} aria-hidden="true"/> {hasTrailer?'Watch trailer':'Watch video'}</a>}
@@ -70,10 +70,11 @@ export default function ProductionDetailPage(){
    {sections.map(([id,label])=><a key={id} href={`#${id}`}>{label}</a>)}
   </div></nav>}
   {sections.length>0&&<div className="production-detail pf-content">
-   {record.summary&&hasOverview&&<section className="pf-overview" id="overview" aria-labelledby="pf-overview-title">
+   {hasOverview&&<section className="pf-overview" id="overview" aria-labelledby="pf-overview-title">
     <div>
-     <h2 id="pf-overview-title">{record.body||meta.rich_text?'Synopsis':'Production details'}</h2>
-     <CmsText richText={meta.rich_text} text={record.body}/>
+     <h2 id="pf-overview-title">Synopsis</h2>
+     {summary&&<p className="pf-summary">{summary}</p>}
+     {body&&<CmsText richText={meta.rich_text} text={body}/>}
     </div>
    </section>}
    {hasCredits&&<div className="pf-section" id="credits"><ProductionCredits metadata={meta}/></div>}

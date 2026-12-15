@@ -314,10 +314,11 @@ export function createApp(db, options={}) {
     const previousMetadata=previousEntry?json(previousEntry.metadata):{};
     if(type==='production'&&!previousEntry&&req.user.role==='admin'&&!Object.hasOwn(b,'status'))b.status='published';
     if(type==='production'&&previousEntry){
+      const editingSynopsis=productionSection==='details'||(productionSection==='basics'&&Object.hasOwn(b,'body'));
       for(const key of ['title','summary','body','image_id','status'])if(!Object.hasOwn(b,key))b[key]=previousEntry[key];
       for(const key of ['category','role','location','page','seo_title','seo_description','format','year','language','video_url','video_caption','video_captions_url','video_language'])if(!Object.hasOwn(b,key))b[key]=previousMetadata[key];
       if(!Object.hasOwn(b,'production_stage'))b.production_stage=previousMetadata.production_stage||'upcoming';
-      if(productionSection&&productionSection!=='details'&&previousMetadata.rich_text)b.rich_text=JSON.stringify(previousMetadata.rich_text);
+      if(productionSection&&!editingSynopsis&&previousMetadata.rich_text)b.rich_text=JSON.stringify(previousMetadata.rich_text);
     }
     const title=text(b.title,200,'Title',true);
     const automatic=!b.slug;
