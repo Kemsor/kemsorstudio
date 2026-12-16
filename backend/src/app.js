@@ -45,7 +45,7 @@ import { randomUUID } from 'node:crypto';
 import { rows, json, settings, audit } from './db.js';
 import { token, hashPassword, verifyPassword, canEdit, canEnquire, csrfValid, MysqlSessionStore, rateLimited } from './security.js';
 import { notifications, dashboard, notificationPreferences, notificationCategories } from './dashboard.js';
-import {contentTypes as types,contentListTypes,contentActivityLocation,productionSections,publishingAction} from './dashboard-presentation.js';
+import {contentTypes as types,dashboardTime,contentListTypes,contentActivityLocation,productionSections,publishingAction} from './dashboard-presentation.js';
 import { talentRouter } from './talent.js';
 import { careersRouter } from './careers.js';
 import {contentRevisionsRouter,requireEntryRevision,captureEntryRevision} from './content-revisions.js';
@@ -97,6 +97,7 @@ export function createApp(db, options={}) {
   const app=express();
   app.locals.guestSubmissionMaxMb=guestSubmissionMaxMb;
   app.locals.adminIcon = adminIcon;
+  app.locals.dashboardTime = dashboardTime;
   app.locals.careerApplicationSections = careerApplicationSections;
   app.locals.careerOptions=careerOptions;
   app.locals.workflowRecordUrl=workflowRecordUrl;
@@ -263,7 +264,7 @@ export function createApp(db, options={}) {
     const total=Number((await rows(db,`SELECT COUNT(*) AS total FROM cms_entries ${where}`,params))[0].total);
     const section=boardSection?'board':internshipSection?'internship':'';
     const table=tableView(req,total,{title:'title',status:'status',updated:'updated_at'},'updated',{type,status:state,q:search,page:pageFilter,section});
-    const entries=await rows(db,`SELECT id,type,title,slug,status,revision,updated_at FROM cms_entries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
+    const entries=await rows(db,`SELECT id,type,title,slug,status,revision,published_at,updated_at FROM cms_entries ${where} ORDER BY ${table.order} LIMIT ${table.limit} OFFSET ${table.offset}`,params);
     res.render('content',{entries,type,state,search,pageFilter,table,homepageSections,internshipSection,boardSection});
   });
   app.use('/admin/content',editor,async(req,res,next)=>{
@@ -420,14 +421,15 @@ export function createApp(db, options={}) {
         if(type==='press_asset')Object.assign(metadata,await pressResourceMetadata(connection,b,previousMetadata,req.hostname));
         if(id){ensure(locked,'Content not found.',404);requireEntryRevision(locked,b.revision);await captureEntryRevision(connection,locked,'before-change',locked.updated_by,{initial:true});}
         if(uploaded){const media=await rows(connection,'INSERT INTO cms_media(filename,original_name,mime,size,alt,created_by) VALUES(?,?,?,?,?,?)',[uploaded.filename,path.basename(uploaded.file.originalname).slice(0,255),'image/webp',uploaded.file.size,uploaded.alt,req.user.id]);imageId=media.insertId;}
-        const publishedAt=b.status==='published'?(productionSection&&previousEntry?.status==='published'?previousEntry.published_at:new Date()):null;
+        const existingPublication=(type==='news'||productionSection)&&locked?.status==='published'?locked.published_at:null;
+        const publishedAt=b.status==='published'?(existingPublication||new Date()):null;
         const values=[title,slug,summary,body,imageId,JSON.stringify(metadata),b.status,publishedAt,req.user.id];
         if(id){await rows(connection,'UPDATE cms_entries SET title=?,slug=?,summary=?,body=?,image_id=?,metadata=?,status=?,published_at=?,updated_by=?,revision=revision+1,updated_at=UTC_TIMESTAMP() WHERE id=?',[...values,id]);contentId=id;}
         else{
           let suffix=1;
           while(true){
             if(automatic){slug=suffix===1?base:`${base}-${suffix}`;values[1]=slug;}
-            try{contentId=(await rows(connection,'INSERT INTO cms_entries(title,slug,summary,body,image_id,metadata,status,published_at,updated_by,type,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[...values,type,req.user.id])).insertId;break;}
+            try{contentId=(await rows(connection,'INSERT INTO cms_entries(title,slug,summary,body,image_id,metadata,status,published_at,updated_by,type,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())',[...values,type,req.user.id])).insertId;break;}
             catch(error){if(!automatic||error.code!=='ER_DUP_ENTRY')throw error;suffix++;}
           }
         }

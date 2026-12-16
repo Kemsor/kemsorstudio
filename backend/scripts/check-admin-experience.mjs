@@ -18,7 +18,7 @@ import {pageEditorGroups,pageEditors} from '../src/site-modules.js';
 
 const backend=path.resolve(import.meta.dirname,'..');
 const app=express();app.use(express.urlencoded({extended:false}));app.use(express.static(path.join(backend,'public')));
-const locals={title:'Admin experience check',user:{id:1,name:'Test Editor',role:'admin'},csrf:'fixture-token',unreadCount:0,notifications:[],websiteUrl:'/',currentType:'blog',types:{blog:'Blog'},saved:false,adminIcon,adminModules,hasModule,careerApplicationSections};
+const locals={title:'Admin experience check',user:{id:1,name:'Test Editor',role:'admin'},csrf:'fixture-token',unreadCount:0,notifications:[],websiteUrl:'/',currentType:'blog',types:{blog:'Blog'},saved:false,dashboardTime,adminIcon,adminModules,hasModule,careerApplicationSections};
 const entries=Array.from({length:80},(_,i)=>({id:i+1,type:'blog',title:`Studio story ${String(i+1).padStart(3,'0')}`,slug:`studio-${i+1}`,status:i%3?'draft':'published',updated_at:'2026-11-17 08:00:00'}));
 const render=(name,data)=>ejs.renderFile(path.join(backend,'views',name+'.ejs'),{...locals,...data});
 app.get('/admin/pages',async(req,res)=>{
@@ -38,7 +38,7 @@ app.get('/admin/content',async(req,res,next)=>{try{
 app.get('/admin',async(req,res,next)=>{try{
  const role=['admin','editor','enquiry_manager'].includes(req.query.role)?req.query.role:'admin',user={id:1,name:'Test Editor',role};
  const publishing=canEdit(user),inbox=canEnquire(user),empty=req.query.empty==='1';
- const tasks=[...(inbox?[{label:'New enquiries',value:2,hint:'Ready for a first response',href:'/admin/enquiries?section=all&status=new',icon:'enquiries'},{label:'New career applications',value:1,hint:'Review candidates and respond',href:'/admin/applications?status=new',icon:'career'}]:[]),...(role==='admin'?[{label:'Profiles awaiting review',value:1,hint:'Check contact details and approve',href:'/admin/talent?status=pending',icon:'review'}]:[]),...(publishing?[{label:'Drafts in the making',value:3,hint:'Your next updates',href:'/admin/content?type=all&status=draft',icon:'blog'}]:[])].map(item=>({...item,value:empty?0:item.value}));
+ const tasks=[...(inbox?[{label:'New enquiries',value:2,hint:'Ready for a first response',href:'/admin/enquiries?section=all&status=new',icon:'enquiries'},{label:'New career applications',value:1,hint:'Review candidates and respond',href:'/admin/applications?status=new',icon:'career'}]:[]),...(role==='admin'?[{label:'Profiles awaiting review',value:1,hint:'Check contact details and approve',href:'/admin/talent?status=pending',icon:'review'}]:[]),...(publishing?[{label:'Saved drafts',emptyHint:'No saved drafts to review.',value:3,hint:'Drafts across all content types',href:'/admin/content?type=all&status=draft',icon:'blog'}]:[])].map(item=>({...item,value:empty?0:item.value}));
  const summaries=[...(publishing?[{label:'Published stories & content',value:empty?0:12,hint:'Published records',href:'/admin/content?type=all&status=published',tone:'violet',icon:'news'}]:[]),...(inbox?[{label:'Follow-ups in progress',value:empty?0:2,hint:'Keep the conversation moving',href:'/admin/enquiries?section=all&status=follow_up',tone:'mint',icon:'followup'}]:[])];
  const record={target_type:publishing?'content':'enquiry',target_id:'1',action:publishing?'publish':'update',name:'Asha',created_at:'2026-11-17 08:00:00',
   details:publishing?{location:{page:'Productions',section:'Synopsis and details',sectionKey:'details'}}:{changes:[{field:'Status',before:'new',after:'in_review'}]}};
@@ -59,6 +59,10 @@ app.post('/admin/experience-save',multer().none(),(req,res)=>{
  assert.equal(req.body.action,'save');assert.equal(req.body._csrf,'fixture-token');
  setTimeout(()=>res.json({message:'Your settings have been saved.'}),150);
 });
+app.get('/admin/press-reviews',async(req,res)=>{
+ const statuses={pending:'Pending review',draft:'Draft',changes_requested:'Changes requested',published:'Published',declined:'Declined',archived:'Archived'};
+ res.send(await render('press-review-admin-list',{currentPath:req.path,state:req.query.status||'',statuses,page:1,hasMore:false,reviews:[]}));
+});
 const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
 const base=`http://127.0.0.1:${server.address().port}`;
 const screenshots=await mkdtemp(path.join(tmpdir(),'kemsor-admin-experience-'));
@@ -69,6 +73,22 @@ try{
  page.on('pageerror',error=>errors.push(error.message));
  await page.route(/fonts\.(googleapis|gstatic)\.com/,route=>route.abort());
  const visit=async url=>{await page.goto(base+url);await page.locator('html[data-admin-theme]').waitFor();};
+ await visit('/admin?empty=1');
+ await page.getByText('No saved drafts to review.').waitFor();
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:1000});
+  await visit('/admin/press-reviews');
+  const filters=page.getByRole('navigation',{name:'Filter reviews by status'});
+  assert.equal(await filters.getByRole('link').count(),7);
+  await filters.getByRole('link',{name:'Draft',exact:true}).click();
+  assert.equal(await filters.locator('[aria-current]').innerText(),'Draft');
+  const results=await page.locator('.table-wrap').boundingBox();
+  for(const link of await filters.getByRole('link').all()){
+   const box=await link.boundingBox();
+   assert.ok(box.y+box.height<=results.y && box.x>=0 && box.x+box.width<=width);
+  }
+  assert.equal(await page.locator('#cms-navigation a[href="/admin/content?type=news"]').first().evaluate(el=>getComputedStyle(el).textTransform),'capitalize');
+ }
  await visit('/admin/content?type=blog&q=Studio&status=draft&p=2');
  assert.equal(await page.locator('.admin-active-filters a').count(),3);
  assert.equal(await page.locator('.table-pagination [aria-current=page]').textContent(),'2');

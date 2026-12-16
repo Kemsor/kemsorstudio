@@ -3,14 +3,11 @@
  <div><h1>Press Reviews</h1><p>Review submissions and publish attributed reviews for studio productions.</p></div>
  <a class="button" href="/admin/press-reviews/new">Add review</a>
 </div>
-<form method="get" class="panel">
- <label>Status<select name="status"><option value="">All statuses</option>
-  <% for(const [value,label] of Object.entries(statuses)){ %>
-   <option value="<%= value %>" <%= state===value?'selected':'' %>><%= label %></option>
-  <% } %>
- </select></label>
- <button>Filter</button>
-</form>
+<nav class="panel review-status-filters" aria-label="Filter reviews by status">
+ <% for(const [value,label] of Object.entries({'':'All statuses',...statuses})){ %>
+  <a class="button<%= state===value?'':' quiet' %>" href="/admin/press-reviews<%= value?'?status='+value:'' %>" <%- state===value?'aria-current="page"':'' %>><%= label %></a>
+ <% } %>
+</nav>
 <div class="table-wrap">
  <table><thead><tr><th scope="col">Review</th><th scope="col">Production</th><th scope="col">Publication</th><th scope="col">Status</th></tr></thead>
  <tbody>

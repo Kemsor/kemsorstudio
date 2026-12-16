@@ -82,7 +82,7 @@ export default function DesignerProductions({reduced=false}){
  const count=slides.length;
  const active=count?position%count:0;
  const selected=slides[active];
- const hasFramedArtwork=item=>Boolean(item.image&&(item.poster||portraitImages[artworkKey(item)]));
+ const hasFramedArtwork=item=>Boolean(item.production&&item.image&&(item.poster||portraitImages[artworkKey(item)]));
  const advance=direction=>setPosition(index=>(index+direction+count)%count);
  useEffect(()=>{
   if(reduced||paused||count<2)return;
@@ -120,13 +120,14 @@ export default function DesignerProductions({reduced=false}){
         loading="lazy"
         width="640"
         height="900"
-        onLoad={event=>{
+        onLoad={item.production&&!item.poster?event=>{
          const image=event.currentTarget;
          const portrait=image.naturalWidth<=image.naturalHeight;
          setPortraitImages(current=>Boolean(current[imageKey])===portrait?current:{...current,[imageKey]:portrait});
-        }}
+        }:undefined}
        />}
        {item.showCaption&&!framed&&<><span className="mw-scrim" aria-hidden="true"/><div className="mw-caption"><small>{item.category}</small><strong>{item.title}</strong>{!item.production&&!item.poster&&<span>{copy('referenceLabel','a933db72f5fd6764')}</span>}</div></>}
+       {item.production&&item.image&&active===index&&<a className="mw-production-link" href={item.href} aria-label={`View production: ${item.title}`}/>}
       </article>;
      })}</div></div>
      {count>1&&<div className="mw-slide-controls"><button type="button" onClick={()=>advance(-1)} aria-label="Previous slide">←</button><span>{active+1} / {count}</span><button type="button" onClick={()=>advance(1)} aria-label="Next slide">→</button></div>}

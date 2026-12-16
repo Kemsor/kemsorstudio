@@ -69,7 +69,7 @@ export async function dashboard(db,user){
   const applicationCounts=inbox?await rows(db,'SELECT status,COUNT(*) AS total FROM career_applications GROUP BY status'):[];
   const totalFor=(list,status)=>list.filter(r=>r.status===status).reduce((n,r)=>n+Number(r.total),0);
   const metrics=[];
-  if(publishing){metrics.push({label:'Published stories & content',value:totalFor(counts,'published'),hint:'Published records',href:'/admin/content?type=all&status=published',tone:'violet',icon:'news'},{label:'Drafts in the making',value:totalFor(counts,'draft'),hint:'Your next updates',href:'/admin/content?type=all&status=draft',tone:'amber',icon:'blog'});}
+  if(publishing){metrics.push({label:'Published stories & content',value:totalFor(counts,'published'),hint:'Published records',href:'/admin/content?type=all&status=published',tone:'violet',icon:'news'},{label:'Saved drafts',value:totalFor(counts,'draft'),hint:'Drafts across all content types',emptyHint:'No saved drafts to review.',href:'/admin/content?type=all&status=draft',tone:'amber',icon:'blog'});}
   if(inbox){metrics.push({label:'New enquiries',value:totalFor(enquiryCounts,'new'),hint:'Ready for a first response',href:'/admin/enquiries?section=all&status=new',tone:'coral',icon:'enquiries'},{label:'Follow-ups in progress',value:followUpStatuses.reduce((total,status)=>total+totalFor(enquiryCounts,status),0),hint:'Keep the conversation moving',href:'/admin/enquiries?section=all&status=follow_up',tone:'mint',icon:'followup'});}
   if(inbox)metrics.push({label:'New career applications',value:totalFor(applicationCounts,'new'),hint:'Review candidates and respond',href:'/admin/applications?status=new',tone:'coral',icon:'career'});
   const registrations=user.role==='admin'?await rows(db,'SELECT status,COUNT(*) AS total FROM talent_accounts GROUP BY status'):[];
@@ -86,7 +86,7 @@ export async function dashboard(db,user){
     const record=target.query?(await rows(db,target.query,[target.id]))[0]:null;
     return target.query&&!record?null:describeActivity(event,user,target,record);
   }));
-  const priorities=['New enquiries','New career applications','Profiles awaiting review','Drafts in the making'];
+  const priorities=['New enquiries','New career applications','Profiles awaiting review','Saved drafts'];
   const attentionTasks=priorities.map(label=>metrics.find(metric=>metric.label===label)).filter(Boolean);
   metrics.sort((a,b)=>(priorities.includes(a.label)?priorities.indexOf(a.label):100)-(priorities.includes(b.label)?priorities.indexOf(b.label):100));
   const attentionTotal=attentionTasks.reduce((total,item)=>total+item.value,0);

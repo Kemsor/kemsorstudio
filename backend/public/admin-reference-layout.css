@@ -10,3 +10,17 @@ html[data-admin-theme] body .cms-header .cms-brand{display:flex;align-items:cent
 html[data-admin-theme] body .cms-header .cms-brand-copy :is(strong,.cms-brand-studios){color:#fff}
 html[data-admin-theme] body .cms-header .cms-brand-copy small{color:#b8c1ce}
 @media(max-width:1039px){html[data-admin-theme] body .cms-header .cms-brand{width:auto;min-width:0;height:auto;margin:0;padding:0;background:transparent}html[data-admin-theme] body .cms-header .cms-brand-copy :is(strong,.cms-brand-studios){color:#292522}html[data-admin-theme] body .cms-header .cms-brand-copy small{color:#5d7186}}
+
+#cms-navigation :is(a, .nav-label, .nav-group-toggle) {
+  text-transform: capitalize;
+}
+main .review-status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+main .review-status-filters a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}

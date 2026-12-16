@@ -92,6 +92,10 @@ before(async()=>{
  [admin,csrfAdmin]=await login('admin');[editor,csrfEditor]=await login('editor');[manager,csrfManager]=await login('enquiry_manager');
 });
 after(async()=>{if(db){const resumes=await rows(db,'SELECT resume_filename FROM career_applications');for(const file of resumes)await unlink(new URL(`../storage/career-resumes/${file.resume_filename}`,import.meta.url)).catch(()=>{});const files=await rows(db,'SELECT filename FROM cms_media');for(const file of files)await unlink(new URL(`../storage/uploads/${file.filename}`,import.meta.url)).catch(()=>{});}await db?.end();if(root){assert.match(database,/^kemsor_cms_test_\d+$/);await root.query(`DROP DATABASE IF EXISTS \`${database}\``);await root.end();}});
+test('News shows an empty draft message even when other sections have drafts',async()=>{
+ await admin.get('/admin/content?type=news&status=draft').expect(200).expect(/No saved drafts to review\./);
+ await admin.get('/admin/content?type=all&status=draft').expect(200).expect(/Development Executive/);
+});
 test('Website pages exposes the homepage section editor and offers only accessible page suggestions',async()=>{
  const home=(await admin.get('/admin/pages/home').expect(200)).text;
  assert.doesNotMatch(home,/\/admin\/pages\/home\/sections/);
@@ -916,6 +920,13 @@ test('Dedicated news editor handles banners, previews, and publishing without un
  await admin.post('/admin/news/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'news',id:draft.id,title:'Updated news title',body:'Published news text',image_id:draft.image_id,status:'draft',publish_action:'published'})).expect(302);
  const published=(await request(app).get('/api/site')).body.entries.find(e=>e.id===draft.id);assert.equal(published.slug,draft.slug);assert.equal(published.image_alt,'News banner description');assert.ok(published.image_url);
  await admin.get(`/admin/content/${draft.id}/preview`).expect(200);
+ await rows(db,"UPDATE cms_entries SET published_at='2025-12-31 20:00:00' WHERE id=?",[draft.id]);
+ await admin.post('/admin/news/save').type('form').send(await withContentVersion({_csrf:csrfAdmin,type:'news',id:draft.id,title:'Updated news title',body:'Edited news text',image_id:draft.image_id,status:'published',publish_action:'published'})).expect(302);
+ const [edited]=await rows(db,'SELECT published_at FROM cms_entries WHERE id=?',[draft.id]);
+ assert.equal(edited.published_at,'2025-12-31 20:00:00');
+ for(const url of [`/admin/content/${draft.id}`,'/admin/content?type=news&q=Updated+news+title']){
+  await admin.get(url).expect(200).expect(/Published 1 Jan 2026 · 1:30:00 am IST/i);
+ }
  await admin.post('/admin/news/save').set('Accept','application/json').field('_csrf',csrfAdmin).field('type','news').field('title','Invalid news upload').field('status','draft').field('banner_alt','Bad file').attach('image',Buffer.from('fake'),{filename:'fake.png',contentType:'image/png'}).expect(422).then(r=>assert.ok(r.body.fields.image));
 });
 
@@ -3045,7 +3056,7 @@ test('Dashboard review queues match their destination lists, exports and role pe
   const html=await admin.get('/admin').expect(200);assert.match(html.text,/Dashboard linked &lt;story&gt;/);assert.match(html.text,/dashboard-attention-grid/);
   await admin.post('/admin/notifications/read').type('form').send({_csrf:csrfAdmin,key:'all'}).expect(302);
   assert.equal((await buildDashboard(db,staff)).attentionTotal,data.attentionTotal);
-  const editorUser=(await rows(db,'SELECT id,role FROM cms_users WHERE email="editor@test.local"'))[0];const editorData=await buildDashboard(db,editorUser);assert.deepEqual(editorData.attentionTasks.map(task=>task.label),['Drafts in the making']);
+  const editorUser=(await rows(db,'SELECT id,role FROM cms_users WHERE email="editor@test.local"'))[0];const editorData=await buildDashboard(db,editorUser);assert.deepEqual(editorData.attentionTasks.map(task=>task.label),['Saved drafts']);
   const managerUser=(await rows(db,'SELECT id,role FROM cms_users WHERE email="enquiry_manager@test.local"'))[0];const managerData=await buildDashboard(db,managerUser);assert.deepEqual(managerData.attentionTasks.map(task=>task.label),['New enquiries','New career applications']);
   const beforeCleanup=await buildDashboard(db,staff);
   const orphan=(await rows(db,'INSERT INTO cms_audit(user_id,action,target_type,target_id) VALUES(?,"review","members",?)',[staff.id,String(memberId)])).insertId;
@@ -3055,7 +3066,7 @@ test('Dashboard review queues match their destination lists, exports and role pe
   const cleaned=await buildDashboard(db,staff);
   assert.ok(!cleaned.activity.some(event=>event.id===orphan||event.id===cleared||event.target_type==='content'&&Number(event.target_id)===contentId));
   assert.ok(!cleaned.recentContent.some(entry=>entry.id===contentId));
-  assert.equal(cleaned.attentionTasks.find(item=>item.label==='Drafts in the making').value,data.attentionTasks.find(item=>item.label==='Drafts in the making').value-1);
+  assert.equal(cleaned.attentionTasks.find(item=>item.label==='Saved drafts').value,data.attentionTasks.find(item=>item.label==='Saved drafts').value-1);
   assert.equal(cleaned.weeklyTotal,beforeCleanup.weeklyTotal-1);
   assert.equal((await rows(db,'SELECT id FROM cms_audit WHERE id IN (?,?)',[orphan,cleared])).length,2);
   contentId=null;
@@ -3880,6 +3891,7 @@ test('Press reviews verify, deduplicate and moderate submissions before public d
  try{
   for(const publisher of [admin,editor]){
    await publisher.get('/admin').expect(200).expect(/href="\/admin\/press-reviews"[^>]*>.*?Press Reviews<\/a>/s);
+   await publisher.get(adminPath+'?status=draft').expect(200).expect(/href="\/admin\/press-reviews\?status=draft" aria-current="page">Draft/);
    await publisher.get(adminPath).expect(200).expect(/href="\/admin\/press-reviews"\s+aria-current="page"/);
   }
   await managerAgent.get('/admin').expect(200).expect(response=>assert.doesNotMatch(response.text,/href="\/admin\/press-reviews"/));
