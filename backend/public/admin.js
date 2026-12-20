@@ -66,8 +66,8 @@ if(dropdown){
  const iconNames={enquiry:'enquiries',draft:'page',talent:'team',application:'career',casting:'career',talent_enquiry:'enquiries',script_submission:'page',setup:'settings'};
  function render(){
   if(!items)return;
-  const shown=items.slice(0,4);
-  if(!shown.length){const empty=document.createElement('div');empty.className='notification-empty';const title=document.createElement('strong');title.textContent='No notifications yet.';const copy=document.createElement('p');copy.textContent='New workspace updates will appear here.';empty.append(title,copy);list.replaceChildren(empty);return;}
+  const shown=items.filter(item=>item.active&&!item.read).slice(0,4);
+  if(!shown.length){const empty=document.createElement('div');empty.className='notification-empty';const title=document.createElement('strong');title.textContent='You’re all caught up.';const copy=document.createElement('p');copy.textContent='New workspace updates will appear here.';empty.append(title,copy);list.replaceChildren(empty);return;}
   list.replaceChildren(...shown.map(item=>{
    const article=document.createElement('article');article.className=`notification-item ${item.read?'is-read':'is-unread'}`;
    const indicator=document.createElement('span');indicator.className=`notification-indicator tone-${item.tone}`;indicator.setAttribute('aria-hidden','true');
@@ -80,20 +80,62 @@ if(dropdown){
   }));
  }
  async function refresh(force=false){
-  if(document.hidden||pending)return;pending=true;
-  try{const response=await fetch('/admin/notifications.json',{headers:{Accept:'application/json'}});if(!response.ok)throw new Error();const data=await response.json();items=data.items;
+  if(document.hidden||(pending&&!force))return;
+  const request=Symbol();pending=request;
+  try{const response=await fetch('/admin/notifications.json',{headers:{Accept:'application/json'}});if(!response.ok)throw new Error();const data=await response.json();if(pending!==request)return;items=data.items;
    document.querySelectorAll('[data-notification-count]').forEach(node=>{node.textContent=String(data.unread);node.hidden=!data.unread;});
    dropdown.querySelector('[data-notification-label]').textContent=`${data.unread} unread`;
    dropdown.querySelector('.notification-mark-all').disabled=!data.unread;
-   if(force||!dropdown.open)render();
-  }catch{if(force){error.textContent='Unable to refresh notifications. Please try again.';error.hidden=false;}}finally{pending=false;}
+   if(force||!dropdown.open){
+    render();
+    const updates=document.querySelector('.dashboard-aside .notification-items');
+    if(updates&&!updates.contains(document.activeElement))updates.replaceChildren(...Array.from(list.children).slice(0,3).map(node=>node.cloneNode(true)));
+   }
+  }catch{if(force){error.textContent='Unable to refresh notifications. Please try again.';error.hidden=false;}}finally{if(pending===request)pending=false;}
  }
+ // A visible destination acknowledges its own alert. A shared list needs an exact fragment.
+ async function acknowledgeOpenRecord(){
+  if(document.hidden)return;
+  const target=[...dropdown.querySelectorAll('[data-open-notification]')].find(node=>
+   !node.dataset.fragment||location.hash==='#'+node.dataset.fragment);
+  if(!target||target.dataset.sending)return;
+  const fragment=target.dataset.fragment;
+  if(fragment){
+   const field={'setup-socials':'facebook','setup-enquiries':'enquiries_enabled'}[fragment];
+   const section=field?document.querySelector('main [name="'+field+'"]')?.closest('details'):document.getElementById(fragment);
+   if(!section)return;
+   if(field){
+    section.open=true;
+    section.scrollIntoView({block:'center'});
+   }
+  }
+  target.dataset.sending='true';
+  try{
+   const form=dropdown.querySelector('[data-notification-read-all]');
+   const data=new URLSearchParams(new FormData(form));
+   data.set('key',target.dataset.openNotification);
+   const response=await fetch(form.action,{method:'POST',headers:{Accept:'application/json'},body:data,keepalive:true});
+   if(!response.ok||!(await response.json()).ok)throw new Error();
+   target.remove();
+   await refresh(true);
+  }catch{
+   delete target.dataset.sending;
+   error.textContent='Could not mark this update as read. Open Notifications to try again.';
+   error.hidden=false;
+  }
+ }
+ acknowledgeOpenRecord();
+ window.addEventListener('hashchange',acknowledgeOpenRecord);
+ window.addEventListener('pageshow',event=>{if(event.persisted)refresh(true);});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)acknowledgeOpenRecord();});
  dropdown.addEventListener('focusout',()=>setTimeout(()=>{if(!actionPending&&!dropdown.contains(document.activeElement))dropdown.open=false;},0));
  dropdown.addEventListener('toggle',()=>{dropdown.querySelector('summary').setAttribute('aria-expanded',String(dropdown.open));if(dropdown.open){error.hidden=true;refresh(true);}});
  dropdown.addEventListener('submit',async event=>{
   const form=event.target;if(form.action!==new URL('/admin/notifications/read',location.origin).href)return;
   event.preventDefault();if(actionPending)return;actionPending=true;const button=form.querySelector('button');button.disabled=true;error.hidden=true;
-  try{const response=await fetch(form.action,{method:'POST',headers:{Accept:'application/json'},body:new FormData(form)});if(!response.ok)throw new Error();await refresh(true);dropdown.querySelector('summary').focus({preventScroll:true});}
+  try{const response=await fetch(form.action,{method:'POST',headers:{Accept:'application/json'},body:new FormData(form)});if(!response.ok)throw new Error();if(document.querySelector('.notification-page')){location.reload();return;}
+  await refresh(true);
+  dropdown.querySelector('summary').focus({preventScroll:true});}
   catch{button.disabled=false;error.textContent='Could not mark the update as read. Please try again.';error.hidden=false;button.focus({preventScroll:true});}
   finally{actionPending=false;}
  });

@@ -16,24 +16,24 @@ export async function notifications(db,user,{includeMuted=false}={}) {
   const items=[];
   const categories=notificationCategories(user);
   if(canEnquire(user)){
-    const enquiries=await rows(db,'SELECT id,subject,created_at FROM cms_enquiries WHERE status="new" ORDER BY id DESC LIMIT 20');
-    const applications=await rows(db,'SELECT id,name,career_title,created_at FROM career_applications WHERE status="new" ORDER BY id DESC LIMIT 20');
-    for(const a of applications)items.push({key:`application:${a.id}`,tone:'amber',title:'New career application',text:`${a.name} · ${a.career_title}`,href:`/admin/applications/${a.id}`,date:a.created_at});
-    for(const e of enquiries)items.push({key:`enquiry:${e.id}`,tone:'coral',title:'New studio enquiry',text:e.subject,href:`/admin/enquiries/${e.id}`,date:e.created_at});
+    const enquiries=await rows(db,'SELECT id,subject,updated_at FROM cms_enquiries WHERE status="new" ORDER BY id DESC LIMIT 20');
+    const applications=await rows(db,'SELECT id,name,career_title,updated_at FROM career_applications WHERE status="new" ORDER BY id DESC LIMIT 20');
+    for(const a of applications)items.push({key:`application:${a.id}`,tone:'amber',title:'New career application',text:`${a.name} · ${a.career_title}`,href:`/admin/applications/${a.id}`,date:a.updated_at});
+    for(const e of enquiries)items.push({key:`enquiry:${e.id}`,tone:'coral',title:'New studio enquiry',text:e.subject,href:`/admin/enquiries/${e.id}`,date:e.updated_at});
   }
   if(categories.casting){
-    const applications=await rows(db,"SELECT id,call_title,role_name,created_at FROM casting_applications WHERE status='submitted' ORDER BY created_at DESC,id DESC LIMIT 20");
-    for(const a of applications)items.push({key:`casting:${a.id}`,tone:'amber',title:'New casting application',text:`${a.call_title} · ${a.role_name}`,href:`/admin/casting-applications/${a.id}`,date:a.created_at});
+    const applications=await rows(db,"SELECT id,call_title,role_name,updated_at FROM casting_applications WHERE status='submitted' ORDER BY updated_at DESC,id DESC LIMIT 20");
+    for(const a of applications)items.push({key:`casting:${a.id}`,tone:'amber',title:'New casting application',text:`${a.call_title} · ${a.role_name}`,href:`/admin/casting-applications/${a.id}`,date:a.updated_at});
   }
   if(categories.talent_enquiry){
     const enquiries=await rows(db,"SELECT id,project,created_at FROM talent_enquiries WHERE status='new' ORDER BY id DESC LIMIT 20");
     for(const e of enquiries)items.push({key:`talent_enquiry:${e.id}`,tone:'coral',title:'New talent enquiry',text:e.project,href:`/admin/talent/enquiries#talent-enquiry-${e.id}`,date:e.created_at});
   }
   if(categories.script_submission){
-    const submissions=await rows(db,`SELECT id,title,created_at FROM filmdesk_submissions
+    const submissions=await rows(db,`SELECT id,title,updated_at FROM filmdesk_submissions
       WHERE status='received' AND project_id IS NULL AND account_id IS NULL
       ORDER BY id DESC LIMIT 20`);
-    for(const s of submissions)items.push({key:`script_submission:${s.id}`,tone:'amber',title:'New private script submission',text:s.title,href:`/admin/filmdesk/${s.id}`,date:s.created_at});
+    for(const s of submissions)items.push({key:`script_submission:${s.id}`,tone:'amber',title:'New private script submission',text:s.title,href:`/admin/filmdesk/${s.id}`,date:s.updated_at});
   }
   if(canEdit(user)){
     const drafts=await rows(db,`SELECT id,title,updated_at FROM cms_entries WHERE ${contentListTypes} AND status='draft' ORDER BY updated_at DESC,id DESC LIMIT 10`);
@@ -43,16 +43,28 @@ export async function notifications(db,user,{includeMuted=false}={}) {
     const pending=await rows(db,"SELECT id,name,updated_at FROM talent_accounts WHERE status='pending' ORDER BY updated_at DESC LIMIT 20");
     for(const a of pending)items.push({key:`talent:${a.id}:${a.updated_at.replace(/\D/g,'')}`,tone:'violet',title:'Talent registration needs review',text:a.name,href:`/admin/talent/${a.id}`,date:a.updated_at});
     const config=await settings(db);
-    if(!config.enquiries_enabled)items.push({key:'setup:enquiries',tone:'amber',title:'Enquiry form is switched off',text:'Add the approved privacy notice and enable submissions when ready.',href:'/admin/settings',date:null});
-    if(!config.facebook || !config.instagram || !config.youtube || !config.linkedin)items.push({key:'setup:socials',tone:'mint',title:'Connect the studio’s social profiles',text:'Complete Facebook, Instagram, YouTube and LinkedIn links.',href:'/admin/settings',date:null});
+    if(!config.enquiries_enabled)items.push({key:'setup:enquiries',tone:'amber',title:'Enquiry form is switched off',text:'Add the approved privacy notice and enable submissions when ready.',href:'/admin/settings#setup-enquiries',date:null});
+    if(!config.facebook || !config.instagram || !config.youtube || !config.linkedin)items.push({key:'setup:socials',tone:'mint',title:'Connect the studio’s social profiles',text:'Complete Facebook, Instagram, YouTube and LinkedIn links.',href:'/admin/settings#setup-socials',date:null});
   }
   // Keep snapshots independently of current tasks and notification preferences.
   const conn=await db.getConnection();
   try{
     await conn.beginTransaction();await rows(conn,'SELECT id FROM cms_users WHERE id=? FOR UPDATE',[user.id]);
+    // A reminder can reopen with the same key. Compare before clearing active flags.
+    const previous=items.length?await rows(conn,`SELECT h.notification_key,h.active,h.event_date,h.text,r.read_at
+      FROM cms_notification_history h JOIN cms_notification_reads r
+      ON r.user_id=h.user_id AND r.notification_key=h.notification_key
+      WHERE h.user_id=? AND h.notification_key IN (${items.map(()=>"?").join(",")})`,[user.id,...items.map(item=>item.key)]):[];
+    const byKey=new Map(previous.map(record=>[record.notification_key,record]));
+    for(const item of items){
+      const old=byKey.get(item.key);
+      if(old&&(!old.active||old.text!==item.text||(item.date>old.event_date&&item.date>old.read_at))){
+        await rows(conn,'DELETE FROM cms_notification_reads WHERE user_id=? AND notification_key=?',[user.id,item.key]);
+      }
+    }
     await rows(conn,'UPDATE cms_notification_history SET active=0 WHERE user_id=?',[user.id]);
     for(const item of items){const category=item.key.split(':')[0],source=Number(item.key.split(':')[1]);
-      await rows(conn,'INSERT INTO cms_notification_history(user_id,notification_key,category,source_id,tone,title,text,href,event_date,active) VALUES(?,?,?,?,?,?,?,?,?,1) ON DUPLICATE KEY UPDATE active=1,title=VALUES(title),text=VALUES(text),href=VALUES(href)',[user.id,item.key,category,Number.isSafeInteger(source)&&source>0?source:null,item.tone,item.title,item.text,item.href,item.date]);
+      await rows(conn,'INSERT INTO cms_notification_history(user_id,notification_key,category,source_id,tone,title,text,href,event_date,active) VALUES(?,?,?,?,?,?,?,?,?,1) ON DUPLICATE KEY UPDATE active=1,event_date=VALUES(event_date),title=VALUES(title),text=VALUES(text),href=VALUES(href)',[user.id,item.key,category,Number.isSafeInteger(source)&&source>0?source:null,item.tone,item.title,item.text,item.href,item.date]);
     }
     await conn.commit();
   }catch(error){await conn.rollback();throw error;}finally{conn.release();}

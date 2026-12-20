@@ -4082,3 +4082,74 @@ test('Legacy portraits are imported using the existing media URL and survive rem
   await rm(dir,{recursive:true,force:true});
  }
 });
+
+test('Admin notifications follow record changes, completion and reopening per user',async()=>{
+ const {insertId:id}=await rows(db,'INSERT INTO cms_enquiries(category,name,email,subject,message,consent_at,consent_version) VALUES("general","Alert test","test@example.test","First subject","Test",UTC_TIMESTAMP(),"test")');
+ const key='enquiry:'+id;
+ const alert=async agent=>(await agent.get('/admin/notifications.json').expect(200)).body.items.find(n=>n.key===key);
+ const read=()=>admin.post('/admin/notifications/read').type('form').send({_csrf:csrfAdmin,key}).expect(302);
+ try{
+  const detail=await admin.get('/admin/enquiries/'+id+'?return_to=/admin/enquiries').expect(200);
+  assert.ok(detail.text.includes('data-open-notification="'+key+'"'));
+  assert.ok(!(await admin.get('/admin/enquiries')).text.includes('data-open-notification="'+key+'"'));
+  await read();
+  assert.equal((await alert(admin)).read,true);
+  assert.equal((await alert(manager)).read,false);
+  await rows(db,'UPDATE cms_enquiries SET subject="Revised subject" WHERE id=?',[id]);
+  assert.equal((await alert(admin)).read,false);
+  await read();
+  await rows(db,'UPDATE cms_enquiries SET status="closed" WHERE id=?',[id]);
+  assert.equal((await alert(admin)).active,false);
+  assert.doesNotMatch((await admin.get('/admin/notifications')).text,/Revised subject/);
+  assert.match((await admin.get('/admin/notifications?view=history')).text,/Revised subject/);
+  await rows(db,'UPDATE cms_enquiries SET status="new" WHERE id=?',[id]);
+  assert.equal((await alert(admin)).read,false);
+ }finally{await rows(db,'DELETE FROM cms_enquiries WHERE id=?',[id]);}
+});
+
+test('Admin notification links and direct visits clear the badge without completing work',{skip:!process.env.CHECK_ALERT_BROWSER},async()=>{
+ const {chromium}=await import('playwright');
+ const browser=await chromium.launch({channel:'chrome'});
+ const server=app.listen(0,'127.0.0.1');
+ const ids=[];
+ try{
+  await new Promise(resolve=>server.once('listening',resolve));
+  const base='http://127.0.0.1:'+server.address().port;
+  const page=await browser.newPage({baseURL:base});
+  page.setDefaultTimeout(5000);
+  await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  const token=(await (await page.request.get('/api/csrf')).json()).token;
+  await page.request.post('/admin/login',{form:{_csrf:token,email:'admin@test.local',password:'A-secure-test-password'}});
+  await rows(db,"DELETE r FROM cms_notification_reads r JOIN cms_users u ON u.id=r.user_id WHERE u.email='admin@test.local' AND r.notification_key LIKE 'setup:%'");
+  await page.goto('/admin/settings');
+  const feed=async()=> (await page.request.get('/admin/notifications.json')).json();
+  const before=(await feed()).items.filter(n=>n.key.startsWith('setup:')&&!n.read);
+  assert.ok(before.length);
+  for(const reminder of before){
+   await page.goto(reminder.href);
+   await page.waitForFunction(key=>![...document.querySelectorAll('[data-open-notification]')].some(node=>node.dataset.openNotification===key),reminder.key);
+   assert.equal((await feed()).items.find(item=>item.key===reminder.key).read,true);
+  }
+  await admin.post('/admin/notifications/read').type('form').send({_csrf:csrfAdmin,key:'all'}).expect(302);
+  for(const title of ['Direct alert','Linked alert','Remaining alert']){
+   ids.push((await rows(db,'INSERT INTO cms_enquiries(category,name,email,subject,message,consent_at,consent_version) VALUES("general","User","test@example.test",?,"Body",UTC_TIMESTAMP(),"test")',[title])).insertId);
+  }
+  await page.goto('/admin');
+  const badge=page.locator('.notification-dropdown [data-notification-count]');
+  assert.equal(await badge.textContent(),'3');
+  await page.goto('/admin/enquiries/'+ids[0]);
+  await badge.filter({hasText:/^2$/}).waitFor();
+  await page.click('.notification-dropdown summary');
+  await page.locator('.notification-dropdown a').filter({hasText:'Linked alert'}).click();
+  await page.waitForURL(base+'/admin/enquiries/'+ids[1]);
+  await badge.filter({hasText:/^1$/}).waitFor();
+  assert.equal(new URL(page.url()).pathname,'/admin/enquiries/'+ids[1]);
+  await page.click('.notification-dropdown summary');
+  await page.click('.notification-mark-all');
+  await badge.waitFor({state:'hidden'});
+  assert.equal((await rows(db,'SELECT COUNT(*) AS total FROM cms_enquiries WHERE status="new" AND id IN (?,?,?)',ids))[0].total,3);
+ }finally{
+  await browser.close();server.close();
+  for(const id of ids)await rows(db,'DELETE FROM cms_enquiries WHERE id=?',[id]);
+ }
+});
