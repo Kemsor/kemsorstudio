@@ -167,6 +167,15 @@
   background:#000!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  }
+ .site-page-home .creative-header.reference-navigation[data-scrolled] {
+  background:linear-gradient(180deg,#201e1bf5,#070604eb 75%,#000)!important;
+  backdrop-filter:blur(16px)!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+  box-shadow:inset 0 1px #ffe3ac21,0 8px 24px #0005!important;
+ }
+ .site-page-home .creative-header.reference-navigation .header-script-tool {
+  box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #71400755,0 4px 14px #0006!important;
+ }
  .creative-site:not(.site-page-home) .reference-navigation .header-wordmark,
  .creative-site:not(.site-page-home) .reference-navigation .header-login{
   color:#f2e8d7!important;-webkit-text-fill-color:#f2e8d7!important;

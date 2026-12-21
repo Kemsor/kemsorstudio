@@ -73,7 +73,7 @@ function HeroPlayback({ motionPaused = false, reduced = false,films,openPreferen
 
   const resetDrag=()=>{
     gesture.current=null;setDragging(false);
-    section.current?.style.setProperty('--hero-drag-offset','0px');
+    section.current?.style.removeProperty('--hero-pan');
   };
   const startDrag=event=>{
     if(!event.isPrimary){resetDrag();return;}
@@ -90,7 +90,10 @@ function HeroPlayback({ motionPaused = false, reduced = false,films,openPreferen
       start.horizontal=true;setDragging(true);
       event.currentTarget.setPointerCapture(event.pointerId);
     }
-    if(!prefersReduced)section.current.style.setProperty('--hero-drag-offset',`${Math.max(-32,Math.min(32,dx*.15))}px`);
+    if(!prefersReduced){
+      const pan = dx * .15 / event.currentTarget.clientWidth;
+      section.current.style.setProperty('--hero-pan', Math.max(-.03, Math.min(.03, pan)));
+    }
   };
   const endDrag=event=>{
     const start=gesture.current;

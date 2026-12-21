@@ -52,7 +52,7 @@ html body #top.creative-site.site-page-home #main .final-process .text-flow-word
  }
  #top.creative-site.site-page-home #main #home.immersive-opening,
  #top.creative-site.site-page-home #main #home.immersive-opening .opening-films{
-  background-color:#251c12!important;
+  background-color:#000!important;
  }
 }
 
@@ -202,14 +202,14 @@ html body #top.creative-site.site-page-home #main .final-process .text-flow-word
 
 @layer warm-surfaces {
  html body #top.creative-site.site-page-home #main .final-formats{
-  margin-top:20px!important;padding-block:10px!important;
+  margin-top:0!important;padding-block:10px!important;
   min-height:0!important;height:auto!important;
  }
  html body #top.creative-site.site-page-home #main .final-formats :is(span,i){line-height:1.5!important}
 }
 @media(max-width:600px){
  @layer warm-surfaces {
-  html body #top.creative-site.site-page-home #main .final-formats{margin-top:14px!important;padding-block:8px!important}
+  html body #top.creative-site.site-page-home #main .final-formats{padding-block:8px!important}
  }
 }
 
@@ -450,50 +450,32 @@ html body #top.creative-site.site-page-home #main .final-process .text-flow-word
  html body #top.creative-site .experience-top-floating svg{color:#000!important;stroke:#000!important}
 }
 
-@property --hero-border-angle{
- syntax:'<angle>';
- initial-value:0deg;
- inherits:false;
-}
+/* Clip all hero slides to one frame so the corners stay black during transitions. */
 @layer warm-surfaces {
- html body #top.creative-site.site-page-home #main #home.immersive-opening::after{
-  content:'';position:absolute;inset:0;z-index:5;padding:2px;
-  border-radius:inherit;pointer-events:none;
-  background:conic-gradient(from var(--hero-border-angle),#795014 0deg,#d6a541 70deg,#ffe6a4 120deg,#a57624 180deg,#e5b765 250deg,#fff0be 295deg,#795014 360deg);
-  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;
-  animation:hero-gold-border 7s linear infinite;
+ html body #top.creative-site.site-page-home #main #home.immersive-opening {
+  background:#000!important;
  }
-}
-@keyframes hero-gold-border{to{--hero-border-angle:360deg}}
-@media(prefers-reduced-motion:reduce){
- @layer warm-surfaces {
-  html body #top.creative-site.site-page-home #main #home.immersive-opening::after{animation:none}
+ #home.immersive-opening > .opening-screen {
+  --frame-radius:clamp(20px,3vw,44px);
+  overflow:hidden;
+  border-radius:var(--frame-radius);
+  clip-path:inset(0 round var(--frame-radius));
+  background:#000!important;
  }
-}
-
-/* Brighter travelling highlights, intensified while interacting with the hero. */
-@layer warm-surfaces {
- html body #top.creative-site.site-page-home #main #home.immersive-opening::after{
+ #home.immersive-opening .opening-playback-tools {
   padding:3px;
-  background:conic-gradient(from var(--hero-border-angle),#705014 0deg,#b78120 35deg,#ffdc73 65deg,#fff8d6 82deg,#e9b94c 100deg,#805715 145deg,#b78120 210deg,#ffe58c 245deg,#fff9dc 262deg,#e9b94c 280deg,#705014 360deg);
-  animation-duration:3.5s;
-  filter:brightness(1.15);
-  transition:filter .3s ease,padding .3s ease;
+  border-radius:999px;
+  background:linear-gradient(165deg,#30291f99,#070604bd)!important;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 0 0 1px #ffdfa74d,inset 0 1px #fff2,0 5px 18px #0004!important;
  }
- html body #top.creative-site.site-page-home #main #home.immersive-opening:is(:hover,:has(:focus-visible)){
-  box-shadow:0 0 24px #e5b76545,inset 0 0 18px #e5b76524;
+ #home.immersive-opening .opening-playback-tools button {
+  border-radius:999px!important;
  }
- html body #top.creative-site.site-page-home #main #home.immersive-opening:is(:hover,:has(:focus-visible))::after{
-  padding:4px;filter:brightness(1.5);
+ #home.immersive-opening .opening-playback-tools button:is(:hover,:focus-visible) {
+  background:#ffda9221!important;
  }
-}
-
-@layer warm-surfaces {
- html body #top.creative-site.site-page-home #main #home.immersive-opening::after{
-  opacity:.15;transition:opacity .3s ease,filter .3s ease,padding .3s ease;
- }
- html body #top.creative-site.site-page-home #main #home.immersive-opening:is(:hover,:has(:focus-visible))::after{opacity:1}
 }
 
 /* Keep the same bright brown image shade across every homepage service slide. */

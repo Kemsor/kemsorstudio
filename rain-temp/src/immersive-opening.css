@@ -181,26 +181,25 @@ html body #top.creative-site #main .immersive-opening .opening-shade{
 html body #top.creative-site #main .immersive-opening .opening-copy{opacity:1;text-shadow:0 2px 16px rgba(0,0,0,.45)}
 html body #top.creative-site #main .immersive-opening :is(.opening-eyebrow,.opening-description){opacity:1}
 
-/* Five-second film loop: outgoing frame shrinks left as the next grows into place. */
+/* Keep an opaque frame under the dissolve, with both shots covering the entire screen. */
 html body #top.creative-site #main .immersive-opening .opening-films{overflow:hidden;background:#0b0b0b}
 html body #top.creative-site #main .immersive-opening .opening-film{
  transform:none;transition:none;animation:none;will-change:transform,opacity;
 }
 html body #top.creative-site #main .immersive-opening .opening-film[data-active=true]{z-index:1;opacity:1}
 html body #top.creative-site #main .immersive-opening .opening-film[data-outgoing=true]{
- z-index:2;opacity:1;animation:hero-film-fly-left 1.1s cubic-bezier(.65,0,.25,1) both;
+ z-index:2;opacity:1;animation:hero-film-out 1.1s cubic-bezier(.65,0,.25,1) both;
 }
 html body #top.creative-site #main .immersive-opening .opening-film[data-entering=true]{
- animation:hero-film-grow 1.1s cubic-bezier(.22,.65,.25,1) both;
+ animation:hero-film-in 1.1s cubic-bezier(.22,.65,.25,1) both;
 }
-@keyframes hero-film-fly-left{
- 0%{transform:translateX(0) scale(1);opacity:1;border-radius:0}
- 40%{transform:translateX(-12%) scale(.72);opacity:1;border-radius:24px}
- 100%{transform:translateX(-110%) scale(.38);opacity:0;border-radius:32px}
+@keyframes hero-film-out{
+ from{transform:scale(1);opacity:1}
+ to{transform:scale(1.035);opacity:0}
 }
-@keyframes hero-film-grow{
- 0%{transform:translateX(30%) scale(.7);opacity:.3;border-radius:24px}
- 100%{transform:translateX(0) scale(1);opacity:1;border-radius:0}
+@keyframes hero-film-in{
+ from{transform:scale(1.055)}
+ to{transform:scale(1)}
 }
 @media(prefers-reduced-motion:reduce){
  html body #top.creative-site #main .immersive-opening .opening-film[data-outgoing=true]{animation:none;opacity:0}

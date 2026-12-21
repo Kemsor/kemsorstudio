@@ -1,7 +1,10 @@
 @media(max-width:1024px){
  html body #top.creative-site #main .immersive-opening{touch-action:pan-y pinch-zoom}
  html body #top.creative-site #main .immersive-opening .opening-films{
-  transform:translate3d(var(--hero-drag-offset,0px),0,0);
+  /* Zoom just enough to cover the edge exposed by the drag. */
+  --pan:var(--hero-pan,0);
+  --distance:max(var(--pan),calc(-1 * var(--pan)));
+  transform:translateX(calc(var(--pan) * 100%)) scale(calc(1 + 2 * var(--distance)));
   transition:transform 220ms ease-out;
  }
  html body #top.creative-site #main .immersive-opening[data-dragging=true] .opening-films{transition:none}
