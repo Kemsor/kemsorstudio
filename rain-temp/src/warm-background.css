@@ -215,7 +215,8 @@ html body #top.creative-site.site-page-home #main .final-process .text-flow-word
 
 /* About Kemsor matches the cream-and-bronze reference homepage palette. */
 @layer warm-surfaces {
- html body #top.creative-site.site-page-home[data-home-colors] #main #studio.final-about{
+ html body #top.creative-site.site-page-home[data-home-colors] #main #studio.final-about,
+ html body #top.creative-site.site-page-home #main #studio #showreel{
   --chapter-bg:#f2e8d7!important;--chapter-ink:#171109!important;
   --chapter-muted:#554b3b!important;--chapter-line:#cdbb9f!important;--chapter-panel:#f2e8d7!important;
   --page-bg:#f2e8d7!important;--ink:#171109!important;--muted:#554b3b!important;--line:#cdbb9f!important;
@@ -243,12 +244,6 @@ html body #top.creative-site.site-page-home #main .final-process .text-flow-word
  html body #top.creative-site.site-page-home #main #studio .proof-strip>div{background:#f2e8d7!important;border-color:#cdbb9f!important}
  html body #top.creative-site.site-page-home #main #studio .proof-strip strong{color:#976124!important;-webkit-text-fill-color:#976124!important;background:transparent!important}
  html body #top.creative-site.site-page-home #main #studio .proof-strip span{color:#554b3b!important;-webkit-text-fill-color:#554b3b!important}
- /* The showreel remains a separate dark chapter within the shared wrapper. */
- html body #top.creative-site.site-page-home #main #studio #showreel{
-  --chapter-bg:#251c12!important;--chapter-ink:#f2e8d7!important;
-  --chapter-muted:#cbbda7!important;--chapter-line:#e5b76533!important;--page-bg:#251c12!important;
-  background:#251c12!important;color:#f2e8d7!important;
- }
 }
 
 /* Distinct statistic boxes with a warm metallic dot pattern. */
@@ -275,14 +270,15 @@ html body #top.creative-site.site-page-home #main .final-process .text-flow-word
 }
 
 @layer warm-surfaces {
- html body #top.creative-site.site-page-home #main #studio #showreel .showreel-progress{background:#e5b76526!important}
- html body #top.creative-site.site-page-home #main #studio #showreel .showreel-progress>span{background:linear-gradient(90deg,#a86c22 0%,#e5b765 45%,#f8dc94 75%,#d8a348 100%)!important}
+ html body #top.creative-site.site-page-home #main #studio #showreel .showreel-empty{color:var(--chapter-muted)!important;-webkit-text-fill-color:currentColor!important}
+ html body #top.creative-site.site-page-home #main #studio #showreel .showreel-progress{background:var(--chapter-line)!important}
+ html body #top.creative-site.site-page-home #main #studio #showreel .showreel-progress>span{background:#976124!important}
 }
 
-/* Keep the space after the reels inside the dark showreel chapter. */
+/* Keep the space below the reels on the same surface. */
 @layer warm-surfaces {
  html body #top.creative-site.site-page-home #main #studio.final-about{padding-bottom:0!important}
- html body #top.creative-site.site-page-home #main #studio #showreel{padding-bottom:104px!important;margin-bottom:0!important;background:#251c12!important}
+ html body #top.creative-site.site-page-home #main #studio #showreel{padding-bottom:104px!important;margin-bottom:0!important}
 }
 @media(max-width:600px){
  @layer warm-surfaces {
@@ -346,21 +342,21 @@ html body #top.creative-site.site-page-home #main .final-process .text-flow-word
 /* Two solid heading tones, following the supplied homepage reference. */
 @layer warm-surfaces {
  html body #top.creative-site.site-page-home #main :is(
-  #productions h2,#showreel h2,.final-process>h2,.script-card h3,
+  #productions h2,.final-process>h2,.script-card h3,
   #work-with-kemsor .collaboration-path h2
  ){
   color:#fbf4e7!important;-webkit-text-fill-color:#fbf4e7!important;
  }
  html body #top.creative-site.site-page-home #main :is(
-  #productions h2,#showreel h2,.final-process>h2,.script-card h3,
+  #productions h2,.final-process>h2,.script-card h3,
   #work-with-kemsor .collaboration-path h2
  ) :is(.heading-accent,.heading-accent *,em){
   background:none!important;color:#e5b765!important;-webkit-text-fill-color:#e5b765!important;
  }
- html body #top.creative-site.site-page-home #main #studio .final-about-grid h2{
+ html body #top.creative-site.site-page-home #main #studio :is(.final-about-grid,#showreel) h2{
   color:#171109!important;-webkit-text-fill-color:#171109!important;
  }
- html body #top.creative-site.site-page-home #main #studio .final-about-grid h2 :is(.heading-accent,.heading-accent *,em){
+ html body #top.creative-site.site-page-home #main #studio :is(.final-about-grid,#showreel) h2 :is(.heading-accent,.heading-accent *,em){
   background:none!important;color:#976124!important;-webkit-text-fill-color:#976124!important;
  }
 }
