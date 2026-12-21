@@ -61,7 +61,6 @@ function HeroPlayback({ motionPaused = false, reduced = false,films,openPreferen
   useEffect(() => {
     setRequestedPosters(previous => previous.map((value, index) => value || index === active || (enabled && index === (active + 1) % films.length)));
   }, [active, enabled, films.length]);
-  const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
   const [ready, setReady] = useState(() => films.map(() => false));
@@ -69,7 +68,7 @@ function HeroPlayback({ motionPaused = false, reduced = false,films,openPreferen
   const [saveData, setSaveData] = useState(() => Boolean(navigator.connection?.saveData));
   const prefersReduced = reduced || Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const blocked = prefersReduced || motionPaused || saveData;
-  const playing = enabled && !paused && !blocked && visible && tabVisible && !expanded && !dragging;
+  const playing = enabled && !blocked && visible && tabVisible && !expanded && !dragging;
 
   const resetDrag=()=>{
     gesture.current=null;setDragging(false);
@@ -128,7 +127,7 @@ function HeroPlayback({ motionPaused = false, reduced = false,films,openPreferen
     videos.current.forEach((film, index) => {
       if (!film) return;
       if ((index === active || index === outgoing) && playing && !failed[index]) {
-        film.play().catch(error => { if (!cancelled && error.name !== 'AbortError') setPaused(true); });
+        film.play().catch(error => { if (!cancelled && error.name !== 'AbortError') setFailed(previous => previous.map((value, position) => position === index ? true : value)); });
       } else film.pause();
     });
     return () => { cancelled = true; videos.current.forEach(film => film?.pause()); };
@@ -160,15 +159,11 @@ function HeroPlayback({ motionPaused = false, reduced = false,films,openPreferen
       <p className="opening-description">{films[active].description || (customSummary ? hero.summary : 'Creative ambition. Practical production. Kemsor is the studio for the journey in between, from development and financing to the shoot, post and release.')}</p>
       <div className="opening-actions"><CTA href={localAsset(films[active].buttonHref)||"/partner-with-us/"}>{films[active].buttonLabel||'Partner with us'}</CTA>{showReelLink && <a className="opening-watch" href="#showreel"><RollingLabel>Watch the showreel</RollingLabel></a>}</div>
     </div>
-      <div className="opening-playback-tools" role="group" aria-label="Hero video controls">
-        {!blocked&&(films.length>1||films[active].src)&&<button type="button" className="opening-pause"
-          onClick={()=>setPaused(value=>!value)} aria-label={paused?'Resume hero playback':'Pause hero playback'}>
-          <SiteIcon name={paused?'play':'pause'} size={18}/>
-        </button>}
+      {(films.length > 1 || films[active].src || films[active].requiresConsent) && <div className="opening-playback-tools" role="group" aria-label="Hero video controls">
         {films.length>1&&<button type="button" className="opening-next" onClick={() => advance()} aria-label={`Play next hero film: ${films[(active + 1) % films.length].label}`}><span>Next</span><SiteIcon name="arrow" size={17} /></button>}
         {films[active].src&&<button type="button" className="opening-fullscreen" onClick={() => viewer.current.open(films[active], videos.current[active]?.currentTime || 0)} aria-label={`View ${films[active].label} fullscreen`} title="Fullscreen video"><SiteIcon name="expand" size={16} /></button>}
         {films[active].requiresConsent&&<button type="button" onClick={openPreferences}>Video preferences</button>}
-      </div>
+      </div>}
     </div>
   </section><StudioClipViewer ref={viewer} onOpenChange={setExpanded}/></>;
 }

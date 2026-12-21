@@ -116,7 +116,7 @@ html body #top.creative-site #main .immersive-opening .opening-playback-tools bu
   line-height:1;cursor:pointer;transition:background .2s;
 }
 html body #top.creative-site #main .immersive-opening .opening-playback-tools button:hover{background:#f0f0f0}
-html body #top.creative-site #main .immersive-opening .opening-playback-tools :is(.opening-fullscreen,.opening-pause){width:42px;height:42px;padding:0}
+html body #top.creative-site #main .immersive-opening .opening-playback-tools .opening-fullscreen{width:42px;height:42px;padding:0}
 /* Keep the floating contact button clear of the playback controls. */
 html body #top.site-page-home:has(.immersive-opening[data-in-view=true]) .experience-floating-actions{visibility:hidden;pointer-events:none}
 @media(max-width:1200px){
@@ -172,6 +172,12 @@ html body #top.creative-site #main .immersive-opening .opening-playback-tools{bo
  html body #top.creative-site #main .immersive-opening .opening-playback-tools{bottom:24px;gap:6px}
  html body #top.creative-site #main .immersive-opening .opening-playback-tools button{padding-inline:10px}
  html body #top.creative-site #main .immersive-opening .opening-actions .creative-cta{min-width:0;padding-inline:12px!important;font-size:11px}
+}
+
+/* Give controls their own row if the two buttons and gutter cannot fit. */
+@media(max-width:350px){
+ html body #top.creative-site #main .immersive-opening .opening-actions{padding-right:0}
+ html body #top.creative-site #main .immersive-opening .opening-playback-tools{position:static;align-self:flex-end;margin-top:14px}
 }
 
 /* Keep the existing typography crisp above both supplied hero films. */
