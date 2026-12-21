@@ -84,7 +84,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql','067_press_reviews.sql','068_talent_password_reset.sql','069_member_portraits.sql','070_member_contact_and_director_profile.sql','071_member_profile_location.sql','072_shortlist_notifications.sql','073_media_files.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql','067_press_reviews.sql','068_talent_password_reset.sql','069_member_portraits.sql','070_member_contact_and_director_profile.sql','071_member_profile_location.sql','072_shortlist_notifications.sql','073_media_files.sql','078_enquiry_attachments.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -504,13 +504,29 @@ test('Valid images are public while enquiry attachments require staff access',as
  await editor.post('/admin/media').field('_csrf',csrfEditor).field('alt','Synthetic test image').attach('image',image,{filename:'test.png',contentType:'image/png'}).expect(302);
  const media=(await rows(db,'SELECT * FROM cms_media'))[0];await request(app).get(`/media/${media.id}`).expect(200).expect('Content-Type',/image\/webp/);
  await admin.post('/admin/settings').type('form').send({_csrf:csrfAdmin,enquiries_enabled:'on',attachments_enabled:'on',privacy_notice:'Synthetic test notice',consent_version:'test-v1'}).expect(302);
+ const attachment=Buffer.concat([Buffer.from('%PDF-1.4\n'),Buffer.alloc(430000,65),Buffer.from('\n%%EOF')]);
  const guest=request.agent(app),token=(await guest.get('/api/csrf')).body.token;
- await guest.post('/api/enquiries').set('X-CSRF-Token',token).field('category','general').field('name','Attachment Test').field('email','file@example.test').field('subject','Private file').field('message','Synthetic attachment').field('consent','true').attach('attachment',Buffer.from('%PDF-1.4\nSynthetic test\n%%EOF'),{filename:'private.pdf',contentType:'application/pdf'}).expect(201);
+ await guest.post('/api/enquiries').set('X-CSRF-Token',token).field('category','general').field('name','Attachment Test').field('email','file@example.test').field('subject','Private file').field('message','Synthetic attachment').field('consent','true').attach('attachment',attachment,{filename:'private.pdf',contentType:'application/pdf'}).expect(201);
  const enquiry=(await rows(db,'SELECT * FROM cms_enquiries'))[0];
  await request(app).get(`/admin/enquiries/${enquiry.id}/attachment`).expect(302);
  await editor.get(`/admin/enquiries/${enquiry.id}/attachment`).expect(403);
  await manager.get(`/admin/enquiries/${enquiry.id}/attachment`).expect(200).expect('Content-Disposition',/attachment/);
+ const detail=`/admin/enquiries/${enquiry.id}`;
+ await unlink(new URL('../storage/uploads/'+enquiry.attachment_filename,import.meta.url));
+ await manager.get(detail).expect(200).expect(/Download attachment/);
+ const recovered=await manager.get(detail+'/attachment').expect(200).expect('Cache-Control','private, no-store');
+ assert.deepEqual(recovered.body,attachment);
+ const {checkPrivateFiles}=await import('../src/backup-coverage.js');
+ const coverage=()=>checkPrivateFiles(db,'/unused',['cms_enquiries','cms_enquiry_attachment_chunks']);
+ assert.equal((await coverage()).enquiryAttachments,1);
+ await rows(db,'DELETE FROM cms_enquiry_attachment_chunks WHERE enquiry_id=? AND part=1',[enquiry.id]);
+ await assert.rejects(coverage(),/Unavailable private storage/);
+ const unavailable=await manager.get(detail).expect(200).expect(/Attachment unavailable/);
+ assert.ok(!unavailable.text.includes(detail+'/attachment'));
+ const missing=await manager.get(detail+'/attachment').expect(404).expect(/attachment is unavailable/);
+ assert.doesNotMatch(missing.text,/ENOENT|storage\/uploads/);
  await admin.post(`/admin/enquiries/${enquiry.id}/delete`).type('form').send({_csrf:csrfAdmin}).expect(302);
+ assert.equal((await rows(db,'SELECT part FROM cms_enquiry_attachment_chunks WHERE enquiry_id=?',[enquiry.id])).length,0);
 });
 test('Login throttles repeated invalid passwords',async()=>{
  const guest=request.agent(app),token=(await guest.get('/api/csrf')).body.token;

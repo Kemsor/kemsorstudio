@@ -1,3 +1,4 @@
+import {enquiryAttachment,storeEnquiryAttachment} from './enquiry-attachments.js';
 import {insertMedia,storeMedia,mediaPath} from './media-files.js';
 import {pressResourceMetadata,pressDownloadKinds,pressDownloadLimit} from './press-resources.js';
 import {isPressRelease} from '../../shared/press-releases.js';
@@ -673,7 +674,7 @@ export function createApp(db, options={}) {
     const inbox=artistEnquiry?'artist-studio':enquiry.partnership_form?'partnerships':'';
     const back=workflowReturn(req.query.return_to??(inbox?`/admin/enquiries?section=${inbox}`:undefined),'enquiry');
     const enquirySection=new URL(back,'http://local').searchParams.get('section');
-    res.render('enquiry',{enquiry,notes,users,history,timeline,back,enquirySection,artistEnquiry:Boolean(artistEnquiry),returnTo:inbox||typeof req.query.return_to==='string'?back:'',followUp:followUpState(enquiry,'enquiry')});
+    res.render('enquiry',{enquiry,attachmentAvailable:await enquiryAttachment(db,enquiry),notes,users,history,timeline,back,enquirySection,artistEnquiry:Boolean(artistEnquiry),returnTo:inbox||typeof req.query.return_to==='string'?back:'',followUp:followUpState(enquiry,'enquiry')});
   });
   app.post('/admin/enquiries/:id',manager,async(req,res)=>{
     ensure(statuses.includes(req.body.status),'Choose a valid status.');const note=text(req.body.note,4000,'Follow-up note');
@@ -694,8 +695,11 @@ export function createApp(db, options={}) {
     res.redirect(workflowRecordUrl('enquiry',req.params.id,req.body.return_to,true));
   });
   app.get('/admin/enquiries/:id/attachment',manager,async(req,res)=>{
-    const e=(await rows(db,'SELECT attachment_filename,attachment_name FROM cms_enquiries WHERE id=?',[req.params.id]))[0];ensure(e?.attachment_filename,'Attachment not found.',404);
-    await audit(db,req.user,'download_attachment','enquiry',req.params.id);res.download(path.join(root,'storage/uploads',e.attachment_filename),e.attachment_name);
+    const e=(await rows(db,'SELECT id,attachment_filename,attachment_name FROM cms_enquiries WHERE id=?',[req.params.id]))[0];ensure(e?.attachment_filename,'Attachment not found.',404);
+    const bytes=await enquiryAttachment(db,e,true);
+    ensure(bytes,'This attachment is unavailable. Restore it from a backup or ask the sender to resend it.',404);
+    await audit(db,req.user,'download_attachment','enquiry',req.params.id);
+    res.set('Cache-Control','private, no-store').attachment(e.attachment_name||e.attachment_filename).type('application/octet-stream').send(bytes);
   });
   app.post('/admin/enquiries/:id/delete',admin,async(req,res)=>{
     await deletePersonalRecord(db,'enquiry',req.params.id,{user:req.user});
@@ -815,7 +819,11 @@ export function createApp(db, options={}) {
     let filename=null,fileName=null,mime=null;const file=req.files?.attachment?.[0];
     if(file){ensure(config.attachments_enabled,'Attachments are not enabled.');let kind=imageKind(file);if(file.mimetype==='application/pdf' && file.buffer.subarray(0,5).toString()==='%PDF-')kind=['pdf','application/pdf'];ensure(kind,'Only PDF, PNG, JPEG or WebP attachments are allowed.');filename=await fileSave(file,kind[0]);fileName=path.basename(file.originalname).slice(0,255);mime=kind[1];}
     try{
-      const reference=await saveWithReceipt(db,'enquiry',name,email,connection=>rows(connection,'INSERT INTO cms_enquiries(category,name,email,organisation,subject,message,contact_phone,whatsapp,consent_at,consent_version,attachment_filename,attachment_name,attachment_mime,source,partnership_form,artist_studio_form,shoot_goal) VALUES(?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),?,?,?,?,?,?,?,?)',[category,name,email,organisation,subject,message,contactPhone,whatsapp,config.consent_version,filename,fileName,mime,source,partnershipForm,artistStudioForm,shootGoal]),{category,subject,contactPhone,whatsapp});
+      const reference=await saveWithReceipt(db,'enquiry',name,email,async connection=>{
+        const result=await rows(connection,'INSERT INTO cms_enquiries(category,name,email,organisation,subject,message,contact_phone,whatsapp,consent_at,consent_version,attachment_filename,attachment_name,attachment_mime,source,partnership_form,artist_studio_form,shoot_goal) VALUES(?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),?,?,?,?,?,?,?,?)',[category,name,email,organisation,subject,message,contactPhone,whatsapp,config.consent_version,filename,fileName,mime,source,partnershipForm,artistStudioForm,shootGoal]);
+        if(file)await storeEnquiryAttachment(connection,result.insertId,file.buffer);
+        return result;
+      },{category,subject,contactPhone,whatsapp});
       res.status(201).json({reference,message:'Your enquiry has been recorded for the studio.'});
     }catch(error){if(filename)await unlink(path.join(root,'storage/uploads',filename)).catch(()=>{});throw error;}
   });

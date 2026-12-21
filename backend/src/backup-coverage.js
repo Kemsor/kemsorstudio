@@ -1,3 +1,4 @@
+import {completeAttachmentSql} from './enquiry-attachments.js';
 import {lstat} from 'node:fs/promises';
 import path from 'node:path';
 import {rows} from './db.js';
@@ -15,13 +16,16 @@ export async function checkPrivateFiles(db,root,tables){
  const counts={};
  for(const [category,table,column,folder] of references){
   if(!tables.includes(table))continue;
-  const files=await rows(db,`SELECT DISTINCT ${column} AS filename FROM ${table} WHERE ${column} IS NOT NULL`);
+  const stored=table==='cms_enquiries'&&tables.includes('cms_enquiry_attachment_chunks')
+   ?'id IN ('+completeAttachmentSql+')':'FALSE';
+  const files=await rows(db,`SELECT DISTINCT ${column} AS filename, ${stored} AS stored FROM ${table} WHERE ${column} IS NOT NULL`);
   const directory=path.join(root,'backend/storage',folder);
-  if(files.length){
+  if(files.some(file=>!file.stored)){
    const dir=await lstat(directory).catch(()=>null);
    if(!dir?.isDirectory())throw new Error('Unavailable private storage for '+category);
   }
-  for(const {filename} of files){
+  for(const {filename,stored} of files){
+   if(stored)continue;
    if(typeof filename!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(filename))throw new Error('Invalid private file reference for '+category);
    const file=await lstat(path.join(directory,filename)).catch(()=>null);
    if(!file?.isFile()||!file.size)throw new Error('Missing or empty private file for '+category);

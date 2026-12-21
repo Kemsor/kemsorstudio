@@ -26,7 +26,12 @@
       <h2 id="enquiry-message-title">Message</h2>
       <% if(enquiry.shoot_goal){ %><p><strong>Shoot goal</strong> · <%= enquiry.shoot_goal %></p><% } %>
       <p class="enquiry-message pre-line"><%= enquiry.message %></p>
-      <% if(enquiry.attachment_filename){ %>
+      <% if(enquiry.attachment_filename && !attachmentAvailable){ %>
+        <div class="enquiry-attachment">
+          <%- adminIcon('page') %>
+          <span><strong><%= enquiry.attachment_name %></strong><small>Attachment unavailable. Restore it from a backup or ask the sender to resend it.</small></span>
+        </div>
+      <% }else if(enquiry.attachment_filename){ %>
         <a class="enquiry-attachment" href="/admin/enquiries/<%= enquiry.id %>/attachment">
           <%- adminIcon('page') %>
           <span><strong><%= enquiry.attachment_name %></strong><small>Download attachment</small></span>
