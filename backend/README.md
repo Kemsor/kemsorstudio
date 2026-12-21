@@ -88,7 +88,7 @@ Run `npm run setup` to apply migration 002 on another environment. No email, bro
 
 ## Talent Network and production workspace (12 October 2026)
 
-The latest `rain-temp` template adds `/talent-hunt/`, `/join/`, `/login/`, `/profile/` and `/script-to-production/`. Run `npm run setup` in backend to apply migration 003, then start backend on 8100 and Vite on 3007. The original `creative-home` template is unchanged.
+The latest `rain-temp` template adds `/for-actors/`, `/join/`, `/login/`, `/profile/` and `/script-to-production/`. Run `npm run setup` in backend to apply migration 003, then start backend on 8100 and Vite on 3007. The original `creative-home` template is unchanged.
 
 Member accounts live in `talent_accounts`, separate from CMS staff. Registration has artist/crew and casting director/producer/director roles; successful login and registration lead to My Profile. Registration currently supports adults only and records processing consent. Email/SMS delivery and self-service password recovery are not configured: KEMSOR checks contact details manually before approval at `/admin/talent`. This is a reviewed profile, not identity verification. Editing a profile or portrait returns it to pending review. Artists separately opt in to public directory listing. Hirer shortlists and messaging require approved, contact-checked accounts; contact emails are excluded from public profiles and enquiries. Photos for unapproved/private profiles are available only to the owner or CMS admin and never publicly cached.
 
@@ -800,7 +800,7 @@ requirements / audition details. Enter one role per line as `Role | Eligibility`
 Publishing status (draft, published, archived) is separate from open/closed
 availability. A production must already be published to publish its casting call.
 
-The public board is `/talent-hunt/#casting-calls`, powered by the paginated
+The public board is `/for-actors/#casting-calls`, powered by the paginated
 `/api/casting-calls` endpoint. Only published calls linked to currently published
 productions appear. Deadlines are inclusive through the selected calendar date
 in India Standard Time, after which availability becomes closed automatically.
@@ -1048,3 +1048,25 @@ Studio submission requires current published studio terms, explicit confirmation
 GPT assistance and licensed IMDb research are not connected. The interface identifies those capabilities as unavailable and does not transmit material to either provider. Manual planning and source records remain available.
 
 Validation: `npm test` covers workspace ownership, setup validation, revisions, private uploads, review/export, selected snapshots, document-copy isolation, studio tracking and account cleanup. `npm run check:filmdesk` exercises all six goals, five material choices, private creation and review/submission using isolated browser fixture responses.
+
+### Preserving admin media during the first rollout of migration 073
+
+Before replacing the current published filesystem, pause uploads and take an
+encrypted copy of the MySQL export and both private storage directories. Keep
+these outside Git. Check free database space against the size of existing files
+and expected growth, especially for videos. Preview shares the database and
+cannot be assumed to have the same files.
+
+From the backend directory with the published uploads mounted at
+`storage/uploads` and the matching MySQL environment configured, run
+`node scripts/preserve-media.mjs`. It creates the chunk table if missing and
+imports existing admin files without replacing stored copies. Investigate any
+unprotected IDs and recover the originals before retiring the old volume.
+Rerun until the check passes. Startup also imports any remaining accessible
+legacy uploads. Files already absent from the filesystem require another copy.
+
+Admin media and banners now commit with their bytes in MySQL. The disk copy
+can be rebuilt on an authorized request. Check a poster, thumbnail, video and
+restricted PDF after deployment. Include cms_media_chunks in database backups.
+The JSON export excludes the file bytes. CVs, scripts and enquiry attachments
+still require separate persistent storage and backups.

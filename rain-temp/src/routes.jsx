@@ -33,6 +33,8 @@ export const routes={
  'profile':lazy(()=>import('./pages/TalentPages').then(m=>({default:m.ProfilePage}))),
  'script-to-production':lazy(()=>import('./pages/ProductionTool')),
 
+ 'co-productions':lazy(()=>import('./pages/CoProductionsPage')),
+ 'production-services':lazy(()=>import('./pages/ProductionServicesPage')),
  'post-production':lazy(()=>import('./pages/PostProductionPage')),
  'artist-studio-enquiry':lazy(()=>import('./pages/ArtistStudioEnquiryPage')),
  'artist-digital-media-studio':lazy(()=>import('./pages/ArtistMediaStudioPage')),
@@ -40,7 +42,7 @@ export const routes={
  'distribution-release':lazy(()=>import('./pages/DistributionReleasePage')),
  'festival-awards':lazy(()=>import('./pages/FestivalAwardsPage')),
  home:lazy(()=>import('./HomePage')),
- team:lazy(()=>import('./pages/TeamPage')),
+ team:lazy(()=>import('./pages/LeadershipPage')),
  leadership:lazy(()=>import('./pages/LeadershipPage')),
  about:lazy(()=>import('./pages/StudioPages').then(module=>({default:module.AboutPage}))),
  'shooting-on-location':lazy(()=>import('./pages/ShootingProductionPage')),

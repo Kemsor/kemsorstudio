@@ -1,7 +1,7 @@
 import {isInternshipOpportunity} from '../../shared/career-opportunities.js';
 import {careerApplicationSection,careerApplicationSections} from './career-fields.js';
 const sections={awards:'Awards','press-reviews':'Press Reviews',filmdesk:'FilmDesk submissions',notifications:'Notifications',pages:'Website pages',media:'Media library',gallery:'Gallery',showreels:'Kemsor Showreels',settings:'Site settings','site-content':'Website pages',users:'Admin users & roles',talent:'Members',enquiries:'Contact page enquiries',applications:'Career applications',casting:'Casting calls','casting-applications':'Casting applications',people:'Production people','production-epks':'Production press kits',reports:'Reports',kpi:'KPI & outcomes',audit:'Activity log',operations:'Operations & backups',email:'Email delivery',profile:'My profile',password:'Change password',permissions:'Roles & permissions','news-campaigns':'News campaigns',newsletter:'News alert subscribers','casting-application-settings':'Casting application settings','news-categories':'News categories'};
-const contentTypes={news:'News posts',career:'Career opportunities',production:'Productions',press_asset:'Press resources',team:'Team profiles',media_partner:'Media partners',home:'Homepage',page:'Page content',all:'All content'};
+const contentTypes={news:'News posts',career:'Career opportunities',production:'Productions',press_asset:'Press resources',team:'Board of Directors',media_partner:'Media partners',home:'Homepage',page:'Page content',all:'All content'};
 export function adminBreadcrumbs(path,query={},context={}){
  const parts=path.replace(/\/+$/,'').split('/').filter(Boolean);
  if(parts[0]!=='admin'||['login','mfa'].includes(parts[1]))return [];
@@ -26,7 +26,12 @@ export function adminBreadcrumbs(path,query={},context={}){
   const scopedSection=applicationSection||(enquiryLabel?context.enquirySection:'');
   add((applicationSection&&careerApplicationSections[applicationSection])||enquiryLabel||sections[section]||'Admin',scopedSection?base+'?section='+scopedSection:section==='site-content'?'/admin/pages':base);
   if(section==='pages'&&parts[2])add(context.module?.label||'Website page');
-  else if(section==='site-content'&&parts[2])add(context.module?.label||'Edit website content');
+  else if(section==='site-content'&&parts[2]){
+   if(context.sectionsUrl && context.sectionsLabel && context.sectionsLabel!==context.module?.label){
+    add(context.sectionsLabel,context.sectionsUrl);
+   }
+   add(context.module?.label||'Edit website content');
+  }
   else if(section==='talent'&&parts[2]){add(({enquiries:'Talent enquiries',projects:'Member projects'})[parts[2]]||context.member?.name||'Member details',base+'/'+encodeURIComponent(parts[2]));}
   else if(section==='reports'&&parts[2])add(({enquiries:'Enquiry reports',applications:'Career reports',content:'Publishing reports',registrations:'Registration reports',talent:'Talent enquiry reports',projects:'FilmDesk reports',activity:'Activity reports'})[parts[2]]||'Report');
   else if(section==='kpi'&&parts[2])add(({settings:'Report settings',reports:'Saved report',actions:'Corrective actions',inputs:'Period inputs',snapshots:'Report snapshots'})[parts[2]]||'Details');

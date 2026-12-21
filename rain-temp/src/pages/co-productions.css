@@ -1,0 +1,102 @@
+.copro {
+  --inner-type-section: clamp(29px, 3.25vw, 48px);
+  --inner-type-card: clamp(19px, 1.55vw, 23px);
+  --inner-card-ink: #261e16;
+  --inner-heading-accent: #986019;
+  --rule: #e5ded3;
+  --bronze: #815019;
+  width: min(1200px, 100% - 2 * var(--inner-content-gutter, 20px));
+  margin-inline: auto;
+}
+.copro > section {
+  padding-block: clamp(36px, 5vw, 72px);
+}
+.copro > section + section { border-top: 1px solid var(--rule); }
+.copro h2 { margin: 0 0 20px; text-wrap: balance; }
+.copro h3 { margin: 0; line-height: 1.35; }
+.copro p, .copro li, .copro table {
+  font-size: 15px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.copro p { max-width: 82ch; margin: 10px 0 0; }
+.copro p + h3 { margin-top: 32px; }
+.copro :is(ol,ul) { padding-inline-start: 1.25em; margin: 16px 0; }
+.copro li + li { margin-top: 10px; }
+.copro li::marker { color: var(--bronze); font-weight: 700; }
+.copro-pair, .copro-split, .copro-roles, .copro-review {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: clamp(22px, 5vw, 72px);
+}
+.copro-split { align-items: center; }
+.copro-split img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; }
+#main .copro :is(p, li) { font-size: 15px!important; line-height: 1.7; }
+.copro-label { display:flex; align-items:center; gap:12px; font-size:11px; text-transform:uppercase; letter-spacing:.16em; color:var(--bronze); font-weight:700; margin-bottom:16px }
+.copro-label::before { content:""; width:32px; height:2px; background:#c28b36 }
+.copro-opening > .copro-pair:first-child { align-items:center }
+.copro-clocks { display:flex; justify-content:space-evenly; gap:12px; text-align:center; position:relative; isolation:isolate; --dial:clamp(64px,7vw,100px) }
+.copro-clocks::before { content:""; position:absolute; z-index:-1; top:calc(var(--dial) / 2); inset-inline:20%; border-top:1px dashed #bf9e68 }
+.copro-clocks svg { display:block; width:var(--dial); margin:0 auto 14px; filter:drop-shadow(0 4px 6px #4b37151a) }
+.copro-clocks strong { font-size:clamp(13px,1.2vw,17px) }
+.copro-clocks time { display:block; color:var(--bronze); font:500 14px/1.8 ui-monospace,monospace }
+.copro-regions { margin-top:clamp(32px,4vw,56px) }
+.copro-regions > div, .copro-notes > div { border-top:1px solid var(--rule); padding-top:24px }
+.copro-regions h3, .copro th span { display:flex; gap:12px; align-items:center }
+.copro-regions h3 svg, .copro th svg, .copro-checks svg { color:var(--bronze); flex:none; stroke-width:1.6 }
+.copro .copro-regions ul { margin: 6px 0 0; }
+.copro .copro-checks, .copro .copro-decisions, .copro-process ol { list-style:none; padding:0; }
+.copro .copro-checks li { display:flex; gap:12px; align-items:baseline; }
+.copro-checks svg { width:18px; height:18px; transform:translateY(4px) }
+.copro-review { grid-template-columns: 4fr 6fr; align-items:start }
+.copro-progress { margin-top:32px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; color:var(--bronze); font-size:14px; font-weight:600 }
+.copro-progress button { padding:0 4px; font:inherit; color:inherit; border:none; background:none; cursor:pointer; text-decoration:underline }
+.copro-progress > div { width:100%; background:#eee8de; border-radius:4px; overflow:hidden }
+.copro-progress > div > span { display:block; height:4px; background:#ba802d }
+.copro .copro-decisions { margin:0; }
+.copro .copro-decisions li { margin:0; border-bottom:1px solid var(--rule) }
+.copro-decisions label { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:clamp(12px,2vw,24px); padding:18px 0; cursor:pointer; }
+.copro-decisions li:first-child label { padding-top:0 }
+.copro-decisions label > span:first-child { font:italic clamp(26px,3vw,42px)/1 Georgia,serif; color:#a36c1c; }
+.copro-decisions input { width:20px; height:20px; margin:0; cursor:pointer; accent-color:#805017 }
+.copro-decisions strong, .copro-process ol strong { display:block; font-size:18px; line-height:1.4; margin-bottom:4px }
+.copro-decisions label:is(:hover,:has(:checked)) strong { color:var(--bronze) }
+.copro-roles { grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin-top:32px }
+.copro-roles img { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; border-radius:16px; margin-bottom:20px }
+.copro-notes { margin-top:36px }
+.copro-process ol li { padding:0 0 22px 52px; margin:0; position:relative }
+.copro-process ol li::before { content:counter(list-item,decimal-leading-zero); position:absolute; left:0; top:0; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#fff; color:var(--bronze); font:600 13px Manrope,sans-serif; border:1px solid #c69c59 }
+.copro-process ol li:not(:last-child)::after { content:""; position:absolute; left:17px; top:36px; bottom:0; width:1px; background:#dbc69f }
+.copro-process .copro-checks li { padding-block:14px; border-bottom:1px solid var(--rule); margin:0 }
+.copro-end { text-align:center }
+.copro-end p { margin-inline:auto }
+.copro-end > div { justify-content:center }
+@media (prefers-reduced-motion:no-preference) {
+  .copro-progress > div > span { transition:width .25s ease }
+}
+.copro table { width: 100%; border-collapse: separate; border-spacing:0; border:1px solid var(--rule); border-radius:16px; overflow:hidden; margin-block: 28px; }
+.copro :is(th,td) { text-align: left; vertical-align: top; padding: 16px; border-bottom: 1px solid var(--rule); }
+.copro tr:last-child td, .copro tbody tr:last-child th { border-bottom:none }
+#main .copro thead th { background:#faf6ef!important; }
+.copro th:first-child { width: 20%; }
+.copro thead th, .copro td strong { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--bronze); }
+.copro td strong { display: none; }
+.copro-end > div { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-block: 24px; }
+.copro-end small { display: block; color: #63594c; line-height: 1.6; }
+.copro-hero .creative-cta { margin-top: 20px; }
+@media (max-width: 760px) {
+  .copro-pair, .copro-split, .copro-roles, .copro-review { grid-template-columns: minmax(0, 1fr); }
+  .copro table { border:0; border-radius:0 }
+  .copro .copro-split img { order:-1; aspect-ratio:16/10 }
+  .copro-clocks { margin-top:10px }
+  .copro table, .copro tbody, .copro tr, .copro td, .copro tbody th:first-child, .copro td strong { display: block; width: 100%; }
+  .copro thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .copro tbody :is(th,td) { border: 0; padding: 10px 0 0; }
+  .copro tbody th { font-size: 18px; }
+  .copro tr { border-top: 1px solid var(--rule); padding-block: 10px 20px; }
+  .site-page-co-productions #main .creative-cta { max-width: 100%; white-space: normal; font-size: 13px; padding-inline: 14px; }
+}
+
+@layer section-heading-size {
+  #top.creative-site #main .copro h2 { font-size:var(--inner-type-section)!important; }
+}

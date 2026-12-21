@@ -25,7 +25,7 @@ const currentNavigationHref=href=>typeof href==='string'?href
  .replace(/^((?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?)\/india-production-services(?:\/index\.html|\/)?(?=[?#]|$)/i,'$1/shoot-in-uttarakhand/')
  .replace(/^\/(?:services|capabilities)\/?#capability-post$/, '/post-production/')
  .replace(/^\/services(?:\/index\.html|\/)?(?=[?#]|$)/,'/capabilities/')
- .replace(/^((?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?)\/find-talent(?:\/index\.html|\/)?(?=[?#]|$)/i,'$1/talent-hunt/'):href;
+ .replace(/^((?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?)\/(?:find-talent|talent-hunt)(?:\/index\.html|\/)?(?=[?#]|$)/i,'$1/for-actors/'):href;
 const currentNavigationLabel=(label,href)=>typeof href==='string'&&/\/shoot-in-uttarakhand\/(?:[?#]|$)/i.test(href)&&/^india production services$/i.test(label)
  ?'Shoot in Uttarakhand':label;
 function insertCustomLinks(entries,prefix,overrides){
@@ -57,7 +57,7 @@ export function applyNavigation(items,prefix='header',overrides=getSiteModule('n
    value.href=currentNavigationHref(value.href);
    value.label=currentNavigationLabel(value.label,value.href);
   }
-  if(value.page==='talent-hunt'&&/^find talent$/i.test(value.label))value.label='Talent Hunt';
+  if(value.page==='talent-hunt'&&/^(find talent|talent hunt)$/i.test(value.label))value.label='For Actors';
   for(const name of ['groups','links']){
    if(item[name])value[name]=applyNavigation(item[name],`${key}.${name}`,overrides);
   }

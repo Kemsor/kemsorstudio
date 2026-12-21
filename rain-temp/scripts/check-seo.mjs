@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pageInfo, pageHref } from '../src/pageInfo.js';
-import { sitePages } from '../src/sitePages.js';
+import { sitePages, sitemapPages } from '../src/sitePages.js';
 import { defaultSiteUrl, pageSeo, schemaJson } from '../src/seo.js';
 
 const directory = resolve(process.argv[2] || 'dist');
@@ -60,7 +60,8 @@ for(const {key,href,indexable} of sitePages) {
    assert.deepEqual(visible,faq.mainEntity.flatMap(item=>[item.name,item.acceptedAnswer.text]));
    const trail=schema['@graph'].find(item=>item['@type']==='BreadcrumbList').itemListElement;
    assert.deepEqual(trail.map(item=>[item.position,item.item]),[
-    [1,new URL(base,origin).href],[2,new URL(base+'produce/',origin).href],[3,expected.canonical],
+    [1,new URL(base,origin).href],[2,new URL(base+'#services',origin).href],
+    [3,new URL(base+'produce/',origin).href],[4,expected.canonical],
    ]);
   }
   const page=schema['@graph'].find(item=>item['@id']===`${expected.canonical}#webpage`);
@@ -87,7 +88,7 @@ for(const {key,href,indexable} of sitePages) {
 }
 const xml=readFileSync(resolve(directory,'sitemap.xml'),'utf8');
 const locations=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url])=>decode(url));
-assert.deepEqual(new Set(locations),new Set(sitePages.filter(page=>page.indexable).map(page=>pageSeo(page.key,{origin,base}).canonical)));
+assert.deepEqual(new Set(locations),new Set(sitemapPages.map(page=>pageSeo(page.key,{origin,base}).canonical)));
 assert.ok(readFileSync(resolve(directory,'robots.txt'),'utf8').includes(new URL(`${base}sitemap.xml`,origin).href));
 for(const [route,destination] of [['services','capabilities'],['projects','productions'],['blog','news'],['press-media','news'],['press-release','news'],['post','post-production'],['showreel','gallery'],['latest-openings','careers']]) {
  const html=readFileSync(resolve(directory,route,'index.html'),'utf8');

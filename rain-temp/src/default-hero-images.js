@@ -19,6 +19,8 @@ export const defaultHeroImages = {
   'series-ott': `${supplied}/editorial/streaming-apps-screen.webp`,
   documentaries: `${supplied}/editorial/people-in-a-sunlit-courtyard.webp`,
   'short-films': `${supplied}/editorial/performer-with-film-slate.webp`,
+  'co-productions': '/assets/supplied/collection/production-discussion-1600.webp',
+  'production-services': '/assets/supplied/collection/location-crew-collaboration-1600.webp',
   'post-production': `${supplied}/editorial/speaker-in-listening-room.webp`,
   release: `${supplied}/collection/reel-machine-1600.webp`,
   'distribution-release': `${supplied}/collection/streaming-library-1600.webp`,

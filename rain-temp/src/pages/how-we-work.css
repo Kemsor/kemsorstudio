@@ -1,4 +1,4 @@
-.call-sheet-page{background:#fff;color:#242424;--sheet-line:#24242426;--sheet-accent:#6a6a6a}
+.call-sheet-page{background:#fff;color:#242424;--sheet-line:#89622436;--sheet-accent:#754508}
 .call-sheet-page .inner-page-banner-media :is(img,video) {
   object-position: center 26%;
 }
@@ -15,18 +15,17 @@
 .call-sheet-fields{border-top:2px solid #242424;margin:0}
 .call-sheet-fields>div{display:grid;grid-template-columns:120px minmax(0,1fr);border-bottom:1px solid var(--sheet-line);padding:15px 0;gap:16px;align-items:baseline}
 .call-sheet-page dt{font-size:10px;letter-spacing:.08em;font-weight:500}.call-sheet-page dd{margin:0}
-.call-sheet-page .section-submenu{background:#fff}
 .call-sheet-section{padding-block:clamp(42px,6vw,86px)}
 .call-sheet-label{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--sheet-line);padding-top:16px;margin-bottom:30px;font-size:10px;letter-spacing:.1em;color:var(--sheet-accent)}
 .call-sheet-label>span:last-child{white-space:nowrap}
 .call-sheet-section h2{font-size:clamp(28px,3.6vw,50px);line-height:1.16;font-weight:500;letter-spacing:-.04em;margin:0 0 28px;max-width:830px}
 .call-sheet-section h2 em{font-weight:400;color:var(--sheet-accent)}
-.call-sheet-schedule-head,.call-sheet-schedule>li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.5fr) minmax(0,1.2fr);gap:clamp(16px,2.2vw,32px)}
+.call-sheet-schedule-head,.call-sheet-schedule>li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.2fr);gap:clamp(16px,2.2vw,32px)}
 .call-sheet-schedule-head{padding:16px 0;border-bottom:1px solid var(--sheet-line);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .call-sheet-schedule{list-style:none;padding:0;margin:0}
-.call-sheet-schedule>li{padding-block:28px;border-bottom:1px solid var(--sheet-line)}
+.call-sheet-schedule>li{padding-block:22px;border-bottom:1px solid var(--sheet-line)}
 .call-sheet-schedule h3,.call-sheet-engagements h3,.call-sheet-principles h3{font-size:18px;line-height:1.4;font-weight:500;letter-spacing:-.02em;margin:0}
-.call-sheet-schedule p{margin:0}.call-sheet-step{font-size:13px;color:var(--sheet-accent);font-variant-numeric:tabular-nums;line-height:1.85}
+.call-sheet-schedule p{margin:0}
 .call-sheet-mobile-label{display:none}
 .call-sheet-engagements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:28px}
 .call-sheet-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(28px,7vw,100px)}
@@ -46,7 +45,7 @@
 }
 @media(max-width:380px){.call-sheet-fields>div{grid-template-columns:96px minmax(0,1fr);gap:12px}.call-sheet-masthead{font-size:9px;letter-spacing:.06em}}
 
-/* Engagement images and copy share the same unframed layout. */
+/* Engagement cards */
 html body #top.creative-site #main.inner-page .engagement-ground-cards {
  gap:clamp(16px,2vw,28px);
  border:0;
@@ -67,14 +66,29 @@ html body #top.creative-site #main.inner-page .engagement-ground-cards>article {
  height:auto!important;
  aspect-ratio:16/10;
  object-fit:cover;
- border-radius:0;
+ border-radius:20px;
 }
-.engagement-ground-content{display:grid;flex:1;gap:12px;width:100%;min-width:0}
+.engagement-ground-content {
+ --image-copy-bg:#fff;
+ --image-copy-ink:#291e10;
+ --image-copy-heading:#1d140a;
+ --image-copy-accent:#35230f;
+ --image-copy-shadow:0 5px 16px #251c120a;
+ --image-copy-gap:14px;
+ display:flex;
+ flex-direction:column;
+ flex:1;
+ gap:12px;
+ width:100%;
+ min-width:0;
+ border:1px solid #e5ded3;
+ border-radius:20px;
+}
 .engagement-ground-heading{display:flex;align-items:center;gap:12px;min-width:0}
-html body #top.creative-site #main.inner-page .engagement-ground-cards .call-sheet-unit{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;margin:0;border:1px solid #b89454;border-radius:50%;background:transparent;color:#785323!important;font-size:12px;font-weight:700;line-height:1}
-html body #top.creative-site #main.inner-page .engagement-ground-cards h3{color:#302419!important;line-height:1.35;margin:0}
-html body #top.creative-site #main.inner-page .engagement-ground-cards p{color:#4e4033!important;-webkit-text-fill-color:currentColor!important;font-size:13px!important;line-height:1.65;margin:0}
-html body #top.creative-site #main.inner-page .engagement-ground-cards .call-sheet-best{padding-top:12px;border-top:1px solid #e6d8c4;color:#785323!important;-webkit-text-fill-color:currentColor!important;font-size:12px!important}
+html body #top.creative-site #main.inner-page .engagement-ground-cards .call-sheet-unit{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;margin:0;border:1px solid #35230f99;border-radius:50%;background:transparent;color:#785323!important;font-size:12px;font-weight:700;line-height:1}
+html body #top.creative-site #main.inner-page .engagement-ground-cards h3{font-size:clamp(18px,1.55vw,22px)!important;line-height:1.35;margin:0}
+html body #top.creative-site #main.inner-page .engagement-ground-cards p{color:#4e4033!important;-webkit-text-fill-color:currentColor!important;font-size:14px!important;line-height:1.6;margin:0;text-wrap:pretty}
+html body #top.creative-site #main.inner-page .engagement-ground-cards .call-sheet-best{margin-top:auto;font-weight:600;font-size:13px!important}
 
 @media(prefers-reduced-motion:reduce){.engagement-ground-image{transition:none}.engagement-ground-cards>article:hover .engagement-ground-image{transform:none}}
 
@@ -82,7 +96,7 @@ html body #top.creative-site #main.inner-page .engagement-ground-cards .call-she
 .call-sheet-schedule h3{min-width:0;word-break:normal;overflow-wrap:normal;align-self:start}
 
 html body #top.creative-site #main.inner-page section.call-sheet-section[aria-labelledby="call-sheet-schedule-title"]{
- --schedule-background:#f2e8d7;
+ --schedule-background:#fcf8ef;
  background:var(--schedule-background)!important;
  box-shadow:0 0 0 100vmax var(--schedule-background)!important;
  clip-path:inset(0 -100vmax);
@@ -166,8 +180,8 @@ html body #top.creative-site #main.inner-page section.call-sheet-section[aria-la
  place-items: center;
  min-height: clamp(70px, 9vw, 115px);
  border-radius: 7px;
- background: #f1e6d2;
- color: #815019;
+ background: #fff;
+ color: #35230f;
 }
 
 .call-sheet-contact-hanger dd {
@@ -209,78 +223,90 @@ html body #top.creative-site #main.inner-page section.call-sheet-section[aria-la
  }
 }
 
-.call-sheet-schedule-head > span,
-.call-sheet-schedule > li > h3,
-.call-sheet-schedule .call-sheet-mobile-label {
- width: fit-content;
- max-width: 100%;
- padding: 7px 12px;
- border-radius: 6px;
- background-color: #e5bf76;
- color: #30251a;
- -webkit-text-fill-color: currentColor;
- font-weight: 650;
- transition: background-color 180ms ease, box-shadow 180ms ease;
+.call-sheet-schedule-head,
+.call-sheet-mobile-label {
+ color:var(--sheet-accent);
+ font-weight:700;
 }
-
 .call-sheet-schedule > li > h3 {
- --inner-card-ink: #fff7e9;
- background-color: #392a20;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ font-weight:600;
 }
-
-.call-sheet-schedule > li > p {
- border-radius: 6px;
- transition: background-color 180ms ease, box-shadow 180ms ease;
+.call-sheet-step,
+.call-sheet-needs li > span {
+ display:grid;
+ flex:0 0 34px;
+ place-items:center;
+ height:34px;
+ background:#fff;
+ border:1px solid #ab79284d;
+ border-radius:50%;
+ color:#291e10;
+ font-size:12px;
+ font-weight:700;
+ font-variant-numeric:tabular-nums;
 }
-
-@media (hover: hover) {
- .call-sheet-schedule-head > span:hover,
- .call-sheet-schedule .call-sheet-mobile-label:hover {
-  background-color: #efcc86;
-  box-shadow: 0 2px 8px #62421e26;
+.call-sheet-needs li { align-items:center; gap:16px; padding-block:16px }
+.call-sheet-section:not(.inner-closing) h2 { text-wrap:balance }
+@media (max-width:800px) {
+ .call-sheet-schedule-head { display:none }
+ .call-sheet-schedule > li {
+  grid-template-columns:minmax(0,1fr);
+  gap:14px;
  }
-
- html body #top.creative-site #main.inner-page .call-sheet-schedule > li:hover > h3,
- .call-sheet-section:has(.call-sheet-schedule-head > span:first-child:hover) .call-sheet-schedule > li > h3 {
-  background-color: #634427;
- }
-
- .call-sheet-schedule > li:hover > p,
- .call-sheet-section:has(.call-sheet-schedule-head > span:nth-child(2):hover) .call-sheet-schedule > li > p:nth-child(2),
- .call-sheet-section:has(.call-sheet-schedule-head > span:nth-child(3):hover) .call-sheet-schedule > li > p:nth-child(3) {
-  background-color: #fff7e9;
-  box-shadow: 0 0 0 7px #fff7e9;
- }
-}
-
-@media (prefers-reduced-motion: reduce) {
- .call-sheet-schedule-head > span,
- .call-sheet-schedule > li > :is(h3, p),
+ .call-sheet-schedule > li:first-child { padding-top:0 }
  .call-sheet-schedule .call-sheet-mobile-label {
-  transition: none;
+  display:block;
+  font-size:11px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:3px;
  }
 }
 
+@layer section-heading-size {
+ #top.creative-site #main .call-sheet-page .call-sheet-section:not(.inner-closing) h2 {
+  font-size:clamp(28px,3vw,44px)!important;
+ }
+}
+.call-sheet-label span:last-child {font-variant-numeric:tabular-nums;color:#806334}
+.call-sheet-schedule h3 button {display:none}
+.project-checklist {color:#302318;accent-color:#96641f}
+.project-checklist > div {display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600}
+.project-checklist button {
+ padding:10px 0 10px 12px;background:none;border:0;cursor:pointer;
+ font:inherit;color:#835515;text-decoration:underline;text-underline-offset:4px;
+}
+.project-checklist button:disabled {color:#756e65;cursor:default;text-decoration:none}
+.project-checklist progress {display:block;width:100%;height:6px;margin:4px 0 12px}
+.project-checklist label {
+ display:flex;align-items:flex-start;gap:14px;cursor:pointer;
+ padding:16px 0;border-bottom:1px solid var(--sheet-line);font-size:15px;line-height:1.6;
+}
+.project-checklist input {flex:none;width:19px;height:19px;margin:2px 0;cursor:pointer}
+.project-checklist label:has(:checked) {color:#815219}
 @media(max-width:800px){
- .call-sheet-schedule-head,.call-sheet-schedule>li{
-  grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1fr);
-  align-items:start;
-  gap:clamp(8px,2vw,16px);
+ .call-sheet-schedule .scene-title,.call-sheet-schedule li[data-open=false] p {display:none}
+ .call-sheet-schedule > li {padding-block:10px}
+ .call-sheet-schedule h3 button {
+  display:flex;flex:1;justify-content:space-between;align-items:center;
+  min-height:46px;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;
  }
- .call-sheet-schedule-head{font-size:10px;line-height:1.35;letter-spacing:.03em}
- .call-sheet-schedule>li{padding-block:16px}
- .call-sheet-schedule-head>span,.call-sheet-schedule>li>h3{padding:5px 6px;overflow-wrap:anywhere}
- html body #top.creative-site #main.inner-page .call-sheet-schedule>li>:is(h3,p){
-  font-size:clamp(12px,3.4vw,14px)!important;line-height:1.5;overflow-wrap:anywhere;
+ .call-sheet-schedule button[aria-expanded=true] svg {transform:rotate(180deg)}
+ .call-sheet-schedule li[data-open=true] {padding-bottom:22px}
+ .call-sheet-schedule li[data-open=true] .call-sheet-step {background:#372612;color:white}
+ .call-sheet-schedule li p {padding-left:46px}
+ .call-sheet-contact-section .call-sheet-contacts {gap:14px}
+ .call-sheet-contacts .call-sheet-contact-hanger {padding:18px 16px 18px 76px;box-shadow:none}
+ .call-sheet-contact-hanger .call-sheet-contact-icon {
+  position:absolute;left:14px;top:16px;width:48px;height:48px;min-height:0;border-radius:50%;
  }
- .call-sheet-schedule .call-sheet-mobile-label{
-  display:block;
-  position:absolute;
-  width:1px;
-  height:1px;
-  padding:0;
-  overflow:hidden;
-  clip-path:inset(50%);
-  white-space:nowrap;
- }
+ .call-sheet-contact-icon svg {width:26px;height:26px}
+ .call-sheet-contact-hanger dt {letter-spacing:normal}
+ .call-sheet-page .call-sheet-split {gap:20px}
+}
+@media(max-width:600px){
+ .call-sheet-contact-section .call-sheet-contacts {grid-template-columns:minmax(0,1fr)}
 }

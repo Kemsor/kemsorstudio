@@ -1,21 +1,18 @@
 [
   {
-    "id": "talent",
-    "label": "Talent Hunt",
-    "page": "talent-hunt",
-    "href": "/talent-hunt/"
+    "id": "home",
+    "label": "Home Page",
+    "page": "home",
+    "href": "/"
   },
   {
     "id": "studio",
-    "label": "Studio",
+    "label": "About Kemsor",
     "page": "about",
+    "overview": "/about/",
     "groups": [
       {
         "links": [
-          {
-            "label": "About Kemsor",
-            "href": "/about/"
-          },
           {
             "label": "Leadership",
             "href": "/leadership/"
@@ -25,126 +22,52 @@
             "href": "/how-we-work/"
           },
           {
-            "label": "Partner With Us",
+            "label": "Partner with Us",
             "href": "/partner-with-us/"
           },
           {
             "label": "Careers",
             "href": "/careers/"
+          },
+          {
+            "label": "Gallery",
+            "href": "/gallery/"
+          },
+          {
+            "label": "Awards",
+            "href": "/awards/"
           }
         ]
       }
     ]
   },
   {
-    "id": "capabilities",
-    "label": "Capabilities",
+    "id": "work",
+    "label": "What We Do",
     "page": "services",
     "groups": [
       {
-        "title": "01 Develop",
         "links": [
           {
-            "label": "Develop: Overview",
-            "href": "/develop/"
+            "label": "Production Services",
+            "href": "/production-services/"
           },
           {
-            "label": "Story & Script Development",
-            "href": "/develop/story-script/"
+            "label": "Co-Productions (India & International)",
+            "href": "/co-productions/"
           },
           {
-            "label": "Packaging & Talent Attachment",
-            "href": "/develop/packaging-talent/"
-          },
-          {
-            "label": "Budgeting & Scheduling",
-            "href": "/develop/budgeting-scheduling/"
-          }
-        ]
-      },
-      {
-        "title": "02 Finance",
-        "links": [
-          {
-            "label": "Finance: Overview",
-            "href": "/finance/"
-          },
-          {
-            "label": "Finance Structuring",
-            "href": "/finance/finance-structuring/"
-          },
-          {
-            "label": "Co-Production",
-            "href": "/finance/co-production/"
-          },
-          {
-            "label": "International Co-Productions",
-            "href": "/finance/international-co-productions/"
-          }
-        ]
-      },
-      {
-        "title": "03 Produce",
-        "links": [
-          {
-            "label": "Produce: Overview",
-            "href": "/produce/"
-          },
-          {
-            "label": "Line Production & Production Management",
-            "href": "/produce/line-production/"
-          },
-          {
-            "label": "Pre-Production: Casting & Talent Coordination",
-            "href": "/produce/casting/"
-          },
-          {
-            "label": "Pre-Production: Locations & Logistics",
-            "href": "/produce/locations-logistics/"
-          },
-          {
-            "label": "Pre-Production: Crew & Equipment",
-            "href": "/produce/crew-equipment/"
-          },
-          {
-            "label": "Pre-Production: Set & Production Design",
-            "href": "/produce/set-production-design/"
-          },
-          {
-            "label": "Shooting & On-Location Production",
-            "href": "/produce/shooting-on-location/"
-          }
-        ]
-      },
-      {
-        "title": "04 Post",
-        "links": [
-          {
-            "label": "Post-Production Supervision",
+            "label": "Post-Production",
             "href": "/post-production/"
-          }
-        ]
-      },
-      {
-        "title": "05 Release",
-        "links": [
-          {
-            "label": "Overview",
-            "href": "/release/"
           },
           {
-            "label": "Distribution & Release Support",
+            "label": "Distribution & Release",
             "href": "/release/distribution-release-support/"
           },
           {
-            "label": "Festival & Awards Strategy",
+            "label": "Festival & Awards",
             "href": "/release/festival-awards-strategy/"
-          }
-        ]
-      },
-      {
-        "title": "Artist & Digital Media",
-        "links": [
+          },
           {
             "label": "Artist & Digital Media Studio",
             "href": "/artist-digital-media-studio/"
@@ -164,5 +87,17 @@
     "label": "Productions",
     "page": "productions",
     "href": "/productions/"
+  },
+  {
+    "id": "talent",
+    "label": "For Actors",
+    "page": "talent-hunt",
+    "href": "/for-actors/"
+  },
+  {
+    "id": "newsroom",
+    "label": "News",
+    "page": "news",
+    "href": "/news/"
   }
 ]

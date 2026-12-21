@@ -1,5 +1,6 @@
+import {sitemapPages} from '../../rain-temp/src/sitePages.js';
 import {adminModules,hasContentModule,hasModule} from './admin-modules.js';
-import {contentTypes} from './dashboard-presentation.js';
+import {boardCondition,contentTypes} from './dashboard-presentation.js';
 import {rows} from './db.js';
 import {enquiryListScope} from './enquiry-options.js';
 import {pageEditorGroups} from './site-modules.js';
@@ -47,8 +48,9 @@ export async function adminSearch(db,user,input){
    .then(records=>records.map(({id,label})=>({label,href:path+id,detail}))));
  const types=contentKinds.filter(type=>hasContentModule(user,type));
  if(types.length)sources.push(rows(db,`SELECT id,type,title AS label FROM cms_entries
-   WHERE type IN (${types.map(()=>'?').join(',')}) AND CONCAT_WS(' ',title,slug) LIKE ? ESCAPE '!'
-   ORDER BY (title LIKE ? ESCAPE '!') DESC,id DESC LIMIT 12`,[...types,contains,prefix])
+   WHERE (type<>'page' OR JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.page')) IN (${sitemapPages.map(()=>'?').join(',')}))
+   AND (type<>'team' OR ${boardCondition}) AND type IN (${types.map(()=>'?').join(',')}) AND CONCAT_WS(' ',title,slug) LIKE ? ESCAPE '!'
+   ORDER BY (title LIKE ? ESCAPE '!') DESC,id DESC LIMIT 12`,[...sitemapPages.map(page=>page.key),...types,contains,prefix])
   .then(records=>records.map(({id,type,label})=>({label,href:'/admin/content/'+id,detail:contentTypes[type]}))));
 
  if(hasModule(user,'media'))sources.push(rows(db,`SELECT m.id,m.original_name AS label FROM cms_media m

@@ -1,27 +1,19 @@
 import ManagedHero from '../ManagedHero';
 import PageBreadcrumbs from '../PageBreadcrumbs';
-import {cmsText,cmsData} from "../siteContent.js";
-import React, {useMemo,useState} from 'react';
+import {cmsText} from "../siteContent.js";
+import React, {useState} from 'react';
 import {ArrowRight,Search,Compass} from 'lucide-react';
-import {useCms} from '../CmsContent';
-import {legalHref} from '../LegalDocument';
 import {sitemapGroups} from '../sitePages';
 import './sitemap-page.css';
 
-const descriptions=cmsData(()=>([
- cmsText("SitemapPage","02dd24af23b3f0c6","Meet the studio. Discover our approach and ways to work together."),
- cmsText("SitemapPage","298b5dc33e57145c","Explore the stories, formats and productions taking shape."),
- cmsText("SitemapPage","480bdbe18179c418","From the first idea to a story ready for the screen."),
- cmsText("SitemapPage","906a43e6ab1a1b1b","Build the partnerships and financial foundations behind a film."),
- cmsText("SitemapPage","9b1b176cbff0481c","The people, places and craft that bring a story to life."),
- cmsText("SitemapPage","faf4d810b55fa837","Shape the final frame and take it to audiences everywhere."),
- cmsText("SitemapPage","5e96a1cdda167d80","Find collaborators, share your story and access your workspace."),
- cmsText("SitemapPage","089450495666a245","Studio updates, press resources and the details that matter."),
-]));
+const descriptions=[
+ 'Meet the studio, explore our work and see how to join us.',
+ 'Explore production services, partnerships, post-production and release.',
+ 'Explore filming locations, productions, opportunities for actors and studio news.',
+];
 export default function SitemapPage(){
- const {legalDocuments}=useCms();
  const [query,setQuery]=useState('');
- const groups=useMemo(()=>sitemapGroups.map((group,index)=>({...group,id:`directory-${index+1}`,number:String(index+1).padStart(2,'0'),description:descriptions[index],pages:group.title===cmsText("SitemapPage","7d55f8815eb8e152","News & information")&&legalDocuments?.length?[...group.pages.filter(page=>page.key!=='privacy-policy'),...legalDocuments.map(document=>({key:document.slug,href:legalHref(document.slug),label:document.title}))].filter((page,index,pages)=>pages.findIndex(item=>item.href===page.href)===index):group.pages})),[legalDocuments]);
+ const groups=sitemapGroups.map((group,index)=>({...group,id:`directory-${index+1}`,number:String(index+1).padStart(2,'0'),description:descriptions[index]}));
  const count=new Set(groups.flatMap(group=>group.pages.map(page=>page.href))).size;
  const search=query.trim().toLocaleLowerCase();
  const visible=groups.map(group=>({...group,pages:group.pages.filter(page=>`${page.label} ${group.title}`.toLocaleLowerCase().includes(search))})).filter(group=>group.pages.length);
@@ -30,7 +22,7 @@ export default function SitemapPage(){
   <ManagedHero
    title={`${cmsText("SitemapPage","18c381d77aee0894","Every story starts")} ${cmsText("SitemapPage","c561d6b1dc802ca1","somewhere.")}`}
    description={cmsText("SitemapPage","143679fba8d1daa7","Browse KEMSOR’s studio pages, productions, services and contact information.")}
-   breadcrumb={<PageBreadcrumbs page="sitemap"><nav className="sitemap-breadcrumb" aria-label="Breadcrumb"><a href="/">{cmsText("SitemapPage","81c8f5452458841b","KEMSOR Studios")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("SitemapPage","e25ab3f12f51d26b","Sitemap")}</span></nav></PageBreadcrumbs>}
+   breadcrumb={<PageBreadcrumbs page="sitemap"/>}
   />
   <div className="sitemap-page">
   <section className="sitemap-directory" aria-labelledby="sitemap-directory-title">

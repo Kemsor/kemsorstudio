@@ -8,7 +8,13 @@ html body #top.creative-site.site-page-home #main .journey-router{padding-block:
 html body #top.creative-site.site-page-home #main .journey-router a{min-height:120px;padding:16px 18px}
 html body #top.creative-site.site-page-home #main .journey-router .journey-card-top{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;margin-bottom:14px}
 html body #top.creative-site.site-page-home #main .journey-router strong{margin:0;max-width:none}
+/* The studio wrapper also hosts independently switchable statistics and reels. */
+html body #top.creative-site.site-page-home #main #studio:not(.section-space){
+ display:flow-root;
+ padding-top:0;
+}
 html body #top.creative-site.site-page-home #main #showreel{margin-top:28px}
+html body #top.creative-site.site-page-home #main #studio > #showreel:first-child{margin-top:0}
 html body #top.creative-site.site-page-home #main #showreel .showreel-gallery{padding-block:20px 24px}
 .showreel-card-large .showreel-card-screen{height:clamp(280px,42svh,420px)}
 .showreel-card-small .showreel-card-screen{height:clamp(210px,31svh,310px)}

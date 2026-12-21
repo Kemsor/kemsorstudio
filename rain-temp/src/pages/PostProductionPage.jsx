@@ -99,19 +99,14 @@ function PostFormatViewer(){
 export default function PostProductionPage(){
  const [gap,...remainingChapters]=chapters;
  return <PageVisuals page="post-production"><div className="release-page post-page post-editorial">
-  <nav className="release-breadcrumb release-width" aria-label="Breadcrumb">
-   <a href="/">{cmsText("PostProductionPage","99de50a026c2702a","Kemsor Studios")}</a><span aria-hidden="true">/</span>
-   <a href="/capabilities/">Capabilities</a><span aria-hidden="true">/</span>
-   <span aria-current="page">{cmsText("PostProductionPage","05049cd7adaf7f08","Post-Production Supervision")}</span>
-  </nav>
   <section className="inner-hero" aria-labelledby="post-title">
    <MotionHeading as="h1" id="post-title">{cmsText("PostProductionPage","9ad1149291492821","Film Post-Production, ")}<em>{cmsText("PostProductionPage","4536799f6b61a394","Supervised from First Cut to Final Master")}</em></MotionHeading>
    <MotionCopy>{cmsText("PostProductionPage","26f1b0f65e0332b4","The shoot gives you footage. Post gives you a film. Kemsor Studios supervises every stage of film post-production, from the edit, sound, colour and VFX through to music and delivery. We keep each department working to the same story, the same schedule and the same budget, right up to the final master.")}</MotionCopy>
   </section>
   <nav className="post-lifecycle" aria-label="Production lifecycle">
-   <a href="/develop/">{cmsText("PostProductionPage","bac4bf43dcfc2ccb","01 Develop")}</a>
-   <a href="/finance/">{cmsText("PostProductionPage","5e9102d02f640c12","02 Finance")}</a>
-   <a href="/produce/">{cmsText("PostProductionPage","b252745fadb970f5","03 Produce")}</a>
+   <a href="/productions/#production-process">{cmsText("PostProductionPage","bac4bf43dcfc2ccb","01 Develop")}</a>
+   <a href="/co-productions/">{cmsText("PostProductionPage","5e9102d02f640c12","02 Finance")}</a>
+   <a href="/production-services/">{cmsText("PostProductionPage","b252745fadb970f5","03 Produce")}</a>
    <a href="/post-production/" aria-current="page">{cmsText("PostProductionPage","abcba43e5674e507","04 Post")}</a>
   </nav>
   <SectionSubmenu id="post-chapters" menu={{label:'04 · POST',name:'Post-production chapters',href:'/post-production/',pages:[gap,['crafts-of-post','The six crafts'],...remainingChapters,['good-post','Four promises'],['when-to-call','When to start'],['questions','FAQ']]}}/>
@@ -236,9 +231,9 @@ export default function PostProductionPage(){
     <StudioImage src="/assets/release/cinema-audience-720.webp" srcSet="/assets/release/cinema-audience-480.webp 480w, /assets/release/cinema-audience-720.webp 720w, /assets/release/cinema-audience-960.webp 960w" sizes="auto, 46vw" alt="An audience watching a film on the big screen" loading="lazy" width="960" height="640"/>
    </div>
    <dl className="post-set-screen-stages">
-    <div><dt><a href="/produce/">{cmsText("PostProductionPage","2785d5f4e1d72087","Before: Produce")}</a></dt><dd>{cmsText("PostProductionPage","316b078814eae8c5","Footage and production records are handed over in order by the team that ran the shoot.")}</dd></div>
+    <div><dt><a href="/production-services/">{cmsText("PostProductionPage","2785d5f4e1d72087","Before: Production Services")}</a></dt><dd>{cmsText("PostProductionPage","316b078814eae8c5","Footage and production records are handed over in order by the team that ran the shoot.")}</dd></div>
     <div><dt>{cmsText("PostProductionPage","46bcaeeaeaaaed4d","Now: Post")}</dt><dd>{cmsText("PostProductionPage","2984a39aeea05f4f","Edit, sound, colour, VFX and deliverables supervised to the final master.")}</dd></div>
-    <div><dt><a href="/release/">{cmsText("PostProductionPage","2c28a76483452942","Next: Release")}</a></dt><dd>{cmsText("PostProductionPage","917b9a9b45936a7f","Deliverables prepared, with coordination alongside platforms and distributors for release.")}</dd></div>
+    <div><dt><a href="/release/distribution-release-support/">{cmsText("PostProductionPage","2c28a76483452942","Next: Distribution & Release")}</a></dt><dd>{cmsText("PostProductionPage","917b9a9b45936a7f","Deliverables prepared, with coordination alongside platforms and distributors for release.")}</dd></div>
    </dl>
   </section>
 

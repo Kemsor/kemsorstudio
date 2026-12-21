@@ -1,7 +1,7 @@
 <ul class="menu-editor-items">
   <% items.forEach((item,index)=>{
     const id=prefix+'.'+index;
-    const label=draft[id+'.label']||draft[id+'.title']||item.label||item.title||'Studio pages';
+    const label=draft[id+'.label']||draft[id+'.title']||item.label||item.title||locals.parentLabel||'Menu links';
     const selected=(draft[id+'.enabled']??item.enabled)!==false;
     const subsections=item.groups||item.links;
   %>
@@ -16,7 +16,7 @@
       <% if(subsections?.length){ %>
         <details class="menu-editor-children">
           <summary><%= item.groups?.length>1?'Browse categories':'Choose pages' %></summary>
-          <%- include('site-navigation-items',{items:subsections,prefix:id+(item.groups?'.groups':'.links'),showOrder:true}) %>
+          <%- include('site-navigation-items',{items:subsections,parentLabel:label+' links',prefix:id+(item.groups?'.groups':'.links'),showOrder:true}) %>
         </details>
       <% } %>
     </li>

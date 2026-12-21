@@ -27,8 +27,9 @@ export function dashboardShortcuts(user){
 }
 
 // The same scope is used by the All content list, dashboard totals and draft notifications.
-export const contentListTypes="type NOT IN ('legal','blog','press_coverage','home')";
-export const contentTypes={news:'News',media_partner:'Media partners',career:'Careers',team:'Leadership & team',home:'Homepage & promotions',page:'Page content',legal:'Legal centre',production:'Productions',press_asset:'Press resources'};
+export const boardCondition="COALESCE(JSON_TYPE(JSON_EXTRACT(metadata,'$.board_member'))='BOOLEAN' AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.board_member'))='true', FALSE)";
+export const contentListTypes=`type NOT IN ('legal','blog','press_coverage','home') AND (type<>'team' OR ${boardCondition})`;
+export const contentTypes={news:'News',media_partner:'Media partners',career:'Careers',team:'Board of Directors',home:'Homepage & promotions',page:'Page content',legal:'Legal centre',production:'Productions',press_asset:'Press resources'};
 export const productionSections={basics:'Production basics',details:'Synopsis and details',gallery:'Image gallery',credits:'Credits',media:'Video and media',rights:'Rights and links',events:'Awards and screenings',press:'Electronic press kit'};
 export function publishingAction(previous,status){
  if(status==='published')return previous==='published'?'update_published':'publish';
@@ -107,7 +108,7 @@ export function contentActivityLocation(entry,section){
  const metadata=json(entry.metadata)||{};
  const page=entry.type==='page'&&metadata.page?(pageInfo[metadata.page]?.label||metadata.page):contentTypes[entry.type];
  const defaultSection={home:metadata.home_slot==='hero'?'Hero':'Homepage section',news:'News post',production:'Production page',
-  career:metadata.role==='Internship'?'Internship':'Career opening',press_asset:'Press resource',team:'Team profile'};
+  career:metadata.role==='Internship'?'Internship':'Career opening',press_asset:'Press resource',team:'Board member'};
  return {page:page||'Website content',section:productionSections[section]||defaultSection[entry.type]||'Content'};
 }
 export function describeActivity(event,user,target,record){

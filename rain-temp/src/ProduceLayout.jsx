@@ -67,8 +67,7 @@ export default function ProduceLayout({page,children,closingTitle,closingCopy}) 
   const actions = find(copy,node=>hasClass(node,'produce-actions'));
   const image = find(hero,node=>(node.type==='img'||node.type===StudioImage));
   const foot = find(hero,node=>hasClass(node,'produce-hero-foot'));
-  const breadcrumb = all.find(node=>hasClass(node,'produce-breadcrumb'));
-  const sectionNodes = all.filter(node=>node!==hero&&node!==breadcrumb);
+  const sectionNodes = all.filter(node=>node!==hero);
   const sections = [];
   for (let index = 0; index < sectionNodes.length; index += 1) {
     const node = sectionNodes[index];
@@ -96,7 +95,7 @@ export default function ProduceLayout({page,children,closingTitle,closingCopy}) 
   let sectionNumber = 0;
   const nextNumber = () => String(++sectionNumber).padStart(2, '0');
   return <div className={`${root.props.className || ''} production-layout service-page-layout`} data-service-page={page}>
-    <ManagedHero breadcrumb={<PageBreadcrumbs page={page}>{breadcrumb}</PageBreadcrumbs>}><header className="inner-hero pl-hero"><div className="pl-width">
+    <ManagedHero breadcrumb={<PageBreadcrumbs page={page}/>}><header className="inner-hero pl-hero"><div className="pl-width">
 
       <div className="pl-hero-heading"><div>{kicker}{heading}</div></div>
       <figure className="pl-panorama">{image&&cloneElement(image,{alt:image.props.alt||'Illustrative production image',sizes:'(max-width: 600px) 90vw, 92vw'})}<span className="pl-frame pl-frame-a" aria-hidden="true"/><span className="pl-frame pl-frame-b" aria-hidden="true"/></figure>

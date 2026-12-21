@@ -3,7 +3,7 @@ import SiteIcon from './SiteIcon';
 import './journey-router.css';
 
 const routes = [
- {theme:'idea',icon:'script',title:'I have a script or idea',action:'FilmDesk',href:'/filmdesk/'},
+ {theme:'idea',icon:'script',title:'I have a script or idea',action:'Pitch your project',href:'/partner-with-us/?route=filmmakers#partner-route-panel'},
  {theme:'production',icon:'film',title:'I need a production partner',action:'Production services',href:'#services'},
  {theme:'partnership',icon:'partnership',title:'I’m a financier or platform',action:'Business & Partnerships',href:'/partner-with-us/?category=financing#partnership-enquiry'},
  {theme:'india',icon:'location',title:'I’m filming in Uttarakhand',action:'Shoot in Uttarakhand',href:'/shoot-in-uttarakhand/'},

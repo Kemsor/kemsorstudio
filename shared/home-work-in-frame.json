@@ -23,7 +23,7 @@
       "category": "Short Films",
       "categoryKey": "465b02cf18e5cf16",
       "image": "/assets/designer-productions/location.webp",
-      "href": "/what-we-make/short-films/"
+      "href": "/productions/#short-films"
     },
     {
       "id": "finance",
@@ -32,7 +32,7 @@
       "category": "Co-Productions",
       "categoryKey": "c5db7c155e3e63b9",
       "image": "/assets/designer-productions/finance.webp",
-      "href": "/finance/co-production/"
+      "href": "/co-productions/"
     },
     {
       "id": "performance",
@@ -41,7 +41,7 @@
       "category": "Web Series & OTT",
       "categoryKey": "6020d421bee6f6b7",
       "image": "/assets/designer-productions/dance.webp",
-      "href": "/what-we-make/series-ott/"
+      "href": "/productions/#series-ott"
     },
     {
       "id": "post",
@@ -59,7 +59,7 @@
       "category": "International",
       "categoryKey": "63fb112b5d57beed",
       "image": "/assets/designer-productions/valley.webp",
-      "href": "/finance/international-co-productions/"
+      "href": "/co-productions/#border-title"
     }
   ]
 }

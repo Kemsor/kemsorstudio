@@ -110,3 +110,27 @@ form[aria-busy=true] button[type=submit]{cursor:wait}
 @media (max-width: 720px) {
   .work-in-frame-detail { grid-template-columns: minmax(0, 1fr); }
 }
+
+.page-menu-tools{display:flex;flex-wrap:wrap;gap:10px 24px}
+.page-menu-tools a{text-decoration:underline;text-underline-offset:4px}
+.website-directory{display:grid;gap:12px}
+.website-directory .panel{margin:0;min-width:0;padding:16px 22px}
+.website-directory h2,.website-directory summary{font-size:16px;font-weight:600;margin:0}
+.website-directory summary{cursor:pointer;padding-block:8px}
+.website-directory ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 24px;list-style:none;margin:12px 0 0;padding:0}
+.website-directory li{margin:0;border-top:1px solid var(--studio-line,#ddd)}
+.website-directory a{display:flex;align-items:center;gap:12px;justify-content:space-between;min-height:44px;overflow-wrap:anywhere}
+.website-directory a::after{content:'→';color:var(--studio-accent);font-size:17px}
+.website-directory a:hover{text-decoration:underline;text-underline-offset:4px}
+
+.home-visibility{max-width:780px}
+.home-visibility .home-switch{display:flex;position:relative;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--admin-border);cursor:pointer;font-size:15px;font-weight:600}
+.home-switch small{display:block;margin-top:4px;font-size:12px;font-weight:400;opacity:.75}
+.home-switch input[type=checkbox]{position:absolute;right:0;opacity:0}
+.home-toggle{display:flex;align-items:center;gap:10px;font-size:13px}
+.home-toggle::before{content:"Off"}
+.home-toggle::after{content:"";width:18px;height:18px;background:white;border:3px solid #687381;border-right-width:21px;border-radius:20px;box-sizing:content-box}
+.home-switch input:checked + .home-toggle::before{content:"On"}
+.home-switch input:checked + .home-toggle::after{border-color:#18734e;border-width:3px 3px 3px 21px}
+.home-switch input:focus-visible + .home-toggle{outline:2px solid currentColor;outline-offset:5px}
+.home-visibility .site-editor-actions{margin-top:20px;flex-wrap:wrap}

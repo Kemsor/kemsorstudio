@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS cms_media_chunks (
+ media_id INT UNSIGNED NOT NULL,
+ part INT UNSIGNED NOT NULL,
+ payload MEDIUMBLOB NOT NULL,
+ PRIMARY KEY (media_id,part),
+ FOREIGN KEY (media_id) REFERENCES cms_media(id) ON DELETE CASCADE
+);

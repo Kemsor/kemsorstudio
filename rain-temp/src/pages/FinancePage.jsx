@@ -74,11 +74,6 @@ function Label({children}) {
 
 export default function FinancePage() {
  return <PageVisuals page="finance"><div className="finance-editorial">
-  <nav aria-label="Breadcrumb">
-   <a href="/">{cmsText("FinancePage","8cc26e523fd76560","Kemsor Studios")}</a><span aria-hidden="true">/</span>
-   <a href="/capabilities/">{cmsText("FinancePage","c9e2773f6cffc58b","Capabilities")}</a><span aria-hidden="true">/</span>
-   <span aria-current="page">{cmsText("FinancePage","c3671a312e88b6b4","Finance")}</span>
-  </nav>
   <section className="inner-hero" aria-labelledby="finance-title">
    <StudioImage mediaSlot="FinancePage-1" src="/assets/stills/financing-co-production-1600.webp" srcSet={[640,960,1600].map(width=>`/assets/stills/financing-co-production-${width}.webp ${width}w`).join(', ')} sizes="100vw" alt="" fetchPriority="high"/>
    <MotionHeading as="h1" id="finance-title">{cmsText("FinancePage","bc44e74fcc086c0f","Finance.")}<span>{cmsText("FinancePage","6f633b7fb5beee02","Make the story")}<br/>{cmsText("FinancePage","7f70c29124fc604e","fundable.")}</span></MotionHeading>

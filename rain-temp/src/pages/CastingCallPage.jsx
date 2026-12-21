@@ -35,9 +35,9 @@ export default function CastingCallPage(){
  },[canApply]);
  return <>
   {call&&!error&&<ManagedHero className="inner-page-banner-compact" title={call.title} description={call.summary} usePageSettings={false}
-   breadcrumb={<PageBreadcrumbs label={call.title} parentPage="casting"/>}/>}
+   breadcrumb={<PageBreadcrumbs label={call.title} parentPage="careers"/>}/>}
   <div className="casting-detail">
-  <TextLink href="/produce/casting/#casting-calls">Back to casting calls</TextLink>
+  <TextLink href="/careers/?filter=casting#openings">Back to casting calls</TextLink>
   {error?<h1>{error}</h1>:!call?<p role="status">Loading casting call…</p>:<>
    <header className="casting-detail-header">
     <dl>

@@ -7,7 +7,7 @@ import './artist-studio-enquiry.css';
 export default function ArtistStudioEnquiryPage(){
  const goal=new URLSearchParams(location.search).get('goal');
  return <div className="artist-studio-enquiry">
-  <PageBreadcrumbs parentPage="artist-digital-media-studio" label="Enquiry"/>
+  <PageBreadcrumbs page="artist-studio-enquiry"/>
   <h1>Tell us about your shoot</h1>
   <p>Share what you’re planning and what you’d like the shoot to achieve.</p>
   <EnquiryForm standalone artistBrief showHeading={false} sectionId={null}

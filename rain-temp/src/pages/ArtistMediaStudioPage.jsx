@@ -96,11 +96,13 @@ export default function ArtistMediaStudioPage() {
         <p className="page-eyebrow">{service.goal}{service.featured && ' · Most booked'}</p><h3>{service.title}</h3>
         <p>{service.description}</p>
         <p className="artist-media-audience"><strong>Good for:</strong> {service.audience}</p>
-        <details className="artist-media-deliverables">
-          <summary>What you get</summary>
-          <ul>{service.includes.map(item=><li key={item}>{item}</li>)}</ul>
-        </details>
-        <a className="artist-media-quote" href={enquiryHref(service.purpose)} aria-label={`Get a quote for ${service.title}`}>Get a quote</a>
+        <div className="artist-card-actions">
+          <details className="artist-media-deliverables">
+            <summary>What you get</summary>
+            <ul>{service.includes.map(item=><li key={item}>{item}</li>)}</ul>
+          </details>
+          <a className="artist-media-quote" href={enquiryHref(service.purpose)} aria-label={`Get a quote for ${service.title}`}>Get a quote</a>
+        </div>
         </div>
       </article>)}</div>
     </section>

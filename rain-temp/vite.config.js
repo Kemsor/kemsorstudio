@@ -9,7 +9,7 @@ import { sitemapAssets } from './sitemap-plugin.js';
 import {showreelCategory} from '../shared/gallery-categories.js';
 import {websiteBuildSignature,websiteBuildStamp} from '../scripts/website-build-signature.mjs';
 
-const entries=['awards','press-resources','press-reviews','showreel','gallery','leadership','team','sitemap','privacy-policy','partner-with-us','what-we-make/documentaries','what-we-make/series-ott','what-we-make/short-films','what-we-make/feature-films','shoot-in-uttarakhand','how-we-work','press-release','press-media','post','post-production','artist-digital-media-studio','artist-digital-media-studio/enquiry','release','release/distribution-release-support','release/festival-awards-strategy','home','about','develop','develop/story-script','develop/packaging-talent','develop/budgeting-scheduling','finance','finance/co-production','finance/finance-structuring','finance/international-co-productions','what-we-make','produce','produce/line-production','produce/casting','produce/crew-equipment','produce/locations-logistics','produce/set-production-design','produce/shooting-on-location','capabilities','services','productions','projects','news','blog','careers','internships','career-application','casting-call','latest-openings','contact','legal','talent-hunt','join','join/artist','join/director','login','login/artist','login/director','profile','filmdesk','script-to-production'];
+const entries=['awards','press-resources','press-reviews','showreel','gallery','leadership','team','sitemap','privacy-policy','partner-with-us','what-we-make/documentaries','what-we-make/series-ott','what-we-make/short-films','what-we-make/feature-films','shoot-in-uttarakhand','how-we-work','press-release','press-media','post','production-services','co-productions','post-production','artist-digital-media-studio','artist-digital-media-studio/enquiry','release','release/distribution-release-support','release/festival-awards-strategy','home','about','develop','develop/story-script','develop/packaging-talent','develop/budgeting-scheduling','finance','finance/co-production','finance/finance-structuring','finance/international-co-productions','what-we-make','produce','produce/line-production','produce/casting','produce/crew-equipment','produce/locations-logistics','produce/set-production-design','produce/shooting-on-location','capabilities','services','productions','projects','news','blog','careers','internships','career-application','casting-call','latest-openings','contact','legal','for-actors','join','join/artist','join/director','login','login/artist','login/director','profile','filmdesk','script-to-production'];
 // Prefix runtime JSX/JS paths when hosting this static site in a subdirectory.
 // Vite already applies its base to HTML, CSS and generated chunk imports.
 const runtimeBase = () => {
@@ -21,17 +21,17 @@ const runtimeBase = () => {
   transform(code,id){
    if(base==='/'||!/[\\/]src[\\/].*\.[jt]sx?$/.test(id))return null;
    return {
-    code:code.replace(/(['"`])\/(?=(?:assets|leadership|team|partner-with-us|about|how-we-work|shoot-in-uttarakhand|develop|finance|what-we-make|produce|release|post|post-production|artist-digital-media-studio|capabilities|productions|projects|press-release|press-media|news|gallery|showreel|blog|careers|internships|career-application|casting-call|latest-openings|contact|privacy-policy|sitemap|legal|talent-hunt|join|login|profile|filmdesk|script-to-production)\/|\$\{page\}\/|#home)/g,(_,quote)=>quote+base),
+    code:code.replace(/(['"`])\/(?=(?:assets|leadership|team|partner-with-us|about|how-we-work|shoot-in-uttarakhand|develop|finance|what-we-make|produce|release|post|production-services|co-productions|post-production|artist-digital-media-studio|capabilities|productions|projects|press-release|press-media|news|gallery|showreel|blog|careers|internships|career-application|casting-call|latest-openings|contact|privacy-policy|sitemap|legal|for-actors|join|login|profile|filmdesk|script-to-production)\/|\$\{page\}\/|#home)/g,(_,quote)=>quote+base),
     map:null,
    };
   },
  };
 };
 const legacyPages=()=>{
- const redirects={post:'post-production',services:'capabilities','india-production-services':'shoot-in-uttarakhand'};
+ const redirects={'talent-hunt':'for-actors','find-talent':'for-actors',post:'post-production',services:'capabilities','india-production-services':'shoot-in-uttarakhand'};
  const configure=server=>{
   server.middlewares.use((req,res,next)=>{
-   const match=(req.url||'').match(/^\/(post|services|india-production-services|showreel)(?:\/|\/index\.html)?(\?.*)?$/);
+   const match=(req.url||'').match(/^\/(post|services|india-production-services|showreel|talent-hunt|find-talent)(?:\/|\/index\.html)?(\?.*)?$/);
    if(!['GET','HEAD'].includes(req.method)||!match)return next();
    const [,page,query='']=match;
    if(page==='showreel'){

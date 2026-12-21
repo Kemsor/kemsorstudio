@@ -86,7 +86,7 @@ const reasons = cmsData(()=>([
   [cmsText("ShootInUttarakhandPage","a49ad69b18979041","One accountable producer"), cmsText("ShootInUttarakhandPage","d9437b1bc32ea681","The same Kemsor lead runs your shoot from first email to wrap, with no hand-offs.")],
   [cmsText("ShootInUttarakhandPage","6fb7d7a525c9333f","Honest numbers"), cmsText("ShootInUttarakhandPage","f86b0cf854801362","Budgets come with their assumptions written down. If something won't work, we say so early.")],
   [cmsText("ShootInUttarakhandPage","c4bf5cd17d482061","Mountain-ready schedules"), cmsText("ShootInUttarakhandPage","d527ff44167ccd55","Weather windows, buffer days and backup locations are built in from day one.")],
-  [cmsText("ShootInUttarakhandPage","67dd7974b586cd4c","Shoot here, finish here"), <><a href="/post-production/">{cmsText("ShootInUttarakhandPage","d65450828c3fa6ab","Post-production")}</a>{cmsText("ShootInUttarakhandPage","78d26c3d7240b16f"," and ")}<a href="/finance/co-production/">{cmsText("ShootInUttarakhandPage","81c5ff05e378ae1d","co-production")}</a>{cmsText("ShootInUttarakhandPage","71f2b236b82a53dc"," in India are available when the project needs them.")}</>],
+  [cmsText("ShootInUttarakhandPage","67dd7974b586cd4c","Shoot here, finish here"), <><a href="/post-production/">{cmsText("ShootInUttarakhandPage","d65450828c3fa6ab","Post-production")}</a>{cmsText("ShootInUttarakhandPage","78d26c3d7240b16f"," and ")}<a href="/co-productions/">{cmsText("ShootInUttarakhandPage","81c5ff05e378ae1d","co-production")}</a>{cmsText("ShootInUttarakhandPage","71f2b236b82a53dc"," in India are available when the project needs them.")}</>],
 ]));
 
 const seasons = cmsData(()=>([

@@ -99,7 +99,7 @@ export async function createBackup(db,{kind='database',env=process.env,root=appl
  const filename=path.join(destination,`kemsor-${kind}-${new Date().toISOString().replace(/[:.]/g,'-')}-${randomUUID()}.ksb`);
  try {
   const options=await databaseOptions(work,env);
-  await runCommand(env.MYSQLDUMP_BIN||'mysqldump',[`--defaults-extra-file=${options}`,'--single-transaction','--quick','--hex-blob','--skip-lock-tables','--no-tablespaces',env.DB_NAME],{output:createWriteStream(path.join(work,'database.sql'),{mode:0o600})});
+  await runCommand(env.MYSQLDUMP_BIN||'mysqldump',[`--defaults-extra-file=${options}`,'--single-transaction','--quick','--skip-extended-insert','--hex-blob','--skip-lock-tables','--no-tablespaces',env.DB_NAME],{output:createWriteStream(path.join(work,'database.sql'),{mode:0o600})});
   if(!(await stat(path.join(work,'database.sql'))).size)throw new Error('Database dump is empty');
   const tables=(await rows(db,'SHOW TABLES')).map(row=>Object.values(row)[0]).sort();
   const coverage=kind==='application'?await checkPrivateFiles(db,root,tables):undefined;

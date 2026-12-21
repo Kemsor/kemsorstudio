@@ -1,3 +1,4 @@
+import {importMedia} from './media-files.js';
 import contactDefaults from '../../shared/studio-contact.json' with {type:'json'};
 import {seedManagedContent} from './managed-content.js';
 import {importLegacyMemberPortraits} from './member-portraits.js';
@@ -19,6 +20,15 @@ try{
     await executeMigration(db,sql);
     await rows(db,'INSERT INTO cms_migrations(name) VALUES(?)',[name]);console.log(`Applied ${name}`);
   }
+  const media=await importMedia(db);
+  console.log('Admin media migration',media);
+  const [storage]=await rows(db,`SELECT
+    (SELECT COUNT(*) FROM career_applications WHERE resume_filename IS NOT NULL) +
+    (SELECT COUNT(*) FROM cms_enquiries WHERE attachment_filename IS NOT NULL) +
+    (SELECT COUNT(*) FROM production_projects WHERE script_filename IS NOT NULL) +
+    (SELECT COUNT(*) FROM filmdesk_submissions WHERE script_filename IS NOT NULL) AS privateFiles,
+    (SELECT COUNT(*) FROM cms_media WHERE private_epk=1) AS privatePressKits`);
+  console.log('Upload references for deployment checks',storage);
   const portraits=await importLegacyMemberPortraits(db);
   if(portraits.imported||portraits.unavailable)console.log(`Member portraits: ${portraits.imported} imported, ${portraits.unavailable} legacy files unavailable.`);
   await seedManagedContent(db);

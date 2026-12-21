@@ -73,8 +73,17 @@ const showreelField = key => /^showreel[.-]/.test(key);
 const showreelFields = videoFields.filter(field=>field.key.startsWith('showreel.'));
 const pageVideoFields = videoFields.filter(field=>!showreelField(field.key));
 const showreelValues = (values,include) => Object.fromEntries(Object.entries(values||{}).filter(([key])=>showreelField(key)===include));
+const visibilityKey='home-visibility';
+modules.set(visibilityKey,{
+ label:'Section visibility',area:'Home Page',adminOnly:true,href:'/',
+ fields:Object.entries({
+  formats:'Film formats strip',about:'About Kemsor',stats:'Studio statistics',showreel:'Kemsor showreel',
+  services:'What We Do',work:'The work. In frame.',process:'How work begins',
+  partners:'Work with Kemsor',acting:'Acting School',journey:'Where are you in the journey?',
+  additional:'Additional homepage content',
+ }).map(([key,label])=>({key,label,type:'boolean',default:true})),
+});
 const workInFrameFields = [
- {key:'enabled',label:'Section: Show this section',type:'boolean',default:true},
  ...[['eyebrow','Eyebrow'],['title','Title'],['accent','Accent line'],['description','Description'],['buttonLabel','Button label'],['buttonHref','Button destination'],['referenceLabel','Reference caption']].map(([key,label])=>({
   key,label:`Section: ${label}`,type:key==='buttonHref'?'link':'text',default:workInFrame[key],
  })),
@@ -147,9 +156,9 @@ const pageCopyModules={
  'press-media':['NewsPage'],
  legal:['LegalPage'],
 };
-const pageDirectoryUrl=page=>'/admin/pages/'+encodeURIComponent(page);
+const pageDirectoryUrl=page=>'/admin/pages/'+encodeURIComponent(page==='talent-hunt'?'for-actors':page);
 const pageRegistry=new Map([
- ['home',{key:'home',label:'Homepage'}],
+ ['home',{key:'home',label:'Home Page'}],
  ...editableInnerPages.map(page=>[page.key,page]),
 ]);
 for(const page of sitePages){
@@ -176,6 +185,7 @@ export function pageEditors(page,role,hasExistingFaq=false){
  if(role==='admin'){
   if(page==='home')sections.push(
    {label:'Hero',href:'/admin/manage/hero'},
+   {label:modules.get(visibilityKey).label,href:editUrl(visibilityKey)},
    {label:modules.get('home-work-in-frame').label,href:editUrl('home-work-in-frame')},
   );
   else if(modules.has('hero:'+page)&&!pagesWithoutEditableHero.has(page)){
@@ -188,7 +198,6 @@ export function pageEditors(page,role,hasExistingFaq=false){
    sections.push({label:'Meta title & description',href:editUrl('seo:'+page)});
   }
   if(page==='leadership')sections.push({label:'Board of Directors',href:'/admin/content?type=team&section=board'});
-  if(page==='team')sections.push({label:'Team members',href:'/admin/content?type=team'});
  }
  return {module:{...entry,href:pageHref(page)},sections};
 }
@@ -205,20 +214,18 @@ export async function pageEditorGroups(db,role){
   const page=pagesByHref.get(pathname);
   if(!page||seen.has(page.key))return [];
   seen.add(page.key);
-  const {sections}=pageEditors(page.key,role,existingFaqs.has(page.key));
+  const {sections,module}=pageEditors(page.key,role,existingFaqs.has(page.key));
   if(!sections.length)return [];
-  return [{label:label||page.label,href:pageDirectoryUrl(page.key),sections,
-   searchTerms:[page.label,page.key,...(page.key==='home'?[modules.get('home-work-in-frame').label]:[])].join(' ')}];
+  return [{key:page.key,module,label:label||page.label,href:pageDirectoryUrl(page.key),sections,
+   searchTerms:[page.label,page.key,pageHref(page.key),...(page.key==='home'?[modules.get(visibilityKey).label,modules.get(workInFrameKey).label]:[])].join(' ')}];
  };
- const groups=[{pages:add('/')}];
+ const groups=[];
  for(const item of menu){
-  if(item.href)groups.push({pages:add(item.href,item.label)});
-  else for(const group of item.groups||[]){
-   groups.push({label:[item.label,group.title].filter(Boolean).join(' · '),
-    pages:(group.links||[]).flatMap(link=>add(link.href,link.label))});
-  }
+  const pages=add(item.href||item.overview,item.label);
+  const children=(item.groups||[]).flatMap(group=>
+   (group.links||[]).flatMap(link=>add(link.href,link.label)));
+  groups.push({label:item.label,pages:[...pages,...children],hasOverview:pages.length>0});
  }
- groups.push({label:'Other website pages',pages:[...pageRegistry.keys()].flatMap(page=>add(pageHref(page)))});
  return groups.filter(group=>group.pages.length);
 }
 
@@ -227,7 +234,7 @@ function parentPageForModule(key){
  if(key.startsWith('copy:'))return [...pageRegistry.keys()].find(page=>pageCopyKeys(page).includes(key));
  if(key.startsWith('images:'))return [...pageRegistry.keys()].find(page=>key==='images:'+encodeURIComponent(pageHref(page)));
  if(key==='leadership'||key==='careers-copy')return key==='leadership'?'leadership':'careers';
- if(key==='home-work-in-frame')return 'home';
+ if(key===workInFrameKey||key===visibilityKey)return 'home';
 }
 
 function validatePageFaq(module,body) {
@@ -349,6 +356,9 @@ export function siteModulesRouter(db){
   if(key===workInFrameKey){
    const [row]=await rows(db,'SELECT draft,published,revision FROM cms_site_modules WHERE module_key=?',[key]);
    const draft=json(row?.draft)||{},published=json(row?.published)||{};
+   const [visibility]=await rows(db,'SELECT published FROM cms_site_modules WHERE module_key=?',[visibilityKey]);
+   const visible=json(visibility?.published);
+   const sectionEnabled=visible?visible.work!==false:published.enabled!==false;
    if(req.query.section===undefined){
     const slides=[],pendingDeletes=[];
     for(const [id,section] of workInFrameSections){
@@ -358,13 +368,13 @@ export function siteModulesRouter(db){
       continue;
      }
      slides.push({...workSlide(section,draft),editHref:editUrl(key,id),viewHref:editUrl(key,id)+'&view=1',id,
-      live:!slideDeleted(published,section.slide)&&published.enabled!==false&&workSlide(section,published).enabled});
+      live:!slideDeleted(published,section.slide)&&sectionEnabled&&workSlide(section,published).enabled});
     }
     slides.sort((a,b)=>a.position-b.position);
     const history=await rows(db,'SELECT revision,action,created_at FROM cms_site_module_revisions WHERE module_key=? ORDER BY revision DESC LIMIT 10',[key]);
     const pending=Object.keys({...draft,...published}).some(field=>JSON.stringify(draft[field])!==JSON.stringify(published[field]));
     return res.render('work-in-frame-list',{key,module:entry,slides,revision:row?.revision||0,pending,pendingDeletes,history,
-     sectionEnabled:draft.enabled!==false});
+     sectionEnabled});
    }
    const section=sections.get(req.query.section);
    fail(section&&(!section.slide||!slideDeleted(draft,section.slide)),'Slide or section not found.',404);
@@ -372,7 +382,7 @@ export function siteModulesRouter(db){
    if(req.query.view==='1'){
     fail(slide,'Slide not found.',404);
     return res.render('work-in-frame-slide',{slide,editHref:editUrl(key,req.query.section),listHref:editUrl(key),
-     sectionEnabled:draft.enabled!==false});
+     sectionEnabled});
    }
    const module={...entry,label:slide?.title||section.label,fields:section.fields,href:null};
    return res.render('site-module-edit',{key,module,draft,revision:row?.revision||0,live:Boolean(row?.published),history:[],
@@ -395,6 +405,15 @@ export function siteModulesRouter(db){
   const live=section?Object.keys(sectionValues(json(row?.published),sectionKeys,true)).length>0:showreel?Boolean(row?.published&&Object.keys(showreelValues(json(row.published),true)).length):Boolean(row?.published);
   const historyQuery='SELECT revision,action,created_at FROM cms_site_module_revisions WHERE module_key=? ORDER BY revision DESC LIMIT 10';
   const history=await rows(db,historyQuery,[key]);
+  if(key===visibilityKey){
+   // Honour the original slideshow switch until the first visibility publication.
+   let published=json(row?.published);
+   if(!published){
+    const [work]=await rows(db,'SELECT published FROM cms_site_modules WHERE module_key=?',[workInFrameKey]);
+    published={work:json(work?.published)?.enabled!==false};
+   }
+   return res.render('home-visibility',{key,module,draft:row?draft:published,published,revision:row?.revision||0,history});
+  }
   const budgetingFaqLayout=entry===budgetingModule&&req.query.section==='faqs';
   let faqEditor;
   if(budgetingFaqLayout&&req.user.role==='admin'){
@@ -484,6 +503,8 @@ export function siteModulesRouter(db){
    let published=action==='publish'||publishDraft?draft:action==='reset'?null:live;
    if(removeLiveSlide)published={...sectionValues(live,slideRemoval.keys,false),...slideRemoval.values};
    if(action==='reset')draft={};
+   if(key===visibilityKey&&action==='reset')published={};
+   if(key===workInFrameKey&&!section&&previousDraft.enabled===false)draft.enabled=false;
    if(key==='navigation'&&!section&&req.body.menu_custom_links!=='1'){
     for(const side of ['header','footer']){
      const customKey=`${side}.customLinks`;

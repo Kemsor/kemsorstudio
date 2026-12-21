@@ -1,17 +1,17 @@
 import React from 'react';
-import {pageInfo,pageHref,breadcrumbParents} from './pageInfo';
+import {breadcrumbLabel, breadcrumbParents, breadcrumbAncestors} from './pageInfo';
 
-export default function PageBreadcrumbs({page,label=pageInfo[page]?.label,parentPage=breadcrumbParents[page],children}){
- if(!children&&!label)return null;
+export default function PageBreadcrumbs({page, label=breadcrumbLabel(page), parentPage=breadcrumbParents[page]}) {
+ if (!label) return null;
  return <div className="page-breadcrumb-row">
-  {children || <nav className="site-breadcrumb" aria-label="Breadcrumb">
+  <nav className="site-breadcrumb" aria-label="Breadcrumb">
    <a href="/">Kemsor Studios</a>
-   <span aria-hidden="true">/</span>
-   {parentPage&&<>
-    <a href={pageHref(parentPage)}>{pageInfo[parentPage].label}</a>
+   {breadcrumbAncestors(parentPage).map(([name,href]) => <React.Fragment key={href}>
     <span aria-hidden="true">/</span>
-   </>}
+    <a href={href}>{name}</a>
+   </React.Fragment>)}
+   <span aria-hidden="true">/</span>
    <span aria-current="page">{label}</span>
-  </nav>}
+  </nav>
  </div>;
 }

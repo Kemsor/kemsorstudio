@@ -34,7 +34,7 @@ function readReturnPath(){
  if(!next)return '';
  try{
   const target=new URL(next,location.origin);
-  if(target.origin===location.origin&&target.pathname===directoryPath)return directoryDestination(target.searchParams.get('id'));
+  if(target.origin===location.origin&&[directoryPath,import.meta.env.BASE_URL+'talent-hunt/'].includes(target.pathname))return directoryDestination(target.searchParams.get('id'));
  }catch{}
  return '';
 }
@@ -68,7 +68,7 @@ function AuthShell({joining,type,verifying,recoveryTitle,children}){
  const title=recoveryTitle||(verifying?'Verify your email':account?`${account.label} ${action}`:joining?'Join the talent network':'Member login');
  return <section className={`auth-page auth-page-single ${joining?'auth-register':'auth-login'}`} aria-labelledby="auth-title">
   <div className="auth-panel">
-   <a className="auth-back" href={link('talent-hunt')}>Back to Talent Hunt</a>
+   <a className="auth-back" href={link('talent-hunt')}>Back to For Actors</a>
    <h1 id="auth-title">{title}</h1>
    {publicPreview&&<p className="talent-notice" role="status">{previewMessage}</p>}
    {joining ? (!account&&<ul className="registration-links">
@@ -241,7 +241,7 @@ export function FindTalentPage(){
    <ResponsiveHeroImage src={hero.image||defaultHeroImages['talent-hunt']} alt={hero.imageAlt||''}
     fallbackSrc={defaultHeroImages['talent-hunt']}/>
   }>
-    <h1 id="talent-gate-title">{hero.title||'Talent Hunt'}</h1>
+    <h1 id="talent-gate-title">{hero.title||'For Actors'}</h1>
     <p>{hero.description||'Log in or create an account to browse artists, search by craft and view profiles.'}</p>
     {publicPreview&&<p role="status">{previewMessage}</p>}
     <div className="talent-gate-actions">
@@ -271,7 +271,7 @@ function TalentProfilePage({id}){
  useEffect(()=>{
   if(!person)return;
   const previousTitle=document.title;
-  document.title=`${person.name} · Talent Hunt | KEMSOR`;
+  document.title=`${person.name} · For Actors | KEMSOR`;
   return()=>{document.title=previousTitle;};
  },[person]);
 
@@ -294,13 +294,13 @@ function TalentProfilePage({id}){
     breadcrumb={<PageBreadcrumbs label={person?.name||'Talent profile'} parentPage="talent-hunt"/>}/>
   <div className="talent-directory directory-workspace talent-profile-page">
    <header className="directory-heading">
-    <div><a className="talent-profile-back" href={directoryPath}><SiteIcon name="arrow-left" size={16}/>Back to Talent Hunt</a></div>
+    <div><a className="talent-profile-back" href={directoryPath}><SiteIcon name="arrow-left" size={16}/>Back to For Actors</a></div>
     <a href={link('profile')} className="directory-join">Back to workspace</a>
    </header>
    <section className="talent-profile-content">
     <Notice error={error} message={message}/>
     {loading?<p role="status">Opening profile…</p>:!person?<div className="directory-empty">
-     <h2>Profile unavailable</h2><a href={directoryPath}>Browse Talent Hunt</a>
+     <h2>Profile unavailable</h2><a href={directoryPath}>Browse profiles</a>
     </div>:<article className="talent-profile-sheet">
      <aside className="talent-profile-portrait">
       <Portrait person={person}/><span className="talent-profile-badge">REVIEWED BY KEMSOR</span>
@@ -358,7 +358,7 @@ function TalentDirectoryPage(){
  function reset(){setFilters(emptyFilters);search(emptyFilters);}
  const openProfile=person=>location.assign(directoryDestination(person.id));
  return <div className="talent-directory directory-workspace directory-discovery">
-  <ManagedHero title="Talent Hunt" description="Search by discipline, location and language."
+  <ManagedHero title="For Actors" description="Search by discipline, location and language."
    image={defaultHeroImages['talent-hunt']} responsiveCmsImage/>
   <section className="directory-content" id="talent-results">
    <WorkspaceReturnLink/>

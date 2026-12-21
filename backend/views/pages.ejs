@@ -1,7 +1,13 @@
 <%- include('head') %>
 <div class="admin-pages-heading">
   <h1>Website pages</h1>
-  <p>Choose a page to see the sections you can edit.</p>
+  <p>Pages follow the website menu. Choose a page to edit its sections.</p>
+  <% if(user.role==='admin' && hasModule(user,'site_content')){ %>
+    <nav class="page-menu-tools" aria-label="Edit website menus">
+      <a href="/admin/site-content/edit?key=navigation&amp;section=header">Edit header menu</a>
+      <a href="/admin/site-content/edit?key=navigation&amp;section=footer">Edit footer menu</a>
+    </nav>
+  <% } %>
 </div>
 <% if(!groups.length){ %><p>No pages are available to edit with your current permissions.</p><% } %>
 <% if(groups.length){ %>
@@ -17,12 +23,15 @@
   </div>
   <script src="/admin-page-search.js?v=1" defer></script>
 <% } %>
-<% if(typeof groups!=='undefined'){ groups.forEach(group=>{ %>
-  <section class="panel">
-    <% if(group.label){ %><h2><%= group.label %></h2><% } %>
-    <ul>
-      <% group.pages.forEach(page=>{ %><li><a href="<%= page.href %>" data-page-search-terms="<%= page.searchTerms %>"><%= page.label %></a></li><% }); %>
-    </ul>
-  </section>
-<% }); } %>
+<div class="website-directory">
+  <% for(const group of groups){ %>
+    <% const [first,...children]=group.pages; %>
+      <section class="panel">
+        <h2><% if(group.hasOverview){ %><a href="<%= first.href %>" data-page-search-terms="<%= first.searchTerms %>"><%= first.label %></a><% }else{ %><%= group.label %><% } %></h2>
+        <% if(!group.hasOverview || children.length){ %>
+          <%- include('page-directory-links',{pages:group.hasOverview?children:group.pages}) %>
+        <% } %>
+      </section>
+  <% } %>
+</div>
 <%- include('foot') %>

@@ -1,45 +1,10 @@
-import pages from '../../shared/content-pages.json' with {type:'json'};
 import footerDefaults from '../../shared/footer-navigation.json' with {type:'json'};
 import {navigation as headerDefaults} from './navigation.js';
-import {pageHref} from './pageInfo.js';
 import {getStudioContacts} from './studioContact.js';
 
 export const headerCta = {label:'Talk to studio',href:'/contact/'};
-const extraPages = [
- {key:'talent-hunt',label:'Talent Hunt'},
- {key:'script-to-production',label:'FilmDesk'},
- {key:'legal',label:'Legal'},
- {key:'privacy-policy',label:'Privacy Policy'},
- {key:'sitemap',label:'Sitemap'},
-];
-const available = [...pages,...extraPages];
-const optionalLink = ({key,label}) => ({id:key,page:key,label,href:pageHref(key),enabled:false});
-const formats = new Set(['what-we-make','feature-films','short-films','series-ott','documentaries']);
-const resources = new Set(['press-media','legal','privacy-policy','sitemap']);
-const headerPaths = new Set(headerDefaults.flatMap(item =>
- item.href?[item.href]:item.groups.flatMap(group=>group.links.map(link=>link.href)),
-));
-const otherHeaderPages = available.filter(page=>!headerPaths.has(pageHref(page.key)));
-export const headerMenu = [
- ...headerDefaults,
- {id:'formats',label:'What we make',groups:[{links:otherHeaderPages.filter(page=>formats.has(page.key)).map(optionalLink)}]},
- {id:'resources',label:'More pages',groups:[
-  {title:'Updates & information',links:otherHeaderPages.filter(page=>resources.has(page.key)).map(optionalLink)},
-  {title:'Studio & services',links:otherHeaderPages.filter(page=>!formats.has(page.key)&&!resources.has(page.key)).map(optionalLink)},
- ]},
-];
-
-// Keep the older groups' optional link slots stable for saved navigation settings.
-const footerPaths = new Set(footerDefaults.filter(group=>group.id!=='partnerships').flatMap(group=>group.links.map(link=>link.href)));
-const otherFooterPages = available.filter(page=>!footerPaths.has(pageHref(page.key)));
-const footerGroup = page => resources.has(page.key)?'connected':
- ['talent-hunt','careers','script-to-production','partner-with-us'].includes(page.key)?'explore':'studio';
-export const footerMenu = footerDefaults.map(group=>{
- const links=[...group.links,...otherFooterPages.filter(page=>footerGroup(page)===group.id).map(optionalLink)];
- if(group.id==='connected')links.push({id:'gallery',label:'Gallery',page:'gallery',href:pageHref('gallery')});
- if(group.id==='explore')links.push({id:'casting-calls',label:'Casting Calls',href:`${pageHref('casting')}#casting-calls`});
- return {...group,links};
-});
+export const headerMenu = headerDefaults;
+export const footerMenu = footerDefaults;
 
 const socialProfiles = [
  ['facebook','Facebook','https://www.facebook.com/kemsorstudio'],

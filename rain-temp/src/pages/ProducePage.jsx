@@ -52,7 +52,6 @@ Label.displayName = 'EditorialLabel';
 
 export default function ProducePage() {
   return <ProduceLayout page="produce"><div className="produce-hub">
-    <nav className="produce-breadcrumb" aria-label="Breadcrumb"><a href="/">{cmsText("ProducePage","0509b16d0934fb41","Kemsor Studios")}</a><span aria-hidden="true">/</span><a href="/capabilities/">{cmsText("ProducePage","552058acb0f694eb","Capabilities")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("ProducePage","47910c2f1eb5eb81","Produce")}</span></nav>
 
     <section className="inner-hero produce-hero produce-hero-light" aria-labelledby="produce-title">
       <figure className="produce-hero-image" aria-hidden="true">

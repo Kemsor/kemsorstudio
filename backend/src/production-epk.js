@@ -1,15 +1,13 @@
+import {mediaPath} from './media-files.js';
 import {Router} from 'express';
 import {randomBytes,createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {rows,json,audit} from './db.js';
 import {canEdit} from './security.js';
 import {epkMode} from './epk-fields.js';
 import {publicProductionMetadata} from './production-records.js';
 const ensure=(ok,message,status=422)=>{if(!ok)throw Object.assign(new Error(message),{status});};
 const digest=token=>createHash('sha256').update(token).digest('hex');
-const storage=fileURLToPath(new URL('../storage/uploads/',import.meta.url));
 async function epkData(db,entry){
  const metadata=json(entry.metadata),ids=(metadata.epk_people||[]).map(item=>item.person_id);
  const people=ids.length?await rows(db,`SELECT id,name,profession,biography FROM production_people WHERE status='published' AND published_at<=UTC_TIMESTAMP() AND id IN (${ids.map(()=>'?').join(',')})`,ids):[];
@@ -22,7 +20,7 @@ async function prepare(db,entry,format){
  const metadata=json(entry.metadata);
  if(format==='pdf'){
   if(epkMode(metadata)==='public'){const restricted=await rows(db,`SELECT id FROM cms_entries WHERE type='production' AND id<>? AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.epk_url'))=? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.epk_mode')),'public')<>'public' LIMIT 1`,[entry.id,metadata.epk_url||'']);ensure(!restricted.length,'Press kit not found.',404);}
-  const match=metadata.epk_url?.match(/^\/media\/(\d+)\/document\.pdf$/);ensure(match,'Press kit not found.',404);const file=(await rows(db,'SELECT filename FROM cms_media WHERE id=? AND mime="application/pdf"',[match[1]]))[0];ensure(file,'Press kit not found.',404);try{return {pdf:await readFile(path.join(storage,path.basename(file.filename)))};}catch(error){if(error.code==='ENOENT')throw Object.assign(new Error('Press kit not found.'),{status:404});throw error;}}
+  const match=metadata.epk_url?.match(/^\/media\/(\d+)\/document\.pdf$/);ensure(match,'Press kit not found.',404);const file=(await rows(db,'SELECT filename,size,mime FROM cms_media WHERE id=? AND mime="application/pdf"',[match[1]]))[0];ensure(file,'Press kit not found.',404);try{return {pdf:await readFile(await mediaPath(db,match[1],file))};}catch(error){if(error.code==='ENOENT')throw Object.assign(new Error('Press kit not found.'),{status:404});throw error;}}
  ensure(metadata.epk_structured,'Structured press kit not found.',404);return epkData(db,entry);
 }
 async function send(res,entry,format,data,base){headers(res);if(format==='pdf')return res.type('application/pdf').attachment(`${entry.slug}-press-kit.pdf`).send(data.pdf);

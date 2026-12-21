@@ -61,11 +61,6 @@ export default function BudgetingSchedulingPage(){
  const overrides=getSiteModule('copy:BudgetingSchedulingPage',{});
  const enabled=id=>Object.hasOwn(budgetingEditor.sections,id)&&overrides[`sections.${id}.enabled`]!==false;
  return <PageVisuals page="budgeting-scheduling"><div className="budget-editorial">
-  <nav aria-label="Breadcrumb">
-   <a href="/">{cmsText("BudgetingSchedulingPage","7fc56cef2db71059","Kemsor Studios")}</a><span aria-hidden="true">/</span>
-   <a href="/develop/">{cmsText("BudgetingSchedulingPage","c6394c806477dd7c","Develop")}</a><span aria-hidden="true">/</span>
-   <span aria-current="page">{cmsText("BudgetingSchedulingPage","2a190515d87a2b82","Budgeting & Scheduling")}</span>
-  </nav>
   <section className="inner-hero" aria-labelledby="budgeting-title">
    <StudioImage mediaSlot="BudgetingSchedulingPage-1" src="/assets/services/planning-1600.webp" srcSet={[640,960,1600].map(w=>`/assets/services/planning-${w}.webp ${w}w`).join(', ')} sizes="100vw" alt="" fetchPriority="high" decoding="async"/>
    <MotionHeading as="h1" id="budgeting-title">{cmsText("BudgetingSchedulingPage","f4af5d1d710b1d01","Budgeting & Scheduling.")}<span>{cmsText("BudgetingSchedulingPage","b8a82e4daeeae847","The truth about what it takes.")}</span></MotionHeading>

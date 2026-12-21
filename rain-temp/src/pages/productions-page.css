@@ -18,7 +18,7 @@ html body #top.creative-site #main.inner-page .productions-filters select{
 }
 .productions-page .productions-section{max-width:1440px;margin:auto;padding:70px var(--page-gutter);border-top:1px solid #28282826;position:relative;scroll-margin-top:110px}
 html body #top.creative-site #main.inner-page .productions-page #what-we-make{
- --formats-background:#f2e8d7;
+ --formats-background:#fff;
  background:var(--formats-background)!important;
  box-shadow:0 0 0 100vmax var(--formats-background)!important;
  clip-path:inset(0 -100vmax);
@@ -157,7 +157,7 @@ html body #top.creative-site #main.inner-page .productions-page #production-anno
 }
 html body #top.creative-site #main.inner-page .productions-page #production-announcements .production-card-copy h3 a{color:inherit}
 html body #top.creative-site #main.inner-page .productions-page #production-announcements .productions-empty{
- background:#251e18;border-color:#534234;
+ background:transparent;border:1px solid #534234;padding:28px 16px;
 }
 #production-announcements .productions-empty :is(a,span){color:var(--slate-accent)}
 #production-announcements :is(a,button,select):focus-visible{outline:2px solid var(--slate-accent);outline-offset:4px}
@@ -191,3 +191,27 @@ html body #top.creative-site #main.inner-page .productions-page #production-anno
 #production-announcements .production-card-copy{padding-top:16px}
 #production-announcements .production-card-copy h3{margin:0;font-size:clamp(18px,2vw,24px)}
 #production-announcements .production-card-meta{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:8px 0}
+
+@layer section-heading-size {
+ #top.creative-site #main .productions-page .productions-section:not(.inner-closing) h2 {
+  font-size:clamp(28px,3vw,44px)!important;
+  text-wrap:balance;
+ }
+}
+.productions-page #what-we-make {border-top:1px solid #e6dccb}
+@media(max-width:980px){
+ #production-process .journey-card {display:grid;grid-template-columns:26% minmax(0,1fr);align-items:center;gap:10px}
+ #production-process .journey-stage-art {margin:0;justify-self:center}
+ #production-process .journey-copy {width:100%;min-width:0}
+}
+@media(max-width:520px){
+ #production-process .journey-card {grid-template-columns:1fr;position:relative}
+ #production-process .journey-stage-art {position:absolute;top:20px;right:8px;width:54px;z-index:1}
+ #production-process .journey-copy h3 {padding-right:44px}
+ .productions-filters>label{flex:1 1 100%}
+}
+
+@media(max-width:380px){
+ html body #top.creative-site #main.inner-page .productions-page .section-submenu-width {padding-inline:4px}
+ html body #top.creative-site #main.inner-page .productions-page .section-submenu-links>a {padding-inline:7px;font-size:11px}
+}

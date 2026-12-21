@@ -2,7 +2,6 @@ import React,{useEffect,useState} from 'react';
 import {Trophy} from 'lucide-react';
 import {cmsApi} from '../CmsContent';
 import {InnerPageBanner} from '../ManagedHero';
-import SectionSubmenu from '../SectionSubmenu';
 import StudioImage from '../StudioImage';
 import './awards.css';
 
@@ -26,7 +25,6 @@ export default function AwardsPage(){
   <InnerPageBanner className="inner-page-banner-compact" headingId="awards-title">
    <h1 id="awards-title">Awards</h1>
   </InnerPageBanner>
-  <SectionSubmenu section="studio" page="awards"/>
   <div className="awards-directory">
    {failed?<p role="status">Awards are temporarily unavailable.</p>:
     !awards?<p role="status">Loading awards…</p>:

@@ -74,7 +74,9 @@ if (!location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 const ManagedPageFaq=lazy(()=>import('./FaqPanel').then(module=>({default:module.ManagedPageFaq})));
 const dedicatedEntries = new Set(['home', 'contact']);
 function ReadyPage({children,paused,reduced,onReady}) {
- useReveals(paused||reduced);
+ const {pending}=useCms();
+ const waitingForHome=document.body.dataset.page==='home' && Boolean(pending);
+ useReveals(paused||reduced||waitingForHome);
  useEffect(() => { onReady(); }, [onReady]);
  useEffect(()=>{
   let cancelled=false,frame;
@@ -84,9 +86,9 @@ function ReadyPage({children,paused,reduced,onReady}) {
    if(!id)return;
    frame=requestAnimationFrame(()=>{if(!cancelled)document.getElementById(id)?.scrollIntoView({behavior:'instant',block:'start'});});
   };
-  document.fonts.ready.then(scrollToAnchor);
+  if(!waitingForHome)document.fonts.ready.then(scrollToAnchor);
   return()=>{cancelled=true;cancelAnimationFrame(frame);};
- },[]);
+ },[waitingForHome]);
  return children;
 }
 function App({ entryPage }) {
@@ -94,7 +96,8 @@ function App({ entryPage }) {
  const requested=document.body.dataset.page||location.pathname.slice(import.meta.env.BASE_URL.length).split('/').filter(Boolean)[0]||'home';
  const page=entryPage||routes[requested]?requested:'home';
  const faqPage = currentPageContentKey();
- const addFaq = faqPage && !pagesWithAuthoredFaqs.includes(faqPage) && getSiteModule(`faq:${faqPage}`,{}).items?.length;
+ const showAdditional = page!=='home'||getSiteModule('home-visibility',{}).additional!==false;
+ const addFaq = showAdditional && faqPage && !pagesWithAuthoredFaqs.includes(faqPage) && getSiteModule(`faq:${faqPage}`,{}).items?.length;
  const Page=entryPage||routes[page];
  const reduced=useReducedMotion();
  const [ready,setReady]=useState(false);
@@ -122,7 +125,7 @@ function App({ entryPage }) {
  return <><SeoMetadata page={page}/><PageProgress ready={ready&&!opening} onActiveChange={setSwitching}/><CursorDot/><div id="top" className={`creative-site site-page-${page}`} data-motion={paused?'paused':'playing'} inert={opening||switching?true:undefined} aria-hidden={opening||switching?true:undefined}>
   <a className="skip-link" href="#main">Skip to content</a>
   <Header page={page}/>
-  <main id="main" tabIndex="-1" className={page==='home'?'':'inner-page editorial-inner'}><TextMotionProvider disabled={reduced||paused} suspended={opening}><Suspense fallback={null}><ReadyPage paused={paused} reduced={reduced} onReady={onReady}><Page paused={paused||opening} reduced={reduced}/>{page!=='artist-digital-media-studio' && contentPages.some(item=>item.key===page) && <CmsPageSections page={page}/>}
+  <main id="main" tabIndex="-1" className={page==='home'?'':'inner-page editorial-inner'}><TextMotionProvider disabled={reduced||paused} suspended={opening}><Suspense fallback={null}><ReadyPage paused={paused} reduced={reduced} onReady={onReady}><Page paused={paused||opening} reduced={reduced}/>{showAdditional && page!=='artist-digital-media-studio' && contentPages.some(item=>item.key===page) && <CmsPageSections page={page}/>}
   {Boolean(addFaq) && <Suspense fallback={null}><ManagedPageFaq page={faqPage}/></Suspense>}</ReadyPage></Suspense></TextMotionProvider></main>
   {ready&&<Footer page={page} reduced={reduced}/>}
   <ExperienceTools page={page} ready={ready}/>

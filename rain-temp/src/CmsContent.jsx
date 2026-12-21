@@ -8,11 +8,11 @@ import SiteIcon from './SiteIcon';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import './cms-content.css';
 
-const ContentContext = createContext({ entries: [], settings: {}, connected: false });
+const ContentContext = createContext({ entries: [], settings: {}, connected: false, pending: true });
 const api = import.meta.env.VITE_CMS_API_URL || '/api';
 export const cmsApi = api;
 export function CmsProvider({ children }) {
-  const [content, setContent] = useState({ entries: [], settings: {}, connected: false });
+  const [content, setContent] = useState({ entries: [], settings: {}, connected: false, pending: true });
   useEffect(() => {
     let current, publishedModules={}, previewValues=null;
     const previewKey=new URLSearchParams(location.search).get('admin_preview');
@@ -43,7 +43,10 @@ export function CmsProvider({ children }) {
         data.entries=[...new Map(all.map(entry=>[entry.id,entry])).values()];
 
         if(current===controller&&Array.isArray(data.entries)){publishedModules=data.siteModules||{};applyModules();setContent({ ...data, connected: true });}
-      } catch { /* Keep the supplied website content available if the API is offline. */ }
+      } catch {
+        // Keep supplied content available offline, and retain the last successful refresh.
+        if(current===controller)setContent(previous=>previous.pending?{...previous,pending:false}:previous);
+      }
       finally { clearTimeout(timeout); }
     };
     const onVisible=()=>{if(!document.hidden)refresh();};

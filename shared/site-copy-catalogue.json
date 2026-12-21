@@ -1145,14 +1145,14 @@
       },
       {
         "key": "29e728740e1c0e31",
-        "label": "related: Talent Hunt",
-        "default": "Talent Hunt",
+        "label": "related: For Actors",
+        "default": "For Actors",
         "type": "text"
       },
       {
         "key": "b179c93d4ec09414",
-        "label": "related: Talent Hunt",
-        "default": "Talent Hunt",
+        "label": "related: For Actors",
+        "default": "For Actors",
         "type": "text"
       },
       {
@@ -1343,8 +1343,8 @@
       },
       {
         "key": "4264c1ef25a49993",
-        "label": "Talent Hunt",
-        "default": "Talent Hunt",
+        "label": "For Actors",
+        "default": "For Actors",
         "type": "text"
       },
       {
@@ -17837,8 +17837,8 @@
       },
       {
         "key": "ae47e46e8e95461c",
-        "label": "panels: Talent Hunt",
-        "default": "Talent Hunt",
+        "label": "panels: For Actors",
+        "default": "For Actors",
         "type": "text"
       },
       {

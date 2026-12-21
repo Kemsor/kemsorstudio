@@ -219,9 +219,9 @@
       "alt": "A hand holding a clapperboard beside a production monitor"
     }
   },
-  "/talent-hunt/|TalentPages-3|/assets/talent-demo/avatar.svg": {
+  "/for-actors/|TalentPages-3|/assets/talent-demo/avatar.svg": {
     "id": "1a21fe885ce58c78",
-    "page": "/talent-hunt/",
+    "page": "/for-actors/",
     "slot": "TalentPages-3",
     "original": "/assets/talent-demo/avatar.svg",
     "value": {
@@ -230,9 +230,9 @@
       "alt": ""
     }
   },
-  "/talent-hunt/|TalentPages-4|/assets/talent-demo/avatar.svg": {
+  "/for-actors/|TalentPages-4|/assets/talent-demo/avatar.svg": {
     "id": "cc478f2864a07d1a",
-    "page": "/talent-hunt/",
+    "page": "/for-actors/",
     "slot": "TalentPages-4",
     "original": "/assets/talent-demo/avatar.svg",
     "value": {

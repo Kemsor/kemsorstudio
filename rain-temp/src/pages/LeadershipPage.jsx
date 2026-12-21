@@ -1,4 +1,3 @@
-import SectionSubmenu from '../SectionSubmenu';
 import {InnerPageBanner} from '../ManagedHero';
 import PageBreadcrumbs from '../PageBreadcrumbs';
 import React from 'react';
@@ -19,10 +18,9 @@ export default function LeadershipPage(){
  const heading=removeTrailingTitlePeriods(typeof title==='string'&&title ? title : content.pageTitle);
  return <div className="leadership-page">
   <InnerPageBanner className="leadership-banner" headingId="leadership-title"
-    breadcrumb={<PageBreadcrumbs page="leadership" label={content.pageTitle}/>}>
+    breadcrumb={<PageBreadcrumbs page="leadership"/>}>
    <h1 id="leadership-title">{heading}</h1>
   </InnerPageBanner>
-  <SectionSubmenu section="studio" page="leadership"/>
   <div className="leadership-width">
    <section className="leadership-profile" aria-labelledby="founder-name">
     <figure className="leadership-portrait"><StudioImage mediaSlot="LeadershipPortrait" src={content.portrait}

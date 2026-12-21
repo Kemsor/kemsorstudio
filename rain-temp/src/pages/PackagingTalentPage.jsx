@@ -44,7 +44,7 @@ const audiences = cmsData(()=>([
   cmsText("PackagingTalentPage","a9a17c5e57b43d15","Writers and producers with a strong script and no package yet"),
   cmsText("PackagingTalentPage","91d43490a7d9bcae","Directors building a project around their vision"),
   cmsText("PackagingTalentPage","33c3f43c5e20d4b2","Producers preparing to approach financiers or platforms"),
-  <>{cmsText("PackagingTalentPage","381f78fd482b9057","Talent looking for serious projects through the ")}<a href="/talent-hunt/">{cmsText("PackagingTalentPage","849e73a718b36634","Kemsor Talent Network")}</a></>,
+  <>{cmsText("PackagingTalentPage","381f78fd482b9057","Talent looking for serious projects through the ")}<a href="/for-actors/">{cmsText("PackagingTalentPage","849e73a718b36634","Kemsor Talent Network")}</a></>,
 ]));
 const questions = cmsData(()=>([
   [cmsText("PackagingTalentPage","8565eed3f1df71cb","Can you guarantee a star will attach?"),cmsText("PackagingTalentPage","484bf4a8e4866847","No. Talent attachments depend on availability and agreement. We prepare the project package, approach suitable people and report the status of each conversation.")],
@@ -68,11 +68,6 @@ function PackageSample() {
 // Public copy from Kemsor_Develop_02_Packaging_and_Talent_Attachment_Content.docx.pdf.
 export default function PackagingTalentPage() {
   return <PageVisuals page="packaging-talent"><div className="package-editorial">
-    <nav aria-label="Breadcrumb">
-      <a href="/">{cmsText("PackagingTalentPage","15b1d5a53eb9fe0a","Kemsor Studios")}</a><span aria-hidden="true">/</span>
-      <a href="/develop/">{cmsText("PackagingTalentPage","94ca97c63c334778","Develop")}</a><span aria-hidden="true">/</span>
-      <span aria-current="page">{cmsText("PackagingTalentPage","7329d98c457a3786","Packaging & Talent")}</span>
-    </nav>
     <section className="inner-hero" aria-labelledby="packaging-title">
       <StudioImage mediaSlot="PackagingTalentPage-1" src="/assets/stills/daylight-park-production-1600.webp" srcSet={[640,960,1600].map(w=>`/assets/stills/daylight-park-production-${w}.webp ${w}w`).join(', ')} sizes="100vw" alt="" fetchPriority="high" decoding="async"/>
       <MotionHeading as="h1" id="packaging-title">{cmsText("PackagingTalentPage","1a724f134feb6331","Packaging & Talent Attachment.")}<span>{cmsText("PackagingTalentPage","69c2c973ac7c310b","Give financiers a reason to say yes.")}</span></MotionHeading>

@@ -9,7 +9,7 @@ test('The built-in chat routes visitor questions and short follow-ups to publish
   assert.equal(studioGuideTopic('Where can I find artists?'), 'talent');
   assert.equal(studioGuideTopic('Can you help me shoot in India?'), 'india');
   assert.equal(studioGuideTopic('What is the weather tomorrow?', 'casting'), '');
-  assert.deepEqual(studioGuideReply('casting').links, [['Casting Calls', '/produce/casting/#casting-calls']]);
+  assert.deepEqual(studioGuideReply('casting').links, [['Casting Calls', '/careers/?filter=casting#openings']]);
 });
 
 test('The studio guide distinguishes forms and keeps a follow-up on its topic', () => {
@@ -20,7 +20,7 @@ test('The studio guide distinguishes forms and keeps a follow-up on its topic', 
     ['Where can I apply for an internship?', 'internship', '/career-application/?type=internship'],
     ['How do I join the crew network?', 'freelance', '/career-application/?type=freelance'],
     ['I want to register as a director', 'directorRegistration', '/join/director/'],
-    ['Where can I submit my screenplay?', 'scriptSubmission', '/filmdesk/#fd-visitor-plan'],
+    ['Where can I submit my screenplay?', 'scriptSubmission', '/partner-with-us/'],
     ['Can you help with filming permits in Uttarakhand?', 'india', '/shoot-in-uttarakhand/'],
     ['How do I partner with KEMSOR?', 'partnerships', '/partner-with-us/'],
     ['Was my application accepted?', 'status', '/contact/?category=general&subject=Application%20or%20enquiry%20follow-up#project-brief'],

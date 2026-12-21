@@ -25,12 +25,12 @@ export function ProcessRoute() {
   return <div className="ep-process-route" aria-hidden="true"><svg viewBox="0 0 900 90" fill="none"><path className="ep-route-base" d="M20 45H180Q225 45 225 65T270 65H410Q450 65 450 35T490 35H630Q675 35 675 55T720 55H880"/><path className="ep-route-trace" pathLength="1" d="M20 45H180Q225 45 225 65T270 65H410Q450 65 450 35T490 35H630Q675 35 675 55T720 55H880"/>{[[20,45],[305,65],[590,35],[880,55]].map(([cx,cy])=><circle key={cx} cx={cx} cy={cy} r="7"/>)}</svg></div>;
 }
 
-export function EditorialHero({page='studio',heading,title,accent,description,image,alt,id,breadcrumb}) {
+export function EditorialHero({page='studio',heading,title,accent,description,image,alt,id}) {
   const backdrop=typeof image==='string'
     ?<StudioImage mediaSlot="EditorialPage-1" src={image} alt={alt||''} fetchPriority="high" decoding="async"/>
     :image;
   return <ManagedHero heading={heading} title={accent&&typeof title==='string'&&title.endsWith(',')?`${title} ${accent}`:title} description={description} image={backdrop} id={id}
-    breadcrumb={<PageBreadcrumbs page={page}>{breadcrumb}</PageBreadcrumbs>}/>;
+    breadcrumb={<PageBreadcrumbs page={page}/>}/>;
 }
 
 function ServiceAccordion({ list }) {
@@ -59,7 +59,6 @@ export default function EditorialPage({page,children,sectionOrder}) {
   const root = Children.only(children);
   const all = nodes(root.props.children);
   const hero = all.find(n=>hasClass(n,'produce-hero') || n.type===PageHero);
-  const breadcrumb = all.find(n=>hasClass(n,'produce-breadcrumb'));
   const outsideActions = all.find(n=>hasClass(n,'about-banner-actions'));
   const isSharedHero = hero?.type===PageHero;
   const heroContent = hero && findNode(hero,n=>hasClass(n,'produce-hero-content'));
@@ -68,7 +67,7 @@ export default function EditorialPage({page,children,sectionOrder}) {
   const description = heroContent && nodes(heroContent.props.children).find(n=>isValidElement(n)&&isTextElement(n,'p')&&!hasClass(n,'produce-kicker'));
   const pack = hero && findNode(hero,n=>hasClass(n,'finance-pack'));
   const serviceSubmenu = ['develop','story-script','packaging-talent','budgeting-scheduling'].includes(page) ? all.find(n=>hasClass(n,'finance-subnav')) : null;
-  const body = all.filter(n=>n!==hero&&n!==breadcrumb&&n!==outsideActions&&!hasClass(n,'make-top-strip')).flatMap(n=>hasClass(n,'page-directory')?nodes(n.props.children):[n]);
+  const body = all.filter(n=>n!==hero&&n!==outsideActions&&!hasClass(n,'make-top-strip')).flatMap(n=>hasClass(n,'page-directory')?nodes(n.props.children):[n]);
   if(pack) body.unshift(cloneElement(pack,{key:'finance-pack-chapter',id:'finance-ready-pack'}));
   const orderedBody = sectionOrder
     ? sectionOrder.map(id=>body.find(node=>node.props?.id===id)).filter(Boolean)
@@ -96,7 +95,7 @@ export default function EditorialPage({page,children,sectionOrder}) {
   },[page,content.length]);
   const shared = isSharedHero ? hero.props : {};
   return <div ref={host} className={`${root.props.className||''} ep-page editorial-page service-page-layout`} data-service-page={page} data-ep-motion={motionPaused?'paused':'playing'} data-ep-reduced={reduced?'true':'false'}>
-    <EditorialHero {...shared} page={page} breadcrumb={breadcrumb} heading={heading} description={description||shared.description} image={image||shared.image}/>
+    <EditorialHero {...shared} page={page} heading={heading} description={description||shared.description} image={image||shared.image}/>
     {serviceSubmenu && <SectionSubmenu section="develop" page={page}/>}
     <div className="ep-body ep-width ep-body-single"><div className="ep-chapters">{content}</div></div>
   </div>;

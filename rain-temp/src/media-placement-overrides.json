@@ -676,9 +676,9 @@
     "alt": "Camera operator filming an interior scene"
   },
   "/productions/|EditorialPage-1|/assets/stills/fort-helicopter-action": {
-    "src": "/assets/supplied/refresh/cinema-entrance-1600.webp",
-    "srcSet": "/assets/supplied/refresh/cinema-entrance-640.webp 640w, /assets/supplied/refresh/cinema-entrance-960.webp 960w, /assets/supplied/refresh/cinema-entrance-1600.webp 1600w",
-    "alt": "Neon-lit cinema entrance"
+    "src": "/assets/supplied/collection/ready-camera-rig-1600.webp",
+    "srcSet": "/assets/supplied/collection/ready-camera-rig-640.webp 640w, /assets/supplied/collection/ready-camera-rig-960.webp 960w, /assets/supplied/collection/ready-camera-rig-1600.webp 1600w",
+    "alt": "Cinema camera and lens ready for filming"
   },
   "/produce/|ProducePage-1|/assets/stills/work-period-set": {
     "src": "/assets/supplied/refresh/red-studio-1600.webp",

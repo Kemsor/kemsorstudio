@@ -8,7 +8,7 @@ import path from 'node:path';
 import {publicManagedContent} from './managed-content.js';
 import {websiteDirectory} from './website.js';
 import {pageSeo,seoMetaTags,schemaJson,defaultSiteUrl,siteOrigin} from '../../rain-temp/src/seo.js';
-import {sitePages} from '../../rain-temp/src/sitePages.js';
+import {sitemapPages} from '../../rain-temp/src/sitePages.js';
 const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const href=slug=>slug==='privacy-policy'?'/privacy-policy/':`/legal/${slug}/`;
 export function publicLegalRouter(db,directory=websiteDirectory) {
@@ -31,7 +31,7 @@ export function publicLegalRouter(db,directory=websiteDirectory) {
   const documents=(await publicManagedContent(db)).legalDocuments;
   const productions=await rows(db,publishedProductionsSql);
   const people=await rows(db,"SELECT slug FROM production_people WHERE status='published' AND published_at<=UTC_TIMESTAMP()");
-  const urls=new Set([...people.map(person=>`/people/${person.slug}/`),...productions.map(item=>productionHref(item.slug)),...sitePages.filter(page=>page.indexable&&(page.key!=='privacy-policy'||documents.some(item=>item.slug==='privacy-policy'))).map(page=>page.href),...documents.map(document=>href(document.slug))]);
+  const urls=new Set([...people.map(person=>`/people/${person.slug}/`),...productions.map(item=>productionHref(item.slug)),...sitemapPages.map(page=>page.href),...documents.map(document=>href(document.slug))]);
   res.set('Cache-Control','no-cache').type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].map(url=>`<url><loc>${escape(new URL(url,origin()).href)}</loc></url>`).join('\n')}\n</urlset>`);
  });
  return router;

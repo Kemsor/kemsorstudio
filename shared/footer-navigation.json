@@ -19,9 +19,9 @@
         "href": "/privacy-policy/"
       },
       {
-        "label": "Sitemap",
-        "page": "sitemap",
-        "href": "/sitemap/"
+        "page": "gallery",
+        "href": "/gallery/",
+        "label": "Gallery"
       }
     ]
   },
@@ -40,9 +40,9 @@
         "href": "/about/"
       },
       {
-        "label": "Capabilities",
-        "page": "services",
-        "href": "/capabilities/"
+        "page": "production-services",
+        "href": "/production-services/",
+        "label": "Production Services"
       },
       {
         "label": "Productions",
@@ -61,9 +61,9 @@
     "title": "Get involved",
     "links": [
       {
-        "label": "Talent Hunt",
+        "label": "For Actors",
         "page": "talent-hunt",
-        "href": "/talent-hunt/"
+        "href": "/for-actors/"
       },
       {
         "label": "Careers",
@@ -71,9 +71,13 @@
         "href": "/careers/"
       },
       {
-        "label": "FilmDesk",
-        "page": "script-to-production",
-        "href": "/filmdesk/"
+        "page": "co-productions",
+        "href": "/co-productions/",
+        "label": "Co-Productions"
+      },
+      {
+        "label": "Casting Calls",
+        "href": "/careers/?filter=casting#openings"
       }
     ]
   },

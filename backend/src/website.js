@@ -34,6 +34,8 @@ export function website(directory=websiteDirectory,db) {
     if(/^\/(?:api|admin|media|health)(?:\/|$)/.test(req.path))return next();
     if(['GET','HEAD'].includes(req.method)){
       const query=req.originalUrl.includes('?')?req.originalUrl.slice(req.originalUrl.indexOf('?')):'';
+      if(/^\/(?:talent-hunt|find-talent)(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(301,`/for-actors/${query}`);
+      if(/^\/team(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(302,`/leadership/${query}`);
       if(/^\/post(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(301,`/post-production/${query}`);
       if(/^\/services(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(301,`/capabilities/${query}`);
       if(/^\/india-production-services(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(301,`/shoot-in-uttarakhand/${query}`);

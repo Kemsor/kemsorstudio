@@ -38,6 +38,8 @@ const pageHeroImages = {
  'series-ott': {src:defaultHeroImages['series-ott']},
  documentaries: {src:defaultHeroImages.documentaries},
  'short-films': {src:defaultHeroImages['short-films']},
+ 'co-productions': {src:defaultHeroImages['co-productions']},
+ 'production-services': {src:defaultHeroImages['production-services']},
  'post-production': {src:defaultHeroImages['post-production']},
  release: {src:defaultHeroImages.release},
  'distribution-release': {src:defaultHeroImages['distribution-release']},

@@ -9,7 +9,7 @@
   },
   {
     "key": "partner-with-us",
-    "label": "Partner with us"
+    "label": "Partner with Us"
   },
   {
     "key": "documentaries",
@@ -36,8 +36,16 @@
     "label": "How We Work"
   },
   {
+    "key": "production-services",
+    "label": "Production Services"
+  },
+  {
+    "key": "co-productions",
+    "label": "Co-Productions (India & International)"
+  },
+  {
     "key": "post-production",
-    "label": "Post-Production Supervision"
+    "label": "Post-Production"
   },
   {
     "key": "artist-digital-media-studio",
@@ -49,19 +57,19 @@
   },
   {
     "key": "distribution-release",
-    "label": "Distribution & Release Support"
+    "label": "Distribution & Release"
   },
   {
     "key": "festival-awards",
-    "label": "Festival & Awards Strategy"
+    "label": "Festival & Awards"
   },
   {
     "key": "home",
-    "label": "Home"
+    "label": "Home Page"
   },
   {
     "key": "about",
-    "label": "Studio"
+    "label": "About Kemsor"
   },
   {
     "key": "shooting-on-location",
@@ -129,7 +137,7 @@
   },
   {
     "key": "services",
-    "label": "Capabilities"
+    "label": "What We Do"
   },
   {
     "key": "productions",

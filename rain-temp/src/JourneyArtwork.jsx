@@ -4,7 +4,6 @@ import React from 'react';
 export default function JourneyArtwork({ stage }) {
   return <svg viewBox="0 0 520 340" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
     <defs>
-      <linearGradient id={`journey-gold-${stage}`} x1="90" y1="60" x2="390" y2="300" gradientUnits="userSpaceOnUse"><stop stopColor="var(--scene-light)"/><stop offset="1" stopColor="var(--scene-accent)"/></linearGradient>
       <filter id={`journey-shadow-${stage}`} x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="12" stdDeviation="10" floodColor="var(--scene-ink)" floodOpacity=".13"/></filter>
     </defs>
     <circle cx="260" cy="166" r="132" fill="var(--scene-soft)" opacity=".32"/>
@@ -31,7 +30,7 @@ export default function JourneyArtwork({ stage }) {
           <circle cx="353" cy="210" r="44" stroke="var(--scene-accent)" strokeWidth="16" strokeDasharray="195 277" transform="rotate(-90 353 210)"/>
           <path d="m341 211 9 9 19-22" stroke="var(--scene-light)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
         </g>
-        <rect x="100" y="234" width="67" height="49" rx="9" fill={`url(#journey-gold-${stage})`}/><path d="M101 248h65M101 262h65" stroke="var(--scene-secondary)" strokeWidth="2"/>
+        <rect x="100" y="234" width="67" height="49" rx="9" fill="var(--scene-accent)"/><path d="M101 248h65M101 262h65" stroke="var(--scene-secondary)" strokeWidth="2"/>
       </>}
       {stage === 'produce' && <>
         <g transform="rotate(-6 232 180)"><rect x="103" y="118" width="251" height="163" rx="12" fill="var(--scene-ink)"/>
@@ -59,7 +58,7 @@ export default function JourneyArtwork({ stage }) {
         <rect x="108" y="60" width="304" height="167" rx="12" fill="var(--scene-ink)"/>
         <rect x="121" y="73" width="278" height="141" rx="4" fill="var(--scene-paper)"/>
         <path d="M137 197c22-18 48-35 77-37 45-3 55 34 99 18 25-8 39-28 71-27v48H137z" fill="var(--scene-soft)"/>
-        <path d="m259 100 9 20 22 3-16 16 4 23-19-11-20 11 4-23-16-16 23-3z" fill={`url(#journey-gold-${stage})`}/>
+        <path d="m259 100 9 20 22 3-16 16 4 23-19-11-20 11 4-23-16-16 23-3z" fill="var(--scene-accent)"/>
         <path d="M260 227v32M213 259h94" stroke="var(--scene-ink)" strokeWidth="5" strokeLinecap="round"/>
         <g className="journey-art-float" fill="var(--scene-accent)"><path d="m99 87 3 10 10 3-10 3-3 10-3-10-10-3 10-3zm326 143 4 12 12 4-12 4-4 12-4-12-12-4 12-4zm-33-194 3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></g>
         <g fill="var(--scene-muted)"><path d="M137 286a18 18 0 0 1 36 0v11h-36zm62 0a18 18 0 0 1 36 0v11h-36zm62 0a18 18 0 0 1 36 0v11h-36zm62 0a18 18 0 0 1 36 0v11h-36z"/></g>

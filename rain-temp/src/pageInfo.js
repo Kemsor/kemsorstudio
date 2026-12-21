@@ -1,3 +1,4 @@
+import {navigation} from './navigation.js';
 import {artistStudioEnquiryPath} from '../../shared/artist-studio-enquiry.js';
 
 export const pageInfo = {
@@ -20,7 +21,7 @@ export const pageInfo = {
  'feature-films':{label:'Feature Films',title:'Feature Films | Kemsor Studios',description:'Tell us where yours is. We’ll tell you what’s next. Explore how Kemsor supports your feature from an idea or script through finance, production and release.'},
  "shoot-in-uttarakhand": {"label": "Shoot in Uttarakhand", "title": "Film Shooting in Uttarakhand | Line Production & Fixer Services", "description": "Filming in India? Plan your Uttarakhand shoot with Kemsor Studios for line production, local fixer services, permits, scouting, casting, crew and logistics."},
  "how-we-work": {"label":"How We Work","title":"From First Draft to Final Cut | Our Filmmaking Process","description":"See how we take films and series from early development through financing, production and post-production, with a clear plan for each stage."},
- "talent-hunt": {"label":"Talent Hunt","title":"Talent Hunt | Kemsor Studios","description":"Find actors, crew and creative professionals for your next film or OTT series. Connect with talent that fits your characters and production needs."},
+ "talent-hunt": {"label":"For Actors","title":"For Actors | Kemsor Studios","description":"Find actors, crew and creative professionals for your next film or OTT series. Connect with talent that fits your characters and production needs."},
  "join": {"label":"Join KEMSOR","title":"Join Our Talent Network | Your Next Chapter in Film","description":"Share your portfolio, skills and experience to join our creative network. Connect with our team for opportunities in acting, filmmaking and production."},
  'login':{label:'Login',title:'Login | Kemsor Studios',description:'Sign in to your private KEMSOR workspace.'},
  'login-artist':{label:'Artist Login',title:'Artist Login | Kemsor Studios',description:'Sign in to manage your Kemsor artist profile and casting opportunities.'},
@@ -30,6 +31,8 @@ export const pageInfo = {
  'profile':{label:'My Profile',title:'My Profile | Kemsor Studios',description:'Manage your profile and creative opportunities.'},
  "script-to-production": {label:'FilmDesk',title:'FilmDesk | A Private Filmmaking Workspace | Kemsor Studios',description:'Develop stories, prepare department plans, research people, plan production and post, or build a pitch with FilmDesk. A script is optional.'},
 
+ "co-productions": {"label": "Co-Productions (India & International)", "title": "Film Co-Productions in India and Abroad | Kemsor Studios", "description": "See how Kemsor Studios works with Indian and international producers to agree budgets, creative decisions, production responsibilities and delivery."},
+ "production-services": {"label": "Production Services", "title": "Production Services for Films, Series and Ad Shoots | Kemsor Studios", "description": "Plan your shoot with Kemsor Studios. Our team handles line production, casting, locations, permits, crew, equipment and set design from prep to wrap."},
  "post-production": {"label":"Post-Production Supervision","title":"Film Post-Production & Supervision Services | Kemsor Studios","description":"Film post-production supervised end-to-end: edit, sound, colour, VFX, and delivery, on time and on spec for film, OTT, and documentaries."},
  "artist-digital-media-studio": {label:"Artist & Digital Media Studio",title:"Artist & Digital Media Studio | Kemsor Studios",description:"Artist portfolios, photoshoots, reels and video podcasts made by Kemsor’s film crew. Plan your next creative shoot with Kemsor Studios."},
  "release": {"label":"Release","title":"Film Release & Distribution | Find Your Audience","description":"Plan your film’s path to audiences with release strategy and distribution support, considering theatrical, OTT and festival opportunities."},
@@ -61,16 +64,41 @@ export const pageInfo = {
  "contact": {"label":"Contact","title":"Contact Kemsor Studio | Film & Production Enquiries","description":"Have a film idea, production requirement or partnership proposal? Get in touch with our team to discuss your project and the support you need."},
  "legal": {"label":"Legal","title":"Legal Information & Website Terms | Kemsor Studio","description":"Read the terms governing use of this website, including copyright, intellectual property and legal notices from Kemsor Studio."},
 };
-const explicitPagePaths = {'artist-studio-enquiry':artistStudioEnquiryPath,'login-artist':'/login/artist/','login-director':'/login/director/','join-artist':'/join/artist/','join-director':'/join/director/'};
+const explicitPagePaths = {'talent-hunt':'/for-actors/','artist-studio-enquiry':artistStudioEnquiryPath,'login-artist':'/login/artist/','login-director':'/login/director/','join-artist':'/join/artist/','join-director':'/join/director/'};
 export const pageHref = page => explicitPagePaths[page] ?? (page === 'services' ? '/capabilities/' : page === 'script-to-production' ? '/filmdesk/' : page === 'documentaries' ? '/what-we-make/documentaries/' : page === 'series-ott' ? '/what-we-make/series-ott/' : page === 'short-films' ? '/what-we-make/short-films/' : page === 'feature-films' ? '/what-we-make/feature-films/' : page === 'home' ? '/' : page === 'press-media' ? '/news/' : page === 'distribution-release' ? '/release/distribution-release-support/' : page === 'festival-awards' ? '/release/festival-awards-strategy/' : page === 'budgeting-scheduling' ? '/develop/budgeting-scheduling/' : page === 'packaging-talent' ? '/develop/packaging-talent/' : page === 'story-script' ? '/develop/story-script/' : page === 'co-production' ? '/finance/co-production/' : page === 'finance-structuring' ? '/finance/finance-structuring/' : page === 'international-co-productions' ? '/finance/international-co-productions/' : page === 'shooting-on-location' ? '/produce/shooting-on-location/' : page === 'set-production-design' ? '/produce/set-production-design/' : page === 'locations-logistics' ? '/produce/locations-logistics/' : page === 'crew-equipment' ? '/produce/crew-equipment/' : page === 'casting' ? '/produce/casting/' : page === 'line-production' ? '/produce/line-production/' : `/${page}/`);
 
 export const breadcrumbParents={
  'story-script':'develop','packaging-talent':'develop','budgeting-scheduling':'develop',
  'finance-structuring':'finance','co-production':'finance','international-co-productions':'finance',
  'line-production':'produce',casting:'produce','locations-logistics':'produce','crew-equipment':'produce','set-production-design':'produce','shooting-on-location':'produce',
- 'post-production':'services','artist-digital-media-studio':'services','distribution-release':'release','festival-awards':'release',
- 'feature-films':'what-we-make','series-ott':'what-we-make',documentaries:'what-we-make','short-films':'what-we-make',
- develop:'services',finance:'services',produce:'services',leadership:'about',team:'about',awards:'about','career-application':'careers',
+ 'feature-films':'productions','series-ott':'productions',documentaries:'productions','short-films':'productions',
+ develop:'services',finance:'services',produce:'services',release:'services','what-we-make':'productions',
+ team:'about','career-application':'careers','casting-call':'careers',
  'artist-studio-enquiry':'artist-digital-media-studio','privacy-policy':'legal',internships:'careers',
  'press-resources':'news','press-reviews':'news',
+ 'login-artist':'login','login-director':'login','join-artist':'join','join-director':'join',
 };
+
+const breadcrumbLabels = {team:'Leadership','artist-studio-enquiry':'Enquiry'};
+const pagesByPath = new Map(Object.keys(pageInfo).map(page => [pageHref(page),page]));
+for (const section of navigation) {
+ breadcrumbLabels[section.page] = section.label;
+ for (const group of section.groups || []) {
+  for (const link of group.links) {
+   const page = pagesByPath.get(link.href);
+   if (!page || page === section.page) continue;
+   breadcrumbParents[page] = section.page;
+   breadcrumbLabels[page] = link.label;
+  }
+ }
+}
+
+export const breadcrumbLabel = page => breadcrumbLabels[page] || pageInfo[page]?.label;
+export function breadcrumbAncestors(page) {
+ const links = [];
+ while (page && !links.includes(page)) {
+  links.unshift(page);
+  page = breadcrumbParents[page];
+ }
+ return links.map(key => [breadcrumbLabel(key),key==='services'?'/#services':pageHref(key)]);
+}

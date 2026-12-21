@@ -53,7 +53,7 @@ async function queueVerification(conn,account,next){
  const configured=new URL(process.env.WEBSITE_URL||fallback);
  const origin=configured.hostname==='app.kemsorstudio.com'?defaultSiteUrl:configured.origin;
  const url=new URL(account.role==='artist'?'/join/artist/':'/join/director/',origin);
- if(typeof next==='string'&&/^\/talent-hunt\/(?:\?id=[1-9]\d{0,9})?$/.test(next))url.searchParams.set('next',next);
+ if(typeof next==='string'&&/^\/(?:for-actors|talent-hunt)\/(?:\?id=[1-9]\d{0,9})?$/.test(next))url.searchParams.set('next',next.replace('/talent-hunt/','/for-actors/'));
  url.hash=`verify=${code}`;
  const updated=await rows(conn,`UPDATE talent_accounts SET email_verification_hash=?,email_verification_expires_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY)
   WHERE id=? AND email_verified_at IS NULL AND status<>'suspended'
@@ -265,7 +265,7 @@ export function talentRouter(db,{imageKind}){
    fail(artist,'Profile not available.',404);
    const result=await rows(connection,'INSERT IGNORE INTO talent_shortlists(account_id,artist_id) VALUES(?,?)',[accountId,artist.id]);
    if(result.affectedRows)await notifyMember(connection,artist.id,'A recruiter shortlisted your profile',
-    'A director or producer saved your profile while browsing Talent Hunt.','/profile/#profile',{shortlistedById:accountId});
+    'A director or producer saved your profile in the For Actors directory.','/profile/#profile',{shortlistedById:accountId});
    await connection.commit();
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   res.json({ok:true,shortlisted:true});

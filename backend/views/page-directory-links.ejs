@@ -1,0 +1,5 @@
+<ul>
+  <% for(const page of pages){ %>
+    <li><a href="<%= page.href %>" data-page-search-terms="<%= page.searchTerms %>"><%= page.label %></a></li>
+  <% } %>
+</ul>

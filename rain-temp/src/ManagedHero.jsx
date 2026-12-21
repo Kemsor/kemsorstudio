@@ -80,7 +80,7 @@ export function ResponsiveHeroImage({src,alt,fallbackSrc}) {
   </picture>;
 }
 
-export default function ManagedHero({children, heading, title, description, image, id, breadcrumb, className, usePageSettings=true, responsiveCmsImage=false}) {
+export default function ManagedHero({children, action, heading, title, description, image, id, breadcrumb, className, usePageSettings=true, responsiveCmsImage=false}) {
   const fallbackId=useId();
   const source=children?Children.only(children):null;
   const authored=source?authoredBanner(source):{};
@@ -102,5 +102,6 @@ export default function ManagedHero({children, heading, title, description, imag
   return <InnerPageBanner className={className} headingId={headingId} media={media} video={settings.video} breadcrumb={breadcrumb}>
     <h1 id={headingId} tabIndex={authoredHeading?.props?.tabIndex}>{titleText}</h1>
     {descriptionText&&<p>{descriptionText}</p>}
+    {action}
   </InnerPageBanner>;
 }

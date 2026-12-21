@@ -24,7 +24,7 @@
     <h2 id="menu-pages-title">Pages in the <%= sectionId %> menu</h2>
     <p>Check the pages you want to show. Lower order numbers move items earlier within their group.</p>
     <div class="menu-editor-column-head"><span>Show page or category</span><% if(sectionId==='header'){ %><span>Order</span><% } %></div>
-    <%- include('site-navigation-items',{items:menu,prefix:sectionId,showOrder:sectionId==='header'}) %>
+    <%- include('site-navigation-items',{items:menu,parentLabel:'Menu links',prefix:sectionId,showOrder:sectionId==='header'}) %>
   </section>
 
   <section class="panel menu-editor-card" aria-labelledby="menu-custom-title" data-menu-custom data-limit="12">

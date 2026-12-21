@@ -111,3 +111,13 @@ html body #top.creative-site #main.inner-page .production-layout[data-service-pa
     position: static;
   }
 }
+
+@media(max-width:800px){
+ html body #top.creative-site #main.inner-page .productions-page .section-submenu-width{padding:8px 12px;min-width:0}
+ html body #top.creative-site #main.inner-page .productions-page .section-submenu-links{
+  min-width:0;flex-wrap:nowrap;overflow-x:auto;gap:6px;justify-content:flex-start;
+ }
+ html body #top.creative-site #main.inner-page .productions-page .section-submenu-links>a{
+  flex:none;white-space:nowrap;padding:9px 12px;
+ }
+}

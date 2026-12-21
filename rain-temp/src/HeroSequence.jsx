@@ -29,7 +29,7 @@ export default function HeroSequence(props) {
  const visibleFilms=films.length?films:[{label:'Kemsor Studios',src:'',poster:''}];
  return <HeroPlayback key={JSON.stringify(visibleFilms)} {...props} films={visibleFilms} openPreferences={openPreferences}/>;
 }
-function HeroPlayback({ motionPaused = false, reduced = false,films,openPreferences }) {
+function HeroPlayback({ motionPaused = false, reduced = false,films,openPreferences,showReelLink=true }) {
   const { entries } = useCms();
   const hero = entries.find(entry => entry.type === 'home' && (entry.metadata?.home_slot==='hero'||entry.slug === 'home-hero'));
   const customTitle = hero?.title && hero.title.toLowerCase() !== 'cinematic production.';
@@ -155,7 +155,7 @@ function HeroPlayback({ motionPaused = false, reduced = false,films,openPreferen
       <p className="opening-eyebrow">{films[active].eyebrow||'FILM & PRODUCTION PARTNER'}</p>
       <h1 id="opening-title">{mainTitle ? removeTrailingTitlePeriods(mainTitle) : <><span>From your first page</span><span className="heading-accent">To the <em>big screen</em></span></>}</h1>
       <p className="opening-description">{films[active].description || (customSummary ? hero.summary : 'Creative ambition. Practical production. Kemsor is the studio for the journey in between, from development and financing to the shoot, post and release.')}</p>
-      <div className="opening-actions"><CTA href={localAsset(films[active].buttonHref)||"/partner-with-us/"}>{films[active].buttonLabel||'Partner with us'}</CTA><a className="opening-watch" href="#showreel"><RollingLabel>Watch the showreel</RollingLabel></a></div>
+      <div className="opening-actions"><CTA href={localAsset(films[active].buttonHref)||"/partner-with-us/"}>{films[active].buttonLabel||'Partner with us'}</CTA>{showReelLink && <a className="opening-watch" href="#showreel"><RollingLabel>Watch the showreel</RollingLabel></a>}</div>
     </div>
       <div className="opening-playback-tools" role="group" aria-label="Hero video controls">
         {!blocked&&(films.length>1||films[active].src)&&<button type="button" className="opening-pause"

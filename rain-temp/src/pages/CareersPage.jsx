@@ -1,5 +1,4 @@
 import {isInternshipOpportunity,isPublicCareerOpportunity} from '../../../shared/career-opportunities.js';
-import SectionSubmenu from '../SectionSubmenu';
 import ManagedHero from '../ManagedHero';
 import PageBreadcrumbs from '../PageBreadcrumbs';
 import {cmsDocument,cmsText} from '../siteContent';
@@ -52,14 +51,18 @@ function OpportunityRow({job,call,titleAs:Title='h3'}){
 }
 
 function CareerOpenings(){
- const [filter,setFilter]=useState('all');
+ const [filter,setFilter]=useState(()=>new URLSearchParams(location.search).get('filter')||'all');
  const {entries}=useCms();
  const {data,page,setPage,loading,error,retry}=useCastingCalls();
- const roles=entries.filter(entry=>isPublicCareerOpportunity(entry)&&!isInternshipOpportunity(entry));
- const filters=[['all','View all'],['jobs','Jobs'],['casting','Casting calls'],
+ const roles=entries.filter(isPublicCareerOpportunity);
+ const filters=[['all','View all'],['jobs','Jobs'],['internships','Internships'],['casting','Casting calls'],
   ...Array.from(new Set(roles.flatMap(jobLabels)),label=>[`job:${label}`,label])];
  const selected=filters.some(([key])=>key===filter)?filter:'all';
- const visibleJobs=selected==='casting'?[]:roles.filter(job=>!selected.startsWith('job:')||jobLabels(job).includes(selected.slice(4)));
+ const visibleJobs=selected==='casting'?[]:roles.filter(job=>{
+  if(selected==='internships')return isInternshipOpportunity(job);
+  if(selected==='jobs')return !isInternshipOpportunity(job);
+  return !selected.startsWith('job:')||jobLabels(job).includes(selected.slice(4));
+ });
  const showCasting=selected==='all'||selected==='casting';
  const calls=showCasting&&!loading&&!error?data.calls:[];
  const empty=!visibleJobs.length&&!calls.length&&(!showCasting||(!loading&&!error));
@@ -89,7 +92,6 @@ export function CareersPage() {
   <EditorialHero compact page="careers" eyebrow="Careers at KEMSOR Studios" title={content.title}
    description={content.intro} foot={<div className="careers-hero-foot">Staff roles · Freelance crew · Internships</div>}
    actions={<><CTA href="/career-application/">Apply now</CTA><TextLink href="#ways">Ways to join</TextLink></>}/>
-  <SectionSubmenu section="studio" page="careers"/>
   <CareerOpenings/>
   <section className="careers-ways-band" id="ways" aria-labelledby="careers-ways">
    <div className="careers-section">
@@ -112,7 +114,8 @@ export function CareersPage() {
      <h3>Internships</h3>
      <p>For students and fresh graduates who want to learn on live projects in development, production and post-production.</p>
      <p>3 to 6 months · intakes open twice a year</p>
-     <CTA href="/internships/">View available internships</CTA>
+     <CTA href="/careers/?filter=internships#openings">View available internships</CTA>
+     <TextLink href="/career-application/?type=internship">Apply for an internship</TextLink>
     </article>
    </div>
    </div>

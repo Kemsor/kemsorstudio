@@ -3,7 +3,7 @@
  <div><p class="eyebrow">Homepage</p><h1><%= module.label %></h1></div>
  <a class="button quiet" href="/admin/site-content/edit?key=<%= key %>&amp;section=settings">Edit section settings</a>
 </div>
-<p><a href="/admin/pages/home">All Homepage sections</a> · <a href="<%= module.href %>" target="_blank" rel="noopener">View published homepage</a></p>
+<p><a href="/admin/pages/home">All Homepage sections</a> · <a href="/admin/site-content/edit?key=home-visibility">Section visibility</a> · <a href="<%= module.href %>" target="_blank" rel="noopener">View published homepage</a></p>
 <p>Manage the slides added through this editor. Published productions are managed in <a href="/admin/content?type=production">Productions</a>.</p>
 <% if(saved){ %><p class="notice" role="status">Changes saved.</p><% } %>
 <% if(pendingDeletes.length){ %>

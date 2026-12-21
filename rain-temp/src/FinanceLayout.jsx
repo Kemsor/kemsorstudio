@@ -43,12 +43,11 @@ export default function FinanceLayout({ page, children }) {
   const actions = find(copy, node => hasClass(node, 'produce-actions'));
   const image = find(hero, node => (node.type==='img'||node.type===StudioImage));
   const pack = find(hero, node => hasClass(node, 'finance-pack'));
-  const breadcrumb = all.find(node => hasClass(node, 'produce-breadcrumb'));
-  const body = all.filter(node => node !== hero && node !== breadcrumb);
+  const body = all.filter(node => node !== hero);
   if (pack) body.unshift(cloneElement(pack, { key: 'finance-ready-pack', id: 'finance-ready-pack' }));
   let sectionNumber = 0;
   return <div className={`${root.props.className || ''} finance-layout service-page-layout`} data-service-page={page}>
-    <ManagedHero breadcrumb={<PageBreadcrumbs page={page}>{breadcrumb}</PageBreadcrumbs>}><header className="inner-hero fl-hero">
+    <ManagedHero breadcrumb={<PageBreadcrumbs page={page}/>}><header className="inner-hero fl-hero">
       <div className="fl-width">
 
         <div className="fl-hero-grid">

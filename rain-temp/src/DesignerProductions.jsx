@@ -89,7 +89,6 @@ export default function DesignerProductions({reduced=false}){
   const timer=setInterval(()=>{if(!document.hidden)setPosition(index=>(index+1)%count);},5000);
   return()=>clearInterval(timer);
  },[reduced,paused,position,count]);
- if(values.enabled===false)return null;
  const buttonHref=values.buttonHref??defaults.buttonHref;
  return <section id="productions" className="motion-work" aria-labelledby="motion-work-title" data-reduced={reduced}>
   <div className="mw-layout">

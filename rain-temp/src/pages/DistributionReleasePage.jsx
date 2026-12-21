@@ -49,11 +49,6 @@ function ReleaseBoard(){
 
 export default function DistributionReleasePage(){
  return <PageVisuals page="distribution-release"><div className="release-page distribution-page">
-  <nav className="release-breadcrumb release-width" aria-label="Breadcrumb">
-   <a href="/">{cmsText("DistributionReleasePage","9b9e672490210335","Kemsor Studios")}</a><span aria-hidden="true">/</span>
-   <a href="/release/">{cmsText("DistributionReleasePage","df5452be3fbb31f4","Release")}</a><span aria-hidden="true">/</span>
-   <span aria-current="page">{cmsText("DistributionReleasePage","e0bb4988da32e9eb","Distribution & Release Support")}</span>
-  </nav>
   <section className="inner-hero distribution-hero release-width" aria-labelledby="distribution-title">
    <div>
     <MotionHeading as="h1" id="distribution-title">{cmsText("DistributionReleasePage","986118a5c1018d9a","Distribution & Release Support.")}<em>{cmsText("DistributionReleasePage","2a1310023a67cd34","From final master to every screen.")}</em></MotionHeading>

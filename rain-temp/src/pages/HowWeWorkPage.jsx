@@ -3,9 +3,8 @@ import PageVisuals from '../VisualChapters';
 import SiteIcon from '../SiteIcon';
 import ProcessRoadmap from '../ProcessRoadmap';
 import StudioImage from '../StudioImage';
-import React from 'react';
+import React, { useState } from 'react';
 import MotionHeading, { MotionCopy } from '../TextMotion';
-import SectionSubmenu from '../SectionSubmenu';
 import { CTA, TextLink } from '../PageUI';
 import './how-we-work.css';
 
@@ -30,7 +29,7 @@ const engagements = cmsData(()=>([
   [cmsText("HowWeWorkPage","01355a662b29f8df","B"), cmsText("HowWeWorkPage","4923b382a279cb3e","Stage partner"), cmsText("HowWeWorkPage","4fe5cbb22be65954","Kemsor carries one full stage: Develop, Finance, Produce, Post, or Release."), cmsText("HowWeWorkPage","1a40efd961651a2f","Best when one stage is your gap.")],
   [cmsText("HowWeWorkPage","0bc7aa7a17c53d65","C"), cmsText("HowWeWorkPage","1f4b97d29838d01c","Lifecycle partner"), cmsText("HowWeWorkPage","9eeff36bd63b8654","From first idea to final screen, with one team throughout."), cmsText("HowWeWorkPage","22d57d5287316a30","Best when you want one partner accountable for it all.")],
 ]));
-const engagementImages = ['script-reading', 'crew-discussion', 'projector-beam'];
+const engagementImages = ['slate-and-workspace', 'location-crew-collaboration', 'projector-beam'];
 const contacts = cmsData(()=>([
   [cmsText("HowWeWorkPage","8854f7cca27380ca","Your Kemsor lead"), cmsText("HowWeWorkPage","ee90c2dae649eb88","One named person accountable for your project, day-to-day."), 'people'],
   [cmsText("HowWeWorkPage","7ea48771ed2dc063","Stage leads"), cmsText("HowWeWorkPage","88bc4941f023c7ed","The heads of each stage join when their stage begins."), 'film'],
@@ -51,10 +50,26 @@ const needs = cmsData(()=>([
 ]));
 
 function SheetLabel({ children, index }) {
-  return <div className="call-sheet-label"><span>{children}</span></div>;
+  return <div className="call-sheet-label"><span>{children}</span><span aria-hidden="true">{index}</span></div>;
+}
+
+function ProjectChecklist() {
+  const [checked, setChecked] = useState([]);
+  return <div className="project-checklist">
+    <div><span role="status">{checked.length} of {needs.length} ready</span>
+      <button type="button" disabled={!checked.length} onClick={() => setChecked([])}>Reset</button>
+    </div>
+    <progress aria-label="Project preparation" value={checked.length} max={needs.length}/>
+    {needs.map((need, i) => <label key={need}>
+      <input type="checkbox" checked={checked.includes(i)}
+        onChange={() => setChecked(prev => prev.includes(i) ? prev.filter(id => id !== i) : [...prev, i])}/>
+      {need}
+    </label>)}
+  </div>;
 }
 
 export default function HowWeWorkPage() {
+  const [openScene, setOpenScene] = useState(0);
   return <PageVisuals page="how-we-work"><div className="call-sheet-page">
     <section className="inner-hero call-sheet-hero call-sheet-width" aria-labelledby="call-sheet-title">
       <div className="call-sheet-masthead"><a href="/about/">{cmsText("HowWeWorkPage","8534f1fc8abb25c1","KEMSOR STUDIOS · STUDIO PAGE")}</a><span>{cmsText("HowWeWorkPage","80df44c046679e7d","CALL SHEET")}</span></div>
@@ -68,17 +83,21 @@ export default function HowWeWorkPage() {
       </div>
     </section>
 
-    <SectionSubmenu section="studio" page="how-we-work"/>
 
     <section className="call-sheet-section call-sheet-width" aria-labelledby="call-sheet-schedule-title">
       <SheetLabel index="01 / 06">{cmsText("HowWeWorkPage","aa458424df7fc15d","SCHEDULE")}</SheetLabel>
       <MotionHeading as="h2" id="call-sheet-schedule-title">{cmsText("HowWeWorkPage","603c047b0ad13edd","From first call to wrap. ")}<em>{cmsText("HowWeWorkPage","37f86fd8be558393","Six steps, every project.")}</em></MotionHeading>
       <div className="call-sheet-schedule-head" aria-hidden="true"><span>{cmsText("HowWeWorkPage","f754e1a9a4187b38","Scene")}</span><span>{cmsText("HowWeWorkPage","1d22965e75344668","Action")}</span><span>{cmsText("HowWeWorkPage","1d7878c3d7a73f59","You receive")}</span></div>
-      <ol className="call-sheet-schedule">{schedule.map(([scene, action, receive], index) => <li key={scene}>
-
-        <h3>{scene}</h3>
-        <p><span className="call-sheet-mobile-label">{cmsText("HowWeWorkPage","37d9d649cd7f76e2","Action")}</span>{action}</p>
-        <p><span className="call-sheet-mobile-label">{cmsText("HowWeWorkPage","303fb36ffe7ae97d","You receive")}</span>{receive}</p>
+      <ol className="call-sheet-schedule">{schedule.map(([scene, action, receive], index) => <li key={scene} data-open={openScene === index}>
+        <h3><span className="call-sheet-step" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+          <span className="scene-title">{scene}</span>
+          <button type="button" aria-expanded={openScene === index} aria-controls={`action-${index} receive-${index}`}
+            onClick={() => setOpenScene(openScene === index ? null : index)}>
+            {scene}<SiteIcon name="chevron" size={16}/>
+          </button>
+        </h3>
+        <p id={`action-${index}`}><span className="call-sheet-mobile-label">{cmsText("HowWeWorkPage","37d9d649cd7f76e2","Action")}</span>{action}</p>
+        <p id={`receive-${index}`}><span className="call-sheet-mobile-label">{cmsText("HowWeWorkPage","303fb36ffe7ae97d","You receive")}</span>{receive}</p>
       </li>)}</ol>
     </section>
 
@@ -121,12 +140,12 @@ export default function HowWeWorkPage() {
 
     <section className="call-sheet-section call-sheet-width call-sheet-split" aria-labelledby="call-sheet-needs-title">
       <div><SheetLabel index="05 / 06">{cmsText("HowWeWorkPage","a32d416ef338dd53","WHAT WE NEED FROM YOU")}</SheetLabel><MotionHeading as="h2" id="call-sheet-needs-title">{cmsText("HowWeWorkPage","fbd8c076898901b2","Good productions are ")}<em>{cmsText("HowWeWorkPage","11cbdcb442b1472b","two-way.")}</em></MotionHeading></div>
-      <ul className="call-sheet-needs">{needs.map(need => <li key={need}><span aria-hidden="true"><SiteIcon name="arrow" size={16} /></span>{need}</li>)}</ul>
+      <ProjectChecklist/>
     </section>
 
     <section className="call-sheet-section call-sheet-closing call-sheet-width inner-closing" aria-labelledby="call-sheet-closing-title">
       <SheetLabel index="06 / 06">{cmsText("HowWeWorkPage","8a3f3b11141cdf6e","END OF CALL SHEET")}</SheetLabel>
-      <div className="call-sheet-closing-grid"><MotionHeading as="h2" id="call-sheet-closing-title">{cmsText("HowWeWorkPage","4e6f3488124b6e93","That’s the call sheet. ")}<em>{cmsText("HowWeWorkPage","0c984b50bf044745","Ready for day one?")}</em></MotionHeading><div><MotionCopy>{cmsText("HowWeWorkPage","9aa140d5e97b2a1d","Start with a conversation. We’ll show you how your project would run.")}</MotionCopy><div className="call-sheet-actions"><CTA href="/contact/">{cmsText("HowWeWorkPage","d89a8ff94c8a31dd","Start a conversation")}</CTA><TextLink href="/about/#leadership">{cmsText("HowWeWorkPage","3bb08d9a429e88a3","Meet the leadership")}</TextLink></div></div></div>
+      <div className="call-sheet-closing-grid"><MotionHeading as="h2" id="call-sheet-closing-title">{cmsText("HowWeWorkPage","4e6f3488124b6e93","That’s the call sheet. ")}<em>{cmsText("HowWeWorkPage","0c984b50bf044745","Ready for day one?")}</em></MotionHeading><div><MotionCopy>{cmsText("HowWeWorkPage","9aa140d5e97b2a1d","Start with a conversation. We’ll show you how your project would run.")}</MotionCopy><div className="call-sheet-actions"><CTA href="/contact/">{cmsText("HowWeWorkPage","d89a8ff94c8a31dd","Start a conversation")}</CTA><TextLink href="/leadership/">{cmsText("HowWeWorkPage","3bb08d9a429e88a3","Meet the leadership")}</TextLink></div></div></div>
     </section>
   </div></PageVisuals>;
 }

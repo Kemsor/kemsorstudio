@@ -1,3 +1,4 @@
+import {insertMedia,storeMedia,mediaPath} from './media-files.js';
 import {pressResourceMetadata,pressDownloadKinds,pressDownloadLimit} from './press-resources.js';
 import {isPressRelease} from '../../shared/press-releases.js';
 import {adminBreadcrumbs} from './admin-breadcrumbs.js';
@@ -13,10 +14,12 @@ import {publicNewsRouter} from './public-news.js';
 import {productionMetadata,publicProductionMetadata} from './production-records.js';
 import {enquiryRepliesRouter} from './enquiry-replies.js';
 import {newsCampaignsRouter} from './news-campaigns.js';
-import {siteModulesRouter,publishedSiteModules,pageEditors,pageEditorGroups} from './site-modules.js';
+import {siteModulesRouter,publishedSiteModules,pageEditorGroups} from './site-modules.js';
 import {adminSearch} from './admin-search.js';
-import contentPages from '../../shared/content-pages.json' with {type:'json'};
-const contentPageKeys=contentPages.map(page=>page.key);
+import {sitemapPages} from '../../rain-temp/src/sitePages.js';
+import allContentPages from '../../shared/content-pages.json' with {type:'json'};
+const contentPages=allContentPages.filter(page=>sitemapPages.some(item=>item.key===page.key));
+const contentPageKeys=allContentPages.map(page=>page.key);
 import {newsAlertsRouter} from './news-alerts.js';
 import {parseRichText,richTextPlain,richTextHtml} from '../public/rich-text-core.js';
 import {publicLegalRouter} from './public-legal.js';
@@ -45,7 +48,7 @@ import { randomUUID } from 'node:crypto';
 import { rows, json, settings, audit } from './db.js';
 import { token, hashPassword, verifyPassword, canEdit, canEnquire, csrfValid, MysqlSessionStore, rateLimited } from './security.js';
 import { notifications, dashboard, notificationPreferences, notificationCategories } from './dashboard.js';
-import {contentTypes as types,dashboardTime,contentListTypes,contentActivityLocation,productionSections,publishingAction} from './dashboard-presentation.js';
+import {contentTypes as types,dashboardTime,boardCondition,contentListTypes,contentActivityLocation,productionSections,publishingAction} from './dashboard-presentation.js';
 import { talentRouter } from './talent.js';
 import { careersRouter } from './careers.js';
 import {contentRevisionsRouter,requireEntryRevision,captureEntryRevision} from './content-revisions.js';
@@ -234,9 +237,9 @@ export function createApp(db, options={}) {
     res.render('pages',{groups:await pageEditorGroups(db,req.user.role)});
   });
   app.get('/admin/pages/:page',editor,async(req,res)=>{
-    const key=req.params.page;
-    const [faq]=req.user.role==='admin'?await rows(db,'SELECT draft FROM cms_site_modules WHERE module_key=?',['faq:'+key]):[];
-    const page=pageEditors(key,req.user.role,Object.hasOwn(json(faq?.draft)||{},'items'));
+    const key=req.params.page==='for-actors'?'talent-hunt':req.params.page;
+    const groups=await pageEditorGroups(db,req.user.role);
+    const page=groups.flatMap(group=>group.pages).find(item=>item.key===key);
     ensure(page?.sections.length,'Unknown website page.',404);
     res.render('site-module-sections',{...page,pageDirectory:true});
   });
@@ -254,13 +257,14 @@ export function createApp(db, options={}) {
     const search=text(req.query.q,100,'Search');
     const pageFilter=type==='page' && contentPageKeys.includes(req.query.page)?req.query.page:'';
     const internshipSection=type==='career'&&req.query.section==='internship';
-    const boardSection=type==='team'&&req.query.section==='board';
+    const boardSection=type==='team';
     const scope=type==='all'?contentListTypes:'type=?';
-    const boardCondition="COALESCE(JSON_TYPE(JSON_EXTRACT(metadata,'$.board_member'))='BOOLEAN' AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.board_member'))='true', FALSE)";
     let where=`WHERE ${scope} AND (?="" OR status=?) AND title LIKE ? AND (?="" OR JSON_UNQUOTE(JSON_EXTRACT(metadata,"$.page"))=?)`;
+    if(type==='page'||type==='all')where+=" AND (type<>'page' OR JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.page')) IN ("+contentPages.map(()=>'?').join(',')+"))";
     if(type==='career')where+=` AND ${internshipSection?'':'NOT '}(${internshipRoleCondition})`;
-    if(type==='team')where+=` AND ${boardSection?'':'NOT '}${boardCondition}`;
+    if(boardSection)where+=` AND ${boardCondition}`;
     const params=[...(type==='all'?[]:[type]),state,state,`%${search}%`,pageFilter,pageFilter];
+    if(type==='page'||type==='all')params.push(...contentPages.map(page=>page.key));
     const total=Number((await rows(db,`SELECT COUNT(*) AS total FROM cms_entries ${where}`,params))[0].total);
     const section=boardSection?'board':internshipSection?'internship':'';
     const table=tableView(req,total,{title:'title',status:'status',updated:'updated_at'},'updated',{type,status:state,q:search,page:pageFilter,section});
@@ -269,7 +273,7 @@ export function createApp(db, options={}) {
   });
   app.use('/admin/content',editor,async(req,res,next)=>{
     const contentId=req.path.match(/^\/(\d+)(?:\/|$)/)?.[1];
-    if(contentId)ensure(!(await rows(db,"SELECT id FROM cms_entries WHERE id=? AND type='press_coverage'",[contentId])).length,'Content not found.',404);
+    if(contentId)ensure(!(await rows(db,`SELECT id FROM cms_entries WHERE id=? AND (type='press_coverage' OR (type='team' AND NOT ${boardCondition}))`,[contentId])).length,'Content not found.',404);
     res.locals.productionPeople=[];res.locals.productionAssets=[];
     if(req.method==='GET'&&(req.query.type==='production'||/^\/\d+(?:\/preview)?$/.test(req.path))){
       res.locals.productionPeople=await rows(db,'SELECT id,name,status FROM production_people ORDER BY name,id');
@@ -279,7 +283,7 @@ export function createApp(db, options={}) {
   app.use(contentRevisionsRouter(db));
   app.use(publishingCategoriesRouter(db));
   const pressProductions=()=>rows(db,'SELECT id,title,status FROM cms_entries WHERE type="production" ORDER BY title,id');
-  app.get('/admin/content/new',editor,(req,res,next)=>{if(req.query.type==='blog')return res.redirect('/admin/content/new?type=news');if(req.query.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);return res.redirect('/admin/manage/legal');}next();},async(req,res)=>res.render(req.query.type==='news'?'news-edit':req.query.type==='career'?'career-edit':'edit',{blogCategories:req.query.type==='news'?await categoryChoices(db,req.query.type):[],pressProductions:req.query.type==='press_asset'?await pressProductions():[],entry:{type:Object.hasOwn(types,req.query.type)?req.query.type:'news',status:req.query.type==='production'&&req.user.role==='admin'?'published':'draft',metadata:{role:req.query.type==='career'&&req.query.section==='internship'?'Internship':undefined,page:req.query.type==='page'&&contentPageKeys.includes(req.query.page)?req.query.page:'',board_member:req.query.type==='team'&&req.query.board==='1'}},media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')}));
+  app.get('/admin/content/new',editor,(req,res,next)=>{if(req.query.type==='blog')return res.redirect('/admin/content/new?type=news');if(req.query.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);return res.redirect('/admin/manage/legal');}next();},async(req,res)=>res.render(req.query.type==='news'?'news-edit':req.query.type==='career'?'career-edit':'edit',{blogCategories:req.query.type==='news'?await categoryChoices(db,req.query.type):[],pressProductions:req.query.type==='press_asset'?await pressProductions():[],entry:{type:Object.hasOwn(types,req.query.type)?req.query.type:'news',status:req.query.type==='production'&&req.user.role==='admin'?'published':'draft',metadata:{role:req.query.type==='career'&&req.query.section==='internship'?'Internship':undefined,page:req.query.type==='page'&&contentPageKeys.includes(req.query.page)?req.query.page:'',board_member:req.query.type==='team'}},media:await rows(db,'SELECT m.* FROM cms_media m WHERE m.mime LIKE "image/%" AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id) ORDER BY m.id DESC')}));
   app.get('/admin/content/:id/preview',editor,async(req,res)=>{
     const entry=(await rows(db,'SELECT * FROM cms_entries WHERE id=?',[req.params.id]))[0];ensure(entry,'Content not found.',404);entry.metadata=json(entry.metadata);
     if(entry.type==='legal'){ensure(req.user.role==='admin','Use the administrator-managed legal editor.',403);const managed=(await rows(db,"SELECT id FROM cms_managed_content WHERE kind='legal' AND slug=?",[entry.slug]))[0];return res.redirect(managed?`/admin/manage/legal/${managed.id}${req.path.endsWith('/preview')?'/preview':''}`:'/admin/manage/legal');}
@@ -331,7 +335,10 @@ export function createApp(db, options={}) {
     const summary=text(b.summary,2000,'Summary'),body=text(richText?richTextPlain(richText):b.body,60000,'Body');ensure(['draft','published','archived'].includes(b.status),'Choose a valid publishing status.');
     const metadata={};for(const key of (type==='news'?['seo_title','seo_description']:type==='career'?['category','role','location']:['category','role','location','page','seo_title','seo_description']))metadata[key]=text(b[key],key==='seo_description'?300:200,key);
     if(richText)metadata.rich_text=richText;
-    if(type==='team')metadata.board_member=Object.hasOwn(b,'board_member_present')?b.board_member==='on':previousMetadata.board_member===true;
+    if(type==='team'){
+      ensure(previousEntry?previousMetadata.board_member===true:b.board_member==='on','Only Board of Directors profiles can be managed here.');
+      metadata.board_member=true;
+    }
     if(type==='media_partner'){
       const website=managedUrl(b.website_url??previousMetadata.website_url);
       ensure(!website||website.startsWith('https://'),'Use a complete HTTPS address for the partner website.');
@@ -420,7 +427,7 @@ export function createApp(db, options={}) {
         if(type==='news')await lockCategorySelection(connection,type,metadata);
         if(type==='press_asset')Object.assign(metadata,await pressResourceMetadata(connection,b,previousMetadata,req.hostname));
         if(id){ensure(locked,'Content not found.',404);requireEntryRevision(locked,b.revision);await captureEntryRevision(connection,locked,'before-change',locked.updated_by,{initial:true});}
-        if(uploaded){const media=await rows(connection,'INSERT INTO cms_media(filename,original_name,mime,size,alt,created_by) VALUES(?,?,?,?,?,?)',[uploaded.filename,path.basename(uploaded.file.originalname).slice(0,255),'image/webp',uploaded.file.size,uploaded.alt,req.user.id]);imageId=media.insertId;}
+        if(uploaded){const media=await rows(connection,'INSERT INTO cms_media(filename,original_name,mime,size,alt,created_by) VALUES(?,?,?,?,?,?)',[uploaded.filename,path.basename(uploaded.file.originalname).slice(0,255),'image/webp',uploaded.file.size,uploaded.alt,req.user.id]);imageId=media.insertId;await storeMedia(connection,imageId,uploaded.file.buffer);}
         const existingPublication=(type==='news'||productionSection)&&locked?.status==='published'?locked.published_at:null;
         const publishedAt=b.status==='published'?(existingPublication||new Date()):null;
         const values=[title,slug,summary,body,imageId,JSON.stringify(metadata),b.status,publishedAt,req.user.id];
@@ -585,7 +592,7 @@ export function createApp(db, options={}) {
     const collectionVideo=video&&req.user.role==='admin'&&req.body.collection_video==='true';
     const alt=text(req.body.alt,300,video?'Video description':extension==='webp'?'Image description':'File description',extension!=='webp'&&!collectionVideo),filename=await fileSave(file,extension);
     let id;
-    try{const result=await rows(db,'INSERT INTO cms_media(filename,original_name,mime,size,alt,created_by,private_epk) VALUES(?,?,?,?,?,?,?)',[filename,path.basename(original.originalname).slice(0,255),mime,file.size,alt,req.user.id,document&&req.body.epk_private==='true']);id=result.insertId;}
+    try{const result=await insertMedia(db,[filename,path.basename(original.originalname).slice(0,255),mime,file.size,alt,req.user.id,document&&req.body.epk_private==='true'],file.buffer);id=result.insertId;}
     catch(error){await unlink(path.join(root,'storage/uploads',filename)).catch(()=>{});throw error;}
     await audit(db,req.user,'upload','media',id);
     res.status(201).json({id,url:video?`/media/${id}/video.mp4`:document?`/media/${id}/document.pdf`:captions?`/media/${id}/captions.vtt`:`/media/${id}`,mime,name:path.basename(original.originalname),alt,size:file.size});
@@ -593,11 +600,11 @@ export function createApp(db, options={}) {
   app.post('/admin/media',editor,async(req,res)=>{
     const original=req.files?.image?.[0];ensure(original,'Choose an image.');const file=await optimizeImage(original),kind=['webp','image/webp'];
     const alt=text(req.body.alt,300,'Alternative text'),filename=await fileSave(file,kind[0]);
-    try{const result=await rows(db,'INSERT INTO cms_media(filename,original_name,mime,size,alt,created_by) VALUES(?,?,?,?,?,?)',[filename,path.basename(file.originalname).slice(0,255),kind[1],file.size,alt,req.user.id]);await audit(db,req.user,'upload','media',result.insertId);}catch(error){await unlink(path.join(root,'storage/uploads',filename));throw error;}
+    try{const result=await insertMedia(db,[filename,path.basename(file.originalname).slice(0,255),kind[1],file.size,alt,req.user.id,false],file.buffer);await audit(db,req.user,'upload','media',result.insertId);}catch(error){await unlink(path.join(root,'storage/uploads',filename));throw error;}
     res.redirect('/admin/media?saved=1');
   });
   app.get(['/media/:id','/media/:id/video.mp4','/media/:id/document.pdf','/media/:id/captions.vtt'],async(req,res)=>{
-    const image=(await rows(db,'SELECT filename,mime,private_epk,created_by,alt FROM cms_media WHERE id=?',[req.params.id]))[0];ensure(image,'Image not found.',404);
+    const image=(await rows(db,'SELECT filename,size,mime,private_epk,created_by,alt FROM cms_media WHERE id=?',[req.params.id]))[0];ensure(image,'Image not found.',404);
     const owner=(await rows(db,'SELECT id,role,status,visible,contact_checked FROM talent_accounts WHERE image_id=?',[req.params.id]))[0];
     // Talent uploads use this portrait description even after a member replaces their photo.
     const talentPortrait=owner||(!image.created_by&&/^[a-f0-9-]{36}\.(?:png|jpe?g|webp)$/.test(image.filename)&&image.alt?.endsWith(' portfolio portrait'));
@@ -621,8 +628,9 @@ export function createApp(db, options={}) {
       if(portrait)return res.type('webp').send(portrait.bytes);
     }
     const directory=bundledNewsPhotos.has(image.filename)?'public/news-assets':'storage/uploads';
-    const filename=path.join(root,directory,image.filename);
-    res.set({'Content-Type':image.mime,'Cache-Control':talentPortrait?'private, no-store':'public, max-age=86400'});
+    const filename=directory==='storage/uploads'&&!talentPortrait
+      ?await mediaPath(db,req.params.id,image):path.join(root,directory,image.filename);
+    res.set({'Content-Type':filename.endsWith('.jpeg')?'image/jpeg':image.mime,'Cache-Control':talentPortrait?'private, no-store':'public, max-age=86400'});
     const maxDimension=talentPortrait
       ?(req.query.view==='avatar'?320:undefined)
       :mediaPreviewSizes.get(req.query.view);
@@ -781,7 +789,7 @@ export function createApp(db, options={}) {
     let cursor=null;if(req.query.cursor){try{ensure(typeof req.query.cursor==='string'&&req.query.cursor.length<700,'Invalid content cursor.');cursor=JSON.parse(Buffer.from(req.query.cursor,'base64url').toString());}catch{ensure(false,'Invalid content cursor.');}ensure(cursor&&Number.isSafeInteger(cursor.id)&&cursor.id>0&&Number.isSafeInteger(cursor.max)&&cursor.max>=cursor.id&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(cursor.time)&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(cursor.before),'Invalid content cursor.');}
     const snapshot=cursor?{max_id:cursor.max,publication_bound:cursor.before}:(await rows(db,'SELECT COALESCE(MAX(id),0) AS max_id,UTC_TIMESTAMP() AS publication_bound FROM cms_entries'))[0];
     const params=[snapshot.max_id,snapshot.publication_bound];if(cursor)params.push(cursor.time,cursor.time,cursor.id);
-    const records=await rows(db,`SELECT e.id,e.type,e.title,e.slug,e.summary,e.body,e.metadata,e.published_at,e.updated_at,m.id AS media_id,m.alt AS image_alt FROM cms_entries e LEFT JOIN cms_media m ON m.id=e.image_id WHERE e.type NOT IN ("legal","blog","press_coverage") AND e.status="published" AND e.published_at<=UTC_TIMESTAMP() AND e.id<=? AND e.published_at<=? ${cursor?'AND (e.published_at<? OR (e.published_at=? AND e.id<?))':''} ORDER BY e.published_at DESC,e.id DESC LIMIT 301`,params);
+    const records=await rows(db,`SELECT e.id,e.type,e.title,e.slug,e.summary,e.body,e.metadata,e.published_at,e.updated_at,m.id AS media_id,m.alt AS image_alt FROM cms_entries e LEFT JOIN cms_media m ON m.id=e.image_id WHERE e.type NOT IN ("legal","blog","press_coverage") AND (e.type!='team' OR ${boardCondition}) AND e.status="published" AND e.published_at<=UTC_TIMESTAMP() AND e.id<=? AND e.published_at<=? ${cursor?'AND (e.published_at<? OR (e.published_at=? AND e.id<?))':''} ORDER BY e.published_at DESC,e.id DESC LIMIT 301`,params);
     const hasMore=records.length>300,entries=records.slice(0,300),last=entries.at(-1);
     const nextCursor=hasMore?Buffer.from(JSON.stringify({id:last.id,time:last.published_at,max:Number(snapshot.max_id),before:snapshot.publication_bound})).toString('base64url'):null;
     res.json({nextCursor,...await publicManagedContent(db),siteModules:await publishedSiteModules(db),entries:entries.map(e=>({...e,metadata:e.type==='production'?publicProductionMetadata(json(e.metadata)):json(e.metadata),image_url:e.media_id?`/media/${e.media_id}`:null})),settings:Object.fromEntries(['facebook','instagram','youtube','linkedin','contact_email','contact_phone','contact_landline','contact_whatsapp','contact_website','contact_address','contact_note','map_location','map_caption','footer_kicker','footer_title','footer_accent','footer_description','footer_cta_label','footer_copyright','footer_social_label','enquiries_enabled','attachments_enabled','privacy_notice','consent_version','script_submissions_enabled','script_terms','script_terms_version'].map(key=>[key,config[key]??null]))});

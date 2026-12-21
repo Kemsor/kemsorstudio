@@ -1,5 +1,5 @@
 import {shootingFaqs} from '../../shared/shooting-faqs.js';
-import { pageInfo, pageHref, breadcrumbParents } from './pageInfo.js';
+import { pageInfo, pageHref, breadcrumbParents, breadcrumbLabel, breadcrumbAncestors } from './pageInfo.js';
 
 export const defaultSiteUrl = 'https://kemsorstudio.com';
 export const noIndexPages = new Set(['login', 'login-artist', 'login-director', 'join', 'join-artist', 'join-director', 'profile', 'casting-call']);
@@ -51,10 +51,9 @@ export function pageSeo(page, { origin = defaultSiteUrl, base = '/', title, desc
    mainEntity:items.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))});
  }
  if(page!=='home'){
-  const parent=breadcrumbParents[page];
-  const trail=[['Home',home]];
-  if(parent) trail.push([pageInfo[parent].label,absolute(pageHref(parent))]);
-  trail.push([label||info.label,url]);
+  const parent=label && href && href!==pageHref(page) ? page : breadcrumbParents[page];
+  const trail=[['Home',home], ...breadcrumbAncestors(parent).map(([name,path])=>[name,absolute(path)])];
+  trail.push([label||breadcrumbLabel(page),url]);
   graph.push({'@type':'BreadcrumbList','@id':`${url}#breadcrumb`,
    itemListElement:trail.map(([name,item],index)=>({'@type':'ListItem',position:index+1,name,item}))});
  }

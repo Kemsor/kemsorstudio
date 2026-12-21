@@ -1,7 +1,6 @@
 import React from 'react';
 import {CmsText,useCms} from '../CmsContent';
 import {InnerPageBanner} from '../ManagedHero';
-import SectionSubmenu from '../SectionSubmenu';
 import StudioImage from '../StudioImage';
 import {mediaImageUrl} from '../../../shared/media-images.js';
 import './team-page.css';
@@ -14,7 +13,6 @@ export default function TeamPage(){
   <InnerPageBanner className="inner-page-banner-compact" headingId="team-title">
    <h1 id="team-title">KEMSOR Team</h1>
   </InnerPageBanner>
-  <SectionSubmenu section="studio" page="team"/>
   <div className="team-directory" aria-label="Team members" role="region">
    {team.length>0?<div className="team-directory-grid">
     {team.map(member=><article className="team-member" key={member.id} id={`team-${member.slug}`}>

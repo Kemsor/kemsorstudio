@@ -53,7 +53,6 @@ Label.displayName = 'EditorialLabel';
 
 export default function LineProductionPage() {
   return <ProduceLayout page="line-production"><div className="produce-hub line-production-page">
-    <nav className="produce-breadcrumb" aria-label="Breadcrumb"><a href="/">{cmsText("LineProductionPage","dba2384b4dd33bbb","Kemsor Studios")}</a><span aria-hidden="true">/</span><a href="/produce/">{cmsText("LineProductionPage","deaff10cb8d8e93f","Produce")}</a><span aria-hidden="true">/</span><span aria-current="page">{cmsText("LineProductionPage","9d59432f2b8d696a","Line Production")}</span></nav>
 
     <section className="inner-hero produce-hero produce-hero-light line-production-hero" aria-labelledby="line-production-title">
       <figure className="produce-hero-image" aria-hidden="true"><StudioImage mediaSlot="LineProductionPage-1" src="/assets/stills/daylight-snow-production-1600.webp" srcSet={[640, 960, 1600].map(width => `/assets/stills/daylight-snow-production-${width}.webp ${width}w`).join(', ')} sizes="100vw" alt="" fetchPriority="high" decoding="async" /></figure>
