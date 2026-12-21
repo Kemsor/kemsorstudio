@@ -19,14 +19,31 @@ const lifecycle = cmsData(()=>([
  [cmsText("StudioPages","d422dab804ef0bd8","Distribution & Release Support"),cmsText("StudioPages","438105667892b65f","Preparing deliverables and coordinating with platforms and distributors for release.")],
 ]));
 const lifecycleCards=[
- {href:'/productions/#production-process',icon:'script',image:'detective-scene',style:'feature'},
- {href:'/co-productions/#decisions',icon:'briefcase',style:'gold'},
- {href:'/co-productions/',icon:'partnership',style:'cream'},
- {href:'/production-services/#ps-1',icon:'people',image:'costume-portrait',style:'photo'},
- {href:'/production-services/#ps-0',icon:'film',image:'action-scene',style:'photo'},
- {href:'/post-production/',icon:'video',style:'cream'},
- {href:'/release/distribution-release-support/',icon:'guide',style:'gold'},
+ {href:'/productions/#production-process',image:'detective-scene'},
+ {href:'/co-productions/#decisions',image:'development-packaging-960'},
+ {href:'/co-productions/',image:'partner-studio-960'},
+ {href:'/production-services/#ps-1',image:'costume-portrait'},
+ {href:'/production-services/#ps-0',image:'action-scene'},
+ {href:'/post-production/',image:'work-camera-crew-960'},
+ {href:'/release/distribution-release-support/',image:'work-celebration-set-960'},
 ];
+
+function ProductionStages(){
+ const [active,setActive]=React.useState(0);
+ return <div className="studio-stages">
+  {lifecycle.map(([title,copy],i)=>{
+   const card=lifecycleCards[i];
+   return <a className="studio-stage" data-active={active===i} href={card.href} key={title}
+     onPointerEnter={event=>{if(event.pointerType==='mouse')setActive(i);}} onFocus={()=>setActive(i)}>
+    <StudioImage mediaSlot="StudioPages-3" src={`/assets/stills/${card.image}.webp`} alt="" sizes="(max-width:760px) 76px, 42vw"/>
+    <span className="stage-no" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+    <div><h3>{title}</h3><p>{copy}</p></div>
+    <SiteIcon name="arrow" size={19} aria-hidden="true"/>
+   </a>;
+  })}
+ </div>;
+}
+
 const ground=cmsData(()=>([cmsText("StudioPages","c0541090c6db27ca","Production management"),cmsText("StudioPages","8568bcec7ec11680","Location and logistics management"),cmsText("StudioPages","fd6536dc318926e7","Casting and talent coordination"),cmsText("StudioPages","02f9c4ce1bbe0f04","Crew and equipment management"),cmsText("StudioPages","29bdb39680b41e43","Set design and production design"),cmsText("StudioPages","562ccbfc46b6d849","Shooting and on-location production")]));
 const formats=cmsData(()=>([
  [cmsText("StudioPages","9e826e89bc4eaa0a","Web Series & OTT"),cmsText("StudioPages","8cc1c0f8e90bb8b4","Episodic storytelling built for streaming audiences and platform delivery."),'streaming'],
@@ -57,7 +74,7 @@ const collaborators=cmsData(()=>([
 ]));
 export function AboutPage(){
  return <div className="studio-about">
-  <ManagedHero><section className="inner-hero studio-opening" aria-labelledby="about-title">
+  <ManagedHero action={<a className="studio-jump" href="#about-chapter-2">{cmsText("StudioPages","341c6fc3016654bf","THE STUDIO")} <SiteIcon name="arrow" size={16}/></a>}><section className="inner-hero studio-opening" aria-labelledby="about-title">
    <div className="studio-width"><div className="studio-docket"><a href="/">{cmsText("StudioPages","a58878213c8330b9","KEMSOR STUDIOS")}</a><span>{cmsText("StudioPages","b01d557b09a68d63","ABOUT KEMSOR")}</span></div>
     <div className="studio-opening-copy"><div><p className="studio-label">{cmsText("StudioPages","341c6fc3016654bf","THE STUDIO")}</p><MotionHeading as="h1" id="about-title">{cmsText("StudioPages","419c616730812615","Creative ambition,")}<br/><span>{cmsText("StudioPages","d7f39b82d70a4ed1","grounded in production.")}</span></MotionHeading></div><div><MotionCopy>{cmsText("StudioPages","2f411a35080d684b","Kemsor works with filmmakers, studios and platforms on development, financing, production, post and release.")}</MotionCopy><div className="studio-actions"><CTA href="/contact/">{cmsText("StudioPages","04182f2aa6dbe330","Start a conversation")}</CTA><TextLink href="/#services">{cmsText("StudioPages","d42df2e1b33feb00","Explore our capabilities")}</TextLink></div></div></div>
     <div className="studio-contact-sheet"><figure className="studio-frame-main"><StudioImage mediaSlot="StudioPages-1" src="/assets/services/filming-1600.webp" srcSet={[640,960,1600].map(w=>`/assets/services/filming-${w}.webp ${w}w`).join(', ')} sizes="(max-width:650px) 90vw, 57vw" width="1600" height="900" alt={"A cinematographer working with a cinema camera on a film set"} fetchPriority="high" decoding="async"/><figcaption><span>{cmsText("StudioPages","22126e09b5465afb","STORY. CRAFT. CINEMA.")}</span><span aria-hidden="true">{cmsText("StudioPages","0e1971b68e757205","01 / THE FRAME")}</span></figcaption></figure><figure className="studio-frame-location"><StudioImage mediaSlot="StudioPages-2" src="/assets/stills/daylight-valley-production-960.webp" srcSet={[640,960,1600].map(w=>`/assets/stills/daylight-valley-production-${w}.webp ${w}w`).join(', ')} sizes="(max-width:650px) 60vw, 33vw" width="960" height="407" alt={"Supplied illustration of a production crew filming in a mountain valley"} decoding="async"/><figcaption>{cmsText("StudioPages","e1bfc8f23bad04d0","FROM FIRST IDEA")}<br/><strong>{cmsText("StudioPages","f766406ec1e1fbd7","TO FINAL SCREEN")}</strong><span>{cmsText("StudioPages","a7de166495c47077","ILLUSTRATIVE ARTWORK")}</span></figcaption></figure><span className="studio-sheet-line" aria-hidden="true"/></div>
@@ -69,19 +86,7 @@ export function AboutPage(){
   <section className="studio-section studio-width studio-introduction" id="about-chapter-2" aria-labelledby="about-who-title"><div className="studio-introduction-heading" data-reveal><p className="studio-label">{cmsText("StudioPages","66ca26c659762666","01 / WHO WE ARE")}</p><MotionHeading as="h2" id="about-who-title">{cmsText("StudioPages","e02468ec32067e65","A studio with roots, and a production partner for stories of every scale.")}</MotionHeading></div><div data-reveal><figure className="studio-roots-mark"><StudioImage mediaSlot="StudioPages-roots-mark" src="/assets/supplied/kemsor-studios-emblem.jpeg" srcSet="/assets/about/studio-emblem-640.webp 640w, /assets/about/studio-emblem-896.webp 896w" sizes="(max-width: 650px) min(300px, calc(100vw - 40px)), 440px" alt="KEMSOR Studios gold emblem and wordmark" width="1448" height="1086" loading="lazy" decoding="async"/></figure></div><div className="studio-copy" data-reveal><MotionCopy>{cmsText("StudioPages","about-founder-introduction","KEMSOR Studios was founded in 2026 by actor Dev Raturi, who grew up in Kemriya Saur in Tehri Garhwal and went on to appear in more than 20 Chinese films and series. He started KEMSOR to tell stories rooted in Uttarakhand and to create opportunities for local talent. Our first Hindi feature film goes into production in December 2026.")}</MotionCopy><MotionCopy>{cmsText("StudioPages","4a706ff9c9ca1380","Alongside our own slate, we partner with writers, directors, studios and platforms. We take on web series and OTT content, regional cinema, documentaries, short films and international co-productions.")}</MotionCopy><MotionCopy>{cmsText("StudioPages","9c636d642007525f","No two projects share the same creative priorities or production realities, so we begin by understanding both. Then we bring together the planning, people and coordination the work needs, from focused line production on a single shoot to partnership across the full production lifecycle.")}</MotionCopy><TextLink href="/leadership/">{cmsText("StudioPages","about-founder-link","Meet our founder")}</TextLink></div></section>
 
   <section className="studio-journey" id="about-chapter-3" aria-labelledby="about-journey-title"><div className="studio-width"><div className="studio-section-head"><div><p className="studio-label">{cmsText("StudioPages","a4a9caaf3821e2a4","02 / WHAT WE DO")}</p><MotionHeading as="h2" id="about-journey-title">{cmsText("StudioPages","fb9a5be8b2a209c4","From first conversation")}{' '}<br/>{cmsText("StudioPages","a0a537775ac77d8e","to final delivery.")}</MotionHeading></div><MotionCopy>{cmsText("StudioPages","580e0fe65b75a610","Kemsor supports projects at every stage of the production lifecycle. Bring us in at the start, or at the stage where you need us most.")}</MotionCopy></div>
-   <div className="studio-lifecycle-grid">{lifecycle.map(([title,copy],i)=>{const card=lifecycleCards[i];
-    const icon=<span className="studio-lifecycle-icon"><SiteIcon name={card.icon} size={25}/></span>;
-    const arrow=<span className="studio-lifecycle-arrow"><SiteIcon name="arrow" size={21}/></span>;
-    return <a className={`studio-lifecycle-card studio-lifecycle-${card.style}`} href={card.href} key={title}>
-    {card.image&&<StudioImage mediaSlot="StudioPages-3" src={`/assets/stills/${card.image}.webp`} alt="" loading="lazy" decoding="async" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1050px) calc(50vw - 29px), 320px" className="studio-lifecycle-image"/>}
-    {!card.image&&icon}
-    <div className="studio-lifecycle-copy">
-      {card.image&&icon}
-      <h3>{title}</h3><p>{copy}</p>
-      {card.image&&arrow}
-    </div>
-    {!card.image&&arrow}
-   </a>})}</div>
+   <ProductionStages/>
    <div className="studio-ground"><h3>{cmsText("StudioPages","db1ea2a956df1862","On the ground")}</h3><ul role="list">{ground.map((item,i)=>{
     const details=[
      ['film',cmsText("StudioPages","096ab6bdf11ba314","Planning and coordination to keep your production moving."),'/production-services/#ps-0'],
@@ -102,17 +107,17 @@ export function AboutPage(){
    })}</ul></div><MotionCopy className="studio-scope">{cmsText("StudioPages","5249065bb8bca040","Scope is shaped to the project, never imposed as a fixed package.")}</MotionCopy>
   </div></section>
 
-  <section className="studio-section studio-width studio-formats" id="about-chapter-4" aria-labelledby="about-formats-title"><div className="studio-section-head"><div><p className="studio-label">{cmsText("StudioPages","74ebfd7127518ff5","03 / FORMATS WE WORK ACROSS")}</p><MotionHeading as="h2" id="about-formats-title">{cmsText("StudioPages","4253747d55e9c3cd","Stories, in every shape they take.")}</MotionHeading></div><TextLink href="/productions/#what-we-make">{cmsText("StudioPages","8b24bdd4e75c31f6","Explore the formats")}</TextLink></div><div className="studio-format-list">{formats.map(([title,copy,icon])=><article key={title} data-reveal><SiteIcon name={icon} className="studio-format-icon" strokeWidth={1.2}/><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
+  <section className="studio-section studio-width studio-formats" id="about-chapter-4" aria-labelledby="about-formats-title"><div className="studio-section-head"><div><p className="studio-label">{cmsText("StudioPages","74ebfd7127518ff5","03 / FORMATS WE WORK ACROSS")}</p><MotionHeading as="h2" id="about-formats-title">{cmsText("StudioPages","4253747d55e9c3cd","Stories, in every shape they take.")}</MotionHeading></div><TextLink href="/productions/#what-we-make">{cmsText("StudioPages","8b24bdd4e75c31f6","Explore the formats")}</TextLink></div><div className="studio-format-rows">{formats.map(([title,copy,icon])=><article key={title} data-reveal><SiteIcon name={icon} className="studio-format-icon" strokeWidth={1.2}/><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
 
   <div className="studio-editorial-pair">
-  <section className="studio-method" id="about-chapter-5" aria-labelledby="about-method-title"><div className="studio-width"><div className="studio-section-head"><div><p className="studio-label">{cmsText("StudioPages","4322dfa4afe47c36","04 / OUR APPROACH")}</p><MotionHeading as="h2" id="about-method-title">{cmsText("StudioPages","fbeef783d4a6f94e","Understand the story.")}{' '}<br/>{cmsText("StudioPages","f164497e2af22d3d","Build the plan.")}{' '}<br/><span>{cmsText("StudioPages","c412fdef9ce0cdeb","Deliver the work.")}</span></MotionHeading></div><MotionCopy>{cmsText("StudioPages","f4d0952f47e2e304","Strong production starts with a shared understanding of the creative goal. Everything else is built around it.")}</MotionCopy></div><ol className="studio-method-steps">{approach.map(([title,copy,image])=><li key={title} data-reveal>
+  <section className="studio-approach" id="about-chapter-5" aria-labelledby="about-method-title"><div className="studio-width"><div className="studio-section-head"><div><p className="studio-label">{cmsText("StudioPages","4322dfa4afe47c36","04 / OUR APPROACH")}</p><MotionHeading as="h2" id="about-method-title">{cmsText("StudioPages","fbeef783d4a6f94e","Understand the story.")}{' '}<br/>{cmsText("StudioPages","f164497e2af22d3d","Build the plan.")}{' '}<br/><span>{cmsText("StudioPages","c412fdef9ce0cdeb","Deliver the work.")}</span></MotionHeading></div><MotionCopy>{cmsText("StudioPages","f4d0952f47e2e304","Strong production starts with a shared understanding of the creative goal. Everything else is built around it.")}</MotionCopy></div><ol className="studio-approach-list">{approach.map(([title,copy,image])=><li key={title} data-reveal>
     <StudioImage className="studio-method-image" src={`${image}-768.webp`}
       srcSet={[480,768,960].map(width=>`${image}-${width}.webp ${width}w`).join(', ')}
       sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1280px) 45vw, 560px" alt=""/>
-    <h3>{title}</h3><p>{copy}</p>
+    <div><h3>{title}</h3><p>{copy}</p></div>
    </li>)}</ol></div></section>
 
-  <section className="studio-section studio-width studio-values" id="about-chapter-6" aria-labelledby="about-values-title"><div><p className="studio-label">{cmsText("StudioPages","6cc3b5f98fa5b0a9","05 / WHAT WE STAND FOR")}</p><MotionHeading as="h2" id="about-values-title">{cmsText("StudioPages","6b641bb4c1b0ef29","How we work,")}{' '}<br/>{cmsText("StudioPages","e81a610f351010c7","on every project.")}</MotionHeading></div><PrincipleSteps items={principles}/></section>
+  <section className="studio-values" id="about-chapter-6" aria-labelledby="about-values-title"><div><p className="studio-label">{cmsText("StudioPages","6cc3b5f98fa5b0a9","05 / WHAT WE STAND FOR")}</p><MotionHeading as="h2" id="about-values-title">{cmsText("StudioPages","6b641bb4c1b0ef29","How we work,")}{' '}<br/>{cmsText("StudioPages","e81a610f351010c7","on every project.")}</MotionHeading></div><PrincipleSteps items={principles}/></section>
   </div>
 
   <section className="studio-collaboration" id="about-chapter-7" aria-labelledby="about-collaboration-title"><div className="studio-width"><div className="studio-section-head"><div><p className="studio-label">{cmsText("StudioPages","ff675e686da0f235","06 / WHO WE WORK WITH")}</p><MotionHeading as="h2" id="about-collaboration-title">{cmsText("StudioPages","abbeebc8268f9729","Built for")}{' '}<br/>{cmsText("StudioPages","5fdb0ef42eea0806","collaboration.")}</MotionHeading></div><div className="studio-copy"><MotionCopy>{cmsText("StudioPages","93ddcf3e7443028c","We welcome conversations with anyone seeking a production partner or specialist support, whether you are bringing a finished script or an early idea.")}</MotionCopy><TextLink href="/partner-with-us/?category=financing#partnership-enquiry">{cmsText("StudioPages","6880902f897f9f97","Exploring a co-production or investment?")}</TextLink></div></div><ul className="studio-collaborators" aria-labelledby="about-collaboration-title">{collaborators.map(([tag,image])=><li key={tag}>
