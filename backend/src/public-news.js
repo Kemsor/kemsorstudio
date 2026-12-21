@@ -60,7 +60,7 @@ function articleHtml(story) {
   const photo = /^\/media\/\d+$/.test(metadata.article_photo_url || '')
     ? `<figure><img src="${mediaImageUrl(metadata.article_photo_url, 'article')}" alt="${escape(metadata.article_photo_alt)}" loading="lazy" decoding="async"></figure>` : '';
   const pdf = safeRichLink(metadata.pdf_url);
-  return `<main>${image}<article class="news-article"><a href="/news/">Back to News</a><h1>${escape(story.title)}</h1>${story.summary ? `<p>${escape(story.summary)}</p>` : ''}${articleBody(story)}${photo}${pdf ? `<a href="${escape(pdf)}">Download PDF</a>` : ''}</article></main>`;
+  return `<main><article class="news-article"><a href="/news/">All news</a><h1>${escape(story.title)}</h1>${story.summary ? `<p>${escape(story.summary)}</p>` : ''}${image}${articleBody(story)}${photo}${pdf ? `<a href="${escape(pdf)}">Download PDF</a>` : ''}</article></main>`;
 }
 
 export function publicNewsRouter(db, directory = websiteDirectory) {

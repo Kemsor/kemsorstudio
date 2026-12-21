@@ -1,3 +1,4 @@
+import {ArrowLeft,CalendarDays} from 'lucide-react';
 import {blogCategoryNames} from '../blogCategories.js';
 import {cmsText,cmsData} from "../siteContent.js";
 import React,{useEffect,useState} from 'react';
@@ -56,25 +57,26 @@ export function NewsArticlePage() {
  if (!story) return null;
  const {metadata} = story;
  const photo = metadata.article_photo_url;
- return <>
+ return <article className="news-article" data-story={story.slug} aria-labelledby="news-story-title">
+  <header className="news-story-header">
+   <div className="newsroom-shell">
+    <a href={import.meta.env.BASE_URL+'news/'}><ArrowLeft size={18} aria-hidden="true"/>All news</a>
+    <p className="news-story-category">{categoryOf(story)}</p>
+    <h1 id="news-story-title">{story.title}</h1>
+    {story.summary && <p className="news-article-summary">{story.summary}</p>}
+    {story.published_at && <time dateTime={story.published_at}><CalendarDays size={17} aria-hidden="true"/>{date(story.published_at)}</time>}
+   </div>
+  </header>
   {story.image_url && <NewsHeroImage story={story} fetchPriority="high"/>}
-  <div className="news-article-page">
-   <PageBreadcrumbs parentPage="news" label={story.title}/>
-   <div className="news-article-layout">
-    <article className="news-article" data-story={story.slug}>
-     <p className="newsroom-story-meta">{categoryOf(story)}{story.published_at && <> · <time dateTime={story.published_at}>{date(story.published_at)}</time></>}</p>
-     <h1>{story.title}</h1>
-     {story.summary && <p className="news-article-summary">{story.summary}</p>}
-     <div className="news-article-body">
+  <div className="news-article-page news-article-layout">
+   <div className="news-article-body">
       <CmsText text={story.body} richText={metadata.rich_text}/>
       {typeof photo==='string' && /^\/media\/\d+$/.test(photo) && <figure className="news-story-photo"><StudioImage src={mediaImageUrl(photo,'article')} alt={metadata.article_photo_alt || ''} loading="lazy"/></figure>}
       {metadata.pdf_url && <a className="line-link" href={metadata.pdf_url} target="_blank" rel="noopener noreferrer">{cmsText("NewsPage","052e6db4727e5920","Download PDF")}</a>}
-     </div>
-    </article>
-    <RelatedNews story={story} entries={entries} connected={connected}/>
    </div>
+   <RelatedNews story={story} entries={entries} connected={connected}/>
   </div>
- </>;
+ </article>;
 }
 export function NewsPage() {
  const {entries,settings,connected}=useCms();

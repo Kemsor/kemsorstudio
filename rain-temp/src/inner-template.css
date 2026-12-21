@@ -19,13 +19,13 @@ html body #top.creative-site #main.inner-page :is(.inner-content-section,.ep-cha
  padding-block:var(--inner-section-space)!important;margin-block:0!important;
 }
 html body #top.creative-site #main.inner-page .ep-chapter.ep-chapter {
- padding-inline:0!important;border:0;border-bottom:1px solid #ebe7e0;
+ padding-inline:0!important;border:0;
 }
 html body #top.creative-site #main.inner-page :is(.fl-body,.pl-body) {
  max-width:var(--inner-content-width);width:calc(100% - var(--inner-content-gutter)*2);margin-inline:auto;
 }
 html body #top.creative-site #main.inner-page :is(.fl-section,.pl-section) {
- padding-inline:0!important;border:0;border-bottom:1px solid #ebe7e0;
+ padding-inline:0!important;border:0;
 }
 html body #top.creative-site #main.inner-page :is(.fl-section,.pl-section)>:is(.fl-width,.pl-width) {
  width:100%;max-width:none;padding:0;margin:0;
@@ -214,4 +214,22 @@ html body #top.creative-site #main.inner-page #about-chapter-4 .studio-format-li
 html body #top.creative-site #main.inner-page #about-chapter-4 .studio-format-list.studio-format-list>article>:is(h3,p) {margin:0}
 @media(max-width:650px){
  html body #top.creative-site #main.inner-page #about-chapter-4 .studio-format-list.studio-format-list>article {padding:24px;gap:12px}
+}
+
+
+/* Separate public page sections with spacing. Keep card and control outlines intact. */
+@layer section-spacing {
+ #top.creative-site #main :is(
+  .inner-content-section, .ep-chapter, .fl-section, .pl-section, .page-section,
+  .service-chapter, .india-section, .careers-section, .productions-section,
+  .ps-chapter, .post-chapter, .release-section, .copro > section,
+  .artist-media-intro, #artist-process, #produce-process, #production-process,
+  .partner-page-hero, .partner-route-panel, .partner-route-list, .partner-general, .partner-selected-intro,
+  .uttarakhand-trust, .uttarakhand-more-photos, .talent-intro, .directory-hero,
+  .studio-gallery-heading, .call-sheet-label, .post-lifecycle, .privacy-policy-copy section,
+  .production-workspace-section, .production-features, .make-coproduction,
+  .series-intro-grid, .feature-intro-grid, .documentary-intro-grid
+ ):not(.inner-closing) {
+  border-block-width:0!important;
+ }
 }

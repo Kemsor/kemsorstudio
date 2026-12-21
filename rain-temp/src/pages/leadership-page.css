@@ -134,7 +134,6 @@ html body #top.creative-site #main#main.inner-page .leadership-page .leadership-
 .founder-quote {
  text-align:center;
  padding:clamp(30px,3.5vw,54px) 0;
- border-block:1px solid var(--rule);
 }
 .founder-quote svg,.leadership-honours svg {color:var(--brass);margin:auto}
 .founder-quote blockquote {margin:14px auto 22px;max-width:910px;padding:0;border:0}
@@ -172,7 +171,7 @@ html body #top.creative-site #main#main.inner-page .leadership-page .leadership-
  .founder-portrait {grid-row:2;align-self:start}
  .founder-portrait img {aspect-ratio:2/3}
 }
-.leadership-board {padding-block:var(--space);border-top:1px solid var(--rule)}
+.leadership-board {padding-block:var(--space);}
 .leadership-board-grid {display:grid;gap:32px;margin-top:30px}
 .director-profile {display:flex;align-items:center;gap:clamp(26px,4vw,60px)}
 .director-profile+.director-profile {padding-top:32px;border-top:1px solid var(--rule)}
@@ -185,7 +184,6 @@ html body #top.creative-site #main#main.inner-page .leadership-page .leadership-
  justify-content:space-between;
  gap:14px;
  flex-wrap:wrap;
- border-top:1px solid var(--rule);
  padding-block:28px 46px;
 }
 @media(max-width:760px) {

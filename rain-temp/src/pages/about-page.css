@@ -36,7 +36,6 @@ html body #top.creative-site #main.inner-page .studio-about :is(#about-chapter-3
 }
 #top #main.inner-page .studio-about #about-chapter-1 {
  padding-block:clamp(28px,3.5vw,52px)!important;
- border-bottom:1px solid var(--studio-line);
 }
 .studio-mission>.studio-width {display:grid;grid-template-columns:1fr 4fr auto;align-items:center;gap:30px}
 #top #main .studio-about #about-chapter-1 .studio-label {margin:0}
@@ -56,7 +55,6 @@ html body #top.creative-site #main.inner-page .studio-about #about-chapter-1.stu
 html body #top.creative-site #main.inner-page .studio-about #about-chapter-2 .studio-copy p+p:not(.studio-label) {margin-top:16px}
 html body #top.creative-site #main.inner-page .studio-about #about-chapter-3.studio-journey {
  --studio-journey-background:#fff;
- border-block:1px solid var(--studio-line);
  box-shadow:none!important;clip-path:none;
 }
 html body #top.creative-site #main.inner-page .studio-about #about-chapter-3 .studio-section-head {
@@ -74,7 +72,7 @@ html body #top.creative-site #main.inner-page .studio-about #about-chapter-3 .st
 .studio-format-icon {grid-row:1/3;width:36px;height:36px;color:var(--studio-accent);align-self:center}
 .studio-editorial-pair {
  width:calc(100% - 2 * var(--inner-content-gutter));max-width:var(--inner-content-width);
- margin:auto;border-block:1px solid var(--studio-line);
+ margin:auto;
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px var(--studio-gap);
 }
 .studio-editorial-pair :is(.studio-approach,.studio-values) {display:grid;grid-row:span 2;grid-template-rows:subgrid}
