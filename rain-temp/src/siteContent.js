@@ -1,3 +1,4 @@
+import {productionDestination} from '../../shared/production-routes.js';
 import {defaultMenuPlacement} from './menu-catalogue.js';
 import {innerPageKey} from '../../shared/inner-page-content.js';
 
@@ -14,14 +15,14 @@ export function withoutStageNumber(value){
   .replace(/^00:\d{2}\s+(?=[A-Za-z])/,'')
   .replace(/^(\s*(?:(?:Next:|Go to)\s+)?)0\d\s+(?=(?:Develop|Finance|Produce|Post|Release)\b)/i,'$1');
 }
-export function cmsText(group,key,fallback){const value=modules[`copy:${group}`]?.[key];const result=typeof value==='string'?value:fallback;return (group.endsWith('Page')||group==='StudioPages'||group==='SectionSubmenu')&&withoutStageNumber(fallback)!==fallback?withoutStageNumber(result):result;}
+export function cmsText(group,key,fallback){const value=modules[`copy:${group}`]?.[key];const result=typeof value==='string'?value:fallback;return (group.endsWith('Page')||group==='StudioPages')&&withoutStageNumber(fallback)!==fallback?withoutStageNumber(result):result;}
 // Existing source data stays lazy, so a CMS refresh updates array-driven sections too.
 export function cmsData(factory){const first=factory();return new Proxy(Array.isArray(first)?[]:{},{get(_target,key){return Reflect.get(factory(),key)},has(_target,key){return Reflect.has(factory(),key)},ownKeys(){return Reflect.ownKeys(factory())},getOwnPropertyDescriptor(_target,key){const descriptor=Object.getOwnPropertyDescriptor(factory(),key);return descriptor&&{...descriptor,configurable:key==='length'?false:true}}});}
 export function cmsDocument(group,value,prefix=''){
  if(value===null||typeof value!=='object'){const overrides=modules[group];return overrides&&Object.hasOwn(overrides,prefix)?overrides[prefix]:value;}
  return new Proxy(value,{get(target,key){if(typeof key==='symbol')return Reflect.get(target,key);const path=prefix?`${prefix}.${key}`:String(key);const current=target[key];return typeof current==='function'?current:cmsDocument(group,current,path);}});
 }
-const currentNavigationHref=href=>typeof href==='string'?href
+const currentNavigationHref=href=>typeof href==='string'?(productionDestination(href)||href)
  .replace(/^((?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?)\/india-production-services(?:\/index\.html|\/)?(?=[?#]|$)/i,'$1/shoot-in-uttarakhand/')
  .replace(/^\/(?:services|capabilities)\/?#capability-post$/, '/post-production/')
  .replace(/^\/services(?:\/index\.html|\/)?(?=[?#]|$)/,'/capabilities/')

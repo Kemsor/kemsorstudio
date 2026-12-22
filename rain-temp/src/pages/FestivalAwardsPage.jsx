@@ -7,7 +7,6 @@ import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import React from 'react';
 import { CTA, TextLink } from '../PageUI';
-import SectionSubmenu from '../SectionSubmenu';
 import './festival-awards.css';
 import './festival-refinement.css';
 
@@ -29,7 +28,6 @@ export default function FestivalAwardsPage(){
     <MotionCopy>{cmsText("FestivalAwardsPage","1e922274989e8518","A festival run can launch a film or quietly waste its premiere. Kemsor helps you choose where to premiere, which festivals and awards to target, and what to submit, when, so the film’s first public moment counts.")}</MotionCopy>
    </div>
   </section>
-  <SectionSubmenu section="release" page="festival-awards"/>
 
   <div className="festival-paper">
    <section className="festival-chapter festival-spread" id="premiere-status" aria-labelledby="premiere-title">

@@ -80,7 +80,7 @@ export function ResponsiveHeroImage({src,alt,fallbackSrc}) {
   </picture>;
 }
 
-export default function ManagedHero({children, action, heading, title, description, image, id, breadcrumb, className, usePageSettings=true, responsiveCmsImage=false}) {
+export default function ManagedHero({children, action, fallbackVideo, eyebrow, heading, title, description, image, id, breadcrumb, className, usePageSettings=true, responsiveCmsImage=false}) {
   const fallbackId=useId();
   const source=children?Children.only(children):null;
   const authored=source?authoredBanner(source):{};
@@ -99,7 +99,8 @@ export default function ManagedHero({children, action, heading, title, descripti
       ?<StudioImage src={backdrop} alt="" fetchPriority="high" sizes="100vw"/>
       :isValidElement(backdrop)?cloneElement(backdrop,{sizes:'100vw',fetchPriority:'high'}):null;
 
-  return <InnerPageBanner className={className} headingId={headingId} media={media} video={settings.video} breadcrumb={breadcrumb}>
+  return <InnerPageBanner className={className} headingId={headingId} media={media} video={settings.video ?? (settings.image ? undefined : fallbackVideo)} breadcrumb={breadcrumb}>
+    {eyebrow && <span className="banner-eyebrow">{eyebrow}</span>}
     <h1 id={headingId} tabIndex={authoredHeading?.props?.tabIndex}>{titleText}</h1>
     {descriptionText&&<p>{descriptionText}</p>}
     {action}

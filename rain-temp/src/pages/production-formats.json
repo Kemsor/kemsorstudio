@@ -1,0 +1,224 @@
+[
+  {
+    "id": "feature-films",
+    "title": "Feature Films",
+    "description": "Theatrical and streaming features in Hindi, English and regional languages.",
+    "image": "/assets/productions/feature-camera-team-800.webp",
+    "lead": "Bring us a first draft, a package or a stalled shoot. We’ll start from there.",
+    "topics": [
+      [
+        "From draft to shooting script",
+        "We read every draft twice. The creative read looks at story and character. The production read estimates what each scene will cost to shoot. Together with the writer, we agree on a rewrite plan that keeps the story within reach of the budget."
+      ],
+      [
+        "What you receive at each stage",
+        "Each stage gives you material to share with financiers, partners or platforms.",
+        [
+          [
+            "Develop",
+            "Script notes, logline and synopsis, production read"
+          ],
+          [
+            "Package",
+            "Project package and the status of cast and crew attachments"
+          ],
+          [
+            "Plan",
+            "Budget top sheet, shooting schedule and a log of the assumptions behind them"
+          ],
+          [
+            "Finance",
+            "Finance plan, sources and gap summary, cash-flow schedule"
+          ],
+          [
+            "Shoot",
+            "Call sheets, daily progress reports and daily cost reports"
+          ],
+          [
+            "Post",
+            "Post schedule, picture-lock record, QC report"
+          ],
+          [
+            "Release",
+            "Deliverables to spec, festival and release plan"
+          ]
+        ]
+      ],
+      [
+        "First-time filmmakers",
+        "A producer works with first-time directors and producers from the first draft. Together we set a realistic budget for a debut and plan the festival premiere before the film is locked."
+      ],
+      [
+        "Regional cinema",
+        "A story told in its own language, in the places it comes from, carries something a translated version can’t. We work with local writers, cast and crews who know the language and the locations, and we plan distribution so the film reaches its home audience first and still travels to markets beyond it."
+      ]
+    ],
+    "cta": "Pitch a feature",
+    "href": "/filmdesk/",
+    "still": "coastal-motorcycle-chase"
+  },
+  {
+    "id": "series-ott",
+    "title": "Series & OTT",
+    "description": "Scripted and unscripted seasons delivered to platform specifications.",
+    "image": "/assets/productions/series-location-filming-675.webp",
+    "lead": "We plan a series as a full season, so the story, cast, look and delivery hold together from the pilot to the finale.",
+    "topics": [
+      [
+        "What platforms look for",
+        "Who will watch the show, and how will you deliver a full season? We build the pitch around those two questions for the platform you have in mind.",
+        [
+          [
+            "Who it’s for",
+            "An audience-first logline and clear positioning"
+          ],
+          [
+            "A pilot that hooks",
+            "Pilot development with structural notes"
+          ],
+          [
+            "A season that holds",
+            "The season arc, episode by episode"
+          ],
+          [
+            "A world worth returning to",
+            "A series bible covering world, characters, tone and where future seasons could go"
+          ],
+          [
+            "People who can deliver it",
+            "The creator, director and lead cast package"
+          ],
+          [
+            "Numbers that hold up",
+            "A season budget and block schedule"
+          ]
+        ]
+      ],
+      [
+        "Planning an episodic shoot",
+        "",
+        [
+          [
+            "It’s shot out of order",
+            "Scenes from different episodes are grouped by location, so scripts are locked block by block, with a change log everyone works from."
+          ],
+          [
+            "Cast are needed for months",
+            "Actor availability is built into the schedule from day one, not negotiated around it later."
+          ],
+          [
+            "Several directors, one show",
+            "A shared look book, tone guide and continuity system keep episode six feeling like episode one."
+          ],
+          [
+            "Every episode is its own delivery",
+            "Each one needs its own masters, subtitles, artwork and QC, so we run an episodic post pipeline that tracks them separately."
+          ]
+        ]
+      ],
+      [
+        "From pitch to platform",
+        "We develop the pilot, season arc and series bible, then package the creative team and cast. The budget and block schedule support the pitch. During production we report daily and track post, quality checks and delivery for each episode."
+      ],
+      [
+        "Series we make",
+        "",
+        [
+          [
+            "Limited series",
+            "One complete story told across a single season"
+          ],
+          [
+            "Returning series",
+            "A world built to carry on across seasons"
+          ],
+          [
+            "Docuseries",
+            "Real stories shaped into episodes"
+          ],
+          [
+            "Regional-language series",
+            "Stories in their own language, made for streaming audiences"
+          ]
+        ]
+      ]
+    ],
+    "cta": "Pitch a series",
+    "href": "/filmdesk/",
+    "still": "courtyard-dance-production"
+  },
+  {
+    "id": "documentaries",
+    "title": "Documentaries",
+    "description": "Films built on research, access and the trust of contributors.",
+    "image": "/assets/productions/documentary-camera-study-960.webp",
+    "lead": "Observational, investigative, archival and personal films for cinema, platforms and festivals.",
+    "topics": [
+      [
+        "The four things you can’t schedule",
+        "Access, trust, the pace of real events and unexpected discoveries can all change a documentary. We leave room for each of them in the production plan."
+      ],
+      [
+        "Planned in phases, built to change",
+        "Instead of one fixed budget and schedule, we plan documentaries in phases: preparation, the event or period being filmed, and its aftermath. Each phase is costed and reviewed on its own, so when the story turns in a direction nobody expected, the film can follow it without the whole production collapsing."
+      ],
+      [
+        "How people are treated",
+        "We seek informed consent, protect contributor welfare and check the edit for accuracy and fair representation. We clear archive footage, music and other rights before release."
+      ],
+      [
+        "Types and process",
+        "We make observational, investigative, archival and historical, and personal documentaries, as well as docuseries. Each one moves through research and access, treatment, funding plan, filming in phases, the edit, clearances and delivery, and festivals and release."
+      ]
+    ],
+    "cta": "Discuss a documentary",
+    "href": "/contact/?category=creative#project-brief",
+    "still": "daylight-forest-action"
+  },
+  {
+    "id": "short-films",
+    "title": "Short Films",
+    "description": "Festival and digital shorts shaped around a specific audience and purpose.",
+    "image": "/assets/productions/short-film-lighting-960.webp",
+    "lead": "A short is often a filmmaker’s first real credit, so it should be made with a clear purpose and finished to a professional standard.",
+    "topics": [
+      [
+        "Decide the job before you shoot",
+        "The purpose of a short guides what we spend and where we spend it.",
+        [
+          [
+            "Calling card",
+            "Shows a writer’s or director’s voice. Plan for strong performances, a distinct point of view and a clean finish."
+          ],
+          [
+            "Proof of concept",
+            "Shows a world from a larger feature or series that needs financing. Plan one key sequence that sells the bigger idea."
+          ],
+          [
+            "Festival run",
+            "Aims for premieres and the festival circuit. Plan the premiere strategy, running time and festival deliverables."
+          ],
+          [
+            "Platform release",
+            "Aims for short-film and streaming audiences. Plan for platform specs, rights and release."
+          ]
+        ]
+      ],
+      [
+        "Spend where it shows",
+        "We prioritise casting, sound, one strong location, colour grading and the final mix. A compact crew, fewer company moves and equipment suited to the story keep costs down."
+      ],
+      [
+        "Our short-film kit",
+        "Script tightening, a realistic budget tied to the short’s purpose, cast and crew through the KEMSOR Talent Network, compact line production for short schedules, high-standard post-production, and festival or release planning with deliverables."
+      ],
+      [
+        "Short shoot, long tail",
+        "The shoot takes days. The script, prep and post take weeks. The festival run and release can take months, and that’s the part most filmmakers forget to plan for."
+      ]
+    ],
+    "cta": "Discuss a short",
+    "href": "/contact/?category=creative#project-brief",
+    "still": "family-drama-scene"
+  }
+]

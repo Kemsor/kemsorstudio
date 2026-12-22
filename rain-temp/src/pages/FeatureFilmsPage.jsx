@@ -4,7 +4,6 @@ import PageVisuals from '../VisualChapters';
 import SiteIcon from '../SiteIcon';
 import React, { useRef, useState } from 'react';
 import MotionHeading, { MotionCopy } from '../TextMotion';
-import SectionSubmenu from '../SectionSubmenu';
 import { CTA, TextLink } from '../PageUI';
 import './feature-films.css';
 
@@ -77,7 +76,6 @@ export default function FeatureFilmsPage() {
     <section className="inner-hero feature-hero feature-width" aria-labelledby="feature-title">
       <div className="feature-hero-grid"><div className="feature-hero-copy"><p className="feature-kicker">{cmsText("FeatureFilmsPage","c86c0290cf5335fe","PRODUCTIONS · FEATURE FILMS")}</p><MotionHeading as="h1" id="feature-title">{cmsText("FeatureFilmsPage","8210f0deceec76a5","Feature Films.")}</MotionHeading><MotionHeading as="h2" className="feature-intro-accent">{cmsText("FeatureFilmsPage","52ef20cc061a4fb2","Tell us where yours is. ")}<em>{cmsText("FeatureFilmsPage","cb82e887b5c157f1","We’ll tell you what’s next.")}</em></MotionHeading><MotionCopy>{cmsText("FeatureFilmsPage","ffdd81ba42db5961","Choose the stage your feature has reached to see how Kemsor can help with development, financing, production or release.")}</MotionCopy></div></div>
     </section>
-    <SectionSubmenu section="what-we-make" page="feature-films"/>
     <section className="hero-support" aria-label="Plan your feature"><FeaturePlanner/></section>
 
     <section className="feature-section feature-width" aria-labelledby="feature-team-title">

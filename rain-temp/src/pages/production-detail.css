@@ -46,9 +46,7 @@ html body #top.creative-site #main.inner-page .production-feature .pf-release{ma
 html body #top.creative-site #main.inner-page .production-feature a{color:inherit}
 html body #top.creative-site #main.inner-page .production-feature a:hover{color:var(--pf-gold)}
 .production-feature a:focus-visible{outline:2px solid var(--pf-gold);outline-offset:4px}
-.pf-section-nav{border-block:1px solid var(--pf-line)}
-.pf-section-nav .pf-shell{display:flex;flex-wrap:wrap;gap:0 28px}
-.pf-section-nav a{display:inline-flex;align-items:center;min-height:48px;text-decoration:none;font-size:14px}
+
 .production-feature .pf-content{max-width:1320px;box-sizing:border-box;padding:clamp(32px,5vw,72px) var(--pf-gutter);background:transparent;color:inherit}
 .pf-content :is(.pf-section,.pf-overview,.production-press-kit,#production-trailers){scroll-margin-top:110px}
 .pf-overview{max-width:760px}

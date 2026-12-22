@@ -155,7 +155,7 @@ html body #top.creative-site .creative-header[data-scrolled=true] .creative-head
 }
 @media(max-width:1440px){html body #top.creative-site .creative-header{--header-hide-distance:104px}}
 @media(min-width:601px){
- html body #top.creative-site:has(.creative-header[data-hidden=true]) #main :is(.section-submenu,.fl-nav){top:0!important}
+ html body #top.creative-site:has(.creative-header[data-hidden=true]) #main :is(.fl-nav){top:0!important}
 }
 @media(prefers-reduced-motion:reduce){html body #top.creative-site .creative-header{transition:none!important}}
 
@@ -281,8 +281,8 @@ html body #top.creative-site .creative-header[data-scrolled=true]::after{
 
 /* Move the pinned section navigation once per header transition, never per scroll pixel. */
 @media(min-width:601px){
- html body #top.creative-site #main.inner-page :is(.section-submenu,.fl-nav){transition:top 360ms cubic-bezier(.22,.61,.36,1)}
+ html body #top.creative-site #main.inner-page :is(.fl-nav){transition:top 360ms cubic-bezier(.22,.61,.36,1)}
 }
 @media(prefers-reduced-motion:reduce){
- html body #top.creative-site #main.inner-page :is(.section-submenu,.fl-nav){transition:none}
+ html body #top.creative-site #main.inner-page :is(.fl-nav){transition:none}
 }

@@ -7,7 +7,6 @@ import MotionHeading, { isTextElement, MotionCopy } from './TextMotion';
 import { CTA } from './PageUI';
 import { cmsText } from './siteContent';
 import React, { Children, cloneElement, isValidElement } from 'react';
-import SectionSubmenu from './SectionSubmenu';
 import RelatedServicesShowcase from './RelatedServicesShowcase';
 import AudienceCollage from './AudienceCollage';
 import FaqPanel from './FaqPanel';
@@ -102,7 +101,6 @@ export default function ProduceLayout({page,children,closingTitle,closingCopy}) 
       <div className="pl-hero-brief"><div>{description}</div>{actions}</div>
       {foot&&<div className="pl-hero-foot">{foot.props.children}</div>}
     </div></header></ManagedHero>
-    <SectionSubmenu section="produce" page={page}/>
     <div className="pl-body">{sections.map((node,index)=>{
       if(!isValidElement(node))return node;
       const id=node.props.id||`${page}-chapter-${index+1}`;

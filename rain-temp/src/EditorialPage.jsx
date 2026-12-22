@@ -8,7 +8,6 @@ import { isTextElement } from './TextMotion';
 import React, { Children, cloneElement, isValidElement, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from './useMotion';
 import './editorial-page.css';
-import SectionSubmenu from './SectionSubmenu';
 import { PageHero, SectionHeading, PageCTA } from './PageUI';
 
 const hasClass = (node, name) => isValidElement(node) && (node.props.className || '').split(/\s+/).includes(name);
@@ -66,7 +65,6 @@ export default function EditorialPage({page,children,sectionOrder}) {
   const image = hero && findNode(hero,n=>(n.type==='img'||n.type===StudioImage));
   const description = heroContent && nodes(heroContent.props.children).find(n=>isValidElement(n)&&isTextElement(n,'p')&&!hasClass(n,'produce-kicker'));
   const pack = hero && findNode(hero,n=>hasClass(n,'finance-pack'));
-  const serviceSubmenu = ['develop','story-script','packaging-talent','budgeting-scheduling'].includes(page) ? all.find(n=>hasClass(n,'finance-subnav')) : null;
   const body = all.filter(n=>n!==hero&&n!==outsideActions&&!hasClass(n,'make-top-strip')).flatMap(n=>hasClass(n,'page-directory')?nodes(n.props.children):[n]);
   if(pack) body.unshift(cloneElement(pack,{key:'finance-pack-chapter',id:'finance-ready-pack'}));
   const orderedBody = sectionOrder
@@ -74,7 +72,6 @@ export default function EditorialPage({page,children,sectionOrder}) {
     : body;
   const content = orderedBody.map((node,index)=>{
     if(!isValidElement(node))return node;
-    if(node===serviceSubmenu)return null;
     const section = node.type==='section'||node.type==='aside'||node.type===PageCTA;
     if(!section)return node;
     const id = node.props.id || `${page}-chapter-${index+1}`;
@@ -96,7 +93,6 @@ export default function EditorialPage({page,children,sectionOrder}) {
   const shared = isSharedHero ? hero.props : {};
   return <div ref={host} className={`${root.props.className||''} ep-page editorial-page service-page-layout`} data-service-page={page} data-ep-motion={motionPaused?'paused':'playing'} data-ep-reduced={reduced?'true':'false'}>
     <EditorialHero {...shared} page={page} heading={heading} description={description||shared.description} image={image||shared.image}/>
-    {serviceSubmenu && <SectionSubmenu section="develop" page={page}/>}
     <div className="ep-body ep-width ep-body-single"><div className="ep-chapters">{content}</div></div>
   </div>;
 }

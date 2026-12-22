@@ -1,36 +1,36 @@
 import SiteIcon from '../SiteIcon';
 import ProductionFormatsRail from '../ProductionFormatsRail';
-import SectionSubmenu from '../SectionSubmenu';
 import ProductionJourney from '../ProductionJourney';
 import FaqPanel from '../FaqPanel';
-import {cmsText,cmsData} from '../siteContent';
-import {pageHref} from '../pageInfo';
+import {cmsText, getSiteModule} from '../siteContent';
+import StudioImage from '../StudioImage';
+import formats from './production-formats.json';
+import faqDefaults from '../../../shared/inner-faq-defaults.json';
 import {Film,Clapperboard} from 'lucide-react';
 import CmsVideo from '../CmsVideo';
 import React, { useEffect, useState } from 'react';
 import ProductionPoster from '../ProductionPoster';
-import { EditorialHero } from '../EditorialPage';
+import ManagedHero from '../ManagedHero';
 import MotionHeading from '../TextMotion';
 import { CTA, TextLink } from '../PageUI';
-import { useCms, CmsText } from '../CmsContent';
+import { useCms } from '../CmsContent';
 import './produce-page.css';
 import './productions-page.css';
 
-const formats = cmsData(()=>([
- ['feature-films', cmsText("ProductionsPage","671312ff833cb5a4","Feature Films"), cmsText("ProductionsPage","01d80bbb1ed2f615","Theatrical and streaming features in Hindi, English and regional languages, from intimate dramas to large-scale genre films."), 'coastal-motorcycle-chase'],
- ['series-ott', cmsText("ProductionsPage","2b8e9fa3b31f4318","Series & OTT"), cmsText("ProductionsPage","81bd20172d0495fb","Scripted and unscripted series for streaming platforms, developed with the writers’ room and delivered to platform specs."), 'courtyard-dance-production'],
- ['documentaries', cmsText("ProductionsPage","022cc375d4a3c908","Documentaries"), cmsText("ProductionsPage","9d84676b34a65d03","Feature and series documentaries built on access, research and patient storytelling."), 'daylight-forest-action'],
- ['short-films', cmsText("ProductionsPage","30b9c6bdc7e970af","Short Films"), cmsText("ProductionsPage","e218c6ba06e58447","Short fiction for festivals and digital release, and a proving ground for new directors."), 'family-drama-scene'],
-]));
 const statuses = [['upcoming','Upcoming'],['coming_soon','Coming Soon'],['in_development','In Development'],['in_pre_production','Pre-Production'],['in_production','In Production'],['in_post_production','In Post-Production'],['released','Released']];
-const steps = cmsData(()=>([[cmsText("ProductionsPage","85bccec58f89c006","Develop"),cmsText("ProductionsPage","5167bb3d0c371ed4","Script, packaging, budget and schedule."),'develop'],[cmsText("ProductionsPage","d7e0367f15e9aaaf","Finance"),cmsText("ProductionsPage","2b433dc9a62630f9","Financing structure, co-producers and partners."),'finance'],[cmsText("ProductionsPage","04cc5dfdaa08cdbc","Produce"),cmsText("ProductionsPage","bbfb0580ac951a18","Casting, locations, crew and the shoot."),'produce'],[cmsText("ProductionsPage","fe8ef7654eb4ad40","Post"),cmsText("ProductionsPage","ccf3d570d3c3e1bd","Edit, VFX, sound, music and colour."),'post-production'],[cmsText("ProductionsPage","41c8dc698d662848","Release"),cmsText("ProductionsPage","e059d791859b1d6b","Distribution, platforms, festivals and awards."),'release']]));
-const questions = cmsData(()=>([
- [cmsText("ProductionsPage","493d0fdfa192b66d","What does KEMSOR Studios produce?"),cmsText("ProductionsPage","c3d3febb0307711f","Feature films, series for OTT platforms, documentaries and short films. Each project is developed, financed and produced in-house.")],
- [cmsText("ProductionsPage","bf2133121e8c15f7","Do you accept scripts from new writers and directors?"),cmsText("ProductionsPage","92940a116b24a948","Yes. Use Start a Project to share a logline and a short synopsis. Full scripts are reviewed only after you accept our submission terms.")],
- [cmsText("ProductionsPage","4783b03188344f9c","Do you produce web series for OTT platforms?"),cmsText("ProductionsPage","63580f1a316bd70b","Yes. We develop and produce scripted and unscripted series and deliver them to each platform’s technical specifications.")],
- [cmsText("ProductionsPage","1ee492ac5271335a","Can international producers shoot in India with KEMSOR?"),cmsText("ProductionsPage","0124b916c84653f6","Yes. Our India Production Services team handles line production, permits, locations, crew and equipment.")],
- [cmsText("ProductionsPage","a757196454833d6a","Where is KEMSOR Studios based?"),cmsText("ProductionsPage","e4e0acf90ffc7c0a","In Dehradun, India, with productions across the country.")],
-]));
+const steps = [
+ ['Develop','Script reads, rewrites, a logline, synopsis and production assessment.','develop'],
+ ['Finance','A budget, finance plan and partners to close the funding gap.','finance'],
+ ['Produce','Line production, casting, locations, crew and the shoot.','produce'],
+ ['Post','Editing, sound, colour, visual effects and quality checks.','post-production'],
+ ['Release','Festivals, distribution and delivery to platforms.','release'],
+];
+const formatNames = {
+ 'feature-films':['featurefilm','featurefilms','feature'],
+ 'series-ott':['series','seriesott','webseries','ottseries'],
+ documentaries:['documentary','documentaries'],
+ 'short-films':['shortfilm','shortfilms','short'],
+};
 const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g,'');
 const stageOf = entry => normalize(entry.metadata?.production_stage || entry.metadata?.status);
 function SlateProduction({entry}) {
@@ -56,11 +56,8 @@ function SlateProduction({entry}) {
   </div>
  </article>;
 }
-function Slate() {
- const { entries } = useCms();
- const [status,setStatus] = useState('all');
- const [format,setFormat] = useState('all');
- const projects = entries.filter(entry => entry.type === 'production');
+function Slate({projects,format,setFormat,status,setStatus}) {
+
  const visible = projects.filter(entry => (status==='all'||stageOf(entry)===normalize(status))&&(format==='all'||normalize(entry.metadata?.format)===normalize(format)));
  return <section className="productions-section" id="production-announcements" aria-labelledby="slate-title"><span id="project-showcase" className="productions-anchor"/><div className="productions-section-heading"><div><p className="produce-label">{cmsText("ProductionsPage","4379d6962001cc9a","02 / THE SLATE")}</p><MotionHeading as="h2" id="slate-title">{cmsText("ProductionsPage","22828d860b6ac629","Stories taking shape.")}</MotionHeading></div><p>{cmsText("ProductionsPage","ec0cef0623784c51","Explore films and series in development, in production and ready for release.")}</p></div>
   {projects.length>0 && <>
@@ -82,22 +79,105 @@ function Slate() {
   {!visible.length?<div className="productions-empty"><Film size={38} strokeWidth={1} aria-hidden="true"/><span aria-hidden="true">{cmsText("ProductionsPage","c69429d84c2fd9fe","THE NEXT CHAPTER")}</span><h3>{projects.length?'No productions match these filters.':'Our first titles will be announced here.'}</h3>{projects.length?<button type="button" className="creative-cta" onClick={()=>{setStatus('all');setFormat('all');}}>{cmsText("ProductionsPage","9545b58186824cf0","Clear filters")}</button>:<p>{cmsText("ProductionsPage","5ffcd0243b457bd7","Follow the ")}<a href="/news/">{cmsText("ProductionsPage","0ff5a4d198db2236","News")}</a>{cmsText("ProductionsPage","581b5cf6b4308e0e"," for slate news.")}</p>}</div>:<div className="productions-cards">{visible.map(entry=><SlateProduction key={entry.id} entry={entry}/>)}</div>}
  </section>;
 }
+function FormatChapter({item,index,slateFormat,onFilter}) {
+ const {id,title,image,lead,topics,href,cta} = item;
+ return <section className="productions-section format-chapter" id={id} aria-labelledby={id+'-title'}>
+   <figure>
+     <StudioImage src={image} alt="" loading="lazy" decoding="async"/>
+     <figcaption>0{index+1} / 04</figcaption>
+   </figure>
+   <div className="chapter-copy">
+     <h2 id={id+'-title'}>{title}</h2>
+     <p>{lead}</p>
+     <div className="chapter-topics">
+       {topics.map(([label,paragraph,items],i)=><details key={label} name={id} open={i===0}>
+         <summary>{label}<SiteIcon name="chevron" size={16}/></summary>
+         {paragraph && <p>{paragraph}</p>}
+         {items && <dl>{items.map(([term,text])=><div key={term}><dt>{term}</dt><dd>{text}</dd></div>)}</dl>}
+       </details>)}
+     </div>
+     <div className="chapter-actions">
+       <CTA href={href}>{cta}</CTA>
+       {id==='short-films' && <TextLink href="/for-actors/">Join the Talent Network</TextLink>}
+       {slateFormat && <a className="chapter-slate" href="#production-announcements" onClick={()=>onFilter(slateFormat)}>See {title.toLowerCase().replace(' & ott','')} on the slate ↓</a>}
+     </div>
+   </div>
+ </section>;
+}
+
+function ProductionQuestions() {
+ const questions = faqDefaults.productions;
+ const groups = [['Getting started',0,3],['Feature films',3,5],['Series & OTT',5,8],['Documentaries',8,11],['Short films',11,13],['Working with KEMSOR',13,15]];
+ return <section id="questions" data-managed-faq className="productions-section productions-questions">
+   <FaqPanel heading={<div><p className="produce-label">FAQ</p><h2>Questions before you pitch</h2></div>}>
+    {groups.map(([label,start,end])=><div className="standard-faq-list" key={label}>
+      <h3>{label}</h3>
+      {questions.slice(start,end).map(([question,answer])=><details key={question}>
+        <summary>{question}<span aria-hidden="true"><SiteIcon name="chevron" size={16}/></span></summary><p>{answer}</p>
+      </details>)}
+    </div>)}
+   </FaqPanel>
+ </section>;
+}
+
 export function ProductionsPage() {
- const [activeSection,setActiveSection]=useState(()=>location.hash.slice(1)||'what-we-make');
+ const {entries} = useCms();
+ const projects = entries.filter(entry=>entry.type==='production');
+ const [format,setFormat] = useState('all');
+ const [status,setStatus] = useState('all');
+ // Poster sizes arrive after the initial anchor scroll. Keep the requested
+ // section in place only until the visitor starts navigating.
  useEffect(()=>{
-  const update=()=>setActiveSection(location.hash.slice(1)||'what-we-make');
-  window.addEventListener('hashchange',update);
-  return()=>window.removeEventListener('hashchange',update);
+   const hash=location.hash;
+   if(!['#production-process','#questions'].includes(hash))return;
+   const target=document.getElementById(hash.slice(1));
+   if(!target)return;
+   const observer=new ResizeObserver(()=>{
+     if(location.hash===hash)target.scrollIntoView({behavior:'instant',block:'start'});
+   });
+   const events=['wheel','touchstart','pointerdown','keydown','hashchange'];
+   const stop=()=>{
+     observer.disconnect();
+     events.forEach(event=>window.removeEventListener(event,stop));
+   };
+   observer.observe(document.getElementById('production-announcements'));
+   events.forEach(event=>window.addEventListener(event,stop,{passive:true}));
+   return stop;
  },[]);
+ const brief='/contact/?category=creative#project-brief';
+ const hasFaq=getSiteModule('faq:productions',{}).items?.length!==0;
  return <div className="produce-hub productions-page">
-  <EditorialHero page="productions" eyebrow={cmsText("ProductionsPage","9e924500b90f720a","PRODUCTIONS")} title={cmsText("ProductionsPage","17ff19148aecfc8c","A film production company in India,")} accent={cmsText("ProductionsPage","eaad58d4ebb36c07","built for the whole life of a story")} description={cmsText("ProductionsPage","f7cd430e2c73c71a","Feature films, series, documentaries and short films. Developed, financed, produced, and released by one studio.")} image="/assets/stills/fort-helicopter-action-1600.webp" alt={"Illustrative helicopter action sequence above an Indian fort"} actions={<><CTA href="#production-announcements">{cmsText("ProductionsPage","079138a04984e61a","See the slate")}</CTA><TextLink href="/contact/?category=creative#project-brief">{cmsText("ProductionsPage","9fd0be9fb654abd1","Start a Project")}</TextLink></>}/>
-  <SectionSubmenu page={activeSection} onNavigate={setActiveSection} menu={{label:'PRODUCTIONS',name:'Explore productions',href:'/productions/',pages:[['what-we-make',cmsText("ProductionsPage","a05b87eb8456f541","The formats")],['production-announcements',cmsText("ProductionsPage","eb7774360851b987","The slate")],['production-process',cmsText("ProductionsPage","4dff028493c9507f","Our approach")]]}}/>
-  <section className="productions-section productions-intro"><div><p className="produce-label">{cmsText("ProductionsPage","bd11edd4f17ba50f","ABOUT OUR PRODUCTIONS")}</p><MotionHeading as="h2">{cmsText("ProductionsPage","d804b6f4b74a5103","How we work on a production")}</MotionHeading></div><div><p>{cmsText("ProductionsPage","2cd1b6a0eb76d06b","KEMSOR Studios works across script development, finance planning, production, post-production and release. We can manage a project across these stages or support the work already in place.")}</p><p>{cmsText("ProductionsPage","d3a20b0e54546506","Based in Dehradun, we bring creative and production planning together. The team tracks the budget, schedule and responsibilities from the first draft through to release.")}</p></div></section>
-  <section className="productions-section" id="what-we-make"><div className="productions-section-heading"><div><p className="produce-label">{cmsText("ProductionsPage","523c9e7c392e55de","01 / THE FORMATS")}</p><MotionHeading as="h2">{cmsText("ProductionsPage","3f114a56087f2dbc","One studio.")}<br/>{cmsText("ProductionsPage","60d2542784d6aecb","Many ways to tell a story.")}</MotionHeading></div><p>{cmsText("ProductionsPage","c43a472945f5f41b","Different formats. The same commitment to the story, the craft and the people who make it.")}</p></div><ProductionFormatsRail formats={formats}/></section>
-  <Slate/>
-  <section className="productions-section productions-process-section" id="production-process"><p className="produce-label">{cmsText("ProductionsPage","e96c1a8028cb4205","HOW EVERY PRODUCTION IS MADE")}</p><MotionHeading as="h2">{cmsText("ProductionsPage","4d612b1b633cb12b","From first draft to final release")}</MotionHeading><ProductionJourney steps={steps}/></section>
-  <section data-managed-faq className="productions-section productions-questions"><FaqPanel heading={<> <div><p className="produce-label">{cmsText("ProductionsPage","3de8b1dd7a1ccacd","FAQ")}</p><MotionHeading as="h2">{cmsText("ProductionsPage","0ad372f62e30f5e1","Frequently asked questions")}</MotionHeading></div> </>}> <div className="standard-faq-list">{questions.map(([question,answer])=><details key={question}><summary>{question}<span aria-hidden="true"><SiteIcon name="chevron" size={16}/></span></summary><p>{answer}</p></details>)}</div> </FaqPanel></section>
-  <section className="productions-section productions-closing inner-closing"><p className="produce-label">{cmsText("ProductionsPage","5a8cc783ffa25409","YOUR NEXT PRODUCTION")}</p><div><MotionHeading as="h2">{cmsText("ProductionsPage","9132042134ac18bd","The next story")}<br/>{cmsText("ProductionsPage","95514401e8751dda","could be yours.")}</MotionHeading><div><p>{cmsText("ProductionsPage","143a87208a185a57","Tell us about your film or series. We reply to every enquiry within 5 working days.")}</p><div className="productions-actions"><CTA href="/contact/?category=creative#project-brief">{cmsText("ProductionsPage","cb7b92432f6660b4","Start a Project")}</CTA><CTA href="/partner-with-us/">{cmsText("ProductionsPage","2c0d5d16e965b24c","Partner With Us")}</CTA></div></div></div></section>
+   <ManagedHero eyebrow="Productions" title="From first page to first screening"
+     description="KEMSOR Studios is a film production company in Dehradun, India. We make feature films, series, documentaries and shorts, from development through release."
+     image={<StudioImage mediaSlot="EditorialPage-1" src="/assets/stills/fort-helicopter-action-1600.webp" alt=""/>}
+     fallbackVideo="/assets/hero-films/studio-9810147-preview.mp4"
+     action={<div className="chapter-actions"><CTA href={brief}>Start a Project</CTA><TextLink href="#production-announcements">See the slate</TextLink></div>}/>
+   <section className="productions-section" id="what-we-make">
+     <div className="productions-intro">
+       <div><p className="produce-label">Our productions</p><h2>Four formats. One team that stays on the project.</h2></div>
+       <div><p>When a project changes hands between development, financing, the shoot and post, the next team has to learn why the last one made each decision. That takes time, and the filmmaker’s original intentions can get lost.</p>
+       <p>At KEMSOR, the people who read your first draft also track the budget during the shoot and check the finished work before release. We can also join for a single stage, working alongside your existing partners with one plan, one budget and clear responsibilities.</p></div>
+     </div>
+     <ProductionFormatsRail formats={formats}/>
+   </section>
+   {formats.map((item,index)=>{
+     const match=projects.find(entry=>formatNames[item.id].includes(normalize(entry.metadata?.format)));
+     return <FormatChapter key={item.id} item={item} index={index} slateFormat={match?.metadata.format} onFilter={value=>{setStatus('all');setFormat(value)}}/>;
+   })}
+   <Slate projects={projects} format={format} setFormat={setFormat} status={status} setStatus={setStatus}/>
+   <section className="productions-section productions-process-section" id="production-process">
+     <h2>From first draft to first screening</h2>
+     <p>Whether you have an idea or a film halfway through post, you can work with us on all five stages or just the one you need.</p>
+     <ProductionJourney steps={steps}/>
+   </section>
+   {hasFaq && <ProductionQuestions/>}
+   <section className="productions-section productions-closing inner-closing">
+     <p className="produce-label">Your next production</p>
+     <div><h2>Send us page one.</h2><div>
+       <p>Have an idea, a pilot or a rough cut? Tell us where your project stands and what you need next. We reply to every enquiry within five working days.</p>
+       <div className="productions-actions"><CTA href="/filmdesk/">Pitch via Filmdesk</CTA><CTA href={brief}>Start a Project</CTA></div>
+     </div></div>
+   </section>
  </div>;
 }
 export default ProductionsPage;

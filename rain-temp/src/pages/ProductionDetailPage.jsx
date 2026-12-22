@@ -41,7 +41,7 @@ export default function ProductionDetailPage(){
  const hasEvents=Boolean(meta.awards?.length||meta.screenings?.length);
  const hasRights=Boolean(meta.rights_summary||meta.rights_holder||meta.rights_status||meta.rights_territories||meta.platform_links?.length);
  const reviews=record.reviews||[];
- const sections=[hasOverview&&['overview','Synopsis'],hasCredits&&['credits','Credits'],hasMedia&&['media','Media'],hasEvents&&['events','Awards & screenings'],hasRights&&['availability','Availability'],reviews.length>0&&['reviews','Reviews'],hasPress&&['press','Press kit']].filter(Boolean);
+ const hasContent=hasOverview||hasCredits||hasMedia||hasEvents||hasRights||reviews.length>0||hasPress;
 
  return <article className="production-feature">
   <InnerPageBanner className="pf-hero" headingId="production-title"
@@ -64,10 +64,7 @@ export default function ProductionDetailPage(){
      </figure>}
     </div>
   </InnerPageBanner>
-  {(sections.length>1||reviews.length>0)&&<nav className="pf-section-nav" aria-label="Production sections"><div className="pf-shell">
-   {sections.map(([id,label])=><a key={id} href={`#${id}`}>{label}</a>)}
-  </div></nav>}
-  {sections.length>0&&<div className="production-detail pf-content">
+  {hasContent&&<div className="production-detail pf-content">
    {hasOverview&&<section className="pf-overview" id="overview" aria-labelledby="pf-overview-title">
     <div>
      <h2 id="pf-overview-title">Synopsis</h2>

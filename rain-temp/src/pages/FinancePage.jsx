@@ -5,7 +5,6 @@ import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import PageVisuals from '../VisualChapters';
 import ProcessRoadmap from '../ProcessRoadmap';
-import SectionSubmenu from '../SectionSubmenu';
 import React from 'react';
 import { CTA, TextLink } from '../PageUI';
 import './finance-refinement.css';
@@ -79,7 +78,6 @@ export default function FinancePage() {
    <MotionHeading as="h1" id="finance-title">{cmsText("FinancePage","bc44e74fcc086c0f","Finance.")}<span>{cmsText("FinancePage","6f633b7fb5beee02","Make the story")}<br/>{cmsText("FinancePage","7f70c29124fc604e","fundable.")}</span></MotionHeading>
    <MotionCopy>{cmsText("FinancePage","bd0e8575a889c4c1","Financiers need a plan they can assess. Kemsor structures the finance, aligns co-production partners in India and abroad, and brings financiers and investors into the conversation with a clear production plan.")}</MotionCopy>
   </section>
-  <SectionSubmenu section="finance" page="finance"/>
 
   <div className="finance-paper">
    <section className="finance-chapter" id="finance-chapter-3" aria-labelledby="finance-gap-title">

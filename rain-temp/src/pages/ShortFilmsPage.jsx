@@ -4,7 +4,6 @@ import PageVisuals from '../VisualChapters';
 import SiteIcon from '../SiteIcon';
 import React, { useEffect, useRef, useState } from 'react';
 import MotionHeading, { MotionCopy } from '../TextMotion';
-import SectionSubmenu from '../SectionSubmenu';
 import { CTA, TextLink } from '../PageUI';
 import './short-films.css';
 
@@ -85,7 +84,6 @@ export default function ShortFilmsPage() {
       <div className="short-intro-grid"><div><MotionHeading as="h1" id="short-title">{cmsText("ShortFilmsPage","bc332278feb1b185","SHORT FILMS.")}</MotionHeading><MotionHeading as="h2" className="short-hero-accent">{cmsText("ShortFilmsPage","81174a01005948e3","SMALL FILM. ")}<em>{cmsText("ShortFilmsPage","70238ac2ce10e67b","BIG STEP.")}</em></MotionHeading></div><div><MotionCopy>{cmsText("ShortFilmsPage","17bcfd5a72d31ca8","A short film may be a complete story, a proof of concept or an introduction to a filmmaker’s work. Kemsor helps plan and produce it around its intended audience, budget and release.")}</MotionCopy><div className="short-actions"><CTA href={enquiry}>{cmsText("ShortFilmsPage","b3955b2fa8847650","Talk to us about your short")}</CTA><TextLink href="#short-purpose">{cmsText("ShortFilmsPage","d09e96a24f878ad9","What’s your short for?")}</TextLink></div></div></div>
     </section>
     <RunningTime pageRef={page}/>
-    <SectionSubmenu section="what-we-make" page="short-films"/>
 
     <section className="short-section short-width" id="short-purpose" aria-labelledby="short-purpose-title">
       <Label time="00:30">{cmsText("ShortFilmsPage","1b9e56d9575453e5","WHAT IS YOUR SHORT FOR?")}</Label>

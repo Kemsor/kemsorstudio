@@ -312,23 +312,63 @@
   "productions": [
     [
       "What does KEMSOR Studios produce?",
-      "Feature films, series for OTT platforms, documentaries and short films. Each project is developed, financed and produced in-house."
+      "Feature films, scripted and unscripted series for OTT platforms, documentaries and short films, in Hindi, English and regional languages."
     ],
     [
-      "Do you accept scripts from new writers and directors?",
-      "Yes. Use Start a Project to share a logline and a short synopsis. Full scripts are reviewed only after you accept our submission terms."
+      "Do I have to use KEMSOR for every stage?",
+      "No. Many filmmakers come to us for one stage only, such as development, financing or post. We fit around the partners you already have."
     ],
     [
-      "Do you produce web series for OTT platforms?",
-      "Yes. We develop and produce scripted and unscripted series and deliver them to each platform’s technical specifications."
+      "Do you accept scripts from new writers?",
+      "Yes. Send a logline and synopsis through Filmdesk first. If we’d like to read more, we’ll ask for the full script once you’ve accepted our submission terms."
+    ],
+    [
+      "Do I need a star attached to get a feature financed?",
+      "A known name helps, but it isn’t essential. A strong script, a credible package and a realistic budget matter just as much to financiers."
+    ],
+    [
+      "Can a modest-budget feature work?",
+      "Yes, if it’s planned for that budget from the start and not cut down to fit later. We prepare scenario budgets so you can see what each level of funding makes possible."
+    ],
+    [
+      "Do I need a whole season written before pitching a series?",
+      "Usually not. A pilot script, season arc and series bible are often enough to start the conversation."
+    ],
+    [
+      "Do you take series to platforms?",
+      "We prepare and package the series, then coordinate conversations with platforms where there’s a genuine fit."
+    ],
+    [
+      "Can you produce a commissioned series?",
+      "Yes, either the full season or only the parts you need."
+    ],
+    [
+      "Can you help with a documentary that’s already been partly filmed?",
+      "Yes. We review the footage you have and plan what still needs to be shot, along with the edit and clearances."
+    ],
+    [
+      "Can you help with archive footage?",
+      "Yes. We coordinate archive sourcing and clearance, working with legal advisers on rights."
+    ],
+    [
+      "Do you make corporate or brand films?",
+      "No. Our documentary work covers independent films only."
+    ],
+    [
+      "How long should a short film be?",
+      "As long as the story needs. If you’re aiming for festivals, check their maximum running times early, because they vary."
+    ],
+    [
+      "Can my short become a feature or series?",
+      "Yes. A well-planned proof of concept is one of the strongest tools for raising finance for the bigger project."
     ],
     [
       "Can international producers shoot in India with KEMSOR?",
-      "Yes. Our India Production Services team handles line production, permits, locations, crew and equipment."
+      "Yes. Our Production Services team handles line production, permits, locations and crew for international productions, especially in Uttarakhand."
     ],
     [
-      "Where is KEMSOR Studios based?",
-      "In Dehradun, India, with productions across the country."
+      "Where is KEMSOR based?",
+      "Dehradun, Uttarakhand, with productions across India and internationally."
     ]
   ],
   "release": [

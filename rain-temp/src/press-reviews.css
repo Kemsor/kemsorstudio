@@ -93,8 +93,3 @@ html body #top.creative-site #main#main.inner-page .production-feature .press-re
   -webkit-text-fill-color: currentColor !important;
 }
 .press-reception h2 { margin: 0 0 20px; }
-html body #top.creative-site #main.inner-page .production-feature:has(#reviews:target) .pf-section-nav a[href="#reviews"] {
-  color: #efc575;
-  text-decoration: underline;
-  text-underline-offset: .25em;
-}

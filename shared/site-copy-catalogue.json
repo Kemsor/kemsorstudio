@@ -3022,36 +3022,6 @@
         "type": "text"
       },
       {
-        "key": "607ab5983a166cc3",
-        "label": "01 · DEVELOP",
-        "default": "01 · DEVELOP",
-        "type": "text"
-      },
-      {
-        "key": "a6d6027cc27bb5d7",
-        "label": "Overview",
-        "default": "Overview",
-        "type": "text"
-      },
-      {
-        "key": "051211cc2c79066e",
-        "label": "Story & Script",
-        "default": "Story & Script",
-        "type": "text"
-      },
-      {
-        "key": "ffa4e5a657e4708c",
-        "label": "Packaging & Talent",
-        "default": "Packaging & Talent",
-        "type": "text"
-      },
-      {
-        "key": "2c922efdfec69cc2",
-        "label": "Budgeting & Scheduling",
-        "default": "Budgeting & Scheduling",
-        "type": "text"
-      },
-      {
         "key": "9b7abd47f32334de",
         "label": "WHY DEVELOPMENT DECIDES EVERYTHING · THE COST OF CHANGE",
         "default": "WHY DEVELOPMENT DECIDES EVERYTHING · THE COST OF CHANGE",
@@ -10030,48 +10000,6 @@
     "source": "pages/PostProductionPage.jsx",
     "fields": [
       {
-        "key": "6003a217165d179c",
-        "label": "chapters: 00:01 The gap",
-        "default": "00:01 The gap",
-        "type": "text"
-      },
-      {
-        "key": "28e332c27af07d39",
-        "label": "chapters: 00:02 The pipeline",
-        "default": "00:02 The pipeline",
-        "type": "text"
-      },
-      {
-        "key": "8f57f160795e8d10",
-        "label": "chapters: 00:03 Picture lock",
-        "default": "00:03 Picture lock",
-        "type": "text"
-      },
-      {
-        "key": "d711b577fd18b600",
-        "label": "chapters: 00:04 What we supervise",
-        "default": "00:04 What we supervise",
-        "type": "text"
-      },
-      {
-        "key": "f223a17481fc79e0",
-        "label": "chapters: 00:05 Notes & reviews",
-        "default": "00:05 Notes & reviews",
-        "type": "text"
-      },
-      {
-        "key": "ed256da298708b2a",
-        "label": "chapters: 00:06 Deliverables",
-        "default": "00:06 Deliverables",
-        "type": "text"
-      },
-      {
-        "key": "491a73f493a4e303",
-        "label": "chapters: 00:07 By format",
-        "default": "00:07 By format",
-        "type": "text"
-      },
-      {
         "key": "83f16cd37027e240",
         "label": "pipeline: Ingest & organise",
         "default": "Ingest and organise",
@@ -10855,30 +10783,6 @@
         "key": "a5126072593bc006",
         "label": "See the pipeline",
         "default": "See the pipeline",
-        "type": "text"
-      },
-      {
-        "key": "bac4bf43dcfc2ccb",
-        "label": "01 Develop",
-        "default": "01 Develop",
-        "type": "text"
-      },
-      {
-        "key": "5e9102d02f640c12",
-        "label": "02 Finance",
-        "default": "02 Finance",
-        "type": "text"
-      },
-      {
-        "key": "b252745fadb970f5",
-        "label": "03 Produce",
-        "default": "03 Produce",
-        "type": "text"
-      },
-      {
-        "key": "abcba43e5674e507",
-        "label": "04 Post",
-        "default": "04 Post",
         "type": "text"
       },
       {
@@ -15922,36 +15826,6 @@
         "type": "text"
       },
       {
-        "key": "4767bfc10d69e61f",
-        "label": "01 · DEVELOP",
-        "default": "01 · DEVELOP",
-        "type": "text"
-      },
-      {
-        "key": "3afb17bc9189676c",
-        "label": "Overview",
-        "default": "Overview",
-        "type": "text"
-      },
-      {
-        "key": "48c880428ba2e4aa",
-        "label": "Story & Script",
-        "default": "Story & Script",
-        "type": "text"
-      },
-      {
-        "key": "7ba7a9d129cad382",
-        "label": "Packaging & Talent",
-        "default": "Packaging & Talent",
-        "type": "text"
-      },
-      {
-        "key": "4ca657f238aad28d",
-        "label": "Budgeting & Scheduling",
-        "default": "Budgeting & Scheduling",
-        "type": "text"
-      },
-      {
         "key": "13fad49b387ad1f2",
         "label": "TWO TESTS · EVERY SCRIPT MUST PASS BOTH",
         "default": "TWO TESTS · EVERY SCRIPT MUST PASS BOTH",
@@ -17534,12 +17408,6 @@
         "label": "Explore productions",
         "default": "Explore productions",
         "type": "text"
-      },
-      {
-        "key": "a7720ebfc20db922",
-        "label": "-18% 0px -55% 0px",
-        "default": "-18% 0px -55% 0px",
-        "type": "text"
       }
     ]
   },
@@ -18617,228 +18485,6 @@
       }
     ]
   },
-  "SectionSubmenu": {
-    "source": "SectionSubmenu.jsx",
-    "label": "Page section navigation",
-    "fields": [
-      {
-        "key": "43359ac7f46e3b79",
-        "label": "WHAT WE MAKE",
-        "default": "WHAT WE MAKE",
-        "type": "text"
-      },
-      {
-        "key": "8931d1f9eb6cec0f",
-        "label": "Feature Films",
-        "default": "Feature Films",
-        "type": "text"
-      },
-      {
-        "key": "447f80f474a47396",
-        "label": "Series & OTT",
-        "default": "Series & OTT",
-        "type": "text"
-      },
-      {
-        "key": "54f53deb4bce48d6",
-        "label": "Documentaries",
-        "default": "Documentaries",
-        "type": "text"
-      },
-      {
-        "key": "1a2b8340a945afd6",
-        "label": "Short Films",
-        "default": "Short Films",
-        "type": "text"
-      },
-      {
-        "key": "424167676d83b043",
-        "label": "STUDIO",
-        "default": "STUDIO",
-        "type": "text"
-      },
-      {
-        "key": "9fc14c6a85d800bc",
-        "label": "About Kemsor",
-        "default": "About Kemsor",
-        "type": "text"
-      },
-      {
-        "key": "167893fa075b29f5",
-        "label": "Leadership",
-        "default": "Leadership",
-        "type": "text"
-      },
-      {
-        "key": "86d85d94fad82299",
-        "label": "How We Work",
-        "default": "How We Work",
-        "type": "text"
-      },
-      {
-        "key": "64fe201d9a21e13c",
-        "label": "Partner With Us",
-        "default": "Partner With Us",
-        "type": "text"
-      },
-      {
-        "key": "da96a8f3c9a63385",
-        "label": "Careers",
-        "default": "Careers",
-        "type": "text"
-      },
-      {
-        "key": "5fea1b161e50d9f9",
-        "label": "04 · POST",
-        "default": "04 · POST",
-        "type": "text"
-      },
-      {
-        "key": "752886b075c9ff25",
-        "label": "Overview",
-        "default": "Overview",
-        "type": "text"
-      },
-      {
-        "key": "cfa95bd5f3b9484d",
-        "label": "Post-Production Supervision",
-        "default": "Post-Production Supervision",
-        "type": "text"
-      },
-      {
-        "key": "e2fd6c508abeac2f",
-        "label": "05 · RELEASE",
-        "default": "05 · RELEASE",
-        "type": "text"
-      },
-      {
-        "key": "b4610c074781cfd3",
-        "label": "Overview",
-        "default": "Overview",
-        "type": "text"
-      },
-      {
-        "key": "1f4337a29be1bf7c",
-        "label": "Distribution & Release Support",
-        "default": "Distribution & Release Support",
-        "type": "text"
-      },
-      {
-        "key": "398638c1b090eb25",
-        "label": "Festival & Awards Strategy",
-        "default": "Festival & Awards Strategy",
-        "type": "text"
-      },
-      {
-        "key": "da5f5997dc153918",
-        "label": "01 · DEVELOP",
-        "default": "01 · DEVELOP",
-        "type": "text"
-      },
-      {
-        "key": "78f8e88841c9c2b1",
-        "label": "Overview",
-        "default": "Overview",
-        "type": "text"
-      },
-      {
-        "key": "8817a264a7ed253c",
-        "label": "Story & Script",
-        "default": "Story & Script",
-        "type": "text"
-      },
-      {
-        "key": "2c08ade316774a59",
-        "label": "Packaging & Talent",
-        "default": "Packaging & Talent",
-        "type": "text"
-      },
-      {
-        "key": "156858ead2a1cab9",
-        "label": "Budgeting & Scheduling",
-        "default": "Budgeting & Scheduling",
-        "type": "text"
-      },
-      {
-        "key": "d1d7abb02a06ff4a",
-        "label": "02 · FINANCE",
-        "default": "02 · FINANCE",
-        "type": "text"
-      },
-      {
-        "key": "d05145232dc7a41b",
-        "label": "Overview",
-        "default": "Overview",
-        "type": "text"
-      },
-      {
-        "key": "e8f51a729eb6df15",
-        "label": "Finance Structuring",
-        "default": "Finance Structuring",
-        "type": "text"
-      },
-      {
-        "key": "6780501a30e6fb75",
-        "label": "Co-Production",
-        "default": "Co-Production",
-        "type": "text"
-      },
-      {
-        "key": "8968327055b84d26",
-        "label": "International Co-Productions",
-        "default": "International Co-Productions",
-        "type": "text"
-      },
-      {
-        "key": "4e881270b05f7d52",
-        "label": "03 · PRODUCE",
-        "default": "03 · PRODUCE",
-        "type": "text"
-      },
-      {
-        "key": "51670799707de4a7",
-        "label": "Overview",
-        "default": "Overview",
-        "type": "text"
-      },
-      {
-        "key": "4763195d1e91c40e",
-        "label": "Line Production",
-        "default": "Line Production",
-        "type": "text"
-      },
-      {
-        "key": "a99ef8c8c23a4bdd",
-        "label": "Casting & Talent",
-        "default": "Casting & Talent",
-        "type": "text"
-      },
-      {
-        "key": "8fbcd86b07bb58fe",
-        "label": "Locations & Logistics",
-        "default": "Locations & Logistics",
-        "type": "text"
-      },
-      {
-        "key": "17cd92d55c4d86c8",
-        "label": "Crew & Equipment",
-        "default": "Crew & Equipment",
-        "type": "text"
-      },
-      {
-        "key": "fb8160cb234a19a8",
-        "label": "Set & Design",
-        "default": "Set & Design",
-        "type": "text"
-      },
-      {
-        "key": "59611fc3408a2262",
-        "label": "Shooting",
-        "default": "Shooting",
-        "type": "text"
-      }
-    ]
-  },
   "ExperienceTools": {
     "source": "ExperienceTools.jsx",
     "label": "Experience Tools",
@@ -19816,21 +19462,9 @@
         "type": "text"
       },
       {
-        "key": "958f39ad8d0f1ae6",
-        "label": "Slate Tracker",
-        "default": "Slate Tracker",
-        "type": "text"
-      },
-      {
         "key": "d8968f1d5264ce52",
         "label": "Press Room",
         "default": "Press Room",
-        "type": "text"
-      },
-      {
-        "key": "d2c2d17fbf5dca18",
-        "label": "Get Alerts",
-        "default": "Get Alerts",
         "type": "text"
       },
       {

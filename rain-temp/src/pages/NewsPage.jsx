@@ -104,11 +104,6 @@ export function NewsPage() {
      <h1>News</h1>
      <p>{cmsText("NewsPage","50124190bcda2e88","Announcements and production updates from KEMSOR Studios.")}</p>
     </div>
-    <nav className="newsroom-jump-nav" aria-label="News sections">
-     <a href="#latest">Latest news</a>
-     <a href="#slate-tracker">{cmsText("NewsPage","958f39ad8d0f1ae6","Slate Tracker")}</a>
-     <a href="#get-alerts">{cmsText("NewsPage","d2c2d17fbf5dca18","Get Alerts")}</a>
-    </nav>
    </header>
    <section className="newsroom-latest" id="latest" aria-labelledby="newsroom-latest-title">
     <h2 className="newsroom-visually-hidden" id="newsroom-latest-title">Latest news</h2>

@@ -3,8 +3,7 @@ import StudioImage from '../StudioImage';
 import PageVisuals from '../VisualChapters';
 import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
-import SectionSubmenu from '../SectionSubmenu';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Arrow, CTA, TextLink } from '../PageUI';
 import './produce-page.css';
 import './what-we-make-page.css';
@@ -61,19 +60,9 @@ function FormatImage({ name, alt, preview = false }) {
 Label.displayName = 'EditorialLabel';
 
 export default function WhatWeMakePage() {
-  const [activeFormat, setActiveFormat] = useState('feature-films');
-  useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => a.boundingClientRect.top-b.boundingClientRect.top);
-      if (visible.length) setActiveFormat(visible[0].target.id);
-    }, { rootMargin: cmsText("WhatWeMakePage","a7720ebfc20db922","-18% 0px -55% 0px") });
-    formats.forEach(format => { const element = document.getElementById(format.id); if(element) observer.observe(element); });
-    return () => observer.disconnect();
-  }, []);
   return <PageVisuals page="what-we-make"><div className="produce-hub what-we-make-page">
-    <section className="inner-hero produce-hero make-hero" aria-labelledby="make-title"><div className="produce-hero-content"><p className="produce-kicker">{cmsText("WhatWeMakePage","a73164199bb2d391","WHAT WE MAKE")}</p><MotionHeading as="h1" id="make-title">{cmsText("WhatWeMakePage","563a5bccec8c2383","Every story has a shape.")}<span>{cmsText("WhatWeMakePage","36db3a937bbf80d7","We build for it.")}</span></MotionHeading><MotionCopy>{cmsText("WhatWeMakePage","06a4d63779d9147b","Feature films, series, documentaries and short films each ask something different of a production. We plan for your format so the story reaches the screen as you imagined it.")}</MotionCopy><CTA href="/contact/?category=creative#project-brief">{cmsText("WhatWeMakePage","454b66781fbc7261","Bring us your story")}</CTA></div><div className="make-contact-sheet" aria-label="Explore our formats">{formats.map(format => <a href={`/what-we-make/${format.id}/`} key={format.id}><div className="make-sheet-photo"><FormatImage name={format.image} alt={format.alt} preview/></div><span className="make-sheet-caption">{format.title}<Arrow/></span></a>)}</div><div className="produce-hero-foot"><span>{cmsText("WhatWeMakePage","cb843179b470dbb7","FEATURES · SERIES · DOCUMENTARIES · SHORTS")}</span><a href="#make-formats">{cmsText("WhatWeMakePage","9320ce1aa202ca43","Find your format ")}<span aria-hidden="true"><SiteIcon name="arrow-down" size={16} /></span></a></div></section>
+    <section className="inner-hero produce-hero make-hero" aria-labelledby="make-title"><div className="produce-hero-content"><p className="produce-kicker">{cmsText("WhatWeMakePage","a73164199bb2d391","WHAT WE MAKE")}</p><MotionHeading as="h1" id="make-title">{cmsText("WhatWeMakePage","563a5bccec8c2383","Every story has a shape.")}<span>{cmsText("WhatWeMakePage","36db3a937bbf80d7","We build for it.")}</span></MotionHeading><MotionCopy>{cmsText("WhatWeMakePage","06a4d63779d9147b","Feature films, series, documentaries and short films each ask something different of a production. We plan for your format so the story reaches the screen as you imagined it.")}</MotionCopy><CTA href="/contact/?category=creative#project-brief">{cmsText("WhatWeMakePage","454b66781fbc7261","Bring us your story")}</CTA></div><div className="make-contact-sheet" aria-label="Explore our formats">{formats.map(format => <a href={`/what-we-make/${format.id}/`} key={format.id}><div className="make-sheet-photo"><FormatImage name={format.image} alt={format.alt} preview/></div><span className="make-sheet-caption">{format.title}<Arrow/></span></a>)}</div><div className="produce-hero-foot"><span>{cmsText("WhatWeMakePage","cb843179b470dbb7","FEATURES · SERIES · DOCUMENTARIES · SHORTS")}</span><a href="#feature-films">{cmsText("WhatWeMakePage","9320ce1aa202ca43","Find your format ")}<span aria-hidden="true"><SiteIcon name="arrow-down" size={16} /></span></a></div></section>
 
-    <SectionSubmenu id="make-formats" page={activeFormat} menu={{label:'WHAT WE MAKE',name:'Choose a story format',href:'/what-we-make/',pages:formats.map(format=>[format.id,format.title])}}/>
 
     <section className="produce-section make-promise" aria-labelledby="make-promise-label"><Label>{cmsText("WhatWeMakePage","00f4838e612615e6","ONE QUESTION, EVERY FORMAT")}</Label><MotionHeading as="h2" id="make-promise-label">{cmsText("WhatWeMakePage","5d68d83369ab0479","Whatever you’re making, we start in the same place: ")}<em>{cmsText("WhatWeMakePage","ab0f640ce451c3a0","what does this story need to reach its audience?")}</em></MotionHeading></section>
 

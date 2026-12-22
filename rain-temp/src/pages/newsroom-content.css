@@ -24,9 +24,8 @@ html body #top.creative-site #main#main.inner-page .newsroom-masthead > .page-br
 }
 .newsroom-masthead h1 {margin:0 0 6px}
 .newsroom-masthead p {max-width:58ch;margin:0;font-size:.94rem;line-height:1.55}
-.newsroom-jump-nav {display:flex;flex-wrap:wrap;gap:0 20px;font-size:.82rem;font-weight:650}
-.newsroom-jump-nav a {padding-block:9px}
-.newsroom-jump-nav a:hover,.newsroom-story-link:hover {text-decoration:underline;text-underline-offset:.24em}
+
+.newsroom-story-link:hover {text-decoration:underline;text-underline-offset:.24em}
 
 .newsroom-story-meta {font-size:.77rem;line-height:1.55}
 .newsroom-content-page .newsroom-story-meta {display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin:0}

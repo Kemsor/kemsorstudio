@@ -1,15 +1,15 @@
 /* Hero, breadcrumb and section navigation share the page's content rails. */
-html body #top.creative-site:not(.site-page-home) #main.inner-page :is(.page-breadcrumb-row,.section-submenu,.fl-nav,.pl-services,.productions-directory){
+html body #top.creative-site:not(.site-page-home) #main.inner-page :is(.page-breadcrumb-row,.fl-nav,.pl-services,.productions-directory){
  box-sizing:border-box;width:calc(100% - var(--inner-content-gutter)*2)!important;
  max-width:var(--inner-content-width)!important;margin-inline:auto!important;
 }
 html body #top.creative-site:not(.site-page-home) #main.inner-page .page-breadcrumb-row{
  padding-inline:0!important;
 }
-html body #top.creative-site:not(.site-page-home) #main.inner-page :is(.section-submenu-width,.fl-nav>.fl-width,.pl-services>.pl-width){
+html body #top.creative-site:not(.site-page-home) #main.inner-page :is(.fl-nav>.fl-width,.pl-services>.pl-width){
  box-sizing:border-box;width:100%!important;max-width:none!important;min-width:0;padding-inline:0!important;
 }
-html body #top.creative-site #main.inner-page .section-submenu-links{min-width:0;max-width:100%}
+
 html body #top.creative-site #main.inner-page .hero-support{
  width:calc(100% - var(--inner-content-gutter)*2);max-width:var(--inner-content-width);margin:24px auto;
 }

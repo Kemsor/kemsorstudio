@@ -4,7 +4,6 @@ import PageVisuals from '../VisualChapters';
 import SiteIcon from '../SiteIcon';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import MotionHeading, { MotionCopy } from '../TextMotion';
-import SectionSubmenu from '../SectionSubmenu';
 import { CTA, TextLink } from '../PageUI';
 import { useReducedMotion } from '../useMotion';
 import './series-ott.css';
@@ -102,7 +101,6 @@ export default function SeriesOttPage() {
     <section className="inner-hero series-hero series-width" aria-labelledby="series-title">
       <div className="series-hero-grid"><div><p className="series-kicker">{cmsText("SeriesOttPage","2e69786ebe77452e","PRODUCTIONS · SERIES & OTT")}</p><MotionHeading as="h1" id="series-title">{cmsText("SeriesOttPage","5011f50ffbf0e88f","Series & OTT.")}</MotionHeading><MotionHeading as="h2" className="series-hero-accent">{cmsText("SeriesOttPage","9c7af18d25fb52c8","Eight episodes. ")}<em>{cmsText("SeriesOttPage","2c0f21f8a40a6880","One promise.")}</em></MotionHeading><MotionCopy>{cmsText("SeriesOttPage","3adef39849029027","Kemsor plans each series across the full season. We coordinate scripts, cast, filming and post-production so the story, visual approach and delivery requirements remain consistent across episodes.")}</MotionCopy><div className="series-actions"><CTA href="/contact/?category=creative#project-brief">{cmsText("SeriesOttPage","17bd02dc9d960e8d","Talk to us about your series")}</CTA><TextLink href="#season-shooting">{cmsText("SeriesOttPage","325c6e50f14a6885","See how a season is shot")}</TextLink></div></div></div>
     </section>
-    <SectionSubmenu section="what-we-make" page="series-ott"/>
     <section className="hero-support" aria-label="A season at a glance"><WritersBoard/></section>
 
     <section className="series-section series-width" aria-labelledby="series-commission-title">

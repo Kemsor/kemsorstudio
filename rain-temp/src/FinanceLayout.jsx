@@ -4,7 +4,6 @@ import StudioImage from './StudioImage';
 import {chapterStyler} from './VisualChapters';
 import { isTextElement } from './TextMotion';
 import React, { Children, cloneElement, isValidElement } from 'react';
-import SectionSubmenu from './SectionSubmenu';
 import FaqPanel from './FaqPanel';
 import './finance-layout.css';
 import './section-number.css';
@@ -56,9 +55,8 @@ export default function FinanceLayout({ page, children }) {
         </div>
       </div>
     </header></ManagedHero>
-    <SectionSubmenu section="finance" page={page}/>
     <div className="fl-body">{body.map((node, index) => {
-      if (!isValidElement(node) || hasClass(node, 'finance-subnav')) return null;
+      if (!isValidElement(node)) return null;
       const number = <div className="related-showcase-count">{String(++sectionNumber).padStart(2, '0')}</div>;
       const isPack = hasClass(node, 'finance-pack');
       const label = find(node, child => child.type?.displayName === 'EditorialLabel' || hasClass(child, 'produce-label'));

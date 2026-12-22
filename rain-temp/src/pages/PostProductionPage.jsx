@@ -7,12 +7,10 @@ import StudioImage from '../StudioImage';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import React,{useRef,useState} from 'react';
 import { CTA, TextLink } from '../PageUI';
-import SectionSubmenu from '../SectionSubmenu';
 import './festival-awards.css';
 import './post-production.css';
 import './post-production-refinement.css';
 
-const chapters=cmsData(()=>([['the-gap',cmsText("PostProductionPage","6003a217165d179c","00:01 The gap")],['the-pipeline',cmsText("PostProductionPage","28e332c27af07d39","00:02 The pipeline")],['picture-lock',cmsText("PostProductionPage","8f57f160795e8d10","00:03 Picture lock")],['what-we-supervise',cmsText("PostProductionPage","d711b577fd18b600","00:04 What we supervise")],['notes-reviews',cmsText("PostProductionPage","f223a17481fc79e0","00:05 Notes & reviews")],['deliverables',cmsText("PostProductionPage","ed256da298708b2a","00:06 Deliverables")],['by-format',cmsText("PostProductionPage","491a73f493a4e303","00:07 By format")]]));
 const pipeline=cmsData(()=>([[cmsText("PostProductionPage","83f16cd37027e240","Ingest and organise"),cmsText("PostProductionPage","ec3f87dfe72f5da4","Footage, sound and data are checked, backed up and organised for the edit.")],[cmsText("PostProductionPage","b0acc70d657d3f65","Edit"),cmsText("PostProductionPage","ce40933ba3e8932c","Assembly, rough cut and fine cut, until the story works.")],[cmsText("PostProductionPage","6774587ac3bd475b","Picture lock"),cmsText("PostProductionPage","d802328c394e4c80","The cut is final. Everything after it builds on this timeline.")],[cmsText("PostProductionPage","75b89002b1801f71","VFX"),cmsText("PostProductionPage","2c80a26be44b01fd","Shots turned over, tracked and reviewed through to final.")],[cmsText("PostProductionPage","5a5be4d995bcf973","Sound"),cmsText("PostProductionPage","fb88da010ccd1377","Dialogue edit, effects, music and the final mix.")],[cmsText("PostProductionPage","28fd8eeb7fefc510","Colour"),cmsText("PostProductionPage","a5809a97d1acb1ad","The grade that gives the film its look.")],[cmsText("PostProductionPage","5626c9de8ce9886a","Deliverables and QC"),cmsText("PostProductionPage","761bba5cce5609a8","Masters, files and paperwork built and checked for delivery.")]]));
 const responsibilities=cmsData(()=>([[cmsText("PostProductionPage","439292cda8ace8b7","Post-production schedule"),cmsText("PostProductionPage","82084e52131448ac","Every stage planned back from your delivery date, so no deadline surprises anyone.")],[cmsText("PostProductionPage","1c132a6b980623cf","Teams and facilities"),cmsText("PostProductionPage","cbeee6a05d3b966c","The right editors, sound, colour and VFX teams for the project and the budget.")],[cmsText("PostProductionPage","33800c24306a5496","Reviews and approvals"),cmsText("PostProductionPage","c9bb7eb6c009ed9f","Cuts reviewed on time, notes consolidated and decisions recorded.")],[cmsText("PostProductionPage","8117c4fc9f9e55f5","Post-production budget"),cmsText("PostProductionPage","bc3dcec8b294d52f","Spend tracked against plan, with changes flagged before they’re committed.")],[cmsText("PostProductionPage","12111951e827e58f","Technical standards"),cmsText("PostProductionPage","dbc36dbd32455c11","Formats, frame rates and specs kept consistent from ingest to master.")],[cmsText("PostProductionPage","827daecabd74e5b3","Delivery and QC"),cmsText("PostProductionPage","ec5fb2f00de697c1","Files built to each platform’s or distributor’s spec and checked before they ship.")]]));
 const reviews=cmsData(()=>([[cmsText("PostProductionPage","840384b2bedd9dd5","Scheduled review rounds"),cmsText("PostProductionPage","125445d244ca7e2f","The director, producers and partners see each cut at agreed points.")],[cmsText("PostProductionPage","2faca95b6e26f1c7","Consolidated notes"),cmsText("PostProductionPage","4cda02ebc6902095","Feedback combined into one list, with conflicts resolved before they reach the editor.")],[cmsText("PostProductionPage","e64d4fcf735b68bb","Version tracking"),cmsText("PostProductionPage","da11281ec9556aaa","Every cut, mix and grade is labelled, so everyone reviews the same thing.")],[cmsText("PostProductionPage","d3fc4bf76451423c","Decisions on record"),cmsText("PostProductionPage","aa45f17118e42ef7","What was approved, by whom and when, so nobody goes back over settled ground.")]]));
@@ -97,19 +95,11 @@ function PostFormatViewer(){
 }
 
 export default function PostProductionPage(){
- const [gap,...remainingChapters]=chapters;
  return <PageVisuals page="post-production"><div className="release-page post-page post-editorial">
   <section className="inner-hero" aria-labelledby="post-title">
    <MotionHeading as="h1" id="post-title">{cmsText("PostProductionPage","9ad1149291492821","Film Post-Production, ")}<em>{cmsText("PostProductionPage","4536799f6b61a394","Supervised from First Cut to Final Master")}</em></MotionHeading>
    <MotionCopy>{cmsText("PostProductionPage","26f1b0f65e0332b4","The shoot gives you footage. Post gives you a film. Kemsor Studios supervises every stage of film post-production, from the edit, sound, colour and VFX through to music and delivery. We keep each department working to the same story, the same schedule and the same budget, right up to the final master.")}</MotionCopy>
   </section>
-  <nav className="post-lifecycle" aria-label="Production lifecycle">
-   <a href="/productions/#production-process">{cmsText("PostProductionPage","bac4bf43dcfc2ccb","01 Develop")}</a>
-   <a href="/co-productions/">{cmsText("PostProductionPage","5e9102d02f640c12","02 Finance")}</a>
-   <a href="/production-services/">{cmsText("PostProductionPage","b252745fadb970f5","03 Produce")}</a>
-   <a href="/post-production/" aria-current="page">{cmsText("PostProductionPage","abcba43e5674e507","04 Post")}</a>
-  </nav>
-  <SectionSubmenu id="post-chapters" menu={{label:'04 · POST',name:'Post-production chapters',href:'/post-production/',pages:[gap,['crafts-of-post','The six crafts'],...remainingChapters,['good-post','Four promises'],['when-to-call','When to start'],['questions','FAQ']]}}/>
 
   <div className="post-paper">
    <section className="post-chapter post-spread" id="the-gap" aria-labelledby="gap-title">

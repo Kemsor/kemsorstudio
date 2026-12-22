@@ -20,7 +20,7 @@ html .creative-site #main .feature-stage-columns h3{font-size:11px;line-height:1
 .feature-stage-columns p{margin:0}
 .feature-stage-content{animation:feature-panel-in .25s ease-out}
 @keyframes feature-panel-in{from{opacity:.4}to{opacity:1}}
-.feature-films-page .section-submenu{background:#fff}
+
 .feature-section{padding-block:clamp(36px,5.5vw,76px)}
 .feature-label{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--feature-line);padding-top:16px;margin-bottom:32px;font-size:10px;letter-spacing:.1em;color:var(--feature-accent)}
 .feature-intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,7vw,100px);align-items:start}

@@ -1,3 +1,4 @@
+import {productionDestination} from '../shared/production-routes.js';
 import {publicPages} from './prerender-plugin.js';
 import {readdirSync,readFileSync} from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
@@ -31,6 +32,10 @@ const legacyPages=()=>{
  const redirects={'talent-hunt':'for-actors','find-talent':'for-actors',post:'post-production',services:'capabilities','india-production-services':'shoot-in-uttarakhand'};
  const configure=server=>{
   server.middlewares.use((req,res,next)=>{
+   const production = productionDestination(req.url || '');
+   if (production && ['GET','HEAD'].includes(req.method)) {
+    return res.writeHead(301,{Location:server.config.base+production.slice(1)}).end();
+   }
    const match=(req.url||'').match(/^\/(post|services|india-production-services|showreel|talent-hunt|find-talent)(?:\/|\/index\.html)?(\?.*)?$/);
    if(!['GET','HEAD'].includes(req.method)||!match)return next();
    const [,page,query='']=match;

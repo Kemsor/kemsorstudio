@@ -6,7 +6,6 @@ import ProcessRoadmap from '../ProcessRoadmap';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import React from 'react';
 import PageVisuals from '../VisualChapters';
-import SectionSubmenu from '../SectionSubmenu';
 import { CTA, TextLink } from '../PageUI';
 import './packaging-talent.css';
 
@@ -73,7 +72,6 @@ export default function PackagingTalentPage() {
       <MotionHeading as="h1" id="packaging-title">{cmsText("PackagingTalentPage","1a724f134feb6331","Packaging & Talent Attachment.")}<span>{cmsText("PackagingTalentPage","69c2c973ac7c310b","Give financiers a reason to say yes.")}</span></MotionHeading>
       <MotionCopy>{cmsText("PackagingTalentPage","47411113a00cbd41","We bring together the director, key cast, visual approach and production plan to help turn a script into a project that partners can assess and back.")}</MotionCopy>
     </section>
-    <SectionSubmenu section="develop" page="packaging-talent"/>
 
     <section className="package-chapter" id="whats-in-a-package" aria-labelledby="elements-title">
       <div className="package-spread">

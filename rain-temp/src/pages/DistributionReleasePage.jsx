@@ -7,7 +7,6 @@ import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import React from 'react';
 import { CTA, TextLink } from '../PageUI';
-import SectionSubmenu from '../SectionSubmenu';
 import './festival-awards.css';
 import './distribution-release.css';
 import './distribution-refinement.css';
@@ -55,7 +54,6 @@ export default function DistributionReleasePage(){
     <MotionCopy>{cmsText("DistributionReleasePage","0df615c47166ebca","Platforms and distributors don’t just want a good film. They want it delivered to spec, with the right materials, paperwork, and timing. Kemsor prepares the materials and coordinates the release with the partners involved.")}</MotionCopy>
    </div>
   </section>
-  <SectionSubmenu section="release" page="distribution-release"/>
 
   <div className="distribution-paper">
    <section className="distribution-chapter" id="release-windows" aria-labelledby="windows-title">

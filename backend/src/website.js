@@ -1,3 +1,4 @@
+import {productionDestination} from '../../shared/production-routes.js';
 import {shootingFaqs} from '../../shared/shooting-faqs.js';
 import express from 'express';
 import path from 'node:path';
@@ -33,6 +34,8 @@ export function website(directory=websiteDirectory,db) {
     if(/^\/(?:admin|api|login|join|profile)(?:\/|$)/.test(req.path))res.setHeader('X-Robots-Tag','noindex, follow');
     if(/^\/(?:api|admin|media|health)(?:\/|$)/.test(req.path))return next();
     if(['GET','HEAD'].includes(req.method)){
+      const production = productionDestination(req.originalUrl);
+      if (production) return res.redirect(301, production);
       const query=req.originalUrl.includes('?')?req.originalUrl.slice(req.originalUrl.indexOf('?')):'';
       if(/^\/(?:talent-hunt|find-talent)(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(301,`/for-actors/${query}`);
       if(/^\/team(?:\/|\/index\.html)?$/.test(req.path))return res.redirect(302,`/leadership/${query}`);

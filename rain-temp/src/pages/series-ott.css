@@ -15,7 +15,7 @@
 .series-board-episodes>li:nth-child(3n+2) i{background:#596d85}.series-board-episodes>li:nth-child(3n) i{background:#76658a}
 .series-story-threads{list-style:none;display:flex;flex-wrap:wrap;gap:14px 20px;margin:26px 0 0;padding:0}
 .series-story-threads li{display:flex;align-items:center;gap:8px;line-height:1.6}.series-thread{display:block;width:18px;height:2px;background:#686868}.series-thread-1{background:#596d85}.series-thread-2{background:#76658a}
-.series-ott-page .section-submenu{background:#fff}
+
 .series-section{padding-block:clamp(36px,5.5vw,76px)}
 .series-label{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--series-line);padding-top:16px;margin-bottom:32px;font-size:10px;letter-spacing:.1em;color:var(--series-accent)}
 .series-intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,7vw,100px);align-items:start}

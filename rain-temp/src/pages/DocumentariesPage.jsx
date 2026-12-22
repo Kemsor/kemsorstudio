@@ -4,7 +4,6 @@ import PageVisuals from '../VisualChapters';
 import SiteIcon from '../SiteIcon';
 import React, { useRef, useState } from 'react';
 import MotionHeading, { MotionCopy } from '../TextMotion';
-import SectionSubmenu from '../SectionSubmenu';
 import { CTA, TextLink } from '../PageUI';
 import './documentaries.css';
 
@@ -97,7 +96,6 @@ export default function DocumentariesPage() {
     <section className="inner-hero documentary-hero documentary-width" aria-labelledby="documentary-title">
       <div className="documentary-hero-grid"><div><p className="documentary-kicker">{cmsText("DocumentariesPage","31ce2f00a454c876","PRODUCTIONS · DOCUMENTARIES")}</p><MotionHeading as="h1" id="documentary-title">{cmsText("DocumentariesPage","08a3bc8857cb5ad3","Documentaries.")}</MotionHeading><MotionHeading as="h2" className="documentary-hero-accent">{cmsText("DocumentariesPage","d46a372032af0f76","Start with the subject. ")}<em>{cmsText("DocumentariesPage","3ebf7ed689308cb1","We help you develop the film.")}</em></MotionHeading><MotionCopy>{cmsText("DocumentariesPage","716bcee44bedc110","Documentaries need research, access to contributors and time to follow the story. Kemsor supports that work through filming and editing, with care for the people involved and a release plan for cinema, platforms or festivals.")}</MotionCopy><div className="documentary-actions"><CTA href="/contact/?category=creative#project-brief">{cmsText("DocumentariesPage","17571cbc2c80271a","Talk to us about your documentary")}</CTA><TextLink href="#documentary-changes">{cmsText("DocumentariesPage","19d375f516dbb0c5","How a documentary changes")}</TextLink></div></div></div>
     </section>
-    <SectionSubmenu section="what-we-make" page="documentaries"/>
     <section className="hero-support" aria-label="Documentary field journal"><FieldJournal/></section>
 
     <section className="documentary-section documentary-width" aria-labelledby="documentary-word-title">

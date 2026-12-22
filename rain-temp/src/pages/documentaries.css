@@ -15,7 +15,7 @@
 .documentary-polaroids svg{display:block;width:100%;height:auto;aspect-ratio:240/190;color:#5f5f5f}
 .documentary-polaroids figcaption{font:13px/1.6 'Courier New',monospace;padding-top:8px;color:#5f5f5f}
 .documentary-journal-note{font-family:'Courier New',monospace;max-width:420px;line-height:30px!important;margin:0!important}
-.documentaries-page .section-submenu{background:#fff}
+
 .documentary-section{padding-block:clamp(36px,5.5vw,76px)}
 .documentary-label{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--documentary-line);padding-top:16px;margin-bottom:32px;font-size:10px;letter-spacing:.1em;color:var(--documentary-accent)}
 .documentary-intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,7vw,100px);align-items:start}

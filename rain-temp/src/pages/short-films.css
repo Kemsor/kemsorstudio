@@ -11,7 +11,7 @@
 .short-running-labels{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:54px;font-size:11px;letter-spacing:.08em}
 .short-running-labels>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}.short-time-current{color:var(--short-accent)}.short-time-separator{padding-inline:10px;color:#28282855}
 .short-time-track{position:absolute;left:0;right:0;bottom:-1px;height:3px;overflow:hidden}.short-time-track>span{display:block;height:100%;width:100%;background:#919191;transform:scaleX(0);transform-origin:left}
-.short-films-page .section-submenu{position:static;background:#fff}
+
 .short-section{padding-block:clamp(36px,5.5vw,76px)}
 .short-label{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--short-line);padding-top:16px;margin-bottom:32px;font-size:10px;letter-spacing:.1em;color:var(--short-accent)}
 .short-timecode{font-variant-numeric:tabular-nums;letter-spacing:.05em}

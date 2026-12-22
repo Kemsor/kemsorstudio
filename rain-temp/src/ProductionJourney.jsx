@@ -1,28 +1,29 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import JourneyArtwork from './JourneyArtwork';
+import { ArrowUpRight, Clapperboard, FilePenLine, MonitorPlay, Scissors, Wallet } from 'lucide-react';
 import './production-journey.css';
 
-const destinations = {
-  develop: '/how-we-work/',
-  finance: '/co-productions/#decisions',
-  produce: '/production-services/',
-  'post-production': '/post-production/',
-  release: '/release/distribution-release-support/',
+const stages = {
+  develop: { href: '/filmdesk/', Icon: FilePenLine },
+  finance: { href: '/finance/', Icon: Wallet },
+  produce: { href: '/production-services/', Icon: Clapperboard },
+  'post-production': { href: '/post-production/', Icon: Scissors },
+  release: { href: '/release/', Icon: MonitorPlay },
 };
 
 export default function ProductionJourney({ steps }) {
   return <ol className="production-journey" role="list" aria-label="Production stages">
-    {steps.map(([title, copy, path], index) => <li key={path} className="journey-step">
-      <span className="journey-marker" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-      <div className="journey-card">
-        <div className="journey-stage-art" aria-hidden="true"><JourneyArtwork stage={path}/></div>
-        <div className="journey-copy">
-          <h3>{title}</h3>
-          <p>{copy}</p>
-          <a className="journey-link" href={destinations[path]} aria-label={`View ${title}`}>View <ArrowUpRight size={16} aria-hidden="true"/></a>
-        </div>
-      </div>
-    </li>)}
+    {steps.map(([title, copy, path]) => {
+      const { href, Icon } = stages[path];
+      return <li key={path}>
+        <h3>
+          <a href={href}>
+            <Icon size={19} strokeWidth={1.6} aria-hidden="true"/>
+            {title}
+            <ArrowUpRight size={14} aria-hidden="true"/>
+          </a>
+        </h3>
+        <p>{copy}</p>
+      </li>;
+    })}
   </ol>;
 }

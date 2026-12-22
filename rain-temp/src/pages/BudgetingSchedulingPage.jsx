@@ -7,7 +7,6 @@ import SiteIcon from '../SiteIcon';
 import MotionHeading, { MotionCopy } from '../TextMotion';
 import React from 'react';
 import PageVisuals from '../VisualChapters';
-import SectionSubmenu from '../SectionSubmenu';
 import { CTA, TextLink } from '../PageUI';
 import './budgeting-scheduling.css';
 
@@ -66,7 +65,6 @@ export default function BudgetingSchedulingPage(){
    <MotionHeading as="h1" id="budgeting-title">{cmsText("BudgetingSchedulingPage","f4af5d1d710b1d01","Budgeting & Scheduling.")}<span>{cmsText("BudgetingSchedulingPage","b8a82e4daeeae847","The truth about what it takes.")}</span></MotionHeading>
    <MotionCopy>{cmsText("BudgetingSchedulingPage","abfa40c9ecef3116","Before anyone commits money, you need two reliable figures: what the project costs and how long it takes to make. We build both from the script and the practical requirements of production.")}</MotionCopy>
   </section>
-  <SectionSubmenu section="develop" page="budgeting-scheduling"/>
 
   {enabled('script-breakdown')&&<div className="budget-paper">
    <section className="budget-chapter budget-spread" id="script-breakdown" aria-labelledby="breakdown-title">
