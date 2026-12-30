@@ -301,3 +301,6 @@ html body #top.creative-site #main#main.inner-page .news-article :is(.news-artic
  .media-partners-set {flex-wrap:wrap;width:100%}
  .media-partner-logo {max-width:50%}
 }
+.newsroom-coverage .coverage-date {display:block;margin-top:6px;font-size:.83rem;color:var(--news-muted)}
+.newsroom-coverage .newsroom-news-card:has(img) .coverage-date {color:#fff}
+.newsroom-coverage .newsroom-load-more {display:block;margin-inline:auto;min-width:140px}

@@ -4,16 +4,19 @@ import {canEdit} from './security.js';
 import {articlePreview,articleUrl} from './article-preview.js';
 
 const path='/admin/news-coverage';
-const fields='id,title,url,publisher,summary,banner IS NOT NULL AS has_banner,revision,published_at';
+const fields='id,title,url,publisher,summary,banner IS NOT NULL AS has_banner,revision,published_at,original_date';
 function check(ok,message,status=422){
  if(!ok)throw Object.assign(new Error(message),{status});
 }
 
 export function newsCoverageRouter(db,preview=articlePreview){
  const router=Router();
- router.get('/api/news-coverage',async(_req,res)=>{
-  const articles=await rows(db,`SELECT ${fields} FROM news_coverage WHERE published_at IS NOT NULL ORDER BY published_at DESC,id DESC`);
-  res.json({articles});
+ router.get('/api/news-coverage',async(req,res)=>{
+  const limit=Number(req.query.limit??6),offset=Number(req.query.offset??0);
+  check(Number.isInteger(limit)&&limit>0&&limit<=60&&Number.isSafeInteger(offset)&&offset>=0,'Invalid page.');
+  const articles=await rows(db,`SELECT ${fields} FROM news_coverage WHERE published_at IS NOT NULL
+   ORDER BY original_date DESC,id DESC LIMIT ${limit+1} OFFSET ${offset}`);
+  res.json({articles:articles.slice(0,limit),hasMore:articles.length>limit});
  });
  router.use(path,(req,_res,next)=>{
   check(canEdit(req.user),'Publishing access required.',403);
@@ -27,7 +30,7 @@ export function newsCoverageRouter(db,preview=articlePreview){
   res.set('Cache-Control',publicImage?'public, max-age=3600':'private, no-store').type('image/webp').send(image.banner);
  });
  router.get(path,async(req,res)=>{
-  const articles=await rows(db,`SELECT ${fields} FROM news_coverage ORDER BY id DESC`);
+  const articles=await rows(db,`SELECT ${fields} FROM news_coverage ORDER BY original_date DESC,id DESC`);
   const item=articles.find(article=>String(article.id)===req.query.edit);
   check(!req.query.edit||item,'Article not found.',404);
   res.render('news-coverage',{articles,item});
@@ -46,9 +49,10 @@ export function newsCoverageRouter(db,preview=articlePreview){
   let title,url,metadata;
   if(editing){
    title=typeof req.body.title==='string'?req.body.title.trim():'';
-   check(title&&title.length<=240,'Enter a title of up to 240 characters.');
+   check(title.length<=240,'Enter a title of up to 240 characters.');
    try{url=articleUrl(req.body.url);}catch{check(false,'Enter a complete HTTPS article URL.');}
    try{metadata=await preview(url);}catch{check(false,'Could not read this article. Check that the HTTPS link is public and allows previews.');}
+   if(!title)title=Array.from(metadata.title||metadata.publisher||url.hostname).slice(0,240).join('');
   }
   const connection=await db.getConnection();
   try{
@@ -63,11 +67,11 @@ export function newsCoverageRouter(db,preview=articlePreview){
    else if(action==='publish_saved')await rows(connection,'UPDATE news_coverage SET published_at=UTC_TIMESTAMP(),revision=revision+1 WHERE id=?',[id]);
    else if(action==='unpublish')await rows(connection,'UPDATE news_coverage SET published_at=NULL,revision=revision+1 WHERE id=?',[id]);
    else{
-    const values=[title,url.href,url.href,metadata.publisher,metadata.summary,metadata.banner,action==='publish'];
-    if(id)await rows(connection,`UPDATE news_coverage SET title=?,url=?,url_hash=UNHEX(SHA2(?,256)),publisher=?,summary=?,banner=?,
+    const values=[title,url.href,url.href,metadata.publisher,metadata.summary,metadata.banner,metadata.originalDate||null,action==='publish'];
+    if(id)await rows(connection,`UPDATE news_coverage SET title=?,url=?,url_hash=UNHEX(SHA2(?,256)),publisher=?,summary=?,banner=?,original_date=?,
      published_at=IF(?,COALESCE(published_at,UTC_TIMESTAMP()),NULL),revision=revision+1 WHERE id=?`,[...values,id]);
-    else key=(await rows(connection,`INSERT INTO news_coverage(title,url,url_hash,publisher,summary,banner,published_at)
-     VALUES(?,?,UNHEX(SHA2(?,256)),?,?,?,IF(?,UTC_TIMESTAMP(),NULL))`,values)).insertId;
+    else key=(await rows(connection,`INSERT INTO news_coverage(title,url,url_hash,publisher,summary,banner,original_date,published_at)
+     VALUES(?,?,UNHEX(SHA2(?,256)),?,?,?,?,IF(?,UTC_TIMESTAMP(),NULL))`,values)).insertId;
    }
    await audit(connection,req.user,action,'news_coverage',key,{title:title||previous.title});
    await connection.commit();

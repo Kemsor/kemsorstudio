@@ -84,11 +84,11 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql','067_press_reviews.sql','068_talent_password_reset.sql','069_member_portraits.sql','070_member_contact_and_director_profile.sql','071_member_profile_location.sql','072_shortlist_notifications.sql','073_media_files.sql','078_enquiry_attachments.sql','080_news_coverage.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql','067_press_reviews.sql','068_talent_password_reset.sql','069_member_portraits.sql','070_member_contact_and_director_profile.sql','071_member_profile_location.sql','072_shortlist_notifications.sql','073_media_files.sql','078_enquiry_attachments.sql','080_news_coverage.sql','081_press_original_date.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
- app=createApp(db,{articlePreview:async url=>({publisher:url.hostname,summary:'Fetched summary',banner:Buffer.from('test banner')}),cookieName:'kemsor.test',dummyHash:await hashPassword('dummy-test-password'),smtpEnvironment:{SMTP_ENABLED:'true',SMTP_HOST:'smtp.example.test',SMTP_USER:'test@example.test',SMTP_PASSWORD:'synthetic-secret'},mailTransport:{verify:async()=>true}});
+ app=createApp(db,{articlePreview:async url=>({title:'Imported headline',originalDate:'2026-11-25',publisher:url.hostname,summary:'Fetched summary',banner:Buffer.from('test banner')}),cookieName:'kemsor.test',dummyHash:await hashPassword('dummy-test-password'),smtpEnvironment:{SMTP_ENABLED:'true',SMTP_HOST:'smtp.example.test',SMTP_USER:'test@example.test',SMTP_PASSWORD:'synthetic-secret'},mailTransport:{verify:async()=>true}});
  [admin,csrfAdmin]=await login('admin');[editor,csrfEditor]=await login('editor');[manager,csrfManager]=await login('enquiry_manager');
 });
 after(async()=>{if(db){const resumes=await rows(db,'SELECT resume_filename FROM career_applications');for(const file of resumes)await unlink(new URL(`../storage/career-resumes/${file.resume_filename}`,import.meta.url)).catch(()=>{});const files=await rows(db,'SELECT filename FROM cms_media');for(const file of files)await unlink(new URL(`../storage/uploads/${file.filename}`,import.meta.url)).catch(()=>{});}await db?.end();if(root){assert.match(database,/^kemsor_cms_test_\d+$/);await root.query(`DROP DATABASE IF EXISTS \`${database}\``);await root.end();}});
@@ -4289,7 +4289,9 @@ test('News coverage stores URL previews and publishes only approved articles',as
  try{
   const id=item.id;
   assert.equal(item.url,'https://news.example.test/article');
-  await admin.get(path+'?edit='+id).expect(200).expect(/Fetched summary/);
+  const page=await admin.get(path+'?edit='+id).expect(200).expect(/Fetched summary/);
+  assert.ok(page.text.includes('action="'+path+'/'+id+'/delete"'));
+  assert.doesNotMatch(page.text,/<input name="title"[^>]*required/);
   await save({url:item.url}).expect(409);
   await request(app).get(publicPath+'/'+id+'/banner').expect(404);
   await admin.get(path+'/'+id+'/banner').expect(200);
@@ -4298,6 +4300,8 @@ test('News coverage stores URL previews and publishes only approved articles',as
   await admin.post(path+'/save').type('form').send({_csrf:csrfAdmin,id,revision:1,action:'publish_saved'}).expect(303);
   const article=await published();
   assert.equal(article.summary,'Fetched summary');
+  assert.equal(article.title,fields.title);
+  assert.equal(article.original_date,'2026-11-25');
   assert.equal(article.publisher,'news.example.test');
   assert.equal(article.has_banner,1);
   await request(app).get(publicPath+'/'+id+'/banner').expect(200).expect('Content-Type',/image\/webp/);
@@ -4347,4 +4351,25 @@ test('Media partner row deletion requires admin confirmation and keeps the logo'
   await rows(db,'DELETE FROM cms_entries WHERE id=?',[id]);
   await rows(db,'DELETE FROM cms_media WHERE id=?',[logo]);
  }
+});
+
+test('News coverage accepts URL alone and pages by original date with undated articles last',async()=>{
+ const url='https://news.example.test/auto-headline';
+ const ids=[];
+ try{
+  await admin.post('/admin/news-coverage/save').type('form').send({_csrf:csrfAdmin,action:'publish',url}).expect(303);
+  const [item]=await rows(db,'SELECT id,title FROM news_coverage WHERE url=?',[url]);
+  ids.push(item.id);
+  assert.equal(item.title,'Imported headline');
+  for(const day of ['2025-03-02','2026-12-01','2024-01-01',null]){
+   const link=url+'-'+ids.length;
+   const result=await rows(db,"INSERT INTO news_coverage (url,url_hash,title,publisher,summary,published_at,original_date) VALUES (?,UNHEX(SHA2(?,256)),'Story','Paper','',UTC_TIMESTAMP(),?)",[link,link,day]);
+   ids.push(result.insertId);
+  }
+  const page=async offset=>(await request(app).get('/api/news-coverage?limit=2&offset='+offset).expect(200)).body;
+  const pages=await Promise.all([page(0),page(2),page(4)]);
+  assert.deepEqual(pages.map(p=>p.hasMore),[true,true,false]);
+  assert.deepEqual(pages.flatMap(p=>p.articles.map(a=>a.id)),[ids[2],ids[0],ids[1],ids[3],ids[4]]);
+  await request(app).get('/api/news-coverage?limit=-1').expect(422);
+ }finally{for(const id of ids)await rows(db,'DELETE FROM news_coverage WHERE id=?',[id]);}
 });

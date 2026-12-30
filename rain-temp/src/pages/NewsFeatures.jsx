@@ -1,30 +1,53 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,Pause,Play} from 'lucide-react';
 import {cmsApi} from '../CmsContent';
 import {mediaImageUrl} from '../../../shared/media-images.js';
 
+const pressDate=new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+
 export function PressCoverage(){
- const [articles,setArticles]=useState(null);
- const [count,setCount]=useState(6);
+ const grid=useRef(null);
+ const [articles,setArticles]=useState([]);
+ const [columns,setColumns]=useState(0);
+ const [batches,setBatches]=useState(1);
+ const [hasMore,setHasMore]=useState(true);
+ const [failed,setFailed]=useState(false);
+ const count=columns*2*batches;
+ const loading=hasMore&&articles.length<count&&!failed;
  useEffect(()=>{
-  const controller=new AbortController();
-  fetch(cmsApi+'/news-coverage',{signal:controller.signal})
-   .then(response=>response.ok?response.json():null)
-   .then(data=>setArticles(Array.isArray(data?.articles)?data.articles:false))
-   .catch(()=>{if(!controller.signal.aborted)setArticles(false);});
-  return ()=>controller.abort();
+  const element=grid.current;
+  const observer=new ResizeObserver(()=>{
+   const tracks=getComputedStyle(element).gridTemplateColumns;
+   setColumns(tracks.split(' ').length);
+  });
+  observer.observe(element);
+  return ()=>observer.disconnect();
  },[]);
- if(articles===false)return null;
- if(!articles)return <section id="in-the-press" className="newsroom-section newsroom-coverage" aria-busy="true"><h2>Kemsor in the Press</h2></section>;
+ useEffect(()=>{
+  if(!loading)return;
+  const controller=new AbortController();
+  const limit=Math.min(count-articles.length,60);
+  fetch(cmsApi+'/news-coverage?limit='+limit+'&offset='+articles.length,{signal:controller.signal})
+   .then(response=>response.ok?response.json():null)
+   .then(data=>{
+    if(controller.signal.aborted)return;
+    if(!Array.isArray(data?.articles))throw new Error('Invalid article list');
+    setArticles(previous=>[...previous,...data.articles]);
+    setHasMore(Boolean(data.hasMore&&data.articles.length));
+   })
+   .catch(()=>{if(!controller.signal.aborted)setFailed(true);});
+  return ()=>controller.abort();
+ },[articles.length,count,loading]);
  return <section className="newsroom-section newsroom-coverage" id="in-the-press" aria-labelledby="coverage-title">
   <h2 id="coverage-title">Kemsor in the Press</h2>
-  {!articles.length&&<p>Articles about Kemsor from other publications will appear here.</p>}
-  <div className="newsroom-card-grid">
+  {!hasMore&&!articles.length&&<p>Articles about Kemsor from other publications will appear here.</p>}
+  <div ref={grid} id="press-articles" className="newsroom-card-grid" aria-busy={loading}>
    {articles.slice(0,count).map(article=><article className="newsroom-news-card" key={article.id}>
     <a className="newsroom-card-story" href={article.url} target="_blank" rel="noopener noreferrer">
      {article.has_banner===1&&<img src={cmsApi+'/news-coverage/'+article.id+'/banner?v='+article.revision} alt="" loading="lazy"/>}
      <div className="newsroom-card-copy">
       <p className="newsroom-story-meta coverage-source"><span>{article.publisher}</span><ArrowUpRight size={17} aria-hidden="true"/></p>
+      {article.original_date&&<time className="coverage-date" dateTime={article.original_date}>{pressDate.format(new Date(article.original_date))}</time>}
       <h3>{article.title}</h3>
       {article.summary&&<p className="newsroom-card-summary">{article.summary}</p>}
       <span className="newsroom-visually-hidden">Opens in a new tab</span>
@@ -32,7 +55,12 @@ export function PressCoverage(){
     </a>
    </article>)}
   </div>
-  {articles.length>count&&<button className="newsroom-load-more" onClick={()=>setCount(n=>n+6)}>More press coverage</button>}
+  {failed&&<p role="alert">Could not load press coverage.</p>}
+  {(hasMore||articles.length>count)&&columns>0&&<button type="button" aria-controls="press-articles"
+   className="newsroom-load-more" disabled={loading}
+   onClick={()=>failed?setFailed(false):setBatches(n=>n+1)}>
+   {failed?'Try again':loading?'Loading…':'View all'}
+  </button>}
  </section>;
 }
 
