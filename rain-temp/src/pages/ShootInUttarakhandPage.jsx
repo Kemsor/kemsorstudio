@@ -14,7 +14,7 @@ import './shoot-in-uttarakhand.css';
 const page = 'shoot-in-uttarakhand';
 const planHref = '/contact/?category=international&subject=Uttarakhand%20shoot#project-brief';
 const studioHref = '/contact/#project-brief';
-const heroDescription = "Snow peaks, sacred rivers, colonial hill towns and tiger forest, an hour's flight from Delhi. Kemsor is your line producer and fixer in Uttarakhand, India: one team for permits, locations, cast, crew and logistics, run to international standards.";
+const heroDescription = "Film among snow peaks, sacred rivers, colonial hill towns and tiger forests. From Delhi, you can reach Uttarakhand in approximately 2.5 hours by car or 45 minutes by air, depending on your destination. Kemsor is your line producer and fixer in Uttarakhand, India: one team for permits, locations, cast, crew and logistics, run to international standards.";
 
 const photoPath = '/assets/uttarakhand/';
 const photos = {
@@ -64,7 +64,7 @@ const extraPhotos = [
   src: `${photoPath}${name}-detail.webp`,
 }));
 
-const trust = cmsData(()=>([cmsText("ShootInUttarakhandPage","43e9ce4fe7b8586b","1 hour from Delhi"), cmsText("ShootInUttarakhandPage","51719ab050a80846","Four landscapes, one base"), cmsText("ShootInUttarakhandPage","0dbf98193df6ecc9","Permits filed in parallel"), cmsText("ShootInUttarakhandPage","e6725f8a8c6c9ad5","One producer, daily reports")]));
+const trust = cmsData(()=>([cmsText("ShootInUttarakhandPage","43e9ce4fe7b8586b","Delhi · ~2.5 hr by car or ~45 min by air"), cmsText("ShootInUttarakhandPage","51719ab050a80846","Four landscapes, one base"), cmsText("ShootInUttarakhandPage","0dbf98193df6ecc9","Permits filed in parallel"), cmsText("ShootInUttarakhandPage","e6725f8a8c6c9ad5","One producer, daily reports")]));
 
 const services = cmsData(()=>([
   [cmsText("ShootInUttarakhandPage","8470ba2f80440154","Permits & fixing"), cmsText("ShootInUttarakhandPage","f5924f70478c86dd","Shooting permission through the state's single window, plus forest, district, temple and drone clearances, filed in parallel.")],

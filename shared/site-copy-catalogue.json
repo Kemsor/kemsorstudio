@@ -20400,13 +20400,13 @@
       {
         "key": "hero-description",
         "label": "Hero description",
-        "default": "Snow peaks, sacred rivers, colonial hill towns and tiger forest, an hour's flight from Delhi. Kemsor is your line producer and fixer in Uttarakhand, India: one team for permits, locations, cast, crew and logistics, run to international standards.",
+        "default": "Film among snow peaks, sacred rivers, colonial hill towns and tiger forests. From Delhi, you can reach Uttarakhand in approximately 2.5 hours by car or 45 minutes by air, depending on your destination. Kemsor is your line producer and fixer in Uttarakhand, India: one team for permits, locations, cast, crew and logistics, run to international standards.",
         "type": "text"
       },
       {
         "key": "43e9ce4fe7b8586b",
-        "label": "trust: 1 hour from Delhi",
-        "default": "1 hour from Delhi",
+        "label": "trust: Delhi · ~2.5 hr by car or ~45 min by air",
+        "default": "Delhi · ~2.5 hr by car or ~45 min by air",
         "type": "text"
       },
       {
