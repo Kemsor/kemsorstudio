@@ -1,3 +1,4 @@
+import {attachUsage,bundledNewsPhotos,inspectFile,libraryFiles,mediaLibrary} from './media-library.js';
 import {enquiryAttachment,storeEnquiryAttachment} from './enquiry-attachments.js';
 import {insertMedia,storeMedia,mediaPath} from './media-files.js';
 import {pressResourceMetadata,pressDownloadKinds,pressDownloadLimit} from './press-resources.js';
@@ -67,7 +68,7 @@ import {adminModules,adminRequestAllowed,canManageModuleAccount,filterAdminNotif
 import {staffAccessRouter,staffRoles,permissionGuide} from './staff-access.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bundledNewsPhotos = new Set(['kemsor-dehradun-opening-ceremony.jpg','kemsor-dehradun-opening-guests.jpg','uttarakhand-story-banner.webp','uttarakhand-story-logo.webp','uttarakhand-landscape-poster.webp']);
+
 const mediaPreviewSizes = new Map([['gallery',720],['card',720],['article',1120],['banner',1600]]);
 export {types};
 export {categories,statuses} from './enquiry-options.js';
@@ -501,48 +502,29 @@ export function createApp(db, options={}) {
     res.json({images});
   });
   app.get('/admin/media',editor,async(req,res)=>{
-    const search=text(req.query.q,100,'Search'),format=['image/png','image/jpeg','image/webp','image/avif','video/mp4','application/pdf','text/vtt'].includes(req.query.format)?req.query.format:'',usage=['used','unused'].includes(req.query.usage)?req.query.usage:'',kind=['image','video','document','captions'].includes(req.query.kind)?req.query.kind:'';
-    const asset=/^[1-9]\d{0,9}$/.test(req.query.asset??'')?Number(req.query.asset):null;
-    const archived=req.query.view==='archived';
-    const url=`CASE m.mime WHEN 'video/mp4' THEN CONCAT('/media/',m.id,'/video.mp4') WHEN 'application/pdf' THEN CONCAT('/media/',m.id,'/document.pdf') WHEN 'text/vtt' THEN CONCAT('/media/',m.id,'/captions.vtt') ELSE CONCAT('/media/',m.id) END`;
-    const references=[`CONCAT('/media/',m.id)`,url];
-    const linked=(column)=>references.map(ref=>`JSON_SEARCH(${column},'one',${ref}) IS NOT NULL`).join(' OR ');
-    const entryReference=`(e.image_id=m.id OR ${linked('e.metadata')} OR (e.type='production' AND JSON_CONTAINS(COALESCE(JSON_EXTRACT(e.metadata,'$.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',m.id))))`;
-    const galleryReference='(g.image_id=m.id OR g.video_id=m.id)';
-    const contentUses=`(SELECT COUNT(*) FROM cms_entries e WHERE ${entryReference})+(SELECT COUNT(*) FROM cms_gallery_items g WHERE ${galleryReference})+(SELECT COUNT(*) FROM studio_awards a WHERE a.image_id=m.id)`;
-    const peopleUses='(SELECT COUNT(*) FROM production_people p WHERE p.image_id=m.id)';
-    const websiteUses=`(EXISTS(SELECT 1 FROM cms_site_modules s WHERE ${linked('s.draft')} OR ${linked('s.published')}))+(EXISTS(SELECT 1 FROM cms_managed_content d WHERE ${linked('d.draft')} OR ${linked('d.published')}))`;
-    const revisionUses=`(EXISTS(SELECT 1 FROM cms_site_module_revisions r WHERE ${linked('r.snapshot')}))+(EXISTS(SELECT 1 FROM cms_managed_revisions h WHERE ${linked('h.snapshot')}))+(EXISTS(SELECT 1 FROM cms_entry_revisions r WHERE JSON_EXTRACT(r.snapshot,'$.image_id')=m.id OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(r.snapshot,'$.metadata.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',m.id)) OR ${linked('r.snapshot')}))`;
-    const archivedReferences=`(
-      EXISTS(SELECT 1 FROM cms_entries e WHERE e.status='archived' AND ${entryReference})
-      OR EXISTS(SELECT 1 FROM cms_gallery_items g WHERE g.status='archived' AND ${galleryReference})
-      OR EXISTS(SELECT 1 FROM production_people p WHERE p.status='archived' AND p.image_id=m.id)
-      OR EXISTS(SELECT 1 FROM studio_awards a WHERE a.status='archived' AND a.image_id=m.id)
-    )`;
-    const publishedReferences=`(
-      EXISTS(SELECT 1 FROM cms_entries e WHERE e.status='published' AND e.published_at<=UTC_TIMESTAMP() AND ${entryReference})
-      OR EXISTS(SELECT 1 FROM cms_gallery_items g WHERE g.status='published' AND ${galleryReference})
-      OR EXISTS(SELECT 1 FROM production_people p WHERE p.status='published' AND p.published_at<=UTC_TIMESTAMP() AND p.image_id=m.id)
-      OR EXISTS(SELECT 1 FROM studio_awards a WHERE a.status='published' AND a.image_id=m.id)
-      OR EXISTS(SELECT 1 FROM cms_site_modules s WHERE ${linked('s.published')})
-      OR EXISTS(SELECT 1 FROM cms_managed_content d WHERE ${linked('d.published')})
-    )`;
-    const media=await rows(db,`
-      SELECT tracked.*,(content_uses+people_uses+website_uses+revision_uses) AS uses
-      FROM (SELECT m.*,${url} AS url,${contentUses} AS content_uses,${peopleUses} AS people_uses,
-        (${websiteUses}) AS website_uses,(${revisionUses}) AS revision_uses,${archived?publishedReferences:'0'} AS published_use
-        FROM cms_media m
-        WHERE NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id)
-          AND (? IS NULL OR m.id=?)
-          AND (m.original_name LIKE ? OR m.alt LIKE ?) AND (?='' OR m.mime=?)
-          AND (?='' OR (?='image' AND m.mime LIKE 'image/%') OR (?='video' AND m.mime='video/mp4')
-            OR (?='document' AND m.mime='application/pdf') OR (?='captions' AND m.mime='text/vtt'))
-          ${archived?`AND ${archivedReferences}`:''}
-      ) tracked
-      HAVING (?='' OR (?='used' AND uses>0) OR (?='unused' AND uses=0)) ORDER BY id DESC`,
-    [asset,asset,`%${search}%`,`%${search}%`,format,format,kind,kind,kind,kind,kind,usage,usage,usage]);
-    for(const file of media)for(const key of ['uses','content_uses','people_uses','website_uses','revision_uses','published_use'])file[key]=Number(file[key]);
-    res.render('media',{media,search,format,usage,kind,archived});
+    const search=text(req.query.q,100,'Search');
+    const format=['image/png','image/jpeg','image/webp','image/avif','video/mp4','application/pdf','text/vtt'].includes(req.query.format)?req.query.format:'';
+    const usage=['used','unused'].includes(req.query.usage)?req.query.usage:'';
+    const kind=['image','video','document','captions'].includes(req.query.kind)?req.query.kind:'';
+    const view=['active','unused','broken','archived','history'].includes(req.query.view)?req.query.view:'';
+    const files=await mediaLibrary(db,req.user,root);
+    const matches={
+      active:file=>file.active,unused:file=>!file.uses,broken:file=>Boolean(file.problem),
+      archived:file=>file.archived,history:file=>file.historyOnly
+    };
+    const counts=Object.fromEntries(Object.entries(matches).map(([name,test])=>[name,files.filter(test).length]));
+    const total=files.length;
+    const bytes=files.reduce((sum,file)=>sum+(file.problem?0:file.size),0);
+    const unusedBytes=files.reduce((sum,file)=>sum+(!file.problem&&!file.uses?file.size:0),0);
+    const media=files.filter(file=>{
+      if(req.query.asset&&String(file.id)!==req.query.asset)return false;
+      if(view&&!matches[view](file))return false;
+      if(format&&file.mime!==format)return false;
+      if(kind&&!(kind==='image'?file.mime.startsWith('image/'):file.mime===({video:'video/mp4',document:'application/pdf',captions:'text/vtt'})[kind]))return false;
+      if(usage&&Boolean(file.uses)!==(usage==='used'))return false;
+      return !search||[file.original_name,file.alt,file.url].some(value=>value.toLowerCase().includes(search.toLowerCase()));
+    });
+    res.render('media',{media,search,format,usage,kind,view,counts,total,bytes,unusedBytes});
   });
   app.post('/admin/media/:id/description',editor,async(req,res)=>{
     const file=(await rows(db,'SELECT m.id,m.mime FROM cms_media m WHERE m.id=? AND NOT EXISTS(SELECT 1 FROM talent_accounts t WHERE t.image_id=m.id)',[req.params.id]))[0];ensure(file,'Media not found.',404);
@@ -550,23 +532,63 @@ export function createApp(db, options={}) {
     await rows(db,'UPDATE cms_media SET alt=? WHERE id=?',[alt,file.id]);await audit(db,req.user,'update','media',file.id);
     res.redirect(req.body.view==='archived'?'/admin/media?view=archived&saved=1':'/admin/media?saved=1');
   });
-  app.post('/admin/media/:id/delete',editor,async(req,res)=>{
-    const connection=await db.getConnection();let image;
-    try{await connection.beginTransaction();image=(await rows(connection,'SELECT * FROM cms_media WHERE id=? FOR UPDATE',[req.params.id]))[0];ensure(image,'Image not found.',404);
-      ensure(!(await rows(connection,'SELECT id FROM production_people WHERE image_id=? LIMIT 1',[req.params.id])).length,'This portrait is in use by a person profile.',409);
-      ensure(!(await rows(connection,'SELECT id FROM cms_gallery_items WHERE image_id=? OR video_id=? LIMIT 1',[image.id,image.id])).length,'This media is used by a gallery item.',409);
-      ensure(!(await rows(connection,'SELECT id FROM studio_awards WHERE image_id=? LIMIT 1',[image.id])).length,'This image is used by an award. Remove it from the award before deleting it.',409);
-      const galleries=await rows(connection,`SELECT id FROM cms_entries WHERE type="production" AND JSON_CONTAINS(COALESCE(JSON_EXTRACT(metadata,'$.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',?)) LIMIT 1`,[Number(image.id)]);ensure(!galleries.length,'This image is used in a production gallery. Remove it from that gallery before deleting it.',409);
-      const historical=await rows(connection,`SELECT id FROM cms_entry_revisions WHERE JSON_EXTRACT(snapshot,'$.image_id')=? OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(snapshot,'$.metadata.gallery'),JSON_ARRAY()),JSON_OBJECT('media_id',?)) OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL OR JSON_SEARCH(snapshot,'one',?) IS NOT NULL LIMIT 1`,[image.id,image.id,`/media/${image.id}`,`/media/${image.id}/video.mp4`,`/media/${image.id}/document.pdf`,`/media/${image.id}/captions.vtt`]);ensure(!historical.length,'This media is retained in content revision history. Keep it to allow earlier versions to be restored.',409);
-      const references=[`/media/${image.id}`,`/media/${image.id}/video.mp4`,`/media/${image.id}/captions.vtt`,`/media/${image.id}/document.pdf`];
-      for(const [table,columns]of [['cms_site_modules',['draft','published']],['cms_site_module_revisions',['snapshot']],['cms_managed_content',['draft','published']],['cms_managed_revisions',['snapshot']]]){
-        const clauses=columns.flatMap(column=>references.map(()=>`JSON_SEARCH(${column},'one',?) IS NOT NULL`));
-        const used=await rows(connection,`SELECT 1 FROM ${table} WHERE ${clauses.join(' OR ')} LIMIT 1`,columns.flatMap(()=>references));ensure(!used.length,'This media is used by website content or a saved revision. Keep it to preserve that content.',409);
+  async function deleteLibraryFiles(req,res){
+    const bulk=!req.params.id;
+    if(bulk)ensure(req.body.confirm==='delete','Confirm permanent deletion.');
+    const selected=bulk?[req.body.selected].flat():[req.params.id];
+    ensure(selected.length>0&&selected.length<=50,'Select between 1 and 50 unused files.');
+    const ids=selected.map(value=>{
+      ensure(typeof value==='string'&&/^[1-9]\d{0,9}$/.test(value.split(':')[0]),'Select valid files.');
+      return Number(value.split(':')[0]);
+    });
+    const connection=await db.getConnection();
+    let files;
+    try{
+      await connection.query('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+      await connection.beginTransaction();
+      files=await libraryFiles(connection,ids);
+      ensure(files.length===ids.length,'A selected file is missing or protected. Refresh the library.',409);
+      await attachUsage(connection,files,req.user);
+      for(const file of files){
+        ensure(!file.uses,'File #'+file.id+' is in use or preserved in history. No files were deleted.',409);
+        if(bulk)ensure(selected.includes(file.id+':'+file.filename),'A selected file changed. Refresh the library.',409);
+        else if(req.body.version)ensure(req.body.version===file.filename,'This file changed. Refresh the library.',409);
       }
-      const used=await rows(connection,`SELECT id FROM cms_entries WHERE image_id=? OR ${references.map(()=>"JSON_SEARCH(metadata,'one',?) IS NOT NULL").join(' OR ')} UNION ALL SELECT id FROM talent_accounts WHERE image_id=?`,[image.id,...references,image.id]);ensure(!used.length,'This image is in use. Remove it from its content before deleting it.',409);
-      await rows(connection,'DELETE FROM cms_media WHERE id=?',[image.id]);await connection.commit();
+      for(const file of files){
+        await rows(connection,'DELETE FROM cms_media WHERE id=?',[file.id]);
+        await audit(connection,req.user,'delete','media',file.id,{title:file.original_name});
+      }
+      await connection.commit();
     }catch(error){await connection.rollback();throw error;}finally{connection.release();}
-    await unlink(path.join(root,'storage/uploads',image.filename)).catch(()=>{});await audit(db,req.user,'delete','media',image.id);res.redirect('/admin/media?saved=1');
+    for(const file of files){
+      if(!bundledNewsPhotos.has(file.filename))await unlink(path.join(root,'storage/uploads',path.basename(file.filename))).catch(()=>{});
+    }
+    res.redirect('/admin/media?saved=1');
+  }
+  app.post('/admin/media/bulk-delete',admin,deleteLibraryFiles);
+  app.post('/admin/media/:id/delete',editor,deleteLibraryFiles);
+  app.post('/admin/media/:id/replace',admin,async(req,res)=>{
+    ensure(/^[1-9]\d{0,9}$/.test(req.params.id),'Invalid file.');
+    ensure(req.body.confirm==='replace','Confirm the replacement everywhere this image is used.');
+    const upload=req.files?.image?.[0];
+    ensure(upload,'Choose a replacement image.');
+    const image=await optimizeImage(upload);
+    const connection=await db.getConnection();
+    try{
+      await connection.beginTransaction();
+      const [file]=await libraryFiles(connection,[Number(req.params.id)]);
+      ensure(file?.mime.startsWith('image/'),'Studio image not found.',404);
+      ensure(file.filename===req.body.version,'This image changed. Refresh the library.',409);
+      ensure(await inspectFile(connection,file,root),'The original image is available. No changes made.',409);
+      const name=path.basename(upload.originalname).slice(0,255);
+      await rows(connection,'DELETE FROM cms_media_chunks WHERE media_id=?',[file.id]);
+      await storeMedia(connection,file.id,image.buffer);
+      await rows(connection,"UPDATE cms_media SET filename=?,original_name=?,mime='image/webp',size=?,created_by=? WHERE id=?",
+        [randomUUID()+'.webp',name,image.size,req.user.id,file.id]);
+      await audit(connection,req.user,'replace','media',file.id,{title:name,changes:[{field:'Image',before:file.original_name,after:name}]});
+      await connection.commit();
+    }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+    res.redirect(303,'/admin/media?asset='+req.params.id+'&saved=1');
   });
   // Upload independently of the content form; completion means the asset is persisted.
   app.post('/admin/media/upload',editor,async(req,res)=>{

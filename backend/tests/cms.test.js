@@ -4373,3 +4373,70 @@ test('News coverage accepts URL alone and pages by original date with undated ar
   await request(app).get('/api/news-coverage?limit=-1').expect(422);
  }finally{for(const id of ids)await rows(db,'DELETE FROM news_coverage WHERE id=?',[id]);}
 });
+
+test('Library cleanup detects missing and corrupt assets, repairs references and deletes unused files atomically',async()=>{
+ const {randomUUID}=await import('node:crypto');
+ const {insertMedia}=await import('../src/media-files.js');
+ const catalog=[];
+ const location=name=>new URL('../storage/uploads/'+name,import.meta.url);
+ const create=async(label,bytes)=>{
+  const name=randomUUID()+'.webp';
+  const values=[name,'cleanup-fixture-'+label+'.webp','image/webp',bytes?.length||103,'Original description',null,false];
+  const {insertId:id}=bytes?await insertMedia(db,values,bytes)
+   :await rows(db,'INSERT INTO cms_media(filename,original_name,mime,size,alt) VALUES(?,?,?,?,?)',values.slice(0,5));
+  const record={name,id,token:id+':'+name};
+  catalog.push(record);
+  return record;
+ };
+ let entry,site;
+ try{
+  const broken=await create('missing'),bad=await create('corrupt',Buffer.from('invalid image'));
+  const png=await sharp({create:{width:20,height:24,channels:3,background:'red'}}).png().toBuffer();
+  const unused=await create('free',await sharp(png).webp().toBuffer()),past=await create('past');
+  entry=(await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status) VALUES('news','Cleanup test','cleanup-test','','','{}','draft')")).insertId;
+  await rows(db,"INSERT INTO cms_entry_revisions(content_id,revision,action,snapshot) VALUES(?,1,'before-change',?)",[entry,JSON.stringify({image_id:past.id})]);
+  site='hero:cleanup-'+randomUUID();
+  await rows(db,'INSERT INTO cms_site_modules(module_key,draft,published) VALUES(?,?,?)',[site,'{}',JSON.stringify({image:'/media/'+broken.id})]);
+  const filter=view=>admin.get('/admin/media?q=cleanup-fixture&view='+view).expect(200);
+  const page=(await filter('broken')).text;
+  assert.match(page,/Missing file/);
+  assert.match(page,/Unreadable image/);
+  assert.match(page,/Replace broken image/);
+  assert.ok(page.includes(site));
+  assert.ok(!page.includes('cleanup-fixture-free'));
+  assert.ok(!page.includes(broken.token));
+  assert.ok(page.includes(bad.token));
+  assert.match((await filter('history')).text,/Cleanup test · revision 1/);
+  assert.match((await filter('active')).text,/cleanup-fixture-missing/);
+  assert.doesNotMatch((await filter('unused')).text,/cleanup-fixture-past/);
+  const replace=(agent,csrf,record)=>agent.post('/admin/media/'+record.id+'/replace').field('_csrf',csrf).field('version',record.name).field('confirm','replace').attach('image',png,'repaired.png');
+  await replace(editor,csrfEditor,broken).expect(403);
+  await replace(admin,csrfAdmin,unused).expect(409);
+  await replace(admin,csrfAdmin,broken).expect(303);
+  await replace(admin,csrfAdmin,broken).expect(409);
+  const [saved]=await rows(db,'SELECT alt,filename FROM cms_media WHERE id=?',[broken.id]);
+  catalog.push({name:saved.filename,id:broken.id});
+  assert.equal(saved.alt,'Original description');
+  const response=await request(app).get('/media/'+broken.id).expect(200);
+  assert.equal((await sharp(response.body).metadata()).width,20);
+  assert.doesNotMatch((await filter('broken')).text,/repaired.png/);
+  const bulk=(selected,confirm='delete')=>admin.post('/admin/media/bulk-delete').type('form').send({_csrf:csrfAdmin,selected,confirm});
+  await bulk([bad.token,unused.token],'').expect(422);
+  await bulk([bad.token,past.token]).expect(409);
+  await bulk([bad.token,broken.id+':'+saved.filename]).expect(409);
+  await rows(db,'UPDATE cms_entries SET image_id=? WHERE id=?',[unused.id,entry]);
+  await bulk([bad.token,unused.token]).expect(409);
+  assert.equal((await rows(db,'SELECT id FROM cms_media WHERE id IN (?,?)',[bad.id,unused.id])).length,2);
+  await rows(db,'UPDATE cms_entries SET image_id=NULL WHERE id=?',[entry]);
+  await bulk([bad.token,unused.token]).expect(302);
+  assert.equal((await rows(db,'SELECT id FROM cms_media WHERE id IN (?,?)',[bad.id,unused.id])).length,0);
+  assert.equal((await rows(db,'SELECT media_id FROM cms_media_chunks WHERE media_id IN (?,?)',[bad.id,unused.id])).length,0);
+ }finally{
+  if(site)await rows(db,'DELETE FROM cms_site_modules WHERE module_key=?',[site]);
+  if(entry)await rows(db,'DELETE FROM cms_entries WHERE id=?',[entry]);
+  for(const item of catalog){
+   await rows(db,'DELETE FROM cms_media WHERE id=?',[item.id]);
+   await unlink(location(item.name)).catch(()=>{});
+  }
+ }
+});
