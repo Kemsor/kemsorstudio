@@ -9,7 +9,7 @@ export const notificationCategories=user=>({
   ...(hasModule(user,'talent_enquiries')?{talent_enquiry:'Talent enquiries'}:{}),
   ...(hasModule(user,'filmdesk')?{script_submission:'Private script submissions'}:{}),
   ...(canEdit(user)?{draft:'Drafts and publishing'}:{}),
-  ...(user.role==='admin'?{talent:'Member reviews',setup:'Site setup reminders'}:{}),
+  ...(user.role==='admin'?{talent:'New user registrations',setup:'Site setup reminders'}:{}),
 });
 export async function notificationPreferences(db,user){const stored=await rows(db,'SELECT category,enabled FROM cms_notification_preferences WHERE user_id=?',[user.id]);return Object.entries(notificationCategories(user)).map(([key,label])=>({key,label,enabled:stored.find(item=>item.category===key)?.enabled!==0}));}
 export async function notifications(db,user,{includeMuted=false}={}) {
@@ -41,7 +41,7 @@ export async function notifications(db,user,{includeMuted=false}={}) {
   }
   if(user.role==='admin'){
     const pending=await rows(db,"SELECT id,name,updated_at FROM talent_accounts WHERE status='pending' ORDER BY updated_at DESC LIMIT 20");
-    for(const a of pending)items.push({key:`talent:${a.id}:${a.updated_at.replace(/\D/g,'')}`,tone:'violet',title:'Talent registration needs review',text:a.name,href:`/admin/talent/${a.id}`,date:a.updated_at});
+    for(const a of pending)items.push({key:`talent:${a.id}:${a.updated_at.replace(/\D/g,'')}`,tone:'violet',title:'New user registration',text:a.name,href:`/admin/talent/${a.id}`,date:a.updated_at});
     const config=await settings(db);
     if(!config.enquiries_enabled)items.push({key:'setup:enquiries',tone:'amber',title:'Enquiry form is switched off',text:'Add the approved privacy notice and enable submissions when ready.',href:'/admin/settings#setup-enquiries',date:null});
     if(!config.facebook || !config.instagram || !config.youtube || !config.linkedin)items.push({key:'setup:socials',tone:'mint',title:'Connect the studio’s social profiles',text:'Complete Facebook, Instagram, YouTube and LinkedIn links.',href:'/admin/settings#setup-socials',date:null});
@@ -51,14 +51,16 @@ export async function notifications(db,user,{includeMuted=false}={}) {
   try{
     await conn.beginTransaction();await rows(conn,'SELECT id FROM cms_users WHERE id=? FOR UPDATE',[user.id]);
     // A reminder can reopen with the same key. Compare before clearing active flags.
-    const previous=items.length?await rows(conn,`SELECT h.notification_key,h.active,h.event_date,h.text,r.read_at
-      FROM cms_notification_history h JOIN cms_notification_reads r
+    const previous=items.length?await rows(conn,`SELECT h.notification_key,h.active,h.event_date,h.text,h.seen_at,r.read_at
+      FROM cms_notification_history h LEFT JOIN cms_notification_reads r
       ON r.user_id=h.user_id AND r.notification_key=h.notification_key
       WHERE h.user_id=? AND h.notification_key IN (${items.map(()=>"?").join(",")})`,[user.id,...items.map(item=>item.key)]):[];
     const byKey=new Map(previous.map(record=>[record.notification_key,record]));
     for(const item of items){
       const old=byKey.get(item.key);
-      if(old&&(!old.active||old.text!==item.text||(item.date>old.event_date&&item.date>old.read_at))){
+      if(old&&(!old.active||old.text!==item.text||item.date>old.event_date)){
+        if(old.seen_at)await rows(conn,'UPDATE cms_notification_history SET seen_at=NULL WHERE user_id=? AND notification_key=?',[user.id,item.key]);
+        if(old.read_at&&(!old.active||old.text!==item.text||item.date>old.read_at))
         await rows(conn,'DELETE FROM cms_notification_reads WHERE user_id=? AND notification_key=?',[user.id,item.key]);
       }
     }
@@ -71,7 +73,7 @@ export async function notifications(db,user,{includeMuted=false}={}) {
   const preferences=await notificationPreferences(db,user),allowed=new Set(preferences.filter(item=>includeMuted||item.enabled).map(item=>item.key));
   const read=await rows(db,'SELECT notification_key FROM cms_notification_reads WHERE user_id=?',[user.id]);const keys=new Set(read.map(r=>r.notification_key));
   const history=await rows(db,'SELECT * FROM cms_notification_history WHERE user_id=? ORDER BY active DESC,COALESCE(event_date,first_seen_at) DESC LIMIT 200',[user.id]);
-  return history.filter(item=>allowed.has(item.category)).map(item=>({key:item.notification_key,tone:item.tone,title:item.title,text:item.text,href:item.href,date:item.event_date,active:Boolean(item.active),read:keys.has(item.notification_key)||!item.active})).sort((a,b)=>Number(a.read)-Number(b.read)||String(b.date||'').localeCompare(String(a.date||'')));
+  return history.filter(item=>allowed.has(item.category)).map(item=>({key:item.notification_key,tone:item.tone,title:item.title,text:item.text,href:item.href,date:item.event_date||item.first_seen_at,seen:Boolean(item.seen_at),active:Boolean(item.active),read:keys.has(item.notification_key)||!item.active})).sort((a,b)=>Number(a.read)-Number(b.read)||String(b.date||'').localeCompare(String(a.date||'')));
 
 }
 export async function dashboard(db,user){

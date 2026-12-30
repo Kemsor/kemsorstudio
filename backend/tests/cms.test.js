@@ -84,7 +84,7 @@ before(async()=>{
  const trackingSql=await readFile(new URL('../migrations/011_email_message_tracking.sql',import.meta.url),'utf8');
  for(const statement of trackingSql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  for(const role of ['admin','editor','enquiry_manager'])await rows(db,'INSERT INTO cms_users(name,email,password_hash,role) VALUES(?,?,?,?)',[role,`${role}@test.local`,await hashPassword('A-secure-test-password'),role]);
- for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql','067_press_reviews.sql','068_talent_password_reset.sql','069_member_portraits.sql','070_member_contact_and_director_profile.sql','071_member_profile_location.sql','072_shortlist_notifications.sql','073_media_files.sql','078_enquiry_attachments.sql','080_news_coverage.sql','081_press_original_date.sql']){
+ for(const name of ['013_phase_one_workflows.sql','014_admin_mfa.sql','015_submission_terms.sql','016_professional_registration.sql','017_operations.sql','018_managed_content.sql','020_careers_intake.sql','021_news_alerts.sql','022_site_modules_campaigns.sql','024_kpi_reporting.sql','027_casting_calls.sql','028_casting_applications.sql','029_production_people.sql','030_casting_mail_epk_access.sql','031_follow_up_workflow.sql','032_content_revision_safety.sql','033_audit_change_details.sql','034_blog_categories.sql','035_news_categories.sql','036_account_deletion.sql','037_filmdesk.sql','038_careers_freelance.sql','040_optional_casting_production.sql','041_casting_dates_and_guests.sql','042_default_casting_consent.sql','043_press_coverage.sql','044_retire_press_coverage.sql','045_consolidate_blog_into_news.sql','046_talent_registration_email.sql','050_standalone_casting_applications.sql','051_studio_gallery.sql','052_enquiry_contact_numbers.sql','053_studio_showreels.sql','054_staff_module_access.sql','056_talent_email_verification.sql','057_gallery_categories.sql','058_partnership_enquiry_form.sql','059_artist_studio_enquiries.sql','060_career_application_outcomes.sql','061_admin_log_visibility.sql','062_filmdesk_guest_submissions.sql','063_studio_awards.sql','064_studio_award_images.sql','065_member_notifications.sql','066_member_social_links.sql','067_press_reviews.sql','068_talent_password_reset.sql','069_member_portraits.sql','070_member_contact_and_director_profile.sql','071_member_profile_location.sql','072_shortlist_notifications.sql','073_media_files.sql','078_enquiry_attachments.sql','080_news_coverage.sql','081_press_original_date.sql','082_notification_badges.sql']){
   const sql=await readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.query(statement);
  }
@@ -4256,16 +4256,16 @@ test('Admin notification links and direct visits clear the badge without complet
    ids.push((await rows(db,'INSERT INTO cms_enquiries(category,name,email,subject,message,consent_at,consent_version) VALUES("general","User","test@example.test",?,"Body",UTC_TIMESTAMP(),"test")',[title])).insertId);
   }
   await page.goto('/admin');
-  const badge=page.locator('.notification-dropdown [data-notification-count]');
+  const badge=page.locator('.admin-bell [data-notification-count]');
   assert.equal(await badge.textContent(),'3');
   await page.goto('/admin/enquiries/'+ids[0]);
   await badge.filter({hasText:/^2$/}).waitFor();
-  await page.click('.notification-dropdown summary');
-  await page.locator('.notification-dropdown a').filter({hasText:'Linked alert'}).click();
+  await page.click('.admin-bell');
+  await page.locator('.stream-day a').filter({hasText:'Linked alert'}).click();
   await page.waitForURL(base+'/admin/enquiries/'+ids[1]);
-  await badge.filter({hasText:/^1$/}).waitFor();
+  await badge.waitFor({state:'hidden'});
   assert.equal(new URL(page.url()).pathname,'/admin/enquiries/'+ids[1]);
-  await page.click('.notification-dropdown summary');
+  await page.click('.admin-bell');
   await page.click('.notification-mark-all');
   await badge.waitFor({state:'hidden'});
   assert.equal((await rows(db,'SELECT COUNT(*) AS total FROM cms_enquiries WHERE status="new" AND id IN (?,?,?)',ids))[0].total,3);
@@ -4439,4 +4439,40 @@ test('Library cleanup detects missing and corrupt assets, repairs references and
    await unlink(location(item.name)).catch(()=>{});
   }
  }
+});
+
+test('Bell goes directly to a dated feed and clears new badges independently of unread tasks',async()=>{
+ const ids=[];
+ const add=async (subject,stamp)=>{
+  const result=await rows(db,"INSERT INTO cms_enquiries(category,name,email,subject,message,consent_at,consent_version,updated_at) VALUES('general','Bell','bell@test.local',?,'Body',UTC_TIMESTAMP(),'v1',?)",[subject,stamp]);
+  ids.push(result.insertId);
+ };
+ const feed=async agent=>(await agent.get('/admin/notifications.json').expect(200)).body;
+ try{
+  await add('Older notification','2025-01-08 18:29:00');
+  await add('Newer notification','2025-01-08 18:31:00');
+  const home=await admin.get('/admin').expect(200);
+  assert.match(home.text,/class="admin-bell" href="\/admin\/notifications"/);
+  assert.doesNotMatch(home.text,/notification-popover|notification-dropdown/);
+  assert.ok((await feed(admin)).unseen>=2);
+  const page=await admin.get('/admin/notifications').expect(200);
+  assert.match(page.text,/New user registrations/);
+  assert.match(page.text,/Career applications/);
+  assert.match(page.text,/9 January 2025[\s\S]*Newer notification[\s\S]*8 January 2025[\s\S]*Older notification/);
+  assert.ok(page.text.includes('class="notification-inbox-row is-unread" href="/admin/enquiries/'+ids[0]+'"'));
+  const seen=await feed(admin);
+  assert.equal(seen.unseen,0);
+  assert.ok(seen.items.find(n=>n.key==='enquiry:'+ids[0]).seen);
+  assert.ok(!seen.items.find(n=>n.key==='enquiry:'+ids[0]).read);
+  assert.ok((await feed(manager)).unseen>=2);
+  await add('Fresh notification','2025-01-09 05:00:00');
+  assert.equal((await feed(admin)).unseen,1);
+  const filtered=await admin.get('/admin/notifications?kind=talent').expect(200);
+  assert.doesNotMatch(filtered.text,/Fresh notification/);
+  assert.equal((await feed(admin)).unseen,1);
+  await admin.get('/admin/notifications?kind=enquiry').expect(200).expect(/Fresh notification/);
+  assert.equal((await feed(admin)).unseen,0);
+  await rows(db,"UPDATE cms_enquiries SET subject='Updated notification' WHERE id=?",[ids[2]]);
+  assert.equal((await feed(admin)).unseen,1);
+ }finally{for(const id of ids)await rows(db,'DELETE FROM cms_enquiries WHERE id=?',[id]);}
 });

@@ -186,6 +186,7 @@ export function createApp(db, options={}) {
     if(req.method==='GET'&&req.path!=='/admin/search.json'&&hasModule(req.user,'notifications')){
       res.locals.notifications=await filterAdminNotifications(db,req.user,await notifications(db,req.user));
       res.locals.unreadCount=res.locals.notifications.filter(item=>!item.read).length;
+      res.locals.badgeCount=res.locals.notifications.filter(item=>!item.read&&!item.seen).length;
     }
     next();
   });
@@ -216,13 +217,24 @@ export function createApp(db, options={}) {
     }
     res.render('dashboard',await dashboard(db,req.user));
   });
-  app.get('/admin/notifications.json',(req,res)=>res.json({items:res.locals.notifications,unread:res.locals.unreadCount}));
+  app.get('/admin/notifications.json',(req,res)=>res.json({items:res.locals.notifications,unread:res.locals.unreadCount,unseen:res.locals.badgeCount}));
   app.get('/admin/notifications',async(req,res)=>{
     const view=['all','unread','read','history'].includes(req.query.view)?req.query.view:'all';
-    const feedUnread=res.locals.unreadCount;
+
     if(view==='history')res.locals.notifications=await filterAdminNotifications(db,req.user,await notifications(db,req.user,{includeMuted:true}));
     const kind=typeof req.query.kind==='string'&&Object.hasOwn(notificationCategories(req.user),req.query.kind)?req.query.kind:'all';
-    res.render('notifications',{view,kind,preferences:await notificationPreferences(db,req.user),feedUnread});
+    const items=res.locals.notifications.filter(item=>
+      (view==='history'?!item.active:item.active&&(view==='all'||(view==='read'?item.read:!item.read)))&&
+      (kind==='all'||item.key.split(':')[0]===kind));
+    // Clear only the alerts in this feed, without completing tasks or marking records read.
+    const visible=items.filter(item=>!item.read&&!item.seen);
+    if(visible.length&&req.method==='GET'&&!req.get('Sec-Purpose')?.includes('prefetch')){
+      await rows(db,`UPDATE cms_notification_history SET seen_at=UTC_TIMESTAMP()
+        WHERE user_id=? AND active=1 AND notification_key IN (${visible.map(()=>'?').join(',')})`,
+        [req.user.id,...visible.map(item=>item.key)]);
+      res.locals.badgeCount-=visible.length;
+    }
+    res.render('notifications',{view,kind,items,preferences:await notificationPreferences(db,req.user)});
   });
   app.post('/admin/notifications/preferences',async(req,res)=>{
     const conn=await db.getConnection();try{await conn.beginTransaction();for(const category of Object.keys(notificationCategories(req.user)))await rows(conn,'INSERT INTO cms_notification_preferences(user_id,category,enabled) VALUES(?,?,?) ON DUPLICATE KEY UPDATE enabled=VALUES(enabled)',[req.user.id,category,req.body[`pref_${category}`]==='on'?1:0]);await conn.commit();}catch(error){await conn.rollback();throw error;}finally{conn.release();}

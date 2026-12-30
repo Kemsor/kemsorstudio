@@ -58,15 +58,15 @@ async function optimizeAdminImages(data,form){
 }
 
 const workspaceIcon = name => document.querySelector(`template[data-admin-icon="${name}"]`).content.cloneNode(true);
-const dropdown=document.querySelector('.notification-dropdown');
-if(dropdown){
- const list=dropdown.querySelector('.notification-items');
- const error=dropdown.querySelector('.notification-dropdown-error');
- let pending=false,items=null,actionPending=false;
+const alerts=document.querySelector('.admin-alerts');
+if(alerts){
+ const list=document.querySelector('.dashboard-aside .notification-items');
+ const error=alerts.querySelector('.alert-feedback');
+ let pending=false,items=null;
  const iconNames={enquiry:'enquiries',draft:'page',talent:'team',application:'career',casting:'career',talent_enquiry:'enquiries',script_submission:'page',setup:'settings'};
  function render(){
-  if(!items)return;
-  const shown=items.filter(item=>item.active&&!item.read).slice(0,4);
+  if(!items||!list||list.contains(document.activeElement))return;
+  const shown=items.filter(item=>item.active&&!item.read).slice(0,3);
   if(!shown.length){const empty=document.createElement('div');empty.className='notification-empty';const title=document.createElement('strong');title.textContent='You’re all caught up.';const copy=document.createElement('p');copy.textContent='New workspace updates will appear here.';empty.append(title,copy);list.replaceChildren(empty);return;}
   list.replaceChildren(...shown.map(item=>{
    const article=document.createElement('article');article.className=`notification-item ${item.read?'is-read':'is-unread'}`;
@@ -83,20 +83,19 @@ if(dropdown){
   if(document.hidden||(pending&&!force))return;
   const request=Symbol();pending=request;
   try{const response=await fetch('/admin/notifications.json',{headers:{Accept:'application/json'}});if(!response.ok)throw new Error();const data=await response.json();if(pending!==request)return;items=data.items;
-   document.querySelectorAll('[data-notification-count]').forEach(node=>{node.textContent=String(data.unread);node.hidden=!data.unread;});
-   dropdown.querySelector('[data-notification-label]').textContent=`${data.unread} unread`;
-   dropdown.querySelector('.notification-mark-all').disabled=!data.unread;
-   if(force||!dropdown.open){
-    render();
-    const updates=document.querySelector('.dashboard-aside .notification-items');
-    if(updates&&!updates.contains(document.activeElement))updates.replaceChildren(...Array.from(list.children).slice(0,3).map(node=>node.cloneNode(true)));
-   }
-  }catch{if(force){error.textContent='Unable to refresh notifications. Please try again.';error.hidden=false;}}finally{if(pending===request)pending=false;}
+   const count=data.unseen??data.unread;
+   document.querySelectorAll('[data-notification-count]').forEach(node=>{node.textContent=String(count);node.hidden=!count;});
+   alerts.querySelector('.admin-bell').setAttribute('aria-label',count?'Notifications, '+count+' new':'Notifications');
+   const total=document.querySelector('.dashboard-aside .mini-count[data-unread-total]');
+   if(total)total.textContent=String(data.unread);
+   render();
+  }catch{ /* Keep the current count until the next successful poll. */ }
+  finally{if(pending===request)pending=false;}
  }
  // A visible destination acknowledges its own alert. A shared list needs an exact fragment.
  async function acknowledgeOpenRecord(){
   if(document.hidden)return;
-  const target=[...dropdown.querySelectorAll('[data-open-notification]')].find(node=>
+  const target=[...alerts.querySelectorAll('[data-open-notification]')].find(node=>
    !node.dataset.fragment||location.hash==='#'+node.dataset.fragment);
   if(!target||target.dataset.sending)return;
   const fragment=target.dataset.fragment;
@@ -111,10 +110,8 @@ if(dropdown){
   }
   target.dataset.sending='true';
   try{
-   const form=dropdown.querySelector('[data-notification-read-all]');
-   const data=new URLSearchParams(new FormData(form));
-   data.set('key',target.dataset.openNotification);
-   const response=await fetch(form.action,{method:'POST',headers:{Accept:'application/json'},body:data,keepalive:true});
+   const data=new URLSearchParams({_csrf:alerts.dataset.csrf,key:target.dataset.openNotification});
+   const response=await fetch('/admin/notifications/read',{method:'POST',headers:{Accept:'application/json'},body:data,keepalive:true});
    if(!response.ok||!(await response.json()).ok)throw new Error();
    target.remove();
    await refresh(true);
@@ -128,19 +125,6 @@ if(dropdown){
  window.addEventListener('hashchange',acknowledgeOpenRecord);
  window.addEventListener('pageshow',event=>{if(event.persisted)refresh(true);});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)acknowledgeOpenRecord();});
- dropdown.addEventListener('focusout',()=>setTimeout(()=>{if(!actionPending&&!dropdown.contains(document.activeElement))dropdown.open=false;},0));
- dropdown.addEventListener('toggle',()=>{dropdown.querySelector('summary').setAttribute('aria-expanded',String(dropdown.open));if(dropdown.open){error.hidden=true;refresh(true);}});
- dropdown.addEventListener('submit',async event=>{
-  const form=event.target;if(form.action!==new URL('/admin/notifications/read',location.origin).href)return;
-  event.preventDefault();if(actionPending)return;actionPending=true;const button=form.querySelector('button');button.disabled=true;error.hidden=true;
-  try{const response=await fetch(form.action,{method:'POST',headers:{Accept:'application/json'},body:new FormData(form)});if(!response.ok)throw new Error();if(document.querySelector('.notification-page')){location.reload();return;}
-  await refresh(true);
-  dropdown.querySelector('summary').focus({preventScroll:true});}
-  catch{button.disabled=false;error.textContent='Could not mark the update as read. Please try again.';error.hidden=false;button.focus({preventScroll:true});}
-  finally{actionPending=false;}
- });
- document.addEventListener('click',event=>{if(!dropdown.contains(event.target))dropdown.open=false;});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dropdown.open){dropdown.open=false;dropdown.querySelector('summary').focus();}});
  setInterval(()=>refresh(false),30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(false);});
 }
 
@@ -162,7 +146,7 @@ document.querySelectorAll('input[type="password"]').forEach(input=>{
 
 // Progressive form handling: failed saves leave the actual form and uploads in place.
 for(const form of document.querySelectorAll('main form[method="post"],main form[method="POST"]')){
- if(form.closest('.notification-dropdown')||form.matches('[data-blog-category-form]'))continue;
+ if(form.matches('[data-blog-category-form]'))continue;
  const invalidFields=new Map();
  form.noValidate=true;
  const clear=()=>{
