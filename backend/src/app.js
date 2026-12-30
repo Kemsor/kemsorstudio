@@ -464,7 +464,7 @@ export function createApp(db, options={}) {
     let entry;
     try{
       await connection.beginTransaction();
-      [entry]=await rows(connection,"SELECT id,type,metadata,revision FROM cms_entries WHERE id=? AND type IN ('news','production','team','career','press_asset') FOR UPDATE",[req.params.id]);
+      [entry]=await rows(connection,"SELECT id,type,metadata,revision FROM cms_entries WHERE id=? AND type IN ('news','production','team','career','press_asset','media_partner') FOR UPDATE",[req.params.id]);
       ensure(entry,'Content not found.',404);
       requireEntryRevision(entry,req.body.revision);
       await rows(connection,'DELETE FROM cms_entries WHERE id=?',[entry.id]);
@@ -473,6 +473,7 @@ export function createApp(db, options={}) {
     }catch(error){
       await connection.rollback();
       if(error.code==='ER_ROW_IS_REFERENCED_2'){
+        if(entry?.type==='media_partner')ensure(false,'This media partner is linked to another record. Archive the partner to hide it.',409);
         ensure(false,entry?.type==='production'
           ?'This production is linked to a casting call. Archive the production to keep the casting record.'
           :entry?.type==='news'

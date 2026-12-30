@@ -4324,3 +4324,27 @@ test('News coverage archives only the known partner placeholders',async()=>{
   assert.deepEqual(records.map(r=>r.status),['archived','published']);
  }finally{for(const id of ids)await rows(db,'DELETE FROM cms_entries WHERE id=?',[id]);}
 });
+
+test('Media partner row deletion requires admin confirmation and keeps the logo',async()=>{
+ const {insertId:logo}=await rows(db,"INSERT INTO cms_media(filename,original_name,mime,size,alt) VALUES('partner-test.webp','partner-test.webp','image/webp',100,'Partner logo')");
+ const {insertId:id}=await rows(db,"INSERT INTO cms_entries(type,title,slug,summary,body,metadata,status,image_id) VALUES('media_partner','Partner fixture','partner-fixture','','','{}','archived',?)",[logo]);
+ const list='/admin/content?type=media_partner';
+ const path=`/admin/content/${id}/delete`;
+ const fields={_csrf:csrfAdmin,revision:1,confirm:'delete'};
+ try{
+  const page=await admin.get(list+'&status=archived').expect(200);
+  assert.ok(page.text.includes(`action="${path}"`));
+  assert.match(page.text,/Permanently delete this media partner/);
+  assert.ok(!(await editor.get(list).expect(200)).text.includes(path));
+  await editor.post(path).type('form').send({...fields,_csrf:csrfEditor}).expect(403);
+  await admin.post(path).type('form').send({...fields,confirm:''}).expect(422);
+  await admin.post(path).type('form').send({...fields,revision:2}).expect(409);
+  await admin.post(path).type('form').send(fields).expect(303).expect('Location',list+'&saved=1');
+  assert.equal((await rows(db,'SELECT id FROM cms_entries WHERE id=?',[id])).length,0);
+  assert.equal((await rows(db,'SELECT id FROM cms_media WHERE id=?',[logo])).length,1);
+  assert.equal((await rows(db,"SELECT id FROM cms_audit WHERE action='delete' AND target_type='content' AND target_id=?",[id])).length,1);
+ }finally{
+  await rows(db,'DELETE FROM cms_entries WHERE id=?',[id]);
+  await rows(db,'DELETE FROM cms_media WHERE id=?',[logo]);
+ }
+});

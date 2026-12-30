@@ -18,6 +18,6 @@
 <% if(entry.type==='news'&&entry.status==='published'&&entry.published_at){ %>
  <small>Published <%= dashboardTime(entry.published_at).label %></small>
 <% } %></td><td><div class="content-row-actions"><a class="button quiet" href="/admin/content/<%= entry.id %>">Edit</a><a class="button quiet" href="/admin/content/<%= entry.id %>/preview">Preview</a></div>
-<% const recordType={news:'news post',production:'production',team:'board member',career:internshipSection?'internship opportunity':'career opportunity',press_asset:'press resource'}[entry.type]; %>
+<% const recordType={news:'news post',production:'production',team:'board member',career:internshipSection?'internship opportunity':'career opportunity',press_asset:'press resource',media_partner:'media partner'}[entry.type]; %>
 <% if(recordType&&user.role==='admin'){ %><%- include('row-delete',{action:'/admin/content/'+entry.id+'/delete',name:entry.title,recordType,revision:entry.revision}) %><% } %>
 </td></tr><% }) %></tbody></table></div><% if(!entries.length){ %><p class="empty"><%= state==='draft'&&!search&&!pageFilter?'No saved drafts to review.':table.activeFilters.length?'No content matches these filters. Clear filters above or try another search.':'No content yet. New records will appear here.' %></p><% } %><%- include('table-pagination') %><%- include('foot') %>
