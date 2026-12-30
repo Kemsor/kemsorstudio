@@ -12,7 +12,11 @@
   <td><strong><%= award.title %></strong></td><td><%= kinds[award.kind] %></td>
   <td><%= award.event_name %> · <%= award.event_year %></td><td><%= award.production_title||'KEMSOR Studios' %></td>
   <td><span class="badge badge-<%= award.status %>"><%= award.status %></span></td>
-  <td><a class="button quiet" href="/admin/awards/<%= award.id %>">Edit</a></td>
+  <td><a class="button quiet" href="/admin/awards/<%= award.id %>">Edit</a>
+   <% if(user.role==='admin'){ %>
+    <%- include('row-delete',{action:'/admin/awards/'+award.id+'/delete',name:award.title,recordType:'award',revision:award.revision}) %>
+   <% } %>
+  </td>
  </tr>
  <% } %></tbody>
 </table></div>

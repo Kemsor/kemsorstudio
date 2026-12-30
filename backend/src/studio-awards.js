@@ -55,7 +55,7 @@ export function studioAwardsRouter(db){
   next(Object.assign(new Error('Publishing access required.'),{status:403}));
  });
  router.get(listPath,async(_req,res)=>{
-  const awards=await rows(db,`SELECT a.id,a.title,a.kind,a.event_name,a.event_year,a.status,${recipient}
+  const awards=await rows(db,`SELECT a.id,a.title,a.kind,a.event_name,a.event_year,a.status,a.revision,${recipient}
     FROM studio_awards a ${productionJoin} ORDER BY a.event_year DESC,a.event_date DESC,a.id DESC`);
   res.render('studio-awards',{awards,kinds});
  });
@@ -68,6 +68,22 @@ export function studioAwardsRouter(db){
   ensure(award,'Award not found.',404);
   const [availableProductions,media]=await Promise.all([productions(req.user,award.production_id),images()]);
   res.render('studio-award-edit',{award,productions:availableProductions,media,kinds,statuses});
+ });
+ router.post(listPath+'/:id/delete',async(req,res)=>{
+  ensure(req.user.role==='admin','Administrator access required.',403);
+  ensure(/^[1-9][0-9]{0,9}$/.test(req.params.id),'Award not found.',404);
+  ensure(req.body.confirm==='delete','Confirm permanent deletion.');
+  const connection=await db.getConnection();
+  try{
+   await connection.beginTransaction();
+   const [award]=await rows(connection,'SELECT id,title,revision FROM studio_awards WHERE id=? FOR UPDATE',[req.params.id]);
+   ensure(award,'Award not found.',404);
+   ensure(Number(req.body.revision)===award.revision,'This award changed. Refresh the awards list before deleting.',409);
+   await rows(connection,'DELETE FROM studio_awards WHERE id=?',[award.id]);
+   await audit(connection,req.user,'delete','studio_award',award.id,{title:award.title});
+   await connection.commit();
+  }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+  res.redirect(303,listPath);
  });
  router.post(listPath+'/save',async(req,res)=>{
   const body=req.body,fields=awardFields(body);
