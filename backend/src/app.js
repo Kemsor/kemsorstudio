@@ -8,6 +8,7 @@ import {productionExtraHtml} from './production-extra-html.js';
 import {publicPeopleRouter,productionPeopleRouter} from './production-people.js';
 import {castingApplicationsRouter} from './casting-applications.js';
 import {castingCallsRouter} from './casting-calls.js';
+import {newsCoverageRouter} from './news-coverage.js';
 import {studioAwardsRouter} from './studio-awards.js';
 import {pressReviewsRouter} from './press-reviews.js';
 import {publicProductionsRouter,renderProductionDetail} from './public-productions.js';
@@ -843,6 +844,7 @@ export function createApp(db, options={}) {
   app.use(castingApplicationsRouter(db));
   app.use(castingCallsRouter(db));
   app.use(studioAwardsRouter(db));
+  app.use(newsCoverageRouter(db,options.articlePreview));
   app.use(pressReviewsRouter(db,{mailEnv:options.smtpEnvironment||process.env,frontendDirectory:options.frontendDirectory,...options.pressReviews}));
   app.use(talentRouter(db,{imageKind}));
   app.use(websiteNotFound(options.frontendDirectory));

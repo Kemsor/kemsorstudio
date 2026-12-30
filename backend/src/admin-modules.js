@@ -81,7 +81,7 @@ export async function canAccessEnquiry(db,user,id){
 
 const pathModules={
  'news-categories':'news_categories','blog-categories':'news_categories',gallery:'gallery',showreels:'gallery',
- awards:'awards','press-reviews':'press_reviews',
+ 'news-coverage':'news',awards:'awards','press-reviews':'press_reviews',
  'site-content':'site_content',pages:'pages',news:'news',career:'career',applications:'applications',
  casting:'casting','casting-applications':'casting_applications','casting-application-settings':'casting_settings',
  enquiries:'enquiries',filmdesk:'filmdesk',settings:'settings','news-campaigns':'news_campaigns',

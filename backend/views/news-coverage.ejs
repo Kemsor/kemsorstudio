@@ -1,0 +1,47 @@
+<%- include('head') %>
+<div class="heading-row">
+ <h1>Kemsor in the Press</h1>
+ <a class="button quiet" href="/news/#in-the-press" target="_blank" rel="noopener">View news page</a>
+</div>
+<form class="panel editor" method="post" action="/admin/news-coverage/save">
+ <h2><%= item?'Edit article':'Add an article' %></h2>
+ <p>Save a draft to check the publisher, banner and summary fetched from the article. Saving again refreshes the preview.</p>
+ <input type="hidden" name="_csrf" value="<%= csrf %>">
+ <% if(item){ %>
+ <input type="hidden" name="id" value="<%= item.id %>">
+ <input type="hidden" name="revision" value="<%= item.revision %>">
+ <% } %>
+ <label>Article title<input name="title" required maxlength="240" value="<%= item?.title||'' %>"></label>
+ <label>Article URL<input name="url" type="url" required maxlength="2048" placeholder="https://" value="<%= item?.url||'' %>"></label>
+ <div class="form-actions">
+  <button name="action" value="publish"><%= item?.published_at?'Update published article':'Publish' %></button>
+  <% if(!item?.published_at){ %><button class="quiet" name="action" value="draft">Save draft</button><% } %>
+  <% if(item){ %><a href="/admin/news-coverage">Cancel</a><% } %>
+ </div>
+</form>
+<% if(!articles.length){ %><p class="empty">No external articles yet.</p><% }else{ %>
+<div class="table-wrap"><table>
+ <thead><tr><th scope="col">Banner</th><th scope="col">Article</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+ <tbody><% for(const article of articles){ %>
+ <tr>
+  <td><% if(article.has_banner){ %><img width="128" loading="lazy" alt="" src="/admin/news-coverage/<%= article.id %>/banner?v=<%= article.revision %>"><% }else{ %>No banner<% } %></td>
+  <td><strong><a href="<%= article.url %>" target="_blank" rel="noopener noreferrer"><%= article.title %></a></strong>
+   <p><%= article.publisher %> · <%= new URL(article.url).hostname %></p>
+   <p><%= article.summary||'No summary available' %></p></td>
+  <td><%= article.published_at?'Published':'Draft' %></td>
+  <td><a class="button quiet" href="/admin/news-coverage?edit=<%= article.id %>">Edit</a>
+   <form method="post" action="/admin/news-coverage/save">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="id" value="<%= article.id %>">
+    <input type="hidden" name="revision" value="<%= article.revision %>">
+    <% if(article.published_at){ %><button class="quiet" name="action" value="unpublish">Unpublish</button><% }else{ %><button name="action" value="publish_saved">Publish</button><% } %>
+   </form>
+   <% if(user.role==='admin'){ %>
+   <%- include('row-delete',{action:'/admin/news-coverage/'+article.id+'/delete',name:article.title,recordType:'article',revision:article.revision}) %>
+   <% } %>
+  </td>
+ </tr>
+ <% } %></tbody>
+</table></div>
+<% } %>
+<%- include('foot') %>

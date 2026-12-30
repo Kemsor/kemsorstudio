@@ -6,7 +6,7 @@ import {studioNewsHref} from '../../../shared/press-releases.js';
 import {compactHeroImageMedia,mediaImageUrl} from '../../../shared/media-images.js';
 import StudioImage from '../StudioImage';
 import MotionHeading from '../TextMotion';
-import {TextLink} from '../PageUI';
+import {PressCoverage,MediaPartners} from './NewsFeatures';
 import {CmsText,useCms} from '../CmsContent';
 import {getStudioContacts} from '../studioContact';
 import NewsAlertsForm from '../NewsAlertsForm';
@@ -15,13 +15,12 @@ import './news-page.css';
 import './newsroom-content.css';
 
 
-const stages=cmsData(()=>([['in_development',cmsText("NewsPage","15df2df005da0780","Development")],['in_pre_production',cmsText("NewsPage","cea14036e75768e8","Pre-Production")],['in_production',cmsText("NewsPage","ee3c604cb7ffbdd2","Filming")],['in_post_production',cmsText("NewsPage","863941d9ccb5428d","Post-Production")],['released',cmsText("NewsPage","aeae1933a97921cc","Released")]]));
 const clean=value=>String(value||'').toLowerCase().replace(/[^a-z]/g,'');
 const categoriesOf=entry=>[...new Set(blogCategoryNames(entry.metadata).map(name=>/^pressreleases?$/.test(clean(name))?'Press Release':name))];
 const categoryOf=entry=>categoriesOf(entry).join(' · ')||'News';
 const date=value=>{if(!value)return '';const time=new Date(value.includes('T')?value:value.replace(' ','T')+'Z');return Number.isNaN(time.getTime())?'':new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:cmsText("NewsPage","dc472cff8d8e6ed9","Asia/Kolkata")}).format(time);};
 const storyHref = story => studioNewsHref(story.slug, import.meta.env.BASE_URL);
-const sectionAnchors = new Set(['latest','slate-tracker','get-alerts']);
+const sectionAnchors = new Set(['latest','in-the-press','media-partners','get-alerts']);
 const publishedNews = entries => entries.filter(entry=>entry.type==='news')
  .sort((a,b)=>String(b.published_at||'').localeCompare(String(a.published_at||''))||b.id-a.id);
 
@@ -81,11 +80,10 @@ export function NewsArticlePage() {
 export function NewsPage() {
  const {entries,settings,connected}=useCms();
  const {email:studioEmail}=getStudioContacts(settings);
- const [category,setCategory]=useState('All'),[search,setSearch]=useState(''),[count,setCount]=useState(6),[stage,setStage]=useState('all');
+ const [category,setCategory]=useState('All'),[search,setSearch]=useState(''),[count,setCount]=useState(6);
  const news=publishedNews(entries);
  const categories=['All',...new Set([...news.flatMap(categoriesOf),...(category==='All'?[]:[category])])];
  const filtered=news.filter(entry=>(category==='All'||categoriesOf(entry).some(name=>clean(name)===clean(category)))&&`${entry.title} ${entry.summary} ${entry.body}`.toLowerCase().includes(search.trim().toLowerCase()));
- const productions=entries.filter(entry=>entry.type==='production'&&(stage==='all'||entry.metadata?.production_stage===stage));
  useEffect(()=>{setCount(6);},[category,search]);
  useEffect(()=>{
   const oldSlug = new URLSearchParams(location.search).get('post');
@@ -106,7 +104,7 @@ export function NewsPage() {
     </div>
    </header>
    <section className="newsroom-latest" id="latest" aria-labelledby="newsroom-latest-title">
-    <h2 className="newsroom-visually-hidden" id="newsroom-latest-title">Latest news</h2>
+    <h2 id="newsroom-latest-title">Kemsor Studio News</h2>
     {news.length>0&&<div className="newsroom-toolbar">
      {categories.length>1&&<div className="newsroom-category-filters" role="group" aria-label="Filter news by category">
       {categories.map(value=><button type="button" key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}
@@ -140,11 +138,10 @@ export function NewsPage() {
     {news.length>0&&!filtered.length&&<p>{cmsText("NewsPage","c0f51ca609cb0527","No stories match your search. Try another topic or keyword.")}</p>}
     {filtered.length>count&&<button type="button" className="newsroom-load-more" onClick={()=>setCount(value=>value+6)}>{cmsText("NewsPage","494d00e6f0e9e429","Load more stories")}</button>}
    </section>
+   <PressCoverage/>
+   <MediaPartners entries={entries}/>
   </div>
   <div className="newsroom-information">
-   <div className="newsroom-slate-band">
-    <section className="newsroom-shell newsroom-section" id="slate-tracker"><p className="page-eyebrow">{cmsText("NewsPage","bea07bf94e084a4e","SLATE TRACKER")}</p><MotionHeading as="h2">{cmsText("NewsPage","13f1cef8672ab44b","Where every story stands")}</MotionHeading><p>{cmsText("NewsPage","cbd23b502a0ebc98","Follow each KEMSOR production from first draft to release.")}</p><div className="newsroom-category-filters" role="group" aria-label="Filter productions by stage">{[['all',cmsText("NewsPage","494b3e08fb0adcee","All")],...stages].map(([value,label])=><button type="button" key={value} aria-pressed={stage===value} onClick={()=>setStage(value)}>{label}</button>)}</div><div className="newsroom-slate">{productions.map(entry=><article key={entry.id}><div><h3>{entry.title}</h3><p>{[entry.metadata?.format,entry.metadata?.language].filter(Boolean).join(' · ')}</p></div><div><strong>{stages.find(([value])=>value===entry.metadata?.production_stage)?.[1]||String(entry.metadata?.production_stage||'Announced').replaceAll('_',' ')}</strong><p>{cmsText("NewsPage","833645298ae36ba7","Updated ")}{date(entry.updated_at||entry.published_at)}</p></div></article>)}</div>{!productions.length&&<p>{cmsText("NewsPage","83720355f7bd2b94","Production updates will appear here when the studio publishes them.")}</p>}<p>{cmsText("NewsPage","ee3962650e947ec1","Titles still under wraps are listed as untitled until they are officially announced.")}</p><TextLink href="/productions/">{cmsText("NewsPage","9571ec85a7dcbbc7","See all productions")}</TextLink></section>
-   </div>
    <div className="newsroom-alerts-band">
     <section className="newsroom-shell newsroom-section newsroom-alerts" id="get-alerts"><div><p className="page-eyebrow">Subscribe to newsletter</p><MotionHeading as="h2">{cmsText("NewsPage","ea8e8d37960e91bb","Be the first to know")}</MotionHeading><p>{cmsText("NewsPage","c9f714a713f39bc0","Receive studio announcements by email. Choose the updates you want and unsubscribe at any time.")}</p></div><NewsAlertsForm/></section>
    </div>
