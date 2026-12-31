@@ -1,4 +1,4 @@
-import {productionDestination} from '../../shared/production-routes.js';
+import {legacyDestination} from '../../shared/production-routes.js';
 import {defaultMenuPlacement} from './menu-catalogue.js';
 import {innerPageKey} from '../../shared/inner-page-content.js';
 
@@ -22,10 +22,9 @@ export function cmsDocument(group,value,prefix=''){
  if(value===null||typeof value!=='object'){const overrides=modules[group];return overrides&&Object.hasOwn(overrides,prefix)?overrides[prefix]:value;}
  return new Proxy(value,{get(target,key){if(typeof key==='symbol')return Reflect.get(target,key);const path=prefix?`${prefix}.${key}`:String(key);const current=target[key];return typeof current==='function'?current:cmsDocument(group,current,path);}});
 }
-const currentNavigationHref=href=>typeof href==='string'?(productionDestination(href)||href)
+const currentNavigationHref=href=>typeof href==='string'?href
+ .replace(/^(?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?(\/.*)$/i,(original,path)=>legacyDestination(path)||original)
  .replace(/^((?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?)\/india-production-services(?:\/index\.html|\/)?(?=[?#]|$)/i,'$1/shoot-in-uttarakhand/')
- .replace(/^\/(?:services|capabilities)\/?#capability-post$/, '/post-production/')
- .replace(/^\/services(?:\/index\.html|\/)?(?=[?#]|$)/,'/capabilities/')
  .replace(/^((?:https?:\/\/(?:www\.|app\.)?kemsorstudio\.com)?)\/(?:find-talent|talent-hunt)(?:\/index\.html|\/)?(?=[?#]|$)/i,'$1/for-actors/'):href;
 const currentNavigationLabel=(label,href)=>typeof href==='string'&&/\/shoot-in-uttarakhand\/(?:[?#]|$)/i.test(href)&&/^india production services$/i.test(label)
  ?'Shoot in Uttarakhand':label;

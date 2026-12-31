@@ -4,10 +4,10 @@ import './production-journey.css';
 
 const stages = {
   develop: { href: '/filmdesk/', Icon: FilePenLine },
-  finance: { href: '/finance/', Icon: Wallet },
+  finance: { href: '/co-productions/', Icon: Wallet },
   produce: { href: '/production-services/', Icon: Clapperboard },
   'post-production': { href: '/post-production/', Icon: Scissors },
-  release: { href: '/release/', Icon: MonitorPlay },
+  release: { href: '/release/distribution-release-support/', Icon: MonitorPlay },
 };
 
 export default function ProductionJourney({ steps }) {

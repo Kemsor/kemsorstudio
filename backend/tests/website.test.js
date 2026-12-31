@@ -24,10 +24,21 @@ test('Unified hosting serves website pages while preserving API and admin routes
   app.get('/admin/login',(req,res)=>res.send('CMS login'));
   await request(app).get('/').expect(200).expect('Cache-Control','no-cache');
   await request(app).get('/news/').expect(200).then(r=>assert.match(r.text,/<h1>News<\/h1>/));
-  await request(app).get('/capabilities/').expect(200).then(r=>assert.match(r.text,/<h1>Capabilities<\/h1>/));
-  for(const route of ['/services','/services/','/services/index.html']){
-   await request(app).get(route+'?ref=footer').expect(301).expect('Location','/capabilities/?ref=footer');
-   await request(app).head(route).expect(301).expect('Location','/capabilities/');
+  const redirects=[
+   ['/production-services/', ['services','capabilities','develop','develop/story-script','develop/packaging-talent','develop/budgeting-scheduling',
+    'produce','produce/line-production','produce/casting','produce/locations-logistics','produce/crew-equipment','produce/set-production-design','produce/shooting-on-location']],
+   ['/co-productions/', ['finance','finance/finance-structuring','finance/co-production','finance/international-co-productions']],
+   ['/release/distribution-release-support/', ['release']],
+  ];
+  for(const [destination,sources] of redirects)for(const source of sources)for(const ending of ['','/','/index.html']){
+   const route='/'+source+ending;
+   await request(app).get(route+'?ref=footer&x=a%2Fb').expect(301).expect('Location',destination+'?ref=footer&x=a%2Fb');
+   await request(app).head(route).expect(301).expect('Location',destination);
+  }
+  for(const page of ['production-services','co-productions','release/distribution-release-support','release/festival-awards-strategy','filmdesk','sitemap']){
+   await mkdir(path.join(directory,page),{recursive:true});
+   await writeFile(path.join(directory,page,'index.html'),page);
+   await request(app).get('/'+page+'/').expect(200,page);
   }
   await request(app).get('/shoot-in-uttarakhand/').expect(200,'<h1>Shoot in Uttarakhand</h1>');
   for(const route of ['/showreel','/showreel/','/showreel/index.html']){
